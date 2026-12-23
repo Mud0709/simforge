@@ -14,7 +14,7 @@ export default function FoundationsPhysicsPage() {
           <Link href="/foundations">IB Foundations</Link>
         </p>
         <h1>Physics</h1>
-        <p>Short simulations that follow the IB Physics course. More topics are planned.</p>
+        <p>Short simulations that follow the IB Physics course.</p>
       </header>
       <ModuleCards modules={PHYSICS} />
     </>

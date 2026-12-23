@@ -1,0 +1,107 @@
+import { readFile } from "node:fs/promises";
+import { type Page, expect, test } from "@playwright/test";
+
+import { shownRunId } from "./helpers";
+
+// Full stack for the later IB Foundations pages: browser -> Next.js -> FastAPI -> SQLite. Every
+// expected number is worked by hand from the page's starting settings.
+
+const run = async (page: Page) => {
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  return shownRunId(page);
+};
+
+const PAGES: [path: string, answer: RegExp, letters: number][] = [
+  // Qd = 1000 - 50P meets Qs = -200 + 100P at 600; $3 of harm per unit moves the best to 500.
+  ["economy/externalities", /^500 units is best.*makes 600.*\$150 of welfare is lost/, 2],
+  // Output 830 + 50 on the flat part, where the price level is 80.
+  ["economy/ad-as", /^More spending means more output.*\$830 billion.*\$880 billion/, 2],
+  // 128 more pounds over slopes of 480 + 800: ten cents.
+  ["economy/exchange-rate", /\$1\.25.*\$1\.35.*up 8%/, 2],
+  // Areas between P = 8 and P = 5: buyers 2025, firms 1350.
+  ["economy/trade", /^Buyers win from trade.*\$2025.*\$1350.*\$675/, 1],
+  // 1.06/1.04/1.03 = 0.9895.
+  ["economy/gdp", /^People are worse off.*fell 1%/, 3],
+  // 5 kg at 30 degrees: 24.5 N down the slope against 0.4 x 42.5 = 17 N.
+  ["physics/slope", /^The block will slide down, 2\.36 m\/s.*24\.5 N.*17 N/, 1],
+  // 2 kg from 5 m: 98.1 J.
+  ["physics/energy", /^The energy goes two ways: of the 98\.1 J/, 2],
+  // 286/(2 x 0.65) = 220 Hz.
+  ["physics/standing-waves", /^This string can play 220 Hz.*440 Hz.*660 Hz/, 1],
+  // 500 x 340/310 and 500 x 340/370.
+  ["physics/doppler", /548 Hz.*459 Hz/, 2],
+  // 188 s to melt it all, 398 s to boiling: (600 - 398)/1130 = 18%.
+  ["physics/heating", /melts at 0 °C.*boils at 100 °C.*18%/, 3],
+  ["physics/gas-laws", /^When you squeeze the gas to 1 litre.*from 100.*to 200 kPa/, 2],
+  // 12 V over 1 + 3 + 4 ohms. The voltages are on the second graph.
+  ["physics/circuits", /1\.5 A.*1 A.*0\.5 A/, 3],
+];
+
+for (const [path, answer, letters] of PAGES) {
+  test(`/foundations/${path} answers its question and reopens`, async ({ page }) => {
+    await page.goto(`/foundations/${path}`);
+    const id = await run(page);
+    const why = page.getByTestId("why");
+    await expect(why.locator(".point-letter")).toHaveCount(letters);
+    // The letters are read out as "(point A)"; without them the text is the answer itself.
+    await expect
+      .poll(async () => (await why.innerText()).replace(/\s*\(point\s+[A-D]\s*\)\s*/g, " "))
+      .toMatch(answer);
+    await expect(page.locator(".chart .main-svg").first()).toBeVisible();
+    await page.goto(`/foundations/${path}?run=${id}`);
+    await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();
+  });
+}
+
+test("a choice brings its own setting, and the run follows it into the export", async ({
+  page,
+}) => {
+  await page.goto("/foundations/economy/trade");
+  await expect(page.getByLabel(/^Tariff per unit/)).toHaveCount(0);
+  await expect(async () => {
+    await page.getByLabel("Protection").selectOption("tariff");
+    await expect(page.getByLabel(/^Tariff per unit/)).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await page.getByLabel(/^Tariff per unit/).fill("1.25");
+  const id = await run(page);
+  // Price 6.25: bought 687.5, made 425, so 262.5 x 1.25 = 328.125 of revenue.
+  const table = page.getByRole("table", { name: "Three situations" });
+  await expect(table.getByRole("row", { name: /^Government/ })).toContainText("328.1");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: /every result/ }).click(),
+  ]);
+  expect(await readFile(await download.path(), "utf8")).toContain("after.government,328.125");
+  await page.goto(`/foundations/economy/trade?run=${id}`);
+  await expect(page.getByLabel(/^Tariff per unit/)).toHaveValue("1.25");
+});
+
+test("settings the model can't handle are explained, not run", async ({ page }) => {
+  await page.goto("/foundations/economy/trade");
+  await page.getByLabel(/^World price/).fill("25");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.locator(".api-error, .field-error").first()).toBeVisible();
+});
+
+test("the picture plays when a run starts, and the clock moves with it", async ({ page }) => {
+  await page.goto("/foundations/physics/energy");
+  await run(page);
+  const ball = page.getByTestId("ball");
+  await expect(ball).toBeVisible();
+  const x = async () => Number(await ball.getAttribute("cx"));
+  const start = await x();
+  await expect.poll(x).toBeGreaterThan(start + 20);
+  // A motor has no track: its own fields and its own picture.
+  await page.getByLabel("Situation").selectOption("motor");
+  await expect(page.getByLabel(/^Resistive force/)).toHaveCount(0);
+  await run(page);
+  await expect(page.getByTestId("load")).toBeVisible();
+  await expect(page.getByTestId("why")).toContainText("49%");
+});
+
+test("a setting the model refuses is explained beside Run", async ({ page }) => {
+  await page.goto("/foundations/physics/doppler");
+  await page.getByLabel(/^Speed \(/).fill("340");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.locator(".run-bar .api-error")).toContainText("below that of sound");
+});

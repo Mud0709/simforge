@@ -90,6 +90,7 @@ Don't read straight through in one sitting. Each stage depends on the one before
   motion, needs Part 1; it is a gentler way into the oscillator parts. Part F4, kinematics and
   motion graphs, needs nothing; it is the gentlest start of all, before Part 1. Part F6,
   uncertainties and graphs with error bars, needs nothing either, and serves every practical.
+  Parts F7 to F13 are short and need only school physics; read them in any order.
 
 If something feels hard, that's a signal to go back one stage, not to push forward.
 
@@ -127,6 +128,13 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part F3 — IB Foundations: simple harmonic motion](#part-f3--ib-foundations-simple-harmonic-motion)
 - [Part F4 — IB Foundations: kinematics and motion graphs](#part-f4--ib-foundations-kinematics-and-motion-graphs)
 - [Part F6 — IB Foundations: uncertainties and graphs with error bars](#part-f6--ib-foundations-uncertainties-and-graphs-with-error-bars)
+- [Part F7 — IB Foundations: forces on a slope](#part-f7--ib-foundations-forces-on-a-slope)
+- [Part F8 — IB Foundations: work, energy and power](#part-f8--ib-foundations-work-energy-and-power)
+- [Part F9 — IB Foundations: standing waves](#part-f9--ib-foundations-standing-waves)
+- [Part F10 — IB Foundations: the Doppler effect](#part-f10--ib-foundations-the-doppler-effect)
+- [Part F11 — IB Foundations: heating and changes of phase](#part-f11--ib-foundations-heating-and-changes-of-phase)
+- [Part F12 — IB Foundations: the gas laws](#part-f12--ib-foundations-the-gas-laws)
+- [Part F13 — IB Foundations: resistors in circuits](#part-f13--ib-foundations-resistors-in-circuits)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -3214,7 +3222,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:226-238 -->
+<!-- src: backend/src/simforge/api/outputs.py:266-278 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -3352,7 +3360,7 @@ For each summary value, with reference value `a` and new value `b`, the table sh
 - the **change** `b − a`, in the value's own units;
 - the **relative change** `(b − a) / |a|`, as a percentage.
 
-<!-- src: frontend/src/lib/reference/compare.ts:1125-1143 -->
+<!-- src: frontend/src/lib/reference/compare.ts:1118-1136 -->
 ```ts
 export function summaryDiff(reference: ModelResponse, current: ModelResponse): SummaryRow[] {
   const [a, b] = [summaryFields(reference), summaryFields(current)];
@@ -7331,6 +7339,228 @@ line through the origin. The "pendulum, linearised" preset plots T² against L, 
 - **EF6.6** Make up five points where no straight line fits. What does that tell you about the
   experiment?
 
+## Part F7 — IB Foundations: forces on a slope
+
+`/foundations/physics/slope`, model `physics.foundations.slope` v1.0.0.
+
+### F7.1 Splitting the weight **[IB A.2]**
+A 5 kg block weighs `mg = 49.05 N`. On a 30° slope, part of that points along the slope and part
+into it: `mg sin 30° = 24.5 N` down the slope and `mg cos 30° = 42.5 N` into it. The slope pushes back
+with a **normal force** equal to the second part, so the block does not sink in or lift off.
+
+### F7.2 Two kinds of friction **[IB A.2]**
+**Static friction** is a response: it matches whatever tries to move the block, up to a limit of
+`μs·N = 0.4 × 42.5 = 17 N`. Here the pull is 24.5 N, so the block slides. Then **dynamic friction** takes
+over, with one fixed size: `μd·N = 12.7 N`. What is left accelerates it:
+`(24.5 − 12.7)/5 = 2.36 m/s²`.
+
+<!-- src: backend/src/simforge/foundations/physics/slope/core.py:61-65 -->
+```python
+    if abs(drive) <= limit + 1e-12 * (weight + size):
+        return Forces(weight, down, into, along, normal, limit, -drive, 0.0, "rests")
+    friction = -math.copysign(b.dynamic_friction * normal, drive)
+    state: Literal["slides_down", "slides_up"] = "slides_up" if drive > 0 else "slides_down"
+    return Forces(weight, down, into, along, normal, limit, friction, drive + friction, state)
+```
+
+`drive` is the push minus the pull of gravity along the slope. At rest, friction is exactly `-drive`.
+A common mistake is to write `F = μN` for a block at rest: that is only its largest value.
+
+### F7.3 The angle that does not depend on the mass **[IB A.2]**
+It starts to slip when `mg sin θ = μs mg cos θ`, so `tan θ = μs`: 21.8° for 0.4. The mass cancels.
+
+**Checkpoint:** push up the slope with 30 N. The block stays, and friction now points *down* the
+slope. Why?
+
+### F7.4 Exercises (no solutions)
+- **EF7.1** Show that the push that starts it moving up is `mg(sin θ + μs cos θ)`.
+- **EF7.2** Tilt the push 30° above the slope. Why is a smaller push enough at some angles?
+- **EF7.3** At what slope angle does a block with μs = 1 slip?
+
+## Part F8 — IB Foundations: work, energy and power
+
+`/foundations/physics/energy`, model `physics.foundations.energy` v1.0.0.
+
+### F8.1 One budget, three accounts **[IB A.3]**
+A 2 kg ball at 5 m has `mgh = 98.1 J` stored as height. On the way down it turns into movement,
+`½mv²`, and the resistive force turns some into heat and sound: `W = Fs`, force times the distance
+*along the track*. At every point the three add up to 98.1 J.
+
+### F8.2 Why the shape stops mattering **[IB A.3]**
+With no resistance, `½mv² = mgh`, so `v = √(2gh) = 9.90 m/s` on every track, and for every mass. With
+resistance the shape matters, because a longer track loses more. The default dip and hill is 15.4 m
+long, so `3 × 15.4 = 46.3 J` is lost and the ball arrives at 7.20 m/s.
+
+The length of a curved track has no simple formula. The code cuts it into 400 pieces and adds them up
+with Gauss-Legendre points, so that number is a **numerical approximation**, very close to the truth.
+**[Beyond IB]**
+
+### F8.3 Power and efficiency **[IB A.3]**
+A motor takes 50 W for 4 s: 200 J in. Lifting 2 kg by 5 m needs 98.1 J. Efficiency is useful over
+total: 49%. Lift it in the same time with less power and the efficiency rises, but never above 100%:
+the page refuses a motor that would create energy.
+
+**Checkpoint:** the ball stops on the hill with 50.8 J stored. Where are the other 47.3 J?
+
+### F8.4 Exercises (no solutions)
+- **EF8.1** Predict the resistive force that just stops the ball at the top of the hill, then test it.
+- **EF8.2** Show that `P = Fv` gives the same useful power as `mgh/t`.
+- **EF8.3** Double the mass with the same resistance. Why does the ball arrive faster?
+
+## Part F9 — IB Foundations: standing waves
+
+`/foundations/physics/standing-waves`, model `physics.foundations.standing_waves` v1.0.0.
+
+### F9.1 Only some waves fit **[IB C.4]**
+A string is held at both ends, so both ends must stay still: they are **nodes**. A wave has a node
+every half wavelength, so the length must be a whole number of halves: `L = nλ/2`. For a 0.65 m
+guitar string with waves at 286 m/s: `λ₁ = 1.30 m` and `f₁ = v/λ = 220 Hz`. The others are 440, 660, …
+
+### F9.2 Pipes **[IB C.4]**
+At an open end the air moves most (an **antinode**); at a closed end it cannot move (a node). Open at
+both ends, the notes are the same whole multiples. Closed at one end, the length is an odd number of
+quarter wavelengths, so only odd harmonics exist and the lowest note is an octave lower.
+
+In the picture the dots are slices of air. They move *along* the pipe: sound is a longitudinal wave.
+
+### F9.3 Where it comes from **[IB C.4]**
+Two equal waves travelling in opposite directions add up to `2 sin(kx) cos(ωt)`: a shape that stays in
+place while its size changes. Each run checks this sum at a grid of places and times.
+
+**Checkpoint:** a pipe closed at one end plays 100 Hz. Which is its next note?
+
+### F9.4 Exercises (no solutions)
+- **EF9.1** Where should a guitarist press to raise the note by an octave?
+- **EF9.2** How many nodes does harmonic n of a string have? And of an open pipe?
+- **EF9.3** Real open pipes play slightly lower than this model. What does that say about where the
+  antinode really is?
+
+## Part F10 — IB Foundations: the Doppler effect
+
+`/foundations/physics/doppler`, model `physics.foundations.doppler` v1.0.0.
+
+### F10.1 Squeezed waves **[IB C.5]**
+A source sends a crest every `T` seconds. If it moves towards you, each crest starts a little closer
+than the last, so the gaps in the air shrink: `λ' = (v − us)/f`. For 500 Hz at 30 m/s in air at
+340 m/s you hear `500 × 340/310 = 548 Hz`. After it passes, `500 × 340/370 = 459 Hz`.
+
+### F10.2 A moving listener is not the same **[IB C.5, HL]**
+If you move, the waves in the air keep their length; you just meet them more often:
+`f' = f(v + uo)/v = 544 Hz`. Close to 548, but not equal. For sound it matters who moves, because the
+air is a reference.
+
+<!-- src: backend/src/simforge/foundations/physics/doppler/model.py:71-75 -->
+```python
+    if case == "source":
+        return 1 / (1 - beta)
+    if case == "observer":
+        return 1 + beta
+    return math.sqrt((1 + beta) / (1 - beta))
+```
+
+`beta` is the speed as a fraction of the wave's speed, positive when the two get closer.
+
+### F10.3 Light **[IB C.5]**
+The IB formula is `Δλ/λ ≈ v/c`. It is an approximation for speeds far below light's. The exact
+formula, in the last line of code, comes from special relativity **[Beyond IB]**. At 3000 km/s (1% of
+c) they differ by 0.03 nm; at 60,000 km/s the difference is plain on the graph. A galaxy moving away
+is **redshifted**: its lines move to longer wavelengths.
+
+**Checkpoint:** a source moves towards you at a steady speed. Does the note rise as it gets nearer?
+
+### F10.4 Exercises (no solutions)
+- **EF10.1** What happens to `f'` as the source's speed nears the speed of sound?
+- **EF10.2** Find the speed at which the IB formula for light is 1 nm wrong at 656.3 nm.
+- **EF10.3** Count the waves sent and met in the picture. How does the ratio give you `f'/f`?
+
+## Part F11 — IB Foundations: heating and changes of phase
+
+`/foundations/physics/heating`, model `physics.foundations.heating` v1.0.0.
+
+### F11.1 Two things energy can do **[IB B.1]**
+Heat 0.5 kg of ice from −20 °C at 1000 W. First its particles move faster and the temperature rises:
+`Q = mcΔT = 0.5 × 2100 × 20 = 21 kJ`, so 21 s. Then it stops at 0 °C for 167 s, while
+`Q = mL = 0.5 × 334,000 = 167 kJ` pulls the particles apart. Temperature measures the average *kinetic*
+energy; melting changes the *potential* energy.
+
+### F11.2 Reading the graph **[IB B.1]**
+| Stage | Energy | Time at 1000 W |
+|---|---|---|
+| Warm the ice | 21 kJ | 21 s |
+| Melt it | 167 kJ | 167 s |
+| Warm the water | 210 kJ | 210 s |
+| Boil it | 1130 kJ | 1130 s |
+
+On a slope, the gradient is `P/(mc)`: a steep line means a small heat capacity. A flat part's length is
+`mL/P`. Boiling is the longest by far, because every bond has to break, not just loosen.
+
+**Checkpoint:** you double the mass. What happens to the slopes and to the flat parts?
+
+### F11.3 Exercises (no solutions)
+- **EF11.1** A second substance has a slope half as steep. What do you know about its heat capacity?
+- **EF11.2** A real experiment always gives a longer time than this model. Why?
+- **EF11.3** Find the power that boils away exactly half the water in 600 s.
+
+## Part F12 — IB Foundations: the gas laws
+
+`/foundations/physics/gas-laws`, model `physics.foundations.gas_laws` v1.0.0.
+
+### F12.1 Pressure is hits **[IB B.3]**
+A gas pushes on its box because particles keep hitting the walls. Halve the volume at one temperature
+and they reach a wall twice as often: the pressure doubles. `pV` stays the same (Boyle's law).
+
+### F12.2 Always kelvin **[IB B.3]**
+At one volume, `p/T` stays the same, and at one pressure `V/T` does. Both need **kelvin**, which counts
+from the point where the particles would have no more energy to give. From 27 °C to 54 °C is 300 K to
+327 K: 9% more, not double.
+
+### F12.3 One law for all of them **[IB B.3]**
+`pV = nRT`, or `pV = NkT` counting particles. The average kinetic energy of a particle is `(3/2)kT`,
+so it depends on the temperature alone. In the picture both boxes hold the same number of particles,
+and their speeds follow `√T`.
+
+**Checkpoint:** you squeeze a gas to half its volume and it keeps its pressure. What happened to its
+temperature?
+
+### F12.4 Exercises (no solutions)
+- **EF12.1** Show that 100 kPa × 2 litres at 300 K is 0.0802 mol.
+- **EF12.2** Why do the curves for two temperatures never cross?
+- **EF12.3** Compare this page with the gas of hard discs in Part 28. What is assumed here that comes
+  out of the collisions there?
+
+## Part F13 — IB Foundations: resistors in circuits
+
+`/foundations/physics/circuits`, model `physics.foundations.circuits` v1.0.0.
+
+### F13.1 Two rules **[IB B.5]**
+Charge is not used up, so the current into a junction equals the current out. Energy is not lost, so
+the voltages round any loop add up to the emf. Every circuit on the page follows from these two
+(**Kirchhoff's laws**).
+
+### F13.2 Working one out **[IB B.5]**
+R₁ = 3 Ω, then R₂ = 6 Ω beside R₃ = 12 Ω, on a 12 V cell with 1 Ω of its own. In parallel,
+`1/R = 1/6 + 1/12`, so R = 4 Ω. The whole circuit is `1 + 3 + 4 = 8 Ω`, so `I = 12/8 = 1.5 A`. R₁ takes
+4.5 V. The parallel pair has 6 V, so 1 A goes through R₂ and 0.5 A through R₃.
+
+### F13.3 The cell keeps some **[IB B.5]**
+The cell's own resistance takes `Ir = 1.5 V`, so only 10.5 V reach its terminals: `V = ε − Ir`. On the
+"Cell" graph that is the falling line. The circuit settles where it meets the resistors' line.
+
+**Checkpoint:** R₃ breaks, so no current can pass it. Does the current through R₂ rise or fall?
+
+### F13.4 Exercises (no solutions)
+- **EF13.1** Which resistor gets hottest in each connection? Use `P = I²R` or `P = V²/R`.
+- **EF13.2** Show that three equal resistors in parallel have a third of the resistance of one.
+- **EF13.3** Which outside resistance gets the most power out of this cell? Try values near 1 Ω.
+
+### How we know the numbers in Parts F7-F13 are right
+The defaults are worked by hand in `backend/tests/foundations/physics/test_kit_physics.py`. Hundreds of
+random settings must pass their own checks, and many are compared with other methods: SciPy's integrator and root finder for the track, a
+linear solver for the circuits, small steps of energy for the heating curve, and single crests timed
+one by one for the Doppler effect. Each run repeats one to three such checks and shows them. This
+proves the arithmetic of the *models*; how well a real slope or string follows them is a question for
+an experiment.
+
 ## Appendix — Symbol table
 
 | Symbol | Meaning | Units | Code name |
@@ -7418,6 +7648,9 @@ line through the origin. The "pendulum, linearised" preset plots T² against L, 
 - **Added Part 29:** the pendulum at any swing, the circle of a charge in a magnetic field, the
   collisions that count π, two kinds of drag, and rules for honest animation; exercises
   E29.1-E29.5.
+
+**Added with the rest of the IB physics pages (2026-12-23):** Parts F7 to F13 (slope, energy,
+standing waves, Doppler, heating, gas laws, circuits).
 
 **Earlier (cancelling and accessibility):**
 - **Added 12.4** (stopping a run, describing a graph in words, keeping the keyboard's place, smooth

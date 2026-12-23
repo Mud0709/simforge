@@ -9,6 +9,8 @@ import { isModelResponse } from "@/lib/api/models";
 import type { NumericFieldSpec } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
 import { flight } from "@/lib/physics/air";
+import { kitModule } from "@/lib/foundations/kit";
+import { isKit } from "@/lib/foundations/kit/ids";
 import { inputFields } from "@/lib/reference/compare";
 import { benchReadings } from "./benchReadings";
 
@@ -491,6 +493,7 @@ export function readings(r: ModelResponse): Readings | null {
       how: "From exact formulas for grouped data",
     };
   }
+  if (isKit(r)) return kitModule(r).readings(r);
   return benchReadings(r);
 }
 
@@ -616,9 +619,11 @@ function effectOf(r: ModelResponse, before: Reading, now: Reading): string {
   return `The throw ${b > a ? "went further" : "didn't go as far"}: ${range}.`;
 }
 
-interface Case {
+/** One option of a page's switch; `field` is the setting it belongs to, "kind" unless said. */
+export interface Case {
   kind: string;
   label: string;
+  field?: string;
 }
 
 /** What tells one reading from another, whatever its label says in this run. */
@@ -683,8 +688,16 @@ export function changeSentence(
     return `You changed the cleaning steps. ${effect}`.trim();
   if (preset)
     return `You loaded “${preset.charAt(0).toUpperCase()}${preset.slice(1)}”. ${effect}`.trim();
-  const kind = changed.find((c) => /(^|\.)(kind|preset|sweep_parameter)$/.test(c.key));
-  const to = kind && cases.find((c) => c.kind === kind.to);
+  const optionOf = (c: { key: string; to: unknown }) => {
+    const name = c.key.split(".").at(-1)!;
+    return cases.find(
+      (o) =>
+        o.kind === c.to &&
+        (o.field ? o.field === name : /^(kind|preset|sweep_parameter)$/.test(name)),
+    );
+  };
+  const kind = changed.find(optionOf);
+  const to = kind && optionOf(kind);
   if (to) {
     // Settings only one of the two cases has come and go with the case.
     // A sweep's range is set to suit the setting it sweeps, so it isn't a choice of its own.

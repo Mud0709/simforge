@@ -2403,5 +2403,378 @@
     "range": 26.970099550520136
    }
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "demand_intercept": 1000.0,
+   "demand_slope": 50.0,
+   "external_amount": 2.35,
+   "externality": "positive_consumption",
+   "permit_quantity": 450.0,
+   "policy": "subsidy",
+   "policy_rate": 1.15,
+   "supply_intercept": -130.0,
+   "supply_slope": 100.0
+  },
+  "model_id": "economy.foundations.externalities",
+  "model_version": "1.0.0",
+  "output_digest": "fc4873e4793c86a8bde5f68b75ba28cc6136e4ac2c6db56aa3dce9729051330f",
+  "summary": {
+   "best_quantity": 701.6666666666667,
+   "externality": "positive_consumption",
+   "government_revenue": -760.9166666666667,
+   "market_quantity": 623.3333333333334,
+   "permit_price": 0.0,
+   "policy": "subsidy",
+   "quantity_after": 661.6666666666667,
+   "welfare_loss_after": 24.0,
+   "welfare_loss_before": 92.04166666666674
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "ad_slope": 5.0,
+   "consumption": 450.0,
+   "consumption_change": 0.0,
+   "cost_shock": 6.5,
+   "government": 180.0,
+   "government_change": 50.0,
+   "investment": 120.0,
+   "investment_change": -35.0,
+   "net_exports": -20.0,
+   "net_exports_change": 0.0,
+   "potential_change": 12.0,
+   "potential_output": 1000.0,
+   "sras_slope": 10.0,
+   "supply_model": "neoclassical"
+  },
+  "model_id": "economy.foundations.ad_as",
+  "model_version": "1.0.0",
+  "output_digest": "7962809c778e75fb7ceeb624595803759294332bbae02de885adfc3db454fbe5",
+  "summary": {
+   "long_run_price_level_after": 46.6,
+   "output_after": 812.3333333333334,
+   "output_before": 820.0,
+   "output_gap_after": -199.66666666666663,
+   "price_level_after": 86.53333333333333,
+   "price_level_before": 82.0,
+   "supply_model": "neoclassical"
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "demand_intercept": 1500.0,
+   "demand_shift": -73.0,
+   "demand_slope": 800.0,
+   "export_price": 17.5,
+   "import_price": 50.0,
+   "supply_intercept": -100.0,
+   "supply_shift": 41.0,
+   "supply_slope": 480.0,
+   "system": "fixed"
+  },
+  "model_id": "economy.foundations.exchange_rate",
+  "model_version": "1.0.0",
+  "output_digest": "e993c836e03fee1c64c770ad17a784564e7154e09e6cd7ba381bec9006cf6dc5",
+  "summary": {
+   "bank_buys": 114.0,
+   "export_price_after": 21.875,
+   "import_price_after": 40.0,
+   "market_rate_after": 1.1609375,
+   "pound_change": 0.0,
+   "rate_after": 1.25,
+   "rate_before": 1.25,
+   "reserves_change": -142.5,
+   "system": "fixed"
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "demand_intercept": 1000.0,
+   "demand_slope": 50.0,
+   "policy": "quota",
+   "quota": 215.0,
+   "subsidy": 1.0,
+   "supply_intercept": -200.0,
+   "supply_slope": 100.0,
+   "tariff": 1.0,
+   "world_price": 3.7
+  },
+  "model_id": "economy.foundations.trade",
+  "model_version": "1.0.0",
+  "output_digest": "1dfb38c780fe0a9b9126ae99c8789372f909541f0c7620f00787689854c4d9dd",
+  "summary": {
+   "consumer_surplus_change": -2130.8888888888887,
+   "government": 0.0,
+   "imports_after": 215.0,
+   "imports_free": 645.0,
+   "policy": "quota",
+   "price_after": 6.566666666666666,
+   "price_no_trade": 8.0,
+   "producer_surplus_change": 898.2222222222222,
+   "welfare_change": -1232.666666666666
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "deflator_1": 100.0,
+   "deflator_2": 107.3,
+   "food_rise": 11.5,
+   "food_weight": 20.0,
+   "housing_rise": 5.0,
+   "housing_weight": 35.0,
+   "income_abroad_1": -10.0,
+   "income_abroad_2": -12.0,
+   "nominal_gdp_1": 500.0,
+   "nominal_gdp_2": 561.0,
+   "other_rise": 3.0,
+   "other_weight": 30.0,
+   "population_1": 50.0,
+   "population_2": 50.9,
+   "transport_rise": -2.0,
+   "transport_weight": 15.0
+  },
+  "model_id": "economy.foundations.gdp",
+  "model_version": "1.0.0",
+  "output_digest": "8983fa73fa616556a60dff8bacde52bfa6650b2c672384539521806a1d495c85",
+  "summary": {
+   "inflation": 0.0465,
+   "nominal_growth": 0.122,
+   "real_gdp_per_person_1": 10000.0,
+   "real_gdp_per_person_2": 10271.771670050923,
+   "real_gni_per_person_2": 10052.054628980311,
+   "real_growth": 0.04566635601118378,
+   "real_growth_per_person": 0.02717716700509227
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "dynamic_friction": 0.17,
+   "gravity": 9.81,
+   "mass": 7.3,
+   "push": 4.5,
+   "push_angle": 12.0,
+   "slope_angle": 27.0,
+   "static_friction": 0.21
+  },
+  "model_id": "physics.foundations.slope",
+  "model_version": "1.0.0",
+  "output_digest": "b566ba68627588f93db99c6a6ed1cee7b751b2f9e161135a423e4da455f40d4b",
+  "summary": {
+   "acceleration": -2.3865355289290893,
+   "friction": 10.688248093363685,
+   "friction_limit": 13.20312999768455,
+   "net_force": -17.42170936118235,
+   "normal_force": 62.872047608021674,
+   "push_to_move_up": 44.93131856926218,
+   "slipping_angle": 11.859779120947978,
+   "state": "slides_down"
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "gravity": 9.81,
+   "height": 3.7,
+   "input_power": 50.0,
+   "length": 9.1,
+   "mass": 2.0,
+   "resistance": 1.35,
+   "shape": "steep_start",
+   "situation": "track",
+   "start_speed": 0.8,
+   "time": 4.0
+  },
+  "model_id": "physics.foundations.energy",
+  "model_version": "1.0.0",
+  "output_digest": "51ea4e1695c6614e7a348413fbd3596016dfef427f3502f3c077db1bda64db5c",
+  "summary": {
+   "efficiency": null,
+   "end_speed": 7.726906505512702,
+   "outcome": "reaches_end",
+   "situation": "track",
+   "start_energy": 73.23400000000001,
+   "useful_energy": 59.70508414493452,
+   "wasted_energy": 13.528915855065495
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "harmonic": 5,
+   "length": 0.83,
+   "medium": "closed_pipe",
+   "wave_speed": 341.0
+  },
+  "model_id": "physics.foundations.standing_waves",
+  "model_version": "1.0.0",
+  "output_digest": "15fe32aae38cab1af249787ed22de605dd090679a683218b125028828ba0c1af",
+  "summary": {
+   "first_harmonic": 102.71084337349399,
+   "frequency": 513.5542168674699,
+   "harmonic": 5,
+   "medium": "closed_pipe",
+   "wavelength": 0.6639999999999999
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "case": "light",
+   "direction": "away",
+   "frequency": 500.0,
+   "light_speed": 7350.0,
+   "speed": 30.0,
+   "wave_speed": 340.0,
+   "wavelength": 486.1
+  },
+  "model_id": "physics.foundations.doppler",
+  "model_version": "1.0.0",
+  "output_digest": "55af84bab0b0f9381d4369c8cdd463e59f8d0edf3ae9273dace08786abd426ac",
+  "summary": {
+   "case": "light",
+   "direction": "away",
+   "received_frequency": 601790554411913.0,
+   "received_wavelength": 498.1674368301871,
+   "wavelength_change": 0.024825008908017088
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "boiling_point": 100.0,
+   "fusion_heat": 334000.0,
+   "gas_capacity": 2000.0,
+   "liquid_capacity": 4200.0,
+   "mass": 0.37,
+   "melting_point": 0.0,
+   "power": 640.0,
+   "solid_capacity": 2100.0,
+   "start_temperature": -11.0,
+   "time": 431.0,
+   "vaporisation_heat": 2260000.0
+  },
+  "model_id": "physics.foundations.heating",
+  "model_version": "1.0.0",
+  "output_digest": "230c7857a830b13aad8b93bcb8b99fe2ca0d556e8c120b5e153f0262350b553d",
+  "summary": {
+   "changed": null,
+   "energy": 275840.0,
+   "phase": "liquid",
+   "temperature": 92.47940797940798
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "keep": "pressure",
+   "new_temperature": 450.0,
+   "new_volume": 4.7,
+   "pressure": 87.0,
+   "temperature": 281.0,
+   "volume": 3.1
+  },
+  "model_id": "physics.foundations.gas_laws",
+  "model_version": "1.0.0",
+  "output_digest": "926110843fcb1b02865836aadd19899f0bd9acf4712f855095f3ec6d21bca2c4",
+  "summary": {
+   "keep": "pressure",
+   "pressure_after": 87.0,
+   "pressure_before": 87.0,
+   "temperature_after": 426.03225806451616,
+   "temperature_before": 281.0,
+   "volume_after": 4.7,
+   "volume_before": 3.1
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "emf": 9.4,
+   "internal_resistance": 0.7,
+   "layout": "parallel",
+   "resistance_1": 5.1,
+   "resistance_2": 8.2,
+   "resistance_3": 13.0
+  },
+  "model_id": "physics.foundations.circuits",
+  "model_version": "1.0.0",
+  "output_digest": "fb0240b9ea2b0dd2e9a0be48643319f50090a15db54f372246ddfff856d66eff",
+  "summary": {
+   "cell_power": 27.33954383800889,
+   "current": 2.9084621104264774,
+   "current_1": 1.4439365730787188,
+   "current_2": 0.8980581125245691,
+   "current_3": 0.5664674248231897,
+   "external_resistance": 2.5319485842026825,
+   "layout": "parallel",
+   "terminal_voltage": 7.364076522701466
+  }
  }
 ]

@@ -198,6 +198,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 - **Track B link:** Phase 3 fiscal policy works at the macro level; this is the micro view.
 
 #### E4. Externalities and policy (cost M, built on E3)
+**Status: built (2026-12-23)** as `economy.foundations.externalities`, page
+`/foundations/economy/externalities`. Not built: common-pool resources (extension).
 - **Syllabus:** Econ 2.8 (negative and positive externalities of production and consumption;
   MSB = MSC as the social optimum; responses including Pigouvian and carbon taxes, tradable
   permits, subsidies, legislation and regulation). HL: calculating welfare loss from a
@@ -229,6 +231,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
   extension's difference equation is the same kind of dynamics as the Economy Lab's Solow model.
 
 #### E5. AD-AS diagram explorer (cost M)
+**Status: built (2026-12-23)** as `economy.foundations.ad_as`, page
+`/foundations/economy/ad-as`. Not built: the multiplier (it has its own page in the Economics lab) and the Phillips curve link (HL).
 - **Syllabus:** Econ 3.2 (AD and its components; SRAS; monetarist/new classical LRAS and
   the Keynesian AS curve; inflationary and deflationary/recessionary gaps); 3.3 objectives
   (HL: AD/AS link to the short-run and long-run Phillips curve). The guide uses diagrams, not
@@ -252,6 +256,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
   model, schools of thought). Phase 3 remains unchanged.
 
 #### E6. Exchange rates (cost S, reuses E1)
+**Status: built (2026-12-23)** as `economy.foundations.exchange_rate`, page
+`/foundations/economy/exchange-rate`. Floating and fixed rates.
 - **Syllabus:** Econ 4.5 Exchange rates (floating-rate determination; factors shifting demand
   and supply of a currency; calculations: the price of a good in different currencies and
   changes in a currency's value from data; HL only: fixed versus floating systems).
@@ -262,6 +268,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 - **Track B link:** none yet.
 
 #### E7. Trade and protection (cost M, reuses E1 and E3)
+**Status: built (2026-12-23)** as `economy.foundations.trade`, page
+`/foundations/economy/trade`. Tariff, quota and subsidy, for an importer or an exporter.
 - **Syllabus:** Econ 4.1 Benefits of international trade (HL: quantities of exports and imports,
   import expenditure and export revenue from a diagram) and 4.2 Types of trade protection (HL:
   effects on stakeholders of tariffs, quotas and subsidies from a diagram).
@@ -298,6 +306,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
   groupings only (5, 10, 20 groups of 100 people), since non-nested groupings have no order.
 
 #### E9. Measuring economic activity (cost S, lower priority)
+**Status: built (2026-12-23)** as `economy.foundations.gdp`, page
+`/foundations/economy/gdp`. Nominal, real and per-person GDP and GNI, and a weighted price index.
 - **Syllabus:** Econ 3.1 (calculations of nominal GDP, GNI, real GDP and GNI using a price
   deflator, per capita values); 3.3 (inflation rate from CPI data; HL: a weighted price
   index).
@@ -333,6 +343,9 @@ Syllabus lines re-checked 2026-12-05 against the Physics guide (first assessment
   not label it as an extension yet, and building P1 should add that label.
 
 #### P2. Forces and Newton's laws: free-body diagrams on a slope (cost S-M)
+**Status: built (2026-12-23)** as `physics.foundations.slope`, page
+`/foundations/physics/slope`. Not built: tension, springs, viscous drag and buoyancy
+(extensions).
 - **Syllabus:** Physics A.2 Forces and momentum (SL and HL): Newton's three laws; free-body
   diagrams in one and two dimensions; friction `Ff ≤ μs·FN` (static) and `Ff = μd·FN`
   (dynamic); tension; Hooke's law; viscous drag `Fd = 6πηrv` (the linear drag already in
@@ -397,6 +410,9 @@ revision of 2026-12-05).
   Phase 4, but Phase 4 can derive them itself.
 
 #### P4. Work, energy, power and efficiency (cost M)
+**Status: built (2026-12-23)** as `physics.foundations.energy`, page
+`/foundations/physics/energy`. Not built: elastic energy, Sankey diagrams and fuels
+(extensions).
 - **Syllabus:** Physics A.3 Work, energy and power (SL and HL): `W = Fs cos θ`, Sankey diagrams,
   conservation of mechanical energy without resistive forces, the change in mechanical energy
   as the work of non-conservative forces, `P = Fv`, efficiency, energy density of fuels.
@@ -430,6 +446,9 @@ x = x₀ sin(ωt + φ) rather than the cosine form below.
   the nonlinear-pendulum extension. Phase 2 remains unchanged.
 
 #### P6. Waves, superposition, standing waves and the Doppler effect (cost M-L)
+**Status: C.4 and C.5 built (2026-12-23)** as `physics.foundations.standing_waves` and
+`physics.foundations.doppler`, pages `/foundations/physics/standing-waves` and `.../doppler`. Not built: a
+travelling-wave page and two-source interference (C.2, C.3; extensions).
 - **Syllabus:** Physics C.2 Wave model, C.3 Wave phenomena, C.4 Standing waves and resonance,
   C.5 Doppler effect.
 - **Objective:** see `v = fλ`, superposition, standing-wave harmonics in strings and pipes,
@@ -441,6 +460,8 @@ x = x₀ sin(ωt + φ) rather than the cosine form below.
   checks.
 
 #### P7. Thermal physics: heating curves and gas laws (cost M)
+**Status: built (2026-12-23)** as `physics.foundations.heating` and `physics.foundations.gas_laws`, pages
+`/foundations/physics/heating` and `.../gas-laws`.
 - **Syllabus:** Physics B.1 Thermal energy transfers (specific heat capacity, specific
   latent heat), B.3 Gas laws.
 - **Equations:** `Q = mcΔT`, `Q = mL`, `pV = nRT`.
@@ -449,6 +470,9 @@ x = x₀ sin(ωt + φ) rather than the cosine form below.
   temperature emerge from particles. Phase 4b remains unchanged.
 
 #### P8. Electric circuits (cost M)
+**Status: built (2026-12-23)** as `physics.foundations.circuits`, page
+`/foundations/physics/circuits`. Not built: resistivity, variable resistors and thermistors
+(extensions).
 - **Syllabus:** Physics B.5 Current and circuits (all students; detailed lines: verify).
 - **Validation:** Kirchhoff's laws checked on every circuit; power delivered equals power
   dissipated.
@@ -576,7 +600,8 @@ and reuse of existing code.
 | 4 | **P1 + P2** Kinematics graphs and slope forces | A.1-A.2; P1 reuses the projectile engine | S-M | projectile engine |
 | 5 | **P11** Uncertainty and graphing | Useful across the whole course and the IA; precursor to Quant | M | none yet |
 
-Next wave: E4, P4, E5, P6 (P5, P10 and P11 built). Later: E6, E7, E8, P7, P8, P9, E9.
+All economics modules (E1-E9) are built. Remaining: P2, P4, P6, P7, P8 and Q2, Q3
+(`docs/plans/TRACK_A_REMAINING_PLAN.md`).
 
 ## How the two tracks coexist
 - **Track B is the primary sequence.** It proceeds in its own order (the remaining steps of

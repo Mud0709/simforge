@@ -1562,6 +1562,12 @@ td.num {
   font-weight: 600;
 }
 
+.run-bar .api-error {
+  flex: 1 1 100%;
+  order: 1;
+  margin: 0;
+}
+
 .run-bar .step {
   padding: 5px 9px;
 }

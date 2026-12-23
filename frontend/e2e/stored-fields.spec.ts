@@ -703,6 +703,80 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { income_shares: [14.5, 0, 41, 8.25, 22], tax_rate: 0.45, transfer_share: 0.35 },
   ],
   [
+    // Track A, E4-E7 and E9: the later economics modules, on values no other test uses. Their
+    // stored inputs and summary are the response's own, nested names joined by dots.
+    "economy.foundations.externalities (a subsidy for a helpful good)",
+    "/foundations/economy/externalities/simulate",
+    {
+      demand_intercept: 913,
+      supply_slope: 87.5,
+      externality: "positive_consumption",
+      external_amount: 2.25,
+      policy: "subsidy",
+      policy_rate: 1.75,
+    },
+  ],
+  [
+    "economy.foundations.ad_as (neoclassical, demand and supply both change)",
+    "/foundations/economy/ad-as/simulate",
+    { supply_model: "neoclassical", investment_change: -37, cost_shock: 3.5, potential_change: 21 },
+  ],
+  [
+    "economy.foundations.exchange_rate (a fixed rate)",
+    "/foundations/economy/exchange-rate/simulate",
+    { system: "fixed", demand_shift: 61, supply_shift: 143, export_price: 17.5 },
+  ],
+  [
+    "economy.foundations.trade (a quota)",
+    "/foundations/economy/trade/simulate",
+    { world_price: 4.25, policy: "quota", quota: 210 },
+  ],
+  [
+    "economy.foundations.gdp (shrinking population)",
+    "/foundations/economy/gdp/simulate",
+    { nominal_gdp_2: 547, deflator_2: 107.5, population_2: 49.3, food_rise: -2.5 },
+  ],
+  [
+    "physics.foundations.slope (held by a push)",
+    "/foundations/physics/slope/simulate",
+    { mass: 7.3, slope_angle: 33, push: 21.5, push_angle: 12 },
+  ],
+  [
+    "physics.foundations.energy (a motor)",
+    "/foundations/physics/energy/simulate",
+    { situation: "motor", mass: 13, height: 3.7, time: 5.1, input_power: 140 },
+  ],
+  [
+    "physics.foundations.energy (stops on the hill)",
+    "/foundations/physics/energy/simulate",
+    { mass: 3.1, resistance: 11, start_speed: 1.7 },
+  ],
+  [
+    "physics.foundations.standing_waves (closed pipe)",
+    "/foundations/physics/standing-waves/simulate",
+    { medium: "closed_pipe", length: 0.47, wave_speed: 343, harmonic: 5 },
+  ],
+  [
+    "physics.foundations.doppler (a galaxy)",
+    "/foundations/physics/doppler/simulate",
+    { case: "light", direction: "away", light_speed: 12345, wavelength: 486.1 },
+  ],
+  [
+    "physics.foundations.heating (steam)",
+    "/foundations/physics/heating/simulate",
+    { mass: 0.21, time: 777, power: 1230 },
+  ],
+  [
+    "physics.foundations.gas_laws (warmed at one volume)",
+    "/foundations/physics/gas-laws/simulate",
+    { keep: "volume", pressure: 137, new_temperature: 512 },
+  ],
+  [
+    "physics.foundations.circuits (parallel)",
+    "/foundations/physics/circuits/simulate",
+    { layout: "parallel", resistance_1: 7.7, internal_resistance: 0.3 },
+  ],
+  [
     // Track A, A3: a subsidy paid to buyers on a market no other test uses:
     // Qd = 812 - 31.5P, Qs = -44 + 57.25P, so P* = 856/88.75 > 0. The stored inputs nest the
     // policy (intervention.kind, intervention.per_unit, intervention.levied_on).
