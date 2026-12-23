@@ -1125,10 +1125,11 @@ its own log refuses a sent run. `metadata` is outside the output digest, so no d
 
 **Hosting.** `vercel.json` deploys both halves as one Vercel project: `/api/*` goes to FastAPI
 (`backend/hosted.py`), everything else to Next.js, so there is still one origin and no CORS. The
-Python bundle is about 280 MB and needs the host's large-function option
-(`VERCEL_SUPPORT_LARGE_FUNCTIONS=1`). Alternatives: one shared list (strangers could read and rename
-runs) and no saving online. Considered and not chosen: a host that sleeps when idle, and a
-fractional CPU for the ~10 s gas run.
+Python bundle is about 280 MB, so the host installs the libraries when the server starts, but not
+SimForge's own package: `hosted.py` puts `src` on the import path. (A local `vercel build` needs
+`VERCEL_SUPPORT_LARGE_FUNCTIONS=1`; the host's form does not accept it.) Alternatives: one shared list
+(strangers could read and rename runs) and no saving online. Considered and not chosen: a host
+that sleeps when idle, and a fractional CPU for the ~10 s gas run.
 
 ## API endpoints
 
