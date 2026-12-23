@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { ExperimentLog } from "@/components/ExperimentLog";
+import { RUNS_IN_BROWSER } from "@/lib/runs/browserRuns";
 
 export const metadata: Metadata = { title: "Experiments" };
 
@@ -13,6 +14,7 @@ export default function ExperimentsPage() {
           Your saved runs, newest first. <strong>Open</strong> takes you back to the page with the
           same settings filled in. <strong>Replay</strong> works the run out again and tells you if
           the answer is still the same.
+          {RUNS_IN_BROWSER && " They're kept in this browser, so nobody else can see them."}
         </p>
       </header>
       <ExperimentLog />

@@ -13,6 +13,9 @@ PR #75 (`feature/simple-simulator-layout`, the new interface) is built on every 
 latest `main` (PR #74 is merged), and stays a draft until the author commits to it. Then: merge
 `main` again if it moved, confirm CI, mark it ready. GitHub CI is the full check (decision 2026-12-10). Known red: none.
 
+Then PR for `feature/public-hosting` (built on #75): the Vercel setup, with saved runs kept in each
+visitor's browser. It also needs PR #76, because the host's build stops on Next.js 16.4.1.
+
 ## Open decisions
 - **About page:** the "Who made it" text is public and needs the author's yes (`AUTHOR` in
   `frontend/src/app/about/page.tsx`).
