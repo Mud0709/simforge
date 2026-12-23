@@ -18,17 +18,17 @@ const run = (
   planet: { x, y },
 });
 
-/** Orbit of size 1: true planet at (1, 0), (−1, 0), (1, 0). Distances below are by hand. */
+/** Orbit of size 1: true planet at (1, 0), (0, 1), (1, 0). Distances below are by hand. */
 const result = {
   metadata: { run_id: "a" },
   steps_per_orbit: [100, 8],
   orbit: { a: 1, apoapsis: 1 },
   frames: [0, 0.5, 1],
-  exact_planet: { x: [1, -1, 1], y: [0, 0, 0] },
+  exact_planet: { x: [1, 0, 1], y: [0, 1, 0] },
   runs: [
-    run("euler", 100, [1, -1, 1], [0, 0, 0.3]),
-    run("euler", 8, [1, -1.5], [0, 0], "escape"),
-    run("rk4", 8, [1, -1, 1], [0, 0, 0]),
+    run("euler", 100, [1, 0, 1], [0, 1, 0.3]),
+    run("euler", 8, [1, 0], [0, 1.5], "escape"),
+    run("rk4", 8, [1, 0, 1], [0, 1, 0]),
   ],
 } as unknown as OrbitIntegratorResponse;
 
