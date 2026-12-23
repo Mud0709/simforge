@@ -20,6 +20,7 @@ import {
   DescriptiveValidation,
 } from "./DescriptiveResults";
 import { NumberField } from "./NumberField";
+import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
@@ -83,20 +84,16 @@ export function DescriptiveLab() {
           {reopened.error}
         </p>
       )}
-      <div className="presets" role="group" aria-label="Example data sets">
-        {DATA_PRESETS.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            onClick={() => {
-              setText(formatValues(p.values));
-              setPresetNote(p.note);
-            }}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
+      <PresetButtons
+        label="Example data sets"
+        presets={DATA_PRESETS.map((p) => ({
+          name: p.label,
+          load: () => {
+            setText(formatValues(p.values));
+            setPresetNote(p.note);
+          },
+        }))}
+      />
       {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>

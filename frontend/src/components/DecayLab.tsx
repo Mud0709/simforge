@@ -15,6 +15,7 @@ import { DECAY_FIELDS, toDecayRequest, toDecayValues } from "@/lib/foundations/d
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { DecayAssumptions, DecayCharts, DecaySummary, DecayValidation } from "./DecayResults";
 import { NumberField } from "./NumberField";
+import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
@@ -80,22 +81,15 @@ export function DecayLab() {
           {reopened.error}
         </p>
       )}
-      {presets.length > 0 && (
-        <div className="presets" role="group" aria-label="Presets">
-          {presets.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => {
-                setValues(toDecayValues(p.request as Stored));
-                setPresetNote(p.note);
-              }}
-            >
-              {presetName(p.id)}
-            </button>
-          ))}
-        </div>
-      )}
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            setValues(toDecayValues(p.request as Stored));
+            setPresetNote(p.note);
+          },
+        }))}
+      />
       {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>The sample and the runs</legend>

@@ -213,8 +213,6 @@ describe("SolowLab", () => {
     });
     render(<SolowLab />);
     await userEvent.click(screen.getByRole("button", { name: "Run model" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "parameters: no steady state for these rates",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("no steady state for these rates");
   });
 });

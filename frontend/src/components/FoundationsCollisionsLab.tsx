@@ -19,7 +19,7 @@ import {
   toCollisionsRequest,
   toSetupValues,
 } from "@/lib/foundations/collisions/fields";
-import { TRY_THIS } from "@/lib/workspace/tryThis";
+import { TRY_THIS_BY_CASE } from "@/lib/workspace/tryThis";
 import {
   FoundationsCollisionsAssumptions,
   FoundationsCollisionsCharts,
@@ -28,6 +28,7 @@ import {
   collisionScene,
 } from "./FoundationsCollisionsResults";
 import { NumberField } from "./NumberField";
+import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
@@ -136,22 +137,15 @@ export function FoundationsCollisionsLab() {
           </button>
         ))}
       </div>
-      {presets.length > 0 && (
-        <div className="presets" role="group" aria-label="Presets">
-          {presets.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => {
-                load(p.request as Stored);
-                setPresetNote(p.note);
-              }}
-            >
-              {presetName(p.id)}
-            </button>
-          ))}
-        </div>
-      )}
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            load(p.request as Stored);
+            setPresetNote(p.note);
+          },
+        }))}
+      />
       {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>{KINDS.find((k) => k.kind === kind)?.label}</legend>
@@ -170,8 +164,9 @@ export function FoundationsCollisionsLab() {
 
   return (
     <Workspace
-      tryThis={TRY_THIS.foundationsCollisions}
-      fields={SETUP_FIELDS[kind]}
+      tryThis={TRY_THIS_BY_CASE.collisions[kind]}
+      cases={KINDS}
+      fields={fields}
       runButton={
         <button type="submit" form="lab-form" disabled={status === "running"}>
           {status === "running" ? "Running…" : "Run"}

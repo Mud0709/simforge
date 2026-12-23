@@ -37,8 +37,8 @@
  *     "AD-AS diagram" in the (x, p) plane, x = output gap on the horizontal axis: a trace named
  *        "LRAS" (every x = 0, at least two points); for each of the periods s_min - 1, s_min and
  *        H (s_min = the smallest start_period among the shocks; the three are distinct and
- *        sorted, a shock-free run uses H only): a trace "AD (period t)" whose points all satisfy
- *        p = ad_position[t] - x/η and a trace "SRAS (period t)" whose points all satisfy
+ *        sorted, a shock-free run uses H only): a trace "AD₁ (period t)" whose points all satisfy
+ *        p = ad_position[t] - x/η and a trace "SRAS₁ (period t)" whose points all satisfy
  *        p = sras_position[t] + κ·x (η, κ read from the RESPONSE's parameters), each with at least
  *        two points; and a trace "Where the economy went" with x = output_gap and y = price.
  * - Results: `IllustrativeNote` BEFORE the summary in document order. Summary values by
@@ -350,21 +350,21 @@ describe("AdAsLab: the default run shows every element (slice check 1)", () => {
     const title = "AD-AS diagram";
     const names = traces(title)
       .map((t) => t.name ?? "")
-      .filter((n) => /^(AD|SRAS) \(period/.test(n))
+      .filter((n) => /^(AD|SRAS)[₁₂₃] \(period/.test(n))
       .sort();
     expect(names).toEqual([
-      "AD (period 1)",
-      "AD (period 2)",
-      "AD (period 4)",
-      "SRAS (period 1)",
-      "SRAS (period 2)",
-      "SRAS (period 4)",
+      "AD₁ (period 1)",
+      "AD₂ (period 2)",
+      "AD₃ (period 4)",
+      "SRAS₁ (period 1)",
+      "SRAS₂ (period 2)",
+      "SRAS₃ (period 4)",
     ]);
     // AD: p = ad_position[t] - x/eta (slope -1/eta = -1); SRAS: p = sras_position[t] + kappa x
     // (slope 0.5): every point of the drawn line lies on the line the plan describes.
     for (const t of [1, 2, 4]) {
-      const ad = byName(title, `AD (period ${t})`)!;
-      const sras = byName(title, `SRAS (period ${t})`)!;
+      const ad = byName(title, new RegExp(`^AD. \\(period ${t}\\)`))!;
+      const sras = byName(title, new RegExp(`^SRAS. \\(period ${t}\\)`))!;
       expect(ad.x!.length).toBeGreaterThanOrEqual(2);
       expect(sras.x!.length).toBeGreaterThanOrEqual(2);
       ad.x!.forEach((x, i) => expect(ad.y![i]!).toBeCloseTo(AD_POS[t]! - x / 1, 9));
@@ -375,8 +375,8 @@ describe("AdAsLab: the default run shows every element (slice check 1)", () => {
   it("takes the slopes from the response's η and κ", async () => {
     await runDefault({ parameters: { eta: 2, kappa: 0.25 } });
     const title = "AD-AS diagram";
-    const ad = byName(title, "AD (period 4)")!;
-    const sras = byName(title, "SRAS (period 4)")!;
+    const ad = byName(title, "AD₃ (period 4)")!;
+    const sras = byName(title, "SRAS₃ (period 4)")!;
     ad.x!.forEach((x, i) => expect(ad.y![i]!).toBeCloseTo(AD_POS[4]! - x / 2, 9));
     sras.x!.forEach((x, i) => expect(sras.y![i]!).toBeCloseTo(SRAS_POS[4]! + 0.25 * x, 9));
   });
@@ -390,9 +390,9 @@ describe("AdAsLab: the default run shows every element (slice check 1)", () => {
     });
     const names = traces("AD-AS diagram")
       .map((t) => t.name ?? "")
-      .filter((n) => /^AD \(period/.test(n))
+      .filter((n) => /^AD[₁₂₃] \(period/.test(n))
       .sort();
-    expect(names).toEqual(["AD (period 2)", "AD (period 3)", "AD (period 4)"]);
+    expect(names).toEqual(["AD₁ (period 2)", "AD₂ (period 3)", "AD₃ (period 4)"]);
   });
 
   it("shows the summary after the illustrative-output note, in the Results region", async () => {
@@ -460,8 +460,8 @@ describe("AdAsLab: the default run shows every element (slice check 1)", () => {
     await runDefault({ shocks: [] });
     const names = traces("AD-AS diagram")
       .map((t) => t.name ?? "")
-      .filter((n) => /^AD \(period/.test(n));
-    expect(names).toEqual(["AD (period 4)"]);
+      .filter((n) => /^AD[₁₂₃] \(period/.test(n));
+    expect(names).toEqual(["AD₁ (period 4)"]);
   });
 });
 

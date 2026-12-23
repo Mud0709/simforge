@@ -143,6 +143,7 @@ export function InterventionLab() {
   return (
     <Workspace
       tryThis={TRY_THIS.intervention}
+      cases={INTERVENTION_KINDS}
       fields={SENTENCE_FIELDS}
       runButton={
         <button type="submit" form="lab-form" disabled={status === "running"}>

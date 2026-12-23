@@ -113,28 +113,6 @@ export const TRY_THIS = {
     "Press New seed and run again. What changes, and what stays the same?",
     "Raise the persistence, so each shock lasts longer. Is the future easier or harder to predict?",
   ],
-  kinematics: [
-    "Change the acceleration from −2 to 2. Does the object still turn back?",
-    "Make the time shown 4 s. Where is the object at the end, and how far has it travelled?",
-    "Switch to Projectile. Launch at 30° and at 60°. Which goes further, and which stays up longer?",
-    "Double the launch speed of the projectile. Does the range double?",
-  ],
-  shm: [
-    "Double the amplitude. What happens to the period?",
-    "Make the mass four times bigger. What happens to the period?",
-    "Switch to the pendulum. Would you change its mass or its length to double the period?",
-    "Swing the pendulum at 60°. How far out is the small-angle formula?",
-  ],
-  gravity: [
-    "Put the satellite twice as far from the centre. Is gravity half as strong there?",
-    "What orbit radius makes the satellite go round once a day?",
-    "Switch to Field between two bodies. Where do the Earth’s and the Moon’s pulls cancel? Guess first.",
-  ],
-  foundationsCollisions: [
-    "Set e to 0 so the carts stick together. How much kinetic energy goes missing?",
-    "Give both carts the same mass and set e to 1. What happens to their velocities?",
-    "Double the contact time. What happens to the average force?",
-  ],
   decay: [
     "Start with 20 nuclei instead of 1000. Is the half-life still steady?",
     "Change the seed and run again. What stays the same and what changes?",
@@ -242,3 +220,60 @@ export const TRY_THIS = {
     "Try only one lookback, then twenty. Which best result would you trust more?",
   ],
 } as const satisfies Record<string, readonly string[]>;
+
+/** The same, for a page with several cases: a question must be one the chosen case can answer. */
+export const TRY_THIS_BY_CASE = {
+  kinematics: {
+    line: [
+      "Change the acceleration from −2 to 2. Does the object still turn back?",
+      "Make the time shown 4 s. Where is the object at the end, and how far has it travelled?",
+      "Set the acceleration to 0. What do the three graphs look like now?",
+    ],
+    projectile: [
+      "Launch at 30° and at 60°. Which goes further, and which stays up longer?",
+      "Double the launch speed. Does the range double?",
+      "Launch from 10 m up. Is 45° still the best angle?",
+    ],
+  },
+  shm: {
+    spring: [
+      "Double the amplitude. What happens to the period?",
+      "Make the mass four times bigger. What happens to the period?",
+      "Make the spring four times stiffer. What happens to the period?",
+    ],
+    pendulum: [
+      "Would you change its mass or its length to double the period? Test it.",
+      "Swing it at 60°. How far out is the small-angle formula?",
+      "Take it to the Moon, where g is 1.62. Does it swing faster or slower?",
+    ],
+  },
+  gravity: {
+    circular_orbit: [
+      "Put the satellite twice as far from the centre. Is gravity half as strong there?",
+      "What orbit radius makes the satellite go round once a day?",
+      "Make the satellite ten times heavier. Does its period change?",
+    ],
+    field_on_line: [
+      "Where do the two pulls cancel? Guess first, then run it.",
+      "Give both bodies the same mass. Where is the null point now?",
+      "Double the distance between them. Does the null point move twice as far away?",
+    ],
+  },
+  collisions: {
+    collision_1d: [
+      "Set e to 0 so the carts stick together. How much kinetic energy goes missing?",
+      "Give both carts the same mass and set e to 1. What happens to their velocities?",
+      "Double the contact time. What happens to the average force?",
+    ],
+    explosion_1d: [
+      "Make one fragment three times heavier. Which one gets more of the energy?",
+      "Give them a speed before the explosion. Is the total momentum still the same after?",
+      "Double the contact time. What happens to the average force?",
+    ],
+    collision_2d: [
+      "Make body 1 leave more slowly. Does the collision lose more energy or less?",
+      "Change the y-component of v₁. What must body 2 do to keep the momentum the same?",
+      "Double the contact time. What happens to the average force?",
+    ],
+  },
+} as const satisfies Record<string, Record<string, readonly string[]>>;

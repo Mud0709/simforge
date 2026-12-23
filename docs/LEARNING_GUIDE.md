@@ -2062,7 +2062,7 @@ what's allowed.
 
 ### [2] Sending it: `frontend/src/lib/api/client.ts`
 
-<!-- src: frontend/src/lib/api/client.ts:282-302 -->
+<!-- src: frontend/src/lib/api/client.ts:297-317 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -2779,7 +2779,9 @@ you, and the notebook with every measurement is in the drawer. A SimForge page c
 changed launch angle from 45° to 60°. Range went down from 34.1 m to 28.5 m." The code compares the
 two results field by field. If you changed *two* settings, it says it cannot tell which one
 mattered. That is the control-variables rule from any IA: change one thing,
-or you cannot say what did it.
+or you cannot say what did it. A preset button moves several settings in one click, so there the
+page names the preset ("You loaded “Equal shares”.") and doesn't count them. The number it reports is
+the one your setting is about: longer contact time is about the force, not the energy.
 
 **The question and its answer.** Under each page's name is the one question it can answer, such as
 "Which angle throws furthest?". After a run the page answers it in the question's own words: "About
