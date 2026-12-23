@@ -26,6 +26,8 @@ export interface KitResponses {
   "physics.foundations.heating": Schemas["HeatingResponse"];
   "physics.foundations.gas_laws": Schemas["GasLawsResponse"];
   "physics.foundations.circuits": Schemas["CircuitsResponse"];
+  "quant.foundations.regression": Schemas["FoundationsRegressionResponse"];
+  "quant.foundations.distributions": Schemas["DistributionsResponse"];
 }
 export type KitId = keyof KitResponses;
 export type KitResponse = KitResponses[KitId];
@@ -37,8 +39,17 @@ export interface ChoiceSpec {
   options: readonly { value: string; label: string }[];
   default: string;
 }
-export type KitField = NumericFieldSpec | ChoiceSpec;
+/** A list of numbers, typed or pasted into one box. */
+export interface ListSpec {
+  name: string;
+  label: string;
+  default: readonly number[];
+  min: number;
+  max: number;
+}
+export type KitField = NumericFieldSpec | ChoiceSpec | ListSpec;
 export const isChoice = (f: KitField): f is ChoiceSpec => "options" in f;
+export const isList = (f: KitField): f is ListSpec => Array.isArray(f.default);
 
 export type FormValues = Record<string, string>;
 

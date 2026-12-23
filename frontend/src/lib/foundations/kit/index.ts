@@ -6,10 +6,12 @@ import { exchangeRate } from "./exchangeRate";
 import { externalities } from "./externalities";
 import { gdp } from "./gdp";
 import { circuits } from "./circuits";
+import { distributions } from "./distributions";
 import { doppler } from "./doppler";
 import { energy } from "./energy";
 import { gasLaws } from "./gasLaws";
 import { heating } from "./heating";
+import { regression } from "./regression";
 import { slope } from "./slope";
 import { standingWaves } from "./standingWaves";
 import { trade } from "./trade";
@@ -28,6 +30,8 @@ export const KIT: { readonly [K in KitId]: KitModule<KitResponses[K]> } = {
   "physics.foundations.heating": heating,
   "physics.foundations.gas_laws": gasLaws,
   "physics.foundations.circuits": circuits,
+  "quant.foundations.regression": regression,
+  "quant.foundations.distributions": distributions,
 };
 
 /** The definition that belongs to this response. */

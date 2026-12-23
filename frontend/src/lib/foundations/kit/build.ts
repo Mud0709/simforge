@@ -3,11 +3,17 @@ import type { Data } from "plotly.js";
 
 import openapi from "@/lib/api/openapi.json";
 import { num } from "@/lib/workspace/answers/words";
-import type { ChoiceSpec } from "./types";
+import { DECIMAL } from "@/lib/fields";
+import type { ChoiceSpec, ListSpec } from "./types";
 
 const schemas = openapi.components.schemas as unknown as Record<
   string,
-  { properties: Record<string, { enum?: string[]; default?: unknown }> }
+  {
+    properties: Record<
+      string,
+      { enum?: string[]; default?: unknown; minItems?: number; maxItems?: number }
+    >;
+  }
 >;
 
 /** A choice whose options are the contract's, with a name for each (a missing one throws). */
@@ -30,6 +36,37 @@ export function choice(
       return { value, label: text };
     }),
   };
+}
+
+/** A list of numbers, with the contract's length limits and the page's own starting data. */
+export function list(
+  schema: string,
+  name: string,
+  label: string,
+  start: readonly number[],
+): ListSpec {
+  const prop = schemas[schema]?.properties[name];
+  if (prop?.minItems === undefined || prop.maxItems === undefined)
+    throw new Error(`OpenAPI schema ${schema}.${name} is not a list with limits`);
+  return { name, label, default: start, min: prop.minItems, max: prop.maxItems };
+}
+
+/** The numbers in a box, or what is wrong with the text. */
+export function readList(
+  text: string,
+  { min, max }: Pick<ListSpec, "min" | "max">,
+): { values: number[]; error: string | null } {
+  const parts = text.split(/[\s,;]+/).filter(Boolean);
+  const bad = parts.findIndex((p) => !DECIMAL.test(p) || !Number.isFinite(Number(p)));
+  const error =
+    bad >= 0
+      ? `Value ${bad + 1} ("${parts[bad]}") is not a decimal number`
+      : parts.length < min
+        ? `Enter at least ${min} values`
+        : parts.length > max
+          ? `At most ${max} values`
+          : null;
+  return { values: error ? [] : parts.map(Number), error };
 }
 
 export const COLOURS = {

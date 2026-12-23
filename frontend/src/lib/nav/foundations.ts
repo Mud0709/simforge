@@ -215,4 +215,22 @@ export const MATHS: readonly ModuleCard[] = [
       "Type in your own data and get its averages, quartiles, standard deviation, outliers and " +
       "box plot. Then see what changes when every value becomes ax + b.",
   },
+  {
+    name: "Correlation and regression",
+    syllabus: "Maths AA 4.4 and 4.10 (x on y HL)",
+    href: "/foundations/quant/correlation",
+    question: "Can one thing predict the other?",
+    description:
+      "Type in pairs of numbers and watch a line turn until it fits them best. Then use it to " +
+      "predict, and see when you shouldn’t.",
+  },
+  {
+    name: "Binomial and normal distributions",
+    syllabus: "Maths AA 4.8, 4.9 and 4.12",
+    href: "/foundations/quant/distributions",
+    question: "How many tries until luck evens out?",
+    description:
+      "Repeat coin flips or measurements up to 100,000 times and compare what comes up with the " +
+      "exact chances.",
+  },
 ];

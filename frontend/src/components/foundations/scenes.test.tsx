@@ -6,6 +6,7 @@ import type { KitId, KitResponse, KitResponses } from "@/lib/foundations/kit/typ
 import { SCENES } from ".";
 import { positions } from "./DopplerScene";
 import { sampleAt } from "./HeatingScene";
+import { squares, turned } from "./LeastSquaresScene";
 
 const RUNS = fixtures as unknown as Record<string, KitResponse>;
 const drawn = Object.entries(RUNS).filter(([, r]) => SCENES[r.model.id as KitId]);
@@ -73,5 +74,27 @@ describe("the heated sample at a moment", () => {
     const end = sampleAt(r, 600);
     expect(end.temperature).toBe(r.result.temperature);
     expect(end.shares[2]).toBeCloseTo(r.result.changed!, 9);
+  });
+});
+
+describe("the line that turns to fit the points", () => {
+  const r = RUNS["correlation: default"] as KitResponses["quant.foundations.regression"];
+  it("starts flat, passes the best fit and stops on it", () => {
+    expect(turned(0)).toBe(0);
+    expect(turned(0.6)).toBeCloseTo(1.6, 12);
+    expect(turned(1)).toBeCloseTo(1, 12);
+  });
+  it("has the smallest total of squares at the best fit", () => {
+    // Syy − Sxy²/Sxx = 830 − 151²/42, and Syy when the line is flat.
+    expect(squares(r, r.result.y_on_x.gradient)).toBeCloseTo(830 - 151 ** 2 / 42, 9);
+    expect(squares(r, 0)).toBeCloseTo(830, 9);
+  });
+});
+
+describe("the tries piling up", () => {
+  it("ends with every try in a bar", () => {
+    const { container } = render(<>{picture(RUNS["distributions: default"]!)}</>);
+    fireEvent.change(screen.getByRole("slider", { name: "Time" }), { target: { value: "999" } });
+    expect(container.querySelector(".stage-note")!.textContent).toMatch(/^1,000 tries so far/);
   });
 });

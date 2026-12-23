@@ -1,0 +1,106 @@
+"""IB Foundations Maths over HTTP, the modules on the shared kit: Q2 regression, Q3 binomial and
+normal distributions."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import APIRouter
+
+from simforge.api.dependencies import Repository
+from simforge.api.routes.foundations_kit import LABEL, exact, kit_entry
+from simforge.api.runs import Tolerance, execute
+from simforge.core import formatting as fmt
+from simforge.core.schemas import ModelInfo
+from simforge.foundations.quant.distributions import model as distributions
+from simforge.foundations.quant.distributions.schemas import (
+    DistributionsInputs,
+    DistributionsRequest,
+    DistributionsResponse,
+)
+from simforge.foundations.quant.regression import model as regression
+from simforge.foundations.quant.regression.schemas import (
+    FoundationsRegressionInputs,
+    FoundationsRegressionRequest,
+    FoundationsRegressionResponse,
+)
+
+router = APIRouter(prefix="/foundations/quant", tags=["foundations"])
+
+
+def _regression_headline(s: dict[str, Any]) -> str:
+    link = "r undefined" if s["r"] is None else f"r = {fmt.words(s['r'])}"
+    return f"Predicts {s['predict']} = {fmt.words(s['prediction'])} ({link})"
+
+
+def _distributions_headline(s: dict[str, Any]) -> str:
+    return (
+        f"{fmt.words(100 * s['share'])}% of the tries landed in the range, against an exact chance "
+        f"of {fmt.words(100 * s['probability'])}%"
+    )
+
+
+def _distributions_tolerances(
+    inputs: dict[str, Any], summary: dict[str, Any]
+) -> dict[str, Tolerance]:
+    chance = Tolerance(
+        relative=1e-11,
+        absolute=1e-14,
+        reason="A library's probability functions can differ in the last digits between versions.",
+    )
+    size = abs(inputs["mean"]) + inputs["spread"] if inputs["kind"] == "normal" else 0.0
+    average = Tolerance(
+        relative=1e-12,
+        absolute=1e-12 * size,
+        reason="The same seed draws the same tries; only the rounding of their sums can differ.",
+    )
+    return {
+        "kind": LABEL,
+        "landed": LABEL,
+        "share": LABEL,
+        "probability": chance,
+        "sample_mean": average,
+        "sample_standard_deviation": average,
+    }
+
+
+FOUNDATIONS_REGRESSION = kit_entry(
+    regression,
+    FoundationsRegressionRequest,
+    FoundationsRegressionInputs,
+    FoundationsRegressionResponse,
+    _regression_headline,
+    exact,
+)
+DISTRIBUTIONS = kit_entry(
+    distributions,
+    DistributionsRequest,
+    DistributionsInputs,
+    DistributionsResponse,
+    _distributions_headline,
+    _distributions_tolerances,
+)
+
+
+@router.get("/correlation/info")
+def correlation_info() -> ModelInfo:
+    return regression.MODEL_INFO
+
+
+@router.post("/correlation/simulate")
+async def simulate_correlation(
+    request: FoundationsRegressionRequest, repo: Repository
+) -> FoundationsRegressionResponse:
+    return await execute(FOUNDATIONS_REGRESSION, request, repo, save=request.save_experiment)
+
+
+@router.get("/distributions/info")
+def distributions_info() -> ModelInfo:
+    return distributions.MODEL_INFO
+
+
+@router.post("/distributions/simulate")
+async def simulate_distributions(
+    request: DistributionsRequest, repo: Repository
+) -> DistributionsResponse:
+    return await execute(DISTRIBUTIONS, request, repo, save=request.save_experiment)

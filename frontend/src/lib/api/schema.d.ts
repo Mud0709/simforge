@@ -1289,6 +1289,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/quant/correlation/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Correlation Info */
+    get: operations["correlation_info_api_v1_foundations_quant_correlation_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/quant/correlation/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Correlation */
+    post: operations["simulate_correlation_api_v1_foundations_quant_correlation_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/quant/descriptive/info": {
     parameters: {
       query?: never;
@@ -1317,6 +1351,40 @@ export interface paths {
     put?: never;
     /** Run Descriptive */
     post: operations["run_descriptive_api_v1_foundations_quant_descriptive_run_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/quant/distributions/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Distributions Info */
+    get: operations["distributions_info_api_v1_foundations_quant_distributions_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/quant/distributions/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Distributions */
+    post: operations["simulate_distributions_api_v1_foundations_quant_distributions_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -4052,6 +4120,286 @@ export interface components {
       /** Wall Restitution */
       wall_restitution: number;
     };
+    /** DistributionsInputs */
+    DistributionsInputs: {
+      /**
+       * Chance
+       * @description p, the chance of success in one trial (binomial).
+       * @default 0.5
+       */
+      chance?: number;
+      /**
+       * High
+       * @description Count values up to here.
+       * @default 178
+       */
+      high?: number;
+      /**
+       * Kind
+       * @description Counting successes, or measuring something.
+       * @default binomial
+       * @enum {string}
+       */
+      kind?: "binomial" | "normal";
+      /**
+       * Least
+       * @description Count from this many successes.
+       * @default 4
+       */
+      least?: number;
+      /**
+       * Low
+       * @description Count values from here (normal).
+       * @default 162
+       */
+      low?: number;
+      /**
+       * Mean
+       * @description The mean μ (normal).
+       * @default 170
+       */
+      mean?: number;
+      /**
+       * Most
+       * @description Count up to this many successes.
+       * @default 6
+       */
+      most?: number;
+      /**
+       * Seed
+       * @description Picks the luck: the same seed repeats it.
+       * @default 1
+       */
+      seed?: number;
+      /**
+       * Share Below
+       * @description Find the value with this share of the values below it (normal).
+       * @default 0.9
+       */
+      share_below?: number;
+      /**
+       * Spread
+       * @description The standard deviation σ (normal).
+       * @default 8
+       */
+      spread?: number;
+      /**
+       * Trials
+       * @description n, the number of trials in each try (binomial).
+       * @default 10
+       */
+      trials?: number;
+      /**
+       * Tries
+       * @description How many times to try: each try is one set of n trials, or one measurement.
+       * @default 1000
+       */
+      tries?: number;
+    };
+    /** DistributionsRequest */
+    DistributionsRequest: {
+      /**
+       * Chance
+       * @description p, the chance of success in one trial (binomial).
+       * @default 0.5
+       */
+      chance?: number;
+      /**
+       * High
+       * @description Count values up to here.
+       * @default 178
+       */
+      high?: number;
+      /**
+       * Kind
+       * @description Counting successes, or measuring something.
+       * @default binomial
+       * @enum {string}
+       */
+      kind?: "binomial" | "normal";
+      /**
+       * Least
+       * @description Count from this many successes.
+       * @default 4
+       */
+      least?: number;
+      /**
+       * Low
+       * @description Count values from here (normal).
+       * @default 162
+       */
+      low?: number;
+      /**
+       * Mean
+       * @description The mean μ (normal).
+       * @default 170
+       */
+      mean?: number;
+      /**
+       * Most
+       * @description Count up to this many successes.
+       * @default 6
+       */
+      most?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Seed
+       * @description Picks the luck: the same seed repeats it.
+       * @default 1
+       */
+      seed?: number;
+      /**
+       * Share Below
+       * @description Find the value with this share of the values below it (normal).
+       * @default 0.9
+       */
+      share_below?: number;
+      /**
+       * Spread
+       * @description The standard deviation σ (normal).
+       * @default 8
+       */
+      spread?: number;
+      /**
+       * Trials
+       * @description n, the number of trials in each try (binomial).
+       * @default 10
+       */
+      trials?: number;
+      /**
+       * Tries
+       * @description How many times to try: each try is one set of n trials, or one measurement.
+       * @default 1000
+       */
+      tries?: number;
+    };
+    /** DistributionsResponse */
+    DistributionsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["DistributionsInputs"];
+      result: components["schemas"]["DistributionsResult"];
+      summary: components["schemas"]["DistributionsSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** DistributionsResult */
+    DistributionsResult: {
+      /** Band High */
+      band_high: number;
+      /**
+       * Band Low
+       * @description With this many tries, the share is between band_low and band_high at least 95% of the time.
+       */
+      band_low: number;
+      /**
+       * Bar Edges
+       * @description The bars' edges in order: one more than there are bars.
+       */
+      bar_edges: number[];
+      /**
+       * Exact Bars
+       * @description Exact chance of each bar.
+       */
+      exact_bars: number[];
+      /**
+       * Film Bars
+       * @description How many tries are in each bar after each of those numbers of tries.
+       */
+      film_bars: number[][];
+      /**
+       * Film Tries
+       * @description Numbers of tries at which the film stops.
+       */
+      film_tries: number[];
+      /**
+       * In Range
+       * @description Whether each bar is in the range; null when bars and range don't line up.
+       */
+      in_range: boolean[] | null;
+      /**
+       * Landed
+       * @description How many tries landed in the range.
+       */
+      landed: number;
+      /**
+       * Mean
+       * @description Exact mean of one try: np, or μ.
+       */
+      mean: number;
+      /**
+       * Probability
+       * @description Exact chance that one try lands in the range.
+       */
+      probability: number;
+      /** Sample Mean */
+      sample_mean: number;
+      /**
+       * Sample Standard Deviation
+       * @description Of these tries, dividing by the number of tries.
+       */
+      sample_standard_deviation: number;
+      /**
+       * Share
+       * @description landed / tries.
+       */
+      share: number;
+      /** Standard Deviation */
+      standard_deviation: number;
+      /**
+       * Value Below
+       * @description The value with the chosen share below it; null for the binomial distribution.
+       */
+      value_below: number | null;
+      /**
+       * Variance
+       * @description Exact variance: np(1 − p), or σ².
+       */
+      variance: number;
+      /** Z High */
+      z_high: number | null;
+      /**
+       * Z Low
+       * @description (low − μ)/σ; null for the binomial distribution.
+       */
+      z_low: number | null;
+    };
+    /** DistributionsSummary */
+    DistributionsSummary: {
+      /** Kind */
+      kind: string;
+      /** Landed */
+      landed: number;
+      /** Probability */
+      probability: number;
+      /** Sample Mean */
+      sample_mean: number;
+      /** Sample Standard Deviation */
+      sample_standard_deviation: number;
+      /** Share */
+      share: number;
+    };
     /** DopplerInputs */
     DopplerInputs: {
       /**
@@ -5500,6 +5848,16 @@ export interface components {
       roundoff_safety_factor: number;
     };
     /**
+     * FittedLine
+     * @description One regression line: the predicted quantity = gradient × the known one + intercept.
+     */
+    FittedLine: {
+      /** Gradient */
+      gradient: number;
+      /** Intercept */
+      intercept: number;
+    };
+    /**
      * FloorLoss
      * @description The two parts of a binding floor's deadweight loss.
      */
@@ -6342,6 +6700,144 @@ export interface components {
       units: {
         [key: string]: string;
       };
+    };
+    /** FoundationsRegressionInputs */
+    FoundationsRegressionInputs: {
+      /**
+       * Known
+       * @description The value you know: of x to predict y, of y to predict x.
+       * @default 5.5
+       */
+      known?: number;
+      /**
+       * Predict
+       * @description Which of the two to predict from the other.
+       * @default y
+       * @enum {string}
+       */
+      predict?: "y" | "x";
+      /**
+       * X
+       * @description The first number of every pair, in order.
+       */
+      x?: number[];
+      /**
+       * Y
+       * @description The second number of every pair, in the same order.
+       */
+      y?: number[];
+    };
+    /** FoundationsRegressionRequest */
+    FoundationsRegressionRequest: {
+      /**
+       * Known
+       * @description The value you know: of x to predict y, of y to predict x.
+       * @default 5.5
+       */
+      known?: number;
+      /**
+       * Predict
+       * @description Which of the two to predict from the other.
+       * @default y
+       * @enum {string}
+       */
+      predict?: "y" | "x";
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * X
+       * @description The first number of every pair, in order.
+       */
+      x?: number[];
+      /**
+       * Y
+       * @description The second number of every pair, in the same order.
+       */
+      y?: number[];
+    };
+    /** FoundationsRegressionResponse */
+    FoundationsRegressionResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["FoundationsRegressionInputs"];
+      result: components["schemas"]["FoundationsRegressionResult"];
+      summary: components["schemas"]["FoundationsRegressionSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** FoundationsRegressionResult */
+    FoundationsRegressionResult: {
+      /**
+       * Inside Data
+       * @description Whether the known value lies within the data's range.
+       */
+      inside_data: boolean;
+      /** Known High */
+      known_high: number;
+      /**
+       * Known Low
+       * @description The smallest value of the known quantity in the data.
+       */
+      known_low: number;
+      /** Mean X */
+      mean_x: number;
+      /** Mean Y */
+      mean_y: number;
+      /** N */
+      n: number;
+      /** Prediction */
+      prediction: number;
+      /**
+       * R
+       * @description Pearson's r; null when every y is the same.
+       */
+      r: number | null;
+      /** R Squared */
+      r_squared: number | null;
+      /**
+       * Typical Miss
+       * @description Root mean square distance of the points from the line used to predict.
+       */
+      typical_miss: number;
+      /** @description x = cy + d: predicts x from y; null when every y is the same. */
+      x_on_y: components["schemas"]["FittedLine"] | null;
+      /** @description y = ax + b: predicts y from x. */
+      y_on_x: components["schemas"]["FittedLine"];
+    };
+    /** FoundationsRegressionSummary */
+    FoundationsRegressionSummary: {
+      /** Gradient */
+      gradient: number;
+      /** Inside Data */
+      inside_data: boolean;
+      /** Intercept */
+      intercept: number;
+      /** Predict */
+      predict: string;
+      /** Prediction */
+      prediction: number;
+      /** R */
+      r: number | null;
     };
     /** FoundationsShmRequest */
     FoundationsShmRequest: {
@@ -12088,7 +12584,9 @@ export interface components {
         | components["schemas"]["DopplerResponse"]
         | components["schemas"]["HeatingResponse"]
         | components["schemas"]["GasLawsResponse"]
-        | components["schemas"]["CircuitsResponse"];
+        | components["schemas"]["CircuitsResponse"]
+        | components["schemas"]["FoundationsRegressionResponse"]
+        | components["schemas"]["DistributionsResponse"];
     };
     /**
      * ReferenceLine
@@ -17458,6 +17956,59 @@ export interface operations {
       };
     };
   };
+  correlation_info_api_v1_foundations_quant_correlation_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_correlation_api_v1_foundations_quant_correlation_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FoundationsRegressionRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoundationsRegressionResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   descriptive_info_api_v1_foundations_quant_descriptive_info_get: {
     parameters: {
       query?: never;
@@ -17498,6 +18049,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["DescriptiveResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  distributions_info_api_v1_foundations_quant_distributions_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_distributions_api_v1_foundations_quant_distributions_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DistributionsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DistributionsResponse"];
         };
       };
       /** @description Validation Error */

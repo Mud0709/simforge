@@ -41,7 +41,11 @@ function along(xs: number[], ys: number[], n = 24): Spot[] {
  */
 export function named({ data, layout, names }: ChartSpec): Partial<Layout> {
   if (!names) return layout;
-  const drawn = data as Drawn[];
+  // A name on a logarithmic axis is placed by the power of ten.
+  const log = layout.xaxis?.type === "log";
+  const drawn = (data as Drawn[]).map((t) =>
+    log ? { ...t, x: numbers(t.x).map((v) => Math.log10(v)) } : t,
+  );
   const [x0, x1] = extent(
     drawn.flatMap((t) => numbers(t.x)),
     layout.xaxis,
@@ -54,10 +58,13 @@ export function named({ data, layout, names }: ChartSpec): Partial<Layout> {
   // Distances in label sizes: on a phone a name is about a seventh of the graph wide.
   const gap = (a: Spot, b: Spot) =>
     Math.hypot((a[0] - b[0]) / (0.14 * wide), (a[1] - b[1]) / (0.08 * tall));
+  // An axis that starts at the lowest line, not at a chosen number, has some room under it.
+  const { range, rangemode } = layout.yaxis ?? {};
+  const floor = y0 + (range || rangemode === "tozero" ? 0.05 : -0.01) * tall;
   /** Whether a name of this many letters fits on the graph here, clear of the axis. */
   const inside = ([x, y]: Spot, letters: number) => {
     const half = (0.02 + 0.017 * letters) * wide;
-    return x > x0 + half && x < x1 - half && y > y0 + 0.05 * tall && y < y1 - 0.02 * tall;
+    return x > x0 + half && x < x1 - half && y > floor && y < y1 - 0.02 * tall;
   };
 
   const lines = drawn.filter((t) => t.name !== undefined && names[t.name] !== undefined);

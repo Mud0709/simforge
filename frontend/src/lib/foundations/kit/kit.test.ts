@@ -5,9 +5,10 @@ import { compareRuns } from "@/lib/reference/compare";
 import { marksFor } from "@/lib/workspace/points";
 import { KIT, kitModule } from ".";
 import fixtures from "./fixtures.json";
+import { readList } from "./build";
 import { KIT_IDS } from "./ids";
 import { named } from "./names";
-import { type ChartSpec, type KitResponse, isChoice } from "./types";
+import { type ChartSpec, type KitResponse, isChoice, isList } from "./types";
 
 // Real responses, written by backend/scripts/export_kit_fixtures.py. The numbers expected of the
 // answers below are worked by hand from the page's starting settings, not read from the file.
@@ -58,7 +59,9 @@ describe("every kit module", () => {
       unknown
     >;
     for (const f of fields)
-      expect(isChoice(f) ? f.default : Number(f.default), f.name).toEqual(first[f.name]);
+      expect(isChoice(f) || isList(f) ? f.default : Number(f.default), f.name).toEqual(
+        first[f.name],
+      );
   });
 
   it("compares two runs of one module setting by setting", () => {
@@ -334,5 +337,65 @@ describe("circuits", () => {
   });
   it("points at the bars", () => {
     expect(marked("circuits: default").map((p) => p[1])).toEqual([1.5, 1, 0.5, 4.5]);
+  });
+});
+
+describe("correlation", () => {
+  // Worked by hand: mean x 4.5, mean y 61, Sxx 42, Sxy 151, Syy 830. So a = 151/42 = 3.60,
+  // b = 61 − 4.5a = 44.8, r = 151/√(42 × 830) = 0.809 and y(5.5) = 61 + a = 64.6.
+  it("says how well the line predicts, and what it gives", () => {
+    expect(say("correlation: default")).toMatch(
+      /^x predicts y roughly.*r = 0\.809.*3\.6 more in y.*At x = 5\.5 .*y = 64\.6/,
+    );
+    expect(marked("correlation: default")).toEqual([[5.5, expect.closeTo(61 + 151 / 42, 9)]]);
+    // y(20) = 61 + 15.5a = 117.
+    expect(say("correlation: outside")).toMatch(/y = 117, but the data only cover x from 1 to 8/);
+    // x on y: 4.5 + (60 − 61) × 151/830 = 4.32.
+    expect(say("correlation: x from y")).toMatch(
+      /^y predicts x roughly.*0\.182 more in x.*x = 4\.32/,
+    );
+    expect(say("correlation: flat")).toMatch(/every y is 5/);
+    expect(say("correlation: none")).toMatch(/hardly helps.*r = 0\).*the mean, 1\.5/);
+    // The points (1, 7), (2, 5), (4, 1) are on y = 9 − 2x.
+    expect(say("correlation: exact")).toMatch(/one straight line \(r = −1\).*2 less.*y = 3\.$/);
+  });
+});
+
+describe("binomial and normal distributions", () => {
+  it("sets the tries beside the exact chance", () => {
+    // (210 + 252 + 210)/1024 = 65.6%; 1.96√(0.656 × 0.344/1000) is about 3 points.
+    expect(say("distributions: default")).toMatch(
+      /^After 1,000 tries, 66% landed on 4 to 6 successes, .*65\.6%.*within 3 percentage points/,
+    );
+    expect(say("distributions: normal")).toMatch(/between 162 and 178, .*chance is 68\.3%/);
+    expect(say("distributions: one count")).toMatch(/on exactly 1 success, .*0\.977%/);
+    expect(say("distributions: certain")).toMatch(/100% landed .*nothing to even out/);
+    expect(marked("distributions: default")).toEqual([[1000, 0.66]]);
+  });
+  it("shades the whole of a range that lies on the graph", () => {
+    const r = run("distributions: normal");
+    const area = kitModule(r)
+      .charts(r)[0]!
+      .data.find((t) => t.name === "Your range") as {
+      x: number[];
+    };
+    expect([Math.min(...area.x), Math.max(...area.x)]).toEqual([162, 178]);
+  });
+});
+
+describe("a list of numbers", () => {
+  const limits = { min: 3, max: 5 };
+  it("reads numbers however they are separated", () => {
+    expect(readList("1, 2;3\n4  -5.5e1", limits)).toEqual({
+      values: [1, 2, 3, 4, -55],
+      error: null,
+    });
+  });
+  it("says which value is wrong, or how many are missing", () => {
+    expect(readList("1, 2, x", limits).error).toBe('Value 3 ("x") is not a decimal number');
+    expect(readList("1 0x10 3", limits).error).toMatch(/^Value 2/);
+    expect(readList("1 1e999 3", limits).error).toMatch(/^Value 2/);
+    expect(readList("1 2", limits).error).toBe("Enter at least 3 values");
+    expect(readList("1 2 3 4 5 6", limits).error).toBe("At most 5 values");
   });
 });

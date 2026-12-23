@@ -4360,6 +4360,502 @@
         "title": "DiscsResponse",
         "type": "object"
       },
+      "DistributionsInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "chance": {
+            "default": 0.5,
+            "description": "p, the chance of success in one trial (binomial).",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Chance",
+            "type": "number"
+          },
+          "high": {
+            "default": 178.0,
+            "description": "Count values up to here.",
+            "maximum": 10000000.0,
+            "minimum": -10000000.0,
+            "title": "High",
+            "type": "number"
+          },
+          "kind": {
+            "default": "binomial",
+            "description": "Counting successes, or measuring something.",
+            "enum": [
+              "binomial",
+              "normal"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "least": {
+            "default": 4,
+            "description": "Count from this many successes.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Least",
+            "type": "integer"
+          },
+          "low": {
+            "default": 162.0,
+            "description": "Count values from here (normal).",
+            "maximum": 10000000.0,
+            "minimum": -10000000.0,
+            "title": "Low",
+            "type": "number"
+          },
+          "mean": {
+            "default": 170.0,
+            "description": "The mean \u03bc (normal).",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Mean",
+            "type": "number"
+          },
+          "most": {
+            "default": 6,
+            "description": "Count up to this many successes.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Most",
+            "type": "integer"
+          },
+          "seed": {
+            "default": 1,
+            "description": "Picks the luck: the same seed repeats it.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "share_below": {
+            "default": 0.9,
+            "description": "Find the value with this share of the values below it (normal).",
+            "maximum": 0.999999,
+            "minimum": 1e-06,
+            "title": "Share Below",
+            "type": "number"
+          },
+          "spread": {
+            "default": 8.0,
+            "description": "The standard deviation \u03c3 (normal).",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Spread",
+            "type": "number"
+          },
+          "trials": {
+            "default": 10,
+            "description": "n, the number of trials in each try (binomial).",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Trials",
+            "type": "integer"
+          },
+          "tries": {
+            "default": 1000,
+            "description": "How many times to try: each try is one set of n trials, or one measurement.",
+            "maximum": 100000.0,
+            "minimum": 10.0,
+            "title": "Tries",
+            "type": "integer"
+          }
+        },
+        "title": "DistributionsInputs",
+        "type": "object"
+      },
+      "DistributionsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "chance": {
+            "default": 0.5,
+            "description": "p, the chance of success in one trial (binomial).",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Chance",
+            "type": "number"
+          },
+          "high": {
+            "default": 178.0,
+            "description": "Count values up to here.",
+            "maximum": 10000000.0,
+            "minimum": -10000000.0,
+            "title": "High",
+            "type": "number"
+          },
+          "kind": {
+            "default": "binomial",
+            "description": "Counting successes, or measuring something.",
+            "enum": [
+              "binomial",
+              "normal"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "least": {
+            "default": 4,
+            "description": "Count from this many successes.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Least",
+            "type": "integer"
+          },
+          "low": {
+            "default": 162.0,
+            "description": "Count values from here (normal).",
+            "maximum": 10000000.0,
+            "minimum": -10000000.0,
+            "title": "Low",
+            "type": "number"
+          },
+          "mean": {
+            "default": 170.0,
+            "description": "The mean \u03bc (normal).",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Mean",
+            "type": "number"
+          },
+          "most": {
+            "default": 6,
+            "description": "Count up to this many successes.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Most",
+            "type": "integer"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "seed": {
+            "default": 1,
+            "description": "Picks the luck: the same seed repeats it.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          },
+          "share_below": {
+            "default": 0.9,
+            "description": "Find the value with this share of the values below it (normal).",
+            "maximum": 0.999999,
+            "minimum": 1e-06,
+            "title": "Share Below",
+            "type": "number"
+          },
+          "spread": {
+            "default": 8.0,
+            "description": "The standard deviation \u03c3 (normal).",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Spread",
+            "type": "number"
+          },
+          "trials": {
+            "default": 10,
+            "description": "n, the number of trials in each try (binomial).",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Trials",
+            "type": "integer"
+          },
+          "tries": {
+            "default": 1000,
+            "description": "How many times to try: each try is one set of n trials, or one measurement.",
+            "maximum": 100000.0,
+            "minimum": 10.0,
+            "title": "Tries",
+            "type": "integer"
+          }
+        },
+        "title": "DistributionsRequest",
+        "type": "object"
+      },
+      "DistributionsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/DistributionsInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/DistributionsResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/DistributionsSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "DistributionsResponse",
+        "type": "object"
+      },
+      "DistributionsResult": {
+        "additionalProperties": false,
+        "properties": {
+          "band_high": {
+            "title": "Band High",
+            "type": "number"
+          },
+          "band_low": {
+            "description": "With this many tries, the share is between band_low and band_high at least 95% of the time.",
+            "title": "Band Low",
+            "type": "number"
+          },
+          "bar_edges": {
+            "description": "The bars' edges in order: one more than there are bars.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Bar Edges",
+            "type": "array"
+          },
+          "exact_bars": {
+            "description": "Exact chance of each bar.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Exact Bars",
+            "type": "array"
+          },
+          "film_bars": {
+            "description": "How many tries are in each bar after each of those numbers of tries.",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Film Bars",
+            "type": "array"
+          },
+          "film_tries": {
+            "description": "Numbers of tries at which the film stops.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Film Tries",
+            "type": "array"
+          },
+          "in_range": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "boolean"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether each bar is in the range; null when bars and range don't line up.",
+            "title": "In Range"
+          },
+          "landed": {
+            "description": "How many tries landed in the range.",
+            "title": "Landed",
+            "type": "integer"
+          },
+          "mean": {
+            "description": "Exact mean of one try: np, or \u03bc.",
+            "title": "Mean",
+            "type": "number"
+          },
+          "probability": {
+            "description": "Exact chance that one try lands in the range.",
+            "title": "Probability",
+            "type": "number"
+          },
+          "sample_mean": {
+            "title": "Sample Mean",
+            "type": "number"
+          },
+          "sample_standard_deviation": {
+            "description": "Of these tries, dividing by the number of tries.",
+            "title": "Sample Standard Deviation",
+            "type": "number"
+          },
+          "share": {
+            "description": "landed / tries.",
+            "title": "Share",
+            "type": "number"
+          },
+          "standard_deviation": {
+            "title": "Standard Deviation",
+            "type": "number"
+          },
+          "value_below": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The value with the chosen share below it; null for the binomial distribution.",
+            "title": "Value Below"
+          },
+          "variance": {
+            "description": "Exact variance: np(1 \u2212 p), or \u03c3\u00b2.",
+            "title": "Variance",
+            "type": "number"
+          },
+          "z_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Z High"
+          },
+          "z_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "(low \u2212 \u03bc)/\u03c3; null for the binomial distribution.",
+            "title": "Z Low"
+          }
+        },
+        "required": [
+          "probability",
+          "landed",
+          "share",
+          "band_low",
+          "band_high",
+          "mean",
+          "variance",
+          "standard_deviation",
+          "sample_mean",
+          "sample_standard_deviation",
+          "z_low",
+          "z_high",
+          "value_below",
+          "bar_edges",
+          "exact_bars",
+          "in_range",
+          "film_tries",
+          "film_bars"
+        ],
+        "title": "DistributionsResult",
+        "type": "object"
+      },
+      "DistributionsSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "landed": {
+            "title": "Landed",
+            "type": "integer"
+          },
+          "probability": {
+            "title": "Probability",
+            "type": "number"
+          },
+          "sample_mean": {
+            "title": "Sample Mean",
+            "type": "number"
+          },
+          "sample_standard_deviation": {
+            "title": "Sample Standard Deviation",
+            "type": "number"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "probability",
+          "landed",
+          "share",
+          "sample_mean",
+          "sample_standard_deviation"
+        ],
+        "title": "DistributionsSummary",
+        "type": "object"
+      },
       "DopplerInputs": {
         "additionalProperties": false,
         "properties": {
@@ -7250,6 +7746,26 @@
         "title": "FitRule",
         "type": "object"
       },
+      "FittedLine": {
+        "additionalProperties": false,
+        "description": "One regression line: the predicted quantity = gradient \u00d7 the known one + intercept.",
+        "properties": {
+          "gradient": {
+            "title": "Gradient",
+            "type": "number"
+          },
+          "intercept": {
+            "title": "Intercept",
+            "type": "number"
+          }
+        },
+        "required": [
+          "gradient",
+          "intercept"
+        ],
+        "title": "FittedLine",
+        "type": "object"
+      },
       "FloorLoss": {
         "additionalProperties": false,
         "description": "The two parts of a binding floor's deadweight loss.",
@@ -9244,6 +9760,324 @@
           "metadata"
         ],
         "title": "FoundationsKinematicsResponse",
+        "type": "object"
+      },
+      "FoundationsRegressionInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "known": {
+            "default": 5.5,
+            "description": "The value you know: of x to predict y, of y to predict x.",
+            "maximum": 1000000000.0,
+            "minimum": -1000000000.0,
+            "title": "Known",
+            "type": "number"
+          },
+          "predict": {
+            "default": "y",
+            "description": "Which of the two to predict from the other.",
+            "enum": [
+              "y",
+              "x"
+            ],
+            "title": "Predict",
+            "type": "string"
+          },
+          "x": {
+            "description": "The first number of every pair, in order.",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 200,
+            "minItems": 3,
+            "title": "X",
+            "type": "array"
+          },
+          "y": {
+            "description": "The second number of every pair, in the same order.",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 200,
+            "minItems": 3,
+            "title": "Y",
+            "type": "array"
+          }
+        },
+        "title": "FoundationsRegressionInputs",
+        "type": "object"
+      },
+      "FoundationsRegressionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "known": {
+            "default": 5.5,
+            "description": "The value you know: of x to predict y, of y to predict x.",
+            "maximum": 1000000000.0,
+            "minimum": -1000000000.0,
+            "title": "Known",
+            "type": "number"
+          },
+          "predict": {
+            "default": "y",
+            "description": "Which of the two to predict from the other.",
+            "enum": [
+              "y",
+              "x"
+            ],
+            "title": "Predict",
+            "type": "string"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "x": {
+            "description": "The first number of every pair, in order.",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 200,
+            "minItems": 3,
+            "title": "X",
+            "type": "array"
+          },
+          "y": {
+            "description": "The second number of every pair, in the same order.",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 200,
+            "minItems": 3,
+            "title": "Y",
+            "type": "array"
+          }
+        },
+        "title": "FoundationsRegressionRequest",
+        "type": "object"
+      },
+      "FoundationsRegressionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/FoundationsRegressionInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/FoundationsRegressionResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/FoundationsRegressionSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "FoundationsRegressionResponse",
+        "type": "object"
+      },
+      "FoundationsRegressionResult": {
+        "additionalProperties": false,
+        "properties": {
+          "inside_data": {
+            "description": "Whether the known value lies within the data's range.",
+            "title": "Inside Data",
+            "type": "boolean"
+          },
+          "known_high": {
+            "title": "Known High",
+            "type": "number"
+          },
+          "known_low": {
+            "description": "The smallest value of the known quantity in the data.",
+            "title": "Known Low",
+            "type": "number"
+          },
+          "mean_x": {
+            "title": "Mean X",
+            "type": "number"
+          },
+          "mean_y": {
+            "title": "Mean Y",
+            "type": "number"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "prediction": {
+            "title": "Prediction",
+            "type": "number"
+          },
+          "r": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pearson's r; null when every y is the same.",
+            "title": "R"
+          },
+          "r_squared": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "R Squared"
+          },
+          "typical_miss": {
+            "description": "Root mean square distance of the points from the line used to predict.",
+            "title": "Typical Miss",
+            "type": "number"
+          },
+          "x_on_y": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FittedLine"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "x = cy + d: predicts x from y; null when every y is the same."
+          },
+          "y_on_x": {
+            "$ref": "#/components/schemas/FittedLine",
+            "description": "y = ax + b: predicts y from x."
+          }
+        },
+        "required": [
+          "n",
+          "mean_x",
+          "mean_y",
+          "r",
+          "r_squared",
+          "y_on_x",
+          "x_on_y",
+          "prediction",
+          "inside_data",
+          "known_low",
+          "known_high",
+          "typical_miss"
+        ],
+        "title": "FoundationsRegressionResult",
+        "type": "object"
+      },
+      "FoundationsRegressionSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "gradient": {
+            "title": "Gradient",
+            "type": "number"
+          },
+          "inside_data": {
+            "title": "Inside Data",
+            "type": "boolean"
+          },
+          "intercept": {
+            "title": "Intercept",
+            "type": "number"
+          },
+          "predict": {
+            "title": "Predict",
+            "type": "string"
+          },
+          "prediction": {
+            "title": "Prediction",
+            "type": "number"
+          },
+          "r": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "R"
+          }
+        },
+        "required": [
+          "predict",
+          "r",
+          "gradient",
+          "intercept",
+          "prediction",
+          "inside_data"
+        ],
+        "title": "FoundationsRegressionSummary",
         "type": "object"
       },
       "FoundationsShmRequest": {
@@ -21230,6 +22064,12 @@
               },
               {
                 "$ref": "#/components/schemas/CircuitsResponse"
+              },
+              {
+                "$ref": "#/components/schemas/FoundationsRegressionResponse"
+              },
+              {
+                "$ref": "#/components/schemas/DistributionsResponse"
               }
             ],
             "title": "Response"
@@ -30883,6 +31723,68 @@
         ]
       }
     },
+    "/api/v1/foundations/quant/correlation/info": {
+      "get": {
+        "operationId": "correlation_info_api_v1_foundations_quant_correlation_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Correlation Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/quant/correlation/simulate": {
+      "post": {
+        "operationId": "simulate_correlation_api_v1_foundations_quant_correlation_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FoundationsRegressionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundationsRegressionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Correlation",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
     "/api/v1/foundations/quant/descriptive/info": {
       "get": {
         "operationId": "descriptive_info_api_v1_foundations_quant_descriptive_info_get",
@@ -30940,6 +31842,68 @@
           }
         },
         "summary": "Run Descriptive",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/quant/distributions/info": {
+      "get": {
+        "operationId": "distributions_info_api_v1_foundations_quant_distributions_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Distributions Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/quant/distributions/simulate": {
+      "post": {
+        "operationId": "simulate_distributions_api_v1_foundations_quant_distributions_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DistributionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DistributionsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Distributions",
         "tags": [
           "foundations"
         ]

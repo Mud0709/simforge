@@ -741,6 +741,21 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { layout: "parallel", resistance_1: 7.7, internal_resistance: 0.3 },
   ],
   [
+    "quant.foundations.regression (x from y)",
+    "/foundations/quant/correlation/simulate",
+    { x: [1.7, 2.9, 4.1, 6.3], y: [9.1, 7.7, 8.2, 3.4], predict: "x", known: 6.6 },
+  ],
+  [
+    "quant.foundations.distributions (binomial)",
+    "/foundations/quant/distributions/simulate",
+    { trials: 37, chance: 0.41, least: 12, most: 19, tries: 613, seed: 5 },
+  ],
+  [
+    "quant.foundations.distributions (normal)",
+    "/foundations/quant/distributions/simulate",
+    { kind: "normal", mean: 12.3, spread: 0.9, low: 11.1, high: 13.7, tries: 419 },
+  ],
+  [
     // Track A, A3: a subsidy paid to buyers on a market no other test uses:
     // Qd = 812 - 31.5P, Qs = -44 + 57.25P, so P* = 856/88.75 > 0. The stored inputs nest the
     // policy (intervention.kind, intervention.per_unit, intervention.levied_on).

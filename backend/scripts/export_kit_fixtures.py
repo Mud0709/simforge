@@ -21,6 +21,7 @@ OUT = Path(__file__).parents[2] / "frontend/src/lib/foundations/kit/fixtures.jso
 
 E = "economy/"
 P = "physics/"
+Q = "quant/"
 CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("externalities: default", E + "externalities", {}),
     ("externalities: right tax", E + "externalities", {"policy": "tax"}),
@@ -133,6 +134,20 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ),
     ("doppler: fast", P + "doppler", {"speed": 300}),
     ("circuits: parallel", P + "circuits", {"layout": "parallel", "internal_resistance": 0}),
+    ("correlation: default", Q + "correlation", {}),
+    ("correlation: outside", Q + "correlation", {"known": 20}),
+    ("correlation: x from y", Q + "correlation", {"predict": "x", "known": 60}),
+    ("correlation: flat", Q + "correlation", {"y": [5] * 8}),
+    ("correlation: none", Q + "correlation", {"x": [1, 2, 3, 4], "y": [2, 1, 1, 2], "known": 2}),
+    ("correlation: exact", Q + "correlation", {"x": [1, 2, 4], "y": [7, 5, 1], "known": 3}),
+    ("correlation: loose", Q + "correlation", {"y": [60, 48, 70, 51, 66, 49, 77, 62]}),
+    ("distributions: default", Q + "distributions", {}),
+    ("distributions: few", Q + "distributions", {"tries": 10}),
+    ("distributions: guessing", Q + "distributions", {"chance": 0.25, "least": 5, "most": 10}),
+    ("distributions: one count", Q + "distributions", {"least": 1, "most": 1}),
+    ("distributions: certain", Q + "distributions", {"chance": 0, "least": 0, "most": 3}),
+    ("distributions: normal", Q + "distributions", {"kind": "normal"}),
+    ("distributions: tail", Q + "distributions", {"kind": "normal", "low": 200, "high": 1000}),
 ]
 
 
