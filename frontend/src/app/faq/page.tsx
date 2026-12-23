@@ -50,7 +50,9 @@ const GROUPS: {
       },
       {
         q: "It says it could not reach the SimForge API. What now?",
-        a: "The part that does the calculations isn't running. If you run SimForge on your own computer, start it with make dev, which starts both parts.",
+        a: RUNS_IN_BROWSER
+          ? "Your connection dropped, or the part that does the calculations is down. Check your connection, wait a minute and press the button again."
+          : "The part that does the calculations isn't running. If you run SimForge on your own computer, start it with make dev, which starts both parts.",
       },
     ],
   },
