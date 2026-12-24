@@ -45,7 +45,7 @@ const FORMULA = "From exact formulas";
 const SWING_SIZE = "The size of each swing compared with the one before";
 const AT_PRICE = "The result at the price you chose to look at";
 
-const METHOD: Record<string, string> = {
+export const METHOD: Record<string, string> = {
   euler: "Euler",
   rk4: "RK4",
   verlet: "Verlet",
@@ -536,7 +536,7 @@ const show = (v: number, sig = 3) => {
 };
 
 /** An input as typed: every digit up to six, with no padding zeros. */
-const typed = (v: number) => {
+export const typed = (v: number) => {
   const plain = formatSig(v).replace("-", "−");
   return plain.includes("e")
     ? plain.replace(
