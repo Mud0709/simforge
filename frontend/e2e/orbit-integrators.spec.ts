@@ -217,7 +217,7 @@ test("the CSV download holds one node-summary row per run, equal to the response
   expect(new Set(rows.map((r) => Number(r[steps])))).toEqual(new Set([50, 200]));
 });
 
-test("a saved run reopens from the experiment log with its inputs, and runs nothing", async ({
+test("a saved run reopens from the experiment log with its inputs and its result", async ({
   page,
 }) => {
   await page.goto("/physics/orbits/integrators");
@@ -252,6 +252,7 @@ test("a saved run reopens from the experiment log with its inputs, and runs noth
   await expect(page.getByRole("checkbox", { name: /^RK4/ })).toBeChecked();
   await expect(page.getByRole("checkbox", { name: /^Symplectic Euler/ })).not.toBeChecked();
   await expect(page.getByRole("checkbox", { name: /^Velocity Verlet/ })).toBeChecked();
-  // Nothing runs until the user presses Run.
-  await expect(page.getByTestId("growth-rk4-37")).toHaveCount(0);
+  // Its result is back too, with nothing pressed.
+  expect(await shownRunId(page)).toBe(runId);
+  await expect(page.getByTestId("growth-rk4-37")).toBeVisible();
 });

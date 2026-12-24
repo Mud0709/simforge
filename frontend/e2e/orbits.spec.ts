@@ -179,7 +179,7 @@ test("the CSV holds the samples: energy adds up and the areal velocity is flat",
   }
 });
 
-test("a saved run reopens from the experiment log with its inputs, and runs nothing", async ({
+test("a saved run reopens from the experiment log with its inputs and its result", async ({
   page,
 }) => {
   await page.goto("/physics/orbits");
@@ -207,6 +207,7 @@ test("a saved run reopens from the experiment log with its inputs, and runs noth
   await expect(page).toHaveURL(new RegExp(`/physics/orbits\\?run=${runId}`));
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();
   for (const [sel, , shown] of inputs) await expect(page.locator(sel)).toHaveValue(shown);
-  // Nothing runs until the user presses Run.
-  await expect(results(page).getByText("Semi-major axis a")).toHaveCount(0);
+  // Its result is back too, with nothing pressed.
+  expect(await shownRunId(page)).toBe(runId);
+  await expect(results(page).getByText("Semi-major axis a")).toBeVisible();
 });
