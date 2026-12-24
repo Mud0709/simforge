@@ -4091,7 +4091,8 @@ through the API in-process, with a response of about 9 KB. The end-to-end test u
   50,000 rows and 100 columns.
 - Dates: ISO 8601 only, without time zones; dd/mm vs mm/dd cannot be resolved from a file and
   stays text. There is no date-format override yet.
-- Numbers with thousands separators or decimal commas stay text; no locale handling.
+- Numbers with thousands separators or decimal commas stay text; no locale handling. The column
+  gets a note that says so and how to write them (`test_inference.py`); nothing is converted.
 - Values are stored as doubles: integers above 2^53 ≈ 9.0e15 are rounded (9007199254740993
   becomes 9007199254740992), and magnitudes below ~5e-324 become 0. Long identifiers should
   stay categorical (they do when they have leading zeros; otherwise override them).

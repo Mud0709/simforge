@@ -85,7 +85,13 @@ describe("readings and the sentence about the last change", () => {
   });
 
   it("does not credit one setting when two changed", () => {
-    expect(changeSentence(run(45, 34), run(30, 60, 30), FIELDS)).toContain("2 things at once");
+    expect(changeSentence(run(45, 34), run(30, 60, 30), FIELDS)).toBe(
+      "You changed launch angle and initial speed together. The throw went further: 60 m instead of 34 m.",
+    );
+    // Without a name for one of them, or with more of them, it says why it can't tell.
+    expect(changeSentence(run(45, 34), run(30, 60, 30), FIELDS.slice(0, 1))).toContain(
+      "2 things at once",
+    );
   });
 
   it("keeps symbols such as MPC and proper names, and leaves unit descriptions out", () => {
@@ -118,6 +124,43 @@ describe("readings and the sentence about the last change", () => {
     expect(changeSentence(seeded(45, 1), seeded(30, 2), FIELDS)).toContain("2 things at once");
   });
 
+  it("takes the edits to one shock as one change, and says them", () => {
+    const shocks = (...list: [string, number, number][]) =>
+      ({
+        ...run(45, 34),
+        model: { id: "economy.ad_as" },
+        parameters: {},
+        horizon: 40,
+        shocks: list.map(([kind, size, persistence]) => ({
+          kind,
+          profile: { size, start_period: 5, persistence },
+        })),
+        summary: {},
+      }) as unknown as ProjectileResponse;
+    const from = shocks(["monetary", 5, 1]);
+    const said = (to: ProjectileResponse, was = from) => changeSentence(was, to, []);
+    expect(said(shocks(["cost_push", 5, 0.5]))).toMatch(
+      /^You changed the shock: its kind to cost-push and its persistence to 0\.5\./,
+    );
+    expect(said(shocks(["lump_sum_tax", -10, 0]))).toMatch(
+      /^You changed the shock: its kind to lump-sum tax, its size to −10 and its persistence to 0\./,
+    );
+    const two = shocks(["demand", 5, 1], ["fiscal", 5, 1]);
+    expect(said(shocks(["demand", 5, 1], ["monetary", 3, 1]), two)).toMatch(
+      /^You changed shock 2:/,
+    );
+    expect(said(shocks(["fiscal", 4, 1], ["monetary", 3, 1]), two)).toContain("things at once");
+  });
+
+  it("names a setting whose label is an instruction", () => {
+    const at = (supply_shift: number) =>
+      ({ ...run(45, 34), parameters: { supply_shift } }) as unknown as ProjectileResponse;
+    const f = field({ name: "supply_shift", label: "Shift supply by", unit: "units" });
+    expect(changeSentence(at(0), at(300), [f])).toContain(
+      "You changed the supply shift from 0 units to 300 units.",
+    );
+  });
+
   it("counts a typed data set as one input, wherever a value was added", () => {
     const data = (values: number[], mean: number) =>
       ({
@@ -137,7 +180,10 @@ describe("readings and the sentence about the last change", () => {
   it("names a preset or a switched case instead of counting its settings", () => {
     const two = [run(45, 34), run(30, 60, 30)] as const;
     expect(changeSentence(...two, FIELDS, { preset: "equal shares" })).toBe(
-      "You loaded “Equal shares”. The throw went further: 60 m instead of 34 m.",
+      "You loaded “Equal shares”, a different experiment from the last one.",
+    );
+    expect(changeSentence(run(45, 34), run(30, 60), FIELDS, { preset: "low" })).toBe(
+      "You loaded “Low”. The throw went further: 60 m instead of 34 m.",
     );
     const policy = (kind: string, tax: number | null, cap: number | null, slope = 1) =>
       ({

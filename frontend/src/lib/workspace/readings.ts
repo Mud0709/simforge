@@ -352,6 +352,16 @@ export function readings(r: ModelResponse): Readings | null {
     }
     const p = r.projectile;
     if (!p) return null;
+    if (p.drag_range != null)
+      return {
+        items: [
+          { label: "Range", value: p.drag_range, unit: "m" },
+          { label: "Time of flight", value: p.drag_time_of_flight, unit: "s" },
+          { label: "Maximum height", value: p.drag_max_height, unit: "m" },
+          { label: "Range with no air", value: p.range, unit: "m" },
+        ],
+        how: "From the main projectile page's solution, with air resistance (past the IB guide)",
+      };
     return {
       items: [
         { label: "Range", value: p.range, unit: "m" },
@@ -543,11 +553,23 @@ const symbol = (unit: string) => {
   return /^(units|periods|years|[A-Za-z]{1,3}([/²³].*)?)$/.test(unit) ? ` ${unit}` : "";
 };
 
+/** Labels that are an instruction on the form, and the thing they set. */
+const AS_NOUN: Record<string, string> = {
+  "Shift demand by": "the demand shift",
+  "Shift supply by": "the supply shift",
+  "Examine a price above equilibrium by": "how far above equilibrium to look",
+  "Drag b, 0 = off (beyond IB)": "drag b",
+  "Run for": "how long it runs",
+  "Digits of π to look for": "the number of digits",
+  "No tax up to": "the income with no tax",
+};
+
 /** A label inside a sentence: "launch angle", but "MPC c" and "Phillips slope κ" keep theirs. */
 export const inSentence = (label: string) =>
-  /^([A-Z]{2}|[A-Z]\S*\d|Phillips|Okun|Gini|Sharpe)/.test(label) || !/^[A-Z][a-z]/.test(label)
+  AS_NOUN[label] ??
+  (/^([A-Z]{2}|[A-Z]\S*\d|Phillips|Okun|Gini|Sharpe)/.test(label) || !/^[A-Z][a-z]/.test(label)
     ? label
-    : label.charAt(0).toLowerCase() + label.slice(1);
+    : label.charAt(0).toLowerCase() + label.slice(1));
 
 /** A reading rounded for display, with its unit. */
 export function readingText({ value, unit }: Reading, sig = 3): string {
@@ -673,6 +695,40 @@ const differ = (a: Reading["value"], b: Reading["value"]) =>
     : a !== b;
 
 /**
+ * Several edits to one shock are one change: "You changed the shock: its kind to lump-sum tax and
+ * its size to −10." Null when anything else changed too, or only one of its numbers.
+ */
+function shockChange(
+  changed: readonly { key: string; from: unknown; to: unknown }[],
+  current: ModelResponse,
+): string | null {
+  const list = /(^|\.)shocks\.(\d+)\./;
+  const at = changed.map((c) => list.exec(c.key)?.[2]);
+  if (
+    at[0] === undefined ||
+    at.some((i) => i !== at[0]) ||
+    changed.some((c) => c.from == null || c.to == null)
+  )
+    return null;
+  if (changed.length === 1 && !changed[0]!.key.endsWith(".kind")) return null;
+  const parts = changed.map(({ key, to }) => {
+    const name = key.split(".").at(-1)!.replaceAll("_", " ");
+    const value =
+      typeof to === "number"
+        ? typed(to)
+        : String(to)
+            .replace("cost_push", "cost-push")
+            .replace("lump_sum", "lump-sum")
+            .replaceAll("_", " ");
+    return `its ${name} to ${value}`;
+  });
+  const several = "shocks" in current && Array.isArray(current.shocks) && current.shocks.length > 1;
+  const which = several ? `shock ${Number(at[0]) + 1}` : "the shock";
+  const all = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0];
+  return `You changed ${which}: ${all}.`;
+}
+
+/**
  * What changed since the last run and what it did to the headline number, for example "You
  * changed the launch angle from 45° to 60°. Range went down from 34.1 m to 28.5 m." Plain
  * arithmetic on the two responses; it claims a cause only when exactly one input moved.
@@ -699,8 +755,13 @@ export function changeSentence(
   // A recipe is stored as its hash and its number of steps.
   if (changed.every((c) => c.key.startsWith("recipe.")))
     return `You changed the cleaning steps. ${effect}`.trim();
-  if (preset)
-    return `You loaded “${preset.charAt(0).toUpperCase()}${preset.slice(1)}”. ${effect}`.trim();
+  if (preset) {
+    const loaded = `You loaded “${preset.charAt(0).toUpperCase()}${preset.slice(1)}”`;
+    // With several settings changed it is another experiment, not a before and after.
+    return only
+      ? `${loaded}. ${effect}`.trim()
+      : `${loaded}, a different experiment from the last one.`;
+  }
   const optionOf = (c: { key: string; to: unknown }) => {
     const name = c.key.split(".").at(-1)!;
     return cases.find(
@@ -722,6 +783,11 @@ export function changeSentence(
     return `You switched to “${to.label}”${others ? ", and other settings changed too" : ""}. ${effect}`.trim();
   }
 
+  const shock = shockChange(changed, current);
+  if (shock) return `${shock} ${effect}`.trim();
+  const named = changed.map((c) => fields.find((f) => f.name === c.key.split(".").at(-1))?.label);
+  if (changed.length === 2 && named.every((l) => l !== undefined) && new Set(named).size === 2)
+    return `You changed ${named.map((l) => inSentence(l!)).join(" and ")} together. ${effect}`.trim();
   if (changed.length > 1)
     return (
       `You changed ${changed.length} things at once, so it is hard to say which one mattered. ` +

@@ -1,6 +1,7 @@
 "use client";
 
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
+import { persistenceFor, shockFields } from "@/lib/economy/costPush";
 import { removeRow } from "@/lib/workspace/keepFocus";
 import { NumberField } from "./NumberField";
 
@@ -41,7 +42,10 @@ export function ShockListEditor({
             <select
               id={`field-shock${i}-kind`}
               value={s.kind}
-              onChange={(e) => edit(i, { kind: e.target.value })}
+              onChange={(e) => {
+                const kind = e.target.value;
+                edit(i, { kind, persistence: persistenceFor(kind, s.persistence) });
+              }}
             >
               {kinds.map(([id, text]) => (
                 <option key={id} value={id}>
@@ -50,7 +54,7 @@ export function ShockListEditor({
               ))}
             </select>
           </div>
-          {fields.map((f) => {
+          {shockFields(fields, s.kind).map((f) => {
             const value = s[f.name as keyof ShockValues];
             return (
               <NumberField

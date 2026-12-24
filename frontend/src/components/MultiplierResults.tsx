@@ -106,6 +106,7 @@ function MultiplierChartsView({
             slide={{ "With the change": { x: periods, y: baseline.output } }}
             layout={{ xaxis, yaxis: { title: { text: "Output (model units per period)" } } }}
           />
+          <p className="note">Output is also everyone&apos;s income in that period.</p>
         </Graph>
         <Graph name="Change in output">
           <PlotlyChart
@@ -116,6 +117,10 @@ function MultiplierChartsView({
               yaxis: { title: { text: "Change in output (model units per period)" } },
             }}
           />
+          <p className="note">
+            Output with the change minus output without it.
+            {longRun !== null && " The dashed line is where it settles in the long run."}
+          </p>
         </Graph>
         {rounds.length > 0 && (
           <Graph name="Rounds of spending">
@@ -127,6 +132,10 @@ function MultiplierChartsView({
                 yaxis: { title: { text: "Extra spending in the round (model units)" } },
               }}
             />
+            <p className="note">
+              Each bar is the one before it times b, the share of extra income that is spent again
+              at home. These are the first shock&apos;s rounds.
+            </p>
           </Graph>
         )}
         <Graph name="Budget">
@@ -141,11 +150,6 @@ function MultiplierChartsView({
           />
         </Graph>
       </GraphTabs>
-      <p className="note">
-        Y is output (= income) per period. ΔY is output with the change minus output without it. The
-        dashed line is its long-run value ΔY*, shown when a shock is permanent. The bars are the
-        first shock&apos;s rounds of spending, each the previous one times b.
-      </p>
     </>
   );
 }

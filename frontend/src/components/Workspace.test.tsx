@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 
 import type { ReactNode } from "react";
 
+import { RunBar } from "./playback";
 import { Workspace } from "./Workspace";
 
 const PLACEHOLDERS = {
@@ -14,6 +15,33 @@ const PLACEHOLDERS = {
 const region = (name: string) => within(screen.getByRole("region", { name }));
 
 describe("Workspace", () => {
+  it("always has exactly one run button, also when the picture has nothing to play", () => {
+    const page = (scene: ReactNode) => (
+      <Workspace
+        parameters={<p>form</p>}
+        runButton={<button>Run</button>}
+        scene={scene}
+        visualisation={null}
+        results={null}
+        assumptions={null}
+        validation={null}
+        placeholders={PLACEHOLDERS}
+      />
+    );
+    const buttons = () => screen.getAllByRole("button", { name: "Run" });
+    const still = <p>a picture that stands still</p>;
+    const { rerender } = render(page(still));
+    expect(buttons()).toHaveLength(1);
+    rerender(page(<RunBar key="1">controls</RunBar>));
+    expect(buttons()).toHaveLength(1);
+    rerender(page(<RunBar key="2">controls</RunBar>)); // another run's picture replaces it
+    expect(buttons()).toHaveLength(1);
+    rerender(page(still));
+    expect(buttons()).toHaveLength(1);
+    rerender(page(null));
+    expect(buttons()).toHaveLength(1);
+  });
+
   it("shows each region's placeholder until it has content", () => {
     render(
       <Workspace

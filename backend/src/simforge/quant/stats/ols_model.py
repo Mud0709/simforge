@@ -72,7 +72,8 @@ ASSUMPTIONS: list[Assumption] = [
     Assumption(
         id="independent_rows",
         statement="Every p-value and interval assumes the rows are independent. Rows in time "
-        "order usually are not; Durbin-Watson hints at it, and step 5.5 treats time series.",
+        "order usually are not; Durbin-Watson hints at it, and the Series page is "
+        "made for such data.",
     ),
     Assumption(
         id="meaning",

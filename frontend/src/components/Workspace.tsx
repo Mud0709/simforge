@@ -10,7 +10,7 @@ import { runWarnings } from "@/lib/workspace/warnings";
 import { useAbout } from "./AboutModel";
 import { AnswerPoints } from "./AnswerPoints";
 import { GuessFirst, useGuess } from "./GuessFirst";
-import { LabProvider, RunBar } from "./playback";
+import { LabProvider, RunBar, RunBarIfMissing } from "./playback";
 import { usePresetOf } from "./Presets";
 import { RunName } from "./RunName";
 import { WhatHappened } from "./WhatHappened";
@@ -217,6 +217,7 @@ export function Workspace({
           {filled(scene) ? (
             <section ref={view} className="card ws-view" aria-label="Animation">
               {scene}
+              <RunBarIfMissing />
               {happened}
               {name}
             </section>

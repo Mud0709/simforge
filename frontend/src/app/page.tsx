@@ -3,7 +3,7 @@ import Link from "next/link";
 import { HomeLauncher } from "@/components/HomeLauncher";
 import { QuestionList } from "@/components/QuestionList";
 import { ECONOMICS, MATHS, PHYSICS } from "@/lib/nav/foundations";
-import { FEATURED, MENUS, pagesOf } from "@/lib/nav/menus";
+import { FEATURED, LAB_ABOUT, MENUS, pagesOf } from "@/lib/nav/menus";
 
 const IB = [
   { name: "Physics", href: "/foundations/physics", count: PHYSICS.length },
@@ -12,14 +12,10 @@ const IB = [
 ];
 
 const LABS = [
-  { menu: "Physics", id: "physics", about: "Things that fly, swing, collide and orbit." },
-  {
-    menu: "Economics",
-    id: "economics",
-    about: "How economies react to saving, spending and interest rates.",
-  },
-  { menu: "Quant", id: "quant", about: "What a set of data can and can't tell you." },
-];
+  { menu: "Physics", id: "physics", href: "/physics" },
+  { menu: "Economics", id: "economics", href: "/economy" },
+  { menu: "Quant", id: "quant", href: "/quant" },
+] as const;
 
 export default function Home() {
   return (
@@ -50,10 +46,10 @@ export default function Home() {
           return (
             <section key={lab.id} className="card" aria-labelledby={`home-${lab.id}`}>
               <h3 id={`home-${lab.id}`}>{lab.menu}</h3>
-              <p>{lab.about}</p>
+              <p>{LAB_ABOUT[lab.menu]}</p>
               <QuestionList links={pages.filter((l) => FEATURED.includes(l.href))} />
               <p className="home-more">
-                <Link href={`/guide#${lab.id}`}>
+                <Link href={lab.href}>
                   All {pages.length} {lab.menu.toLowerCase()} pages
                 </Link>
               </p>

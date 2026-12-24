@@ -101,7 +101,13 @@ function Nk3ChartsView({
   );
 
   const xaxis = { title: { text: "Period" } };
-  const gap = (name: string, title: string, unit: string, key: keyof typeof series) => (
+  const gap = (
+    name: string,
+    title: string,
+    unit: string,
+    key: keyof typeof series,
+    settles?: number,
+  ) => (
     <Graph name={name}>
       <PlotlyChart
         title={title}
@@ -109,6 +115,11 @@ function Nk3ChartsView({
         slide={BETWEEN_RUNS}
         layout={{ xaxis, yaxis: { title: { text: unit } } }}
       />
+      <p className="note">
+        0 is where it would be without the shock.
+        {settles !== undefined &&
+          ` The dashed line is where it settles${settles === 0 ? ": back at 0" : ""}.`}
+      </p>
     </Graph>
   );
   return (
@@ -125,12 +136,14 @@ function Nk3ChartsView({
           "Inflation gap π̃",
           "Inflation gap (percentage points per period)",
           "inflation_gap",
+          summary.steady_state_inflation_gap,
         )}
         {gap(
           "Real rate",
           "Real-rate gap r̃",
           "Real-rate gap (percentage points per period)",
           "rate_gap",
+          summary.steady_state_rate_gap,
         )}
         {gap(
           "Unemployment",
@@ -139,7 +152,6 @@ function Nk3ChartsView({
           "unemployment_gap",
         )}
         <Graph name="Stability">
-          {" "}
           <PlotlyChart
             title="Stability triangle"
             data={triangle}
@@ -148,13 +160,11 @@ function Nk3ChartsView({
               yaxis: { title: { text: "Reaction to inflation, κ·a·φ_π" } },
             }}
           />
+          <p className="note">
+            The economy settles down after a shock when your settings lie inside the triangle.
+          </p>
         </Graph>
       </GraphTabs>
-      <p className="note">
-        Every gap starts at 0, its value without the shock. The dashed lines are the long-run gaps
-        π̃* and r̃*, 0 when every shock is temporary. The economy is stable when your settings lie
-        inside the triangle.
-      </p>
     </>
   );
 }

@@ -211,8 +211,8 @@ def _projectile(s: ProjectileMotion) -> KinematicsComputation:
             "The main lab's projectile solution (b = 0) gives the same motion",
             engine_err,
             C * EPS,
-            "x, y, vx and vy from the roadmap 1.x exact solution at b = 0 (a separate code "
-            "path) at 121 times; position relative to the range plus the heights, velocity "
+            "x, y, vx and vy from the main projectile page's exact solution at b = 0 (separate "
+            "code) at 121 times; position relative to the range plus the heights, velocity "
             "relative to u + gT.",
         ),
         _check(

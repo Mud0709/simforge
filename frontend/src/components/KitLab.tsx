@@ -72,7 +72,8 @@ export function KitLab({ id }: { id: KitId }) {
   const [values, setValues] = useState<FormValues>(() => toForm(kit));
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
-  const [apiError, setApiError] = useState<string | null>(null);
+  // A refusal is about the settings that were sent: it goes once they change.
+  const [refusal, setRefusal] = useState<{ key: string; message: string } | null>(null);
   const [result, setResult] = useState<KitResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const previous = usePreviousRun(result);
@@ -82,6 +83,7 @@ export function KitLab({ id }: { id: KitId }) {
   const request = toRequest(kit, values);
   const currentKey = JSON.stringify(request);
   useStartingRun(id, currentKey, setResult, setResultKey);
+  const apiError = refusal?.key === currentKey ? refusal.message : null;
   const errorOf = (p: Placed): string | null => {
     const f = fieldOf(p);
     if (isChoice(f) || !shown(p, values)) return null;
@@ -110,19 +112,24 @@ export function KitLab({ id }: { id: KitId }) {
     setTouched(true);
     if (fieldsOf(kit).some((p) => errorOf(p) !== null)) return;
     setStatus("running");
-    setApiError(null);
+    setRefusal(null);
     try {
       setResult(await simulateKit<KitResponse>(`${KIT_PAGES[id]}/simulate`, request));
       setResultKey(currentKey);
     } catch (err) {
       // The server refuses settings outside the model's reach and says what to change.
-      setApiError(err instanceof ApiError ? err.message : "Unexpected error");
+      const message = err instanceof ApiError ? err.message : "Unexpected error";
+      setRefusal({ key: currentKey, message });
     } finally {
       setStatus("idle");
     }
   }
 
-  const set = (name: string) => (v: string) => setValues((prev) => ({ ...prev, [name]: v }));
+  const set = (name: string) => (v: string) =>
+    setValues((prev) => {
+      const next = { ...prev, [name]: v };
+      return { ...next, ...kit.adjust?.(next, name) } as FormValues;
+    });
   const input = (p: Placed) => {
     const f = fieldOf(p);
     if (!shown(p, values)) return null;

@@ -42,6 +42,8 @@ _ISO_DATE = re.compile(
     r"[0-9]{4}-[0-9]{2}-[0-9]{2}(?:[T ][0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:\.[0-9]{1,6})?)?)?"
 )
 _AMBIGUOUS_DATE = re.compile(r"[0-9]{1,2}[/.-][0-9]{1,2}[/.-][0-9]{2,4}")
+# A decimal comma (1,5) or grouped thousands (1,234.5): text here, but worth a word of help.
+_DIGITS_COMMA_DIGITS = re.compile(r"[+-]?(?:[0-9]+,[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?)")
 
 
 class Kind(Enum):
@@ -181,6 +183,17 @@ def type_column(
         notes.append(
             f"{ambiguous} value(s) look like dates in an ambiguous day/month order "
             "(like 01/02/2024) and are treated as text."
+        )
+    commas = [
+        c.strip()
+        for c, kind in zip(cells, cell_kinds, strict=True)
+        if kind is Kind.TEXT and _DIGITS_COMMA_DIGITS.fullmatch(c.strip())
+    ]
+    if commas:
+        notes.append(
+            f"{len(commas)} value(s), such as {commas[0][:20]!r}, have a comma between digits, so "
+            "they were read as text. Write decimals with a point (1.5, not 1,5) and leave out "
+            "commas that group thousands."
         )
     if override is not None and invalid:
         notes.append(

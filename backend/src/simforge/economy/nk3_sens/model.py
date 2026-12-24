@@ -122,11 +122,12 @@ ASSUMPTIONS: list[Assumption] = [
 ]
 
 METHOD_NOTE = (
-    "Each point is one run of the 3.4 impulse-response study (or, for ρ(A), the model's "
-    "eigenvalues) after 3.3's exact stability test; unstable or undefined points are gaps with "
-    "their reason. The tornado moves each parameter to (1 − δ) and (1 + δ) times its base, "
-    "clamped to its bounds. The sweep's lowest and highest values are refined with Brent's "
-    "bounded method (SciPy, at most 100 iterations) on the neighbouring grid interval."
+    "Each point is one run of the Impulse responses page's study (or, for ρ(A), the model's "
+    "eigenvalues) after the NK model page's exact stability test; unstable or undefined "
+    "points are gaps with their reason. The tornado moves each parameter to (1 − δ) and (1 + "
+    "δ) times its base, clamped to its bounds. The sweep's lowest and highest values are "
+    "refined with Brent's bounded method (SciPy, at most 100 iterations) on the neighbouring "
+    "grid interval."
 )
 
 

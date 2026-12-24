@@ -58,6 +58,16 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ),
     ("ad-as: less", E + "ad-as", {"government_change": -50}),
     ("ad-as: long run", E + "ad-as", {"supply_model": "neoclassical"}),
+    (
+        "ad-as: long run, above",
+        E + "ad-as",
+        {"supply_model": "neoclassical", "government_change": 400},
+    ),
+    (
+        "ad-as: long run, level",
+        E + "ad-as",
+        {"supply_model": "neoclassical", "government_change": 270},
+    ),
     ("ad-as: costs", E + "ad-as", {"government_change": 0, "cost_shock": 10}),
     ("ad-as: nothing", E + "ad-as", {"government_change": 0}),
     ("ad-as: both", E + "ad-as", {"cost_shock": 10}),

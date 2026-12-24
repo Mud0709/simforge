@@ -56,7 +56,7 @@ ASSUMPTIONS: list[Assumption] = [
     Assumption(
         id="circular",
         statement="Orbits are circular and the central body stays at rest, as in IB calculations. "
-        "The 4.3 engine (two bodies, both moving) shows how good that is: started at the IB "
+        "The main orbits page (two bodies, both moving) shows how good that is: started at the IB "
         "speed, its orbit has eccentricity m/(M + m).",
     ),
     Assumption(
@@ -213,10 +213,10 @@ def _orbit(s: CircularOrbit) -> GravityComputation:
         ),
         _check(
             "GF-ENGINE",
-            "The 4.3 two-body engine, started at √(GM/r): e = m/(M + m) and its period",
+            "The main orbits page's solution, started at √(GM/r): e = m/(M + m) and its period",
             max(abs(el.e - ratio), abs(el.period - t_exp) / t_exp),
             C * EPS * 4.0,
-            "The roadmap 4.3 Kepler engine (both bodies move) finds the orbit's elements from the "
+            "The main orbits page's solution (both bodies move) finds the orbit from its "
             "starting state, a separate code path. The closed forms follow from vis-viva.",
             kind="numerical_diagnostic",
         ),

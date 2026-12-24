@@ -94,10 +94,11 @@ ASSUMPTIONS: list[Assumption] = [
     ),
     Assumption(
         id="conventions",
-        statement="In-sample Sharpe ratios are 6.2's train scores over the common span (a "
-        "setting with the longest window enters in its first period and pays for it; the "
-        "others are already positioned); out-of-sample ones start flat and pay to enter, as if "
-        "that setting had been chosen. Ties for the best go to the first in the grid's order.",
+        statement="In-sample Sharpe ratios are the Out of sample page's training scores over the "
+        "common span (a setting with the longest window enters first and pays for it; "
+        "the others are already positioned); out-of-sample ones start flat and pay to enter, "
+        "as if that setting had been chosen. Ties for the best go to the first in the grid's "
+        "order.",
     ),
     Assumption(
         id="null",

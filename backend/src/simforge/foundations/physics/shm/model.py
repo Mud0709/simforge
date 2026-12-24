@@ -209,13 +209,13 @@ def run(request: FoundationsShmRequest) -> ShmComputation:
         ),
         _check(
             "SHM-ENGINE",
-            "The 2.3 oscillator engine gives the same x(t)",
+            "The main oscillator page's solver gives the same x(t)",
             engine_err / x_scale,
             oscillator.threshold("displacement_error", ENGINE, 2.0),
-            "The roadmap 2.3 engine (a numerical solver, a separate code path) at its own step "
+            "The main oscillator page's solver (numerical, separate code) at its own step "
             "times, against x₀ sin(ωt + φ), relative to its scale X.",
             kind="numerical_diagnostic",
-            allowance="Allowance: the 2.3 oscillator's displacement threshold for two cycles at "
+            allowance="Allowance: that solver's displacement threshold for two cycles at "
             "rtol = atol = 10⁻¹⁰, measured there on a corner grid (not proved).",
         ),
     ]

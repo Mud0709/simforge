@@ -126,3 +126,24 @@ def test_some_ambiguous_dates_among_text_are_noted() -> None:
     t = type_column(["01/02/2024", "soon"], MARKERS, None)
     assert t.inferred == "categorical"
     assert any("ambiguous day/month order" in n for n in t.notes)
+
+
+def test_a_comma_between_digits_is_explained_not_converted() -> None:
+    typing = type_column(["1,5", "2,25", "NA"], frozenset({"NA"}), None)
+    assert (typing.type, typing.inferred) == ("categorical", "categorical")
+    (note,) = typing.notes
+    assert note.startswith("2 value(s), such as '1,5', have a comma between digits")
+    # The same help when the reader has already said that the column is numeric.
+    forced = type_column(["1,5", "2,25", "3"], frozenset(), "numeric")
+    assert forced.invalid == 2
+    assert any("Write decimals with a point" in n for n in forced.notes)
+
+
+@pytest.mark.parametrize("cell", ["1,234.5", "1,234,567", "-0,5"])
+def test_grouped_thousands_and_signs_are_recognised(cell: str) -> None:
+    assert "comma between digits" in type_column([cell], frozenset(), None).notes[0]
+
+
+@pytest.mark.parametrize("cell", ["Leeds, UK", "a,b", "1,2,3", "1.5"])
+def test_other_commas_are_not_flagged(cell: str) -> None:
+    assert type_column([cell], frozenset(), None).notes == []

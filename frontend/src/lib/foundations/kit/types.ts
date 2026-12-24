@@ -85,6 +85,8 @@ export interface KitModule<R> {
   tryThis: readonly string[] | ((v: FormValues) => readonly string[]);
   /** What the graph's place says before the first run. */
   before: string;
+  /** What another setting becomes when `changed` is set, when its old value would be refused. */
+  adjust?: (v: FormValues, changed: string) => Partial<FormValues>;
   readings: (r: R) => Readings;
   answer: (r: R) => string;
   marks: readonly Rule[];

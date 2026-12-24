@@ -47,8 +47,8 @@ class RandomShockSpec(StrictModel):
     def _cost_push_cap(self) -> Self:
         if self.kind == "cost_push" and self.persistence > MAX_COST_PUSH_PERSISTENCE:
             raise ValueError(
-                f"cost-push persistence {self.persistence!r} is above the cap "
-                f"{MAX_COST_PUSH_PERSISTENCE} (3.3's cap): use at most {MAX_COST_PUSH_PERSISTENCE}"
+                f"a cost-push shock needs a persistence of {MAX_COST_PUSH_PERSISTENCE} or less, "
+                f"not {self.persistence!r}"
             )
         return self
 

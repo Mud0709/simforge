@@ -16,6 +16,7 @@ import {
   AD_AS_SHOCK_FIELDS,
   AD_AS_SHOCK_KINDS,
 } from "@/lib/economy/adAsFields";
+import { shockFields } from "@/lib/economy/costPush";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AdAsAssumptions, AdAsCharts, AdAsSummary, AdAsValidation } from "./AdAsResults";
@@ -81,7 +82,9 @@ export function AdAsLab() {
   const hasErrors =
     Object.values(errors).some((e) => e !== null) ||
     shocks.some((s) =>
-      AD_AS_SHOCK_FIELDS.some((f) => validateField(f, s[f.name as keyof ShockValues]) !== null),
+      shockFields(AD_AS_SHOCK_FIELDS, s.kind).some(
+        (f) => validateField(f, s[f.name as keyof ShockValues]) !== null,
+      ),
     );
 
   async function onSubmit(e: FormEvent) {

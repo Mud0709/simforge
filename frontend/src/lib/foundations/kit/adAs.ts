@@ -49,10 +49,14 @@ function answer({ parameters: p, result: r }: R): string {
     return `${more} spending came together with a change in supply, so both curves moved: ${output}, and ${prices}.`;
   if (a.region === "short_run") {
     const [l0, l1] = apart(b.long_run_price_level!, a.long_run_price_level!);
+    const start = `${more} spending changes both at first: ${output}, and ${prices}. `;
+    const end = `the price level ends at ${l1} instead of ${l0}.`;
+    if (near(a.output, a.potential_output))
+      return `${start}That is just what the economy can keep making, so wages have no reason to change: ${end}`;
+    const over = a.output > a.potential_output;
     return (
-      `${more} spending changes both at first: ${output}, and ${prices}. In the long run wages ` +
-      `catch up, so output ends at ${billion(a.potential_output)} either way and only prices differ: ` +
-      `the price level ends at ${l1} instead of ${l0}.`
+      `${start}That is ${over ? "more than the economy can keep making" : "less than the economy can make"}, so in the long run wages ` +
+      `${over ? "rise" : "fall"} until output is ${billion(a.potential_output)}: ${end}`
     );
   }
   if (outputMoved && !pricesMoved)
@@ -71,7 +75,11 @@ function answer({ parameters: p, result: r }: R): string {
     {
       spare: "There are idle workers and machines again, so prices stop falling.",
       bottleneck: "The economy is close to full employment, where making more gets more expensive.",
-      full: "The economy is now at full employment, so any more spending would only raise prices.",
+      full:
+        "The economy is now at full employment" +
+        (near(a.output_gap, 0)
+          ? ", so any more spending would only raise prices."
+          : `. People want ${billion(a.output_gap)} more than it can make, so prices rise instead.`),
     }[a.region]
   );
 }
@@ -133,7 +141,10 @@ export const adAs: KitModule<R> = {
       { label: "Output", value: billion(a.output) },
       { label: "Price level", value: a.price_level },
       { label: "Output before", value: billion(b.output) },
-      { label: "Output gap", value: billion(a.output_gap) },
+      // At full employment output can't pass what the economy can make: the gap is the extra demand.
+      a.region === "full"
+        ? { label: "Demand it can't meet", value: billion(a.output_gap) }
+        : { label: "Output gap", value: billion(a.output_gap) },
     ],
     how: "From exact formulas for made-up curves",
   }),
@@ -220,7 +231,11 @@ export const adAs: KitModule<R> = {
         ["Output ($ billion)", b.output, a.output],
         ["Price level (index)", b.price_level, a.price_level],
         ["Potential output ($ billion)", b.potential_output, a.potential_output],
-        ["Output gap ($ billion)", b.output_gap, a.output_gap],
+        [
+          "Output gap; at full employment, demand it can't meet ($ billion)",
+          b.output_gap,
+          a.output_gap,
+        ],
         ...(a.long_run_price_level === null
           ? []
           : [

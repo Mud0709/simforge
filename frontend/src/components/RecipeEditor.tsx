@@ -106,6 +106,8 @@ export const OPS: OpSpec[] = [
 ];
 
 const SPEC = Object.fromEntries(OPS.map((o) => [o.op, o])) as Record<RecipeOp, OpSpec>;
+/** An operation as the page names it. */
+export const opLabel = (op: string) => SPEC[op as RecipeOp]?.label ?? op.replaceAll("_", " ");
 const TYPES: ColumnType[] = ["numeric", "date", "categorical"];
 
 /** A new step with every field at its default. */

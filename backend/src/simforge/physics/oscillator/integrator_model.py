@@ -73,8 +73,8 @@ ASSUMPTIONS: list[Assumption] = [
     ),
     Assumption(
         id="energy_laws",
-        statement="On this equation each method's energy follows a closed form, proved in "
-        "the 2.4 plan: Euler multiplies E by exactly 1 + (wh)^2 per step (grows), RK4 by "
+        statement="On this equation each method's energy follows a closed form: "
+        "Euler multiplies E by exactly 1 + (wh)^2 per step (grows), RK4 by "
         "exactly 1 - (wh)^6/72 + (wh)^8/576 (decays); symplectic Euler and velocity Verlet "
         "conserve a modified energy H~ exactly, so their energy error stays within a proved "
         "bound for wh < 2, with no secular drift. Float runs add rounding of about N eps.",

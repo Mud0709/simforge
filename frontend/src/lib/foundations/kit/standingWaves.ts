@@ -44,8 +44,13 @@ export const standingWaves: KitModule<R> = {
     "Halve the length, as a guitarist does by pressing a string. What happens to the notes?",
     "Tighten the string: raise the speed of the waves. Which way do the notes go?",
     "Set the harmonic to 1 and choose an open pipe, then close one end. What happens to the note?",
-    "Raise the harmonic by one. How many nodes are added?",
+    "Go up to the next harmonic it can play. How many nodes are added?",
   ],
+  // A pipe closed at one end has no even harmonics: go to the odd one below.
+  adjust: (v, changed) =>
+    changed === "medium" && v.medium === "closed_pipe" && Number(v.harmonic) % 2 === 0
+      ? { harmonic: String(Math.max(1, Number(v.harmonic) - 1)) }
+      : {},
   before: "Choose an instrument and run. The standing wave appears here.",
   readings: ({ parameters: p, result: r }) => ({
     items: [

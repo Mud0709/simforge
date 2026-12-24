@@ -273,6 +273,9 @@ replaced five stacked sections):
   at a time behind tabs (`GraphTabs`), and the **key numbers** with one sentence saying what the
   last change did (`lib/workspace/readings.ts`: it compares two results and names the setting
   that changed; with more than one changed it says so and names no cause).
+- **One run button, always.** A scene that plays brings the bar with the run button in it
+  (`RunBar`); a scene that draws a still has none, so the workspace adds one (`RunBarIfMissing`
+  in `playback.tsx`, which counts the bars on the page).
 - **Folded below:** "Full results, checks and assumptions", which holds **Results**,
   **Validation** and **Assumptions**. **Validation** still answers "how do we know these numbers
   are right?" and nothing in it was removed.
@@ -294,7 +297,9 @@ one thing to try sits beside the settings, and the model's description and limit
 (`lib/workspace/explain.ts`). A reason is given only when exactly one setting changed and the
 numbers of the two runs bear it out; otherwise the page gives none. The sentence reports the reading the
 changed setting is about, or the first one that moved. A loaded preset (`Presets`) or a switched case is
-named instead of counted, until a setting is edited. `whyProjectile.ts` covers all
+named instead of counted, until a setting is edited, and a preset that moves several settings is
+called a different experiment, with no before and after. Two settings are named together, and all the
+edits to one shock count as one change. `whyProjectile.ts` covers all
 six projectile settings; the Solow and Monte Carlo rules are in `explain.ts`. Their tests check every
 claim against separately computed runs over a grid of settings, and `e2e/explain.spec.ts` checks
 them against real ones.

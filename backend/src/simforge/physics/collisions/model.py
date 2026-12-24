@@ -249,7 +249,7 @@ def run(request: LineRequest) -> LineComputation:
     if res.collapse_flag:
         notes.append(
             "Looks like inelastic collapse: the collisions crowd together faster and faster. "
-            "This is a heuristic label, not a proof (plan D4)."
+            "This is a heuristic label, not a proof."
         )
     if skip:
         notes.append(

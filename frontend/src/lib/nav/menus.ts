@@ -269,6 +269,13 @@ export const MENUS: NavMenu[] = [
   },
 ];
 
+/** What each lab is about, in one line. */
+export const LAB_ABOUT = {
+  Physics: "Things that fly, swing, collide and orbit.",
+  Economics: "How economies react to saving, spending and interest rates.",
+  Quant: "What a set of data can and can't tell you.",
+} as const;
+
 /** The fifth item, a plain link. */
 export const EXPERIMENTS: NavLink = { href: "/experiments", label: "Experiments" };
 
