@@ -45,6 +45,9 @@ export interface Readings {
 
 const FORMULA = "From exact formulas";
 
+/** The perfect eight turns by a billionth of a degree, which is rounding. */
+export const noTinyTurn = (degrees: number) => (Math.abs(degrees) < 1e-6 ? 0 : degrees);
+
 const SWING_SIZE = "The size of each swing compared with the one before";
 const DRIVEN = "The swing the drive keeps up";
 const SURFACE = ["Field strength at the surface", "Escape speed from the surface"];
@@ -55,7 +58,7 @@ const RICHER = "Quantity bought after the change in income";
 const CLASSES = "The mean estimated from the classes";
 const AT_PRICE = "The result at the price you chose to look at";
 
-const METHOD: Record<string, string> = {
+export const METHOD: Record<string, string> = {
   euler: "Euler",
   rk4: "RK4",
   verlet: "Verlet",
@@ -164,6 +167,23 @@ export function readings(r: ModelResponse): Readings | null {
         { label: "Way round", value: m.direction },
       ],
       how: "From exact formulas, checked against a numerical solution",
+    };
+  }
+  if (isModelResponse(r, "physics.three_body.figure_eight")) {
+    const m = r.motion;
+    return {
+      items: [
+        { label: "Loops on the figure eight", value: m.loops_on_the_eight },
+        { label: "Time for one loop", value: m.period, unit: "years" },
+        {
+          label: "Turn of the figure eight",
+          value: m.turned == null ? "no whole loop" : noTinyTurn(m.turned),
+          unit: "°",
+        },
+        { label: "Closest two stars came", value: m.closest, unit: "au" },
+      ],
+      how: "Step by step, checked with a more accurate solution",
+      about: { star_mass: "Time for one loop", size: "Time for one loop" },
     };
   }
   if (isModelResponse(r, "physics.collisions.pi")) {
@@ -587,7 +607,7 @@ const show = (v: number, sig = 3) => {
 };
 
 /** An input as typed: every digit up to six, with no padding zeros. */
-const typed = (v: number) => {
+export const typed = (v: number) => {
   const plain = formatSig(v).replace("-", "−");
   return plain.includes("e")
     ? plain.replace(
@@ -694,7 +714,9 @@ function effectOf(r: ModelResponse, before: Reading, now: Reading): string {
     !isModelResponse(r, "physics.projectile") ||
     now.label !== "Range" ||
     typeof a !== "number" ||
-    typeof b !== "number"
+    typeof b !== "number" ||
+    a < 0 ||
+    b < 0
   )
     return `${now.label} ${movement(before, now)}.`;
   // Under a micrometre is the rounding of the calculation, not a longer throw.

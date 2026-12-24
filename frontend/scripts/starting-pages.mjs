@@ -25,6 +25,7 @@ export const PAGES = [
   page("physics.orbits.integrators", "/physics/orbits/integrators", "Run study"),
   page("physics.pendulum", "/physics/pendulum", "Run"),
   page("physics.charged_particle", "/physics/charged-particle", "Run"),
+  page("physics.three_body.figure_eight", "/physics/three-body", "Run"),
   page("physics.collisions.pi", "/physics/collisions/pi", "Run"),
   page("physics.projectile.drag_comparison", "/physics/projectile/drag-comparison", "Run"),
   page("economy.solow", "/economy/solow", "Run model"),

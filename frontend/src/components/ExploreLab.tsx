@@ -7,9 +7,11 @@ import { useMemo, useRef, useState } from "react";
 import { type ExploreResponse, exploreDataset } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
+import { guessDate } from "@/lib/quant/guess";
 import { reopenedColumns } from "@/lib/quant/reopen";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
+import { DatasetPicker } from "./DatasetPicker";
 import { Bench, BenchDetails } from "./Bench";
 import { ColumnChecks, ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
@@ -322,6 +324,34 @@ export function ExploreLab() {
     }
   }
 
+  const picker = (
+    <DatasetPicker
+      testId="explore-dataset"
+      doing="Exploring"
+      resultKey={resultKey}
+      reopened={reopened}
+      onPick={(d) => {
+        const date = guessDate(d);
+        setNames([]);
+        setTimeColumn(date.name);
+        return `Every column of numbers is plotted, up to the first ${MAX_COLUMNS}. ${date.note}`;
+      }}
+    >
+      , or{" "}
+      <Link href="/quant/correlation" data-testid="explore-to-correlation">
+        measure correlations
+      </Link>
+      ,{" "}
+      <Link href="/quant/regression" data-testid="explore-to-regression">
+        fit a regression
+      </Link>{" "}
+      or{" "}
+      <Link href="/quant/series" data-testid="explore-to-series">
+        analyse a time series
+      </Link>
+    </DatasetPicker>
+  );
+
   return (
     <section aria-labelledby="explore-heading">
       <h2 id="explore-heading" className="sr-only">
@@ -355,28 +385,12 @@ export function ExploreLab() {
                 sample="lab_measurements"
                 title="Lab measurements"
                 onUse={fill}
-              />
+              >
+                {picker}
+              </NeedsData>
             ) : (
               <>
-                <p>
-                  Exploring <strong data-testid="explore-dataset">{dataset.label}</strong>
-                  {recipe.length > 0
-                    ? `, cleaned by a recipe of ${recipe.length} step${recipe.length === 1 ? "" : "s"}`
-                    : ", as profiled (no cleaning steps)"}
-                  . <Link href="/quant/datasets">Change the file or the recipe</Link>, or{" "}
-                  <Link href="/quant/correlation" data-testid="explore-to-correlation">
-                    measure correlations
-                  </Link>
-                  ,{" "}
-                  <Link href="/quant/regression" data-testid="explore-to-regression">
-                    fit a regression
-                  </Link>{" "}
-                  or{" "}
-                  <Link href="/quant/series" data-testid="explore-to-series">
-                    analyse a time series
-                  </Link>
-                  .
-                </p>
+                {picker}
                 <ColumnChecks
                   label={`Columns to plot (up to ${MAX_COLUMNS})`}
                   columns={columns}

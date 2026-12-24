@@ -58,7 +58,7 @@
  *   "Download NK paths (CSV)" (table "paths").
  * - Assumptions: `EquationsList` with E1-E8, then the `AssumptionsList`. Validation: `ChecksTable`.
  * - Reopen (`?run=`) fills the five parameters, the horizon and the shocks from the stored inputs
- *   and runs nothing; a run of another model is refused. `ReferenceRunPanel` for "economy.nk3".
+ *   and asks only for its result; a run of another model is refused. `ReferenceRunPanel` for "economy.nk3".
  */
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -630,7 +630,7 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     expect(reopenLink("economy.nk3", "0123456789abcdef")).toBe("/economy/nk3?run=0123456789abcdef");
   });
 
-  it("reopens a stored run from ?run=: fills the form and the shocks, runs nothing", async () => {
+  it("reopens a stored run from ?run=: fills the form and the shocks, asks only for its result", async () => {
     const calls = mockApi(record("economy.nk3", STORED));
     window.history.pushState({}, "", "/economy/nk3?run=0123456789abcdef");
     render(<Nk3Lab />);
@@ -649,7 +649,10 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     expect(within(g1).getByLabelText(/^Persistence/)).toHaveValue("0.5");
     expect(within(g2).getByLabelText("Kind")).toHaveValue("fiscal");
     expect(within(g2).getByLabelText(/^Start period/)).toHaveValue("2");
-    expect(calls.filter((c) => c.startsWith("POST"))).toEqual([]);
+    // Its result is worked out again; no new run is made.
+    expect(calls.filter((c) => c.startsWith("POST"))).toEqual([
+      expect.stringMatching(/\/experiments\/0123456789abcdef\/outputs$/),
+    ]);
   });
 
   it("refuses a run from another model", async () => {
@@ -685,7 +688,7 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     });
     const methods: string[] = [];
     const fn = vi.fn((url: string, init?: RequestInit) => {
-      methods.push(init?.method ?? "GET");
+      methods.push(`${init?.method ?? "GET"} ${url.split("/").at(-1)}`);
       const body = url.endsWith("/impulse-responses/library")
         ? library
         : /\/experiments\/[^/?]+$/.test(url)
@@ -707,7 +710,7 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     expect(screen.getByLabelText("Shock preset")).toHaveValue("cost_push.persistent");
     expect(within(panel).getByLabelText(/^Persistence ρ/)).toHaveValue("0.35");
     expect(screen.getByLabelText(/^Horizon/)).toHaveValue("27");
-    expect(methods.filter((m) => m === "POST")).toEqual([]);
+    expect(methods.filter((m) => m.startsWith("POST"))).toEqual(["POST outputs"]);
   });
 
   it("reopens a schools run: preset, persistence and horizon in the Schools panel", async () => {
@@ -737,7 +740,7 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     });
     const methods: string[] = [];
     const fn = vi.fn((url: string, init?: RequestInit) => {
-      methods.push(init?.method ?? "GET");
+      methods.push(`${init?.method ?? "GET"} ${url.split("/").at(-1)}`);
       const body = url.endsWith("/impulse-responses/library")
         ? library
         : /\/experiments\/[^/?]+$/.test(url)
@@ -760,10 +763,10 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     expect(within(panel).getByLabelText(/^(?!Slider).*horizon/i)).toHaveValue("23");
     // The three sets supply the parameters, so the page has no form for them.
     expect(screen.queryByLabelText(A)).not.toBeInTheDocument();
-    expect(methods.filter((m) => m === "POST")).toEqual([]);
+    expect(methods.filter((m) => m.startsWith("POST"))).toEqual(["POST outputs"]);
   });
 
-  it("reopens a Monte Carlo run: parameters in the NK form, shocks, paths, horizon and seed in the Monte Carlo panel, nothing sent", async () => {
+  it("reopens a Monte Carlo run: parameters in the NK form, shocks, paths, horizon and seed in the Monte Carlo panel, only its result asked for", async () => {
     // Roadmap 3.6 (plan D1, slice 3): a Monte Carlo run stores the NK parameters, the random
     // shocks, the horizon, N and the seed. The values below are used by no other test here
     // (kappa a phi_pi = 0.2616 < 2 (1 - a phi_x) = 1.425, so they are stable).
@@ -800,10 +803,13 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     expect(within(panel).getByLabelText(/^Number of paths/)).toHaveValue("350");
     expect(within(panel).getByLabelText(/^Horizon/)).toHaveValue("21");
     expect(within(panel).getByLabelText(/^Seed/)).toHaveValue("271828");
-    expect(calls.filter((c) => c.startsWith("POST"))).toEqual([]);
+    // Its result is worked out again; no new run is made.
+    expect(calls.filter((c) => c.startsWith("POST"))).toEqual([
+      expect.stringMatching(/\/experiments\/0123456789abcdef\/outputs$/),
+    ]);
   });
 
-  it("reopens a sensitivity run: parameters in the NK form, outcome, shock, horizon, delta and sweep in the Sensitivity panel, nothing sent", async () => {
+  it("reopens a sensitivity run: parameters in the NK form, outcome, shock, horizon, delta and sweep in the Sensitivity panel, only its result asked for", async () => {
     // Roadmap 3.7 (plan D7, slice 3): a sensitivity run stores the NK parameters, the outcome, the
     // preset, persistence, horizon, delta and the sweep (parameter, range, points). The values
     // below are used by no other test here (kappa a phi_pi = 0.2616 < 2 (1 - a phi_x) = 1.425, so
@@ -840,7 +846,7 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn((url: string, init?: RequestInit) => {
-        methods.push(init?.method ?? "GET");
+        methods.push(`${init?.method ?? "GET"} ${url.split("/").at(-1)}`);
         const body = url.endsWith("/impulse-responses/library")
           ? library
           : /\/experiments\/[^/?]+$/.test(url)
@@ -872,7 +878,7 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     expect(within(panel).getByLabelText(/^Sweep from/)).toHaveValue("0.2");
     expect(within(panel).getByLabelText(/^Sweep to/)).toHaveValue("3.5");
     expect(within(panel).getByLabelText(/^Sweep points/)).toHaveValue("23");
-    expect(methods.filter((m) => m === "POST")).toEqual([]);
+    expect(methods.filter((m) => m.startsWith("POST"))).toEqual(["POST outputs"]);
   });
 
   it("pins the run on screen as the reference run, with ?ref= in the URL", async () => {

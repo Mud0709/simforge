@@ -264,7 +264,7 @@ export default function GuidePage() {
           <dl>
             <div>
               <dt>Open</dt>
-              <dd>takes you back to the page with the same settings filled in.</dd>
+              <dd>takes you back to the page with the same settings and the result they gave.</dd>
             </div>
             <div>
               <dt>Replay</dt>

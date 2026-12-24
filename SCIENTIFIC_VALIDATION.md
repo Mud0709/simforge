@@ -204,6 +204,26 @@ launch apex, both solvers against the exact vacuum flight and `analytical.flight
 
 ---
 
+### Steady wind (2026-12-24; this model and `physics.projectile.quadratic_drag`)
+`wind_speed` w (−100 to 100 m/s, positive away from the launcher) replaces v by v − w in the drag law.
+Default 0, where every number is bit-identical to the version before (the golden summaries did not
+move). The wind is the same at every height and time: no gusts, no slower air near the ground.
+
+| Claim | How it is known |
+|---|---|
+| Linear drag: x gains `w k t² φ(kt)` and vx gains `w k t ψ(kt)` | Proved (the x equation is linear). Tested against the textbook form in 50-digit arithmetic, and on every run against the step-by-step solution |
+| Linear drag: height and flight time do not depend on w | Proved: w is not in the y equation. Tested |
+| No drag: a wind changes nothing | Proved for both laws. Tested |
+| Quadratic drag: seen by someone moving with the wind, the flight is one in still air | Proved (Galilean invariance). Tested, and used by the run's own checks: the conserved quantity, the speed and the flight-time bounds are evaluated with the velocity through the air |
+| Quadratic drag, wind equal to vx₀: an exact vertical flight that drifts | Proved. Tested with all three methods |
+| Quadratic drag in general | Numerical. Tested against a separate fixed-step RK4 written in the test |
+| Energy: kinetic + potential + work against drag is constant | Proved. Checked on every run; a wind can add energy, so the residual is divided by the largest energy of the flight, and the work can be negative |
+
+Observed (one machine, 2026-12-24): 938 random runs of both models, all three methods and winds of
+up to 100 m/s either way gave no failed check; the largest value was 0.012 of its threshold. In 51 of them,
+at loose tolerances, the conserved quantity gave no verdict.
+Limits: the angle sweeps, the integrator study and the drag comparison are still air only.
+
 ## `physics.projectile.integrators` v1.1.0: fixed-step integrator convergence study, with event location
 
 **Version 1.1.0 (roadmap 2.4)** adds per-run checks, so a stored v1.0.0 record's replay is
@@ -885,8 +905,8 @@ default and the golden run) the floor changes nothing.
 | `diagnostics.drag_time_bound`, `flight_time_bound` | 1e-12 relative | closed forms and a Brent root converged to ~1e-15 |
 
 ### Known limitations
-- Constant `C_d` (so constant `c`): no variation of drag with speed, no spin or lift, no wind,
-  no buoyancy. Validation shows the equations are solved, not that they describe a real ball.
+- Constant `C_d` (so constant `c`): no variation of drag with speed, no spin or lift,
+  no buoyancy; the wind, if any, is steady and level. Validation shows the equations are solved, not that they describe a real ball.
 - **No exact 2-D reference.** The 2-D evidence is consistency (R5, R6, R7, `c → 0`) and
   agreement with an independent integration, not a comparison with a true answer.
 - **The per-run thresholds are empirical** (1e4 × the requested accuracy), measured on one
@@ -2189,6 +2209,38 @@ places between are a drawing, and the graph's note says so.
 between computed steps, using the method's own velocities) beside the exact one; its errors are
 computed as before. The four coverage simulations are v1.1.0: they also return their first
 intervals, so they can be shown landing one by one. Neither change moves an earlier number.
+
+## `physics.three_body.figure_eight` v1.0.0: three stars on one path
+
+Three point masses under Newton's gravitation in a plane, started on the figure eight of C. Moore (1993)
+and A. Chenciner and R. Montgomery (*Annals of Mathematics* 152, 2000, 881-901). Star 1 can be moved
+outwards (−20 to 20 %) or given another mass (0.5 to 2 times). Solved in scaled units (G = m = size = 1)
+with DOP853 at 1e-13, then scaled to au, years and km/s.
+
+| Claim | How it is known |
+|---|---|
+| A figure-eight orbit of three equal masses exists | Proved (Chenciner and Montgomery). The run is a numerical solution of it, not the proof |
+| The starting numbers | The first eight figures are the published ones (C. Simó). The rest were found here by making the orbit close; tested by closure to 1e-11, also with a separate RK4 that shares no code |
+| Each star is a third of a loop behind the next | Proved for the true orbit. Checked on every perfect run |
+| T² grows as size³ / mass; T = 1.00682 years at 1 au and one solar mass | Proved by scaling. Tested against the Gaussian year, by hand |
+| Energy, momentum and angular momentum are constant | Proved. Checked on every run (1e-6, 1e-11 and 1e-6: engineering choices) |
+| The solver is right for other motions | Tested on Lagrange's exact rotating triangle and, with unequal masses, against the separate RK4 |
+| 1 % out: still an eight after 15 loops, turned by 71°. 5 % out: seven loops, and after 18 a star is five sizes from the middle (not a test of escape: with twice the mass that star is still bound). Twice the mass: not one loop | Observed in the runs, not proved |
+
+**When a run stops.** Every run is solved a second time at 1e-11. It is cut where the two differ by more
+than 0.1 % of the size ("unpredictable"). Two solutions agreeing is evidence that errors have not grown,
+not a bound on them. A run also stops when a star is five sizes from the middle, or when two stars come
+within 1e-4 of the size (or the step count reaches its cap). Closer than that, near-collisions made the
+energy check fail in 8 of 223 runs, with the other checks passing;
+with the limit the worst energy drift over 115 settings was 1.8e-8.
+
+**"On the eight".** For each loop the perfect eight is turned to fit the 90 positions best; the stars are on
+it while none is further away than a quarter of the size. The quarter is a choice; the distance is
+plotted for every loop.
+
+Observed (2026-12-24): over 20 perfect loops the energy drifted by 1.1e-11 and the stars returned to within
+1.2e-9 of the size. Limits: no real stars are known to move like this; no collisions, sizes, third
+dimension or relativity.
 
 ### Real data
 Bundled in `backend/src/simforge/quant/profiling/samples/` (sources and licences in its README):
@@ -4975,8 +5027,8 @@ each fail a test.
 - `within_tolerance` covers the summary only; time series are not stored, so not compared.
 - Model versions were not bumped when PRs #8 and #9 changed some outputs (the t = 0 landing
   fix, check notes). A v1 record affected by those fixes replays as `differs`, which is true.
-- Deleting runs is deferred: with no authentication, a delete endpoint would let anyone
-  delete anyone's runs. To remove runs, stop the server and edit or delete the SQLite file.
+- A deleted run can't be brought back or replayed. With no accounts, anyone who can use a shared
+  server can delete any run on it; the public site stores no runs, so this can't happen there.
 
 ## Comparison and export (roadmap 1.6)
 
@@ -5021,6 +5073,25 @@ median of about **1.47 s** over 5 repeats, on an Intel Xeon 2.10 GHz cloud conta
 timed in-process through FastAPI's test client, so it includes the HTTP layer but no network
 or browser time. This is one measurement on one machine, not a bound: a slower computer, or a
 busy one, will take longer. The page shows "Recomputing reference run …" while it waits.
+
+### A saved run opened on its page
+The page shows the recomputed response above, never a stored curve, and says so: "worked out again and is
+identical to the saved one" needs `digest_match` true; false and null have sentences of their own, and
+such a result doesn't carry the saved run's id.
+
+**Tested** (`frontend/e2e/saved-runs.spec.ts`): for the default run of every page that saves runs, the
+result appears with nothing pressed, the page calls it identical, and the form matches it (no
+"previous settings" mark). The same test prints the report and counts one A4 page. Deleting is tested over
+HTTP for a readable run, an unreadable one and a missing one (`backend/tests/api/test_run_delete.py`), and
+in the browser. **Not tested:** the report's length for settings other than the defaults, where a
+long answer could reach a second page.
+
+### Columns filled in for a new dataset
+Which column is the price is a guess, not a fact about the file, so the rule fills one in only when a
+single column qualifies, and the page names it. **Tested** (`frontend/src/lib/quant/guess.test.ts`,
+`frontend/e2e/dataset-picker.spec.ts`): one, several and no candidates, a column with values at or below
+0 never offered as prices, and a file with `Close` and `Adj Close` left for the reader to decide. **Limit:**
+a file whose only column of numbers isn't a price is still filled in, and named.
 
 ### CSV: what is written is the number that was computed
 **Guaranteed by the language specification, and tested.** Each number is written with

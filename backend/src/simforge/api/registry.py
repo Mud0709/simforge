@@ -70,7 +70,7 @@ from simforge.api.routes.physics import (
     QUADRATIC_ANGLE_SWEEP,
     QUADRATIC_DRAG,
 )
-from simforge.api.routes.physics_more import CHARGED, COMPARISON, PENDULUM, PI
+from simforge.api.routes.physics_more import CHARGED, COMPARISON, FIGURE_EIGHT, PENDULUM, PI
 from simforge.api.routes.quant import (
     BACKTEST_OVERFIT,
     BACKTEST_RUN,
@@ -138,6 +138,7 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     INTERVENTION,
     PENDULUM,
     CHARGED,
+    FIGURE_EIGHT,
     PI,
     COMPARISON,
     EXTERNALITIES,

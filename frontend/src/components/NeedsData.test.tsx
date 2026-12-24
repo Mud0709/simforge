@@ -15,7 +15,9 @@ function Page({ onUse }: { onUse: () => void }) {
       sample="unequal_spread"
       title="Line with unequal spread"
       onUse={onUse}
-    />
+    >
+      other data
+    </NeedsData>
   );
 }
 const reply = (body: unknown, status = 200) =>

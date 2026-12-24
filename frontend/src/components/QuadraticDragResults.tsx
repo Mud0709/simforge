@@ -302,15 +302,19 @@ export function QuadraticDragValidation({ result }: Props) {
         </>
       ) : (
         <p className="note">
-          The exact comparison (rising with tan, falling with tanh) exists only for a launch at
-          exactly 90°, where the motion is one-dimensional. Set the launch angle to 90 to see it.
+          The exact comparison (rising with tan, falling with tanh) exists only when the ball goes
+          straight up and down through the air: a launch at exactly 90° in still air, or a wind
+          equal to the ball&apos;s horizontal speed.
         </p>
       )}
 
       <dl className="stats">
         <div>
           <dt>Max energy-balance residual</dt>
-          <dd>{formatExp(d.max_energy_balance_residual)} × E₀</dd>
+          <dd>
+            {formatExp(d.max_energy_balance_residual)} ×{" "}
+            {result.parameters.wind_speed ? "the largest energy" : "E₀"}
+          </dd>
         </div>
         <div>
           <dt>Hodograph invariant residual</dt>

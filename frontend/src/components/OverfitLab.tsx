@@ -5,9 +5,11 @@ import { useMemo, useRef, useState } from "react";
 
 import { type OverfitRequest, type OverfitResponse, runOverfit } from "@/lib/api/client";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
+import { guessDate, guessNumber } from "@/lib/quant/guess";
 import { reopenedColumns } from "@/lib/quant/reopen";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
+import { DatasetPicker } from "./DatasetPicker";
 import { Bench, BenchDetails } from "./Bench";
 import { num } from "./BacktestLab";
 import { ColumnSelect, useColumns } from "./ColumnPicker";
@@ -727,6 +729,26 @@ export function OverfitLab() {
     }
   }
 
+  const picker = (
+    <DatasetPicker
+      testId="overfit-dataset"
+      doing="Testing on"
+      resultKey={resultKey}
+      reopened={reopened}
+      onPick={(d) => {
+        const price = guessNumber(d, column, {
+          label: "Price column",
+          above0: true,
+        });
+        const date = guessDate(d);
+        setColumn(price.name);
+        setTimeColumn(date.name);
+        setQText("");
+        return `${price.note} ${date.note}`;
+      }}
+    />
+  );
+
   return (
     <section aria-labelledby="overfit-heading">
       <h2 id="overfit-heading" className="sr-only">
@@ -766,12 +788,12 @@ export function OverfitLab() {
                 sample="random_walk_prices"
                 title="Random-walk prices"
                 onUse={fill}
-              />
+              >
+                {picker}
+              </NeedsData>
             ) : (
               <>
-                <p>
-                  Testing on <strong data-testid="overfit-dataset">{dataset.label}</strong>
-                </p>
+                {picker}
                 <ColumnSelect
                   label="Price column (every value above 0)"
                   columns={columns}

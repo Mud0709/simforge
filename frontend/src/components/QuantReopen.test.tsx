@@ -2,7 +2,7 @@
  * Every Quant page reopens its saved runs, keeps the settings while the user visits the dataset
  * page to choose the file again, and treats two files of one name as different.
  */
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type ComponentType, useState } from "react";
 import { vi } from "vitest";
@@ -299,6 +299,81 @@ describe("reopening a saved run", () => {
     }
   });
 
+  describe("on the page itself", () => {
+    const inputs = {
+      direction: "long_short",
+      cost_bps: 25,
+      periods_per_year: 252,
+      column: 1,
+      time_column: 0,
+      strategy: { kind: "momentum", lookback: 33 },
+    };
+    const run = record("quant.backtest.run", inputs);
+    const profile = (sha256: string, value: string) => ({
+      dataset: { sha256 },
+      columns: [
+        { name: "day", type: "date", numeric: null },
+        { name: value, type: "numeric", numeric: { min: 1 } },
+      ],
+    });
+    const cost = () => screen.getByLabelText(/[Cc]ost/);
+    const open = () => {
+      window.history.pushState({}, "", `/quant/lab?run=${run.run_id}`);
+      render(
+        <QuantDataProvider>
+          <Pages Lab={BacktestLab} dataset={DATASET} />
+        </QuantDataProvider>,
+      );
+      return screen.findByTestId("backtest-reopened");
+    };
+    const upload = (user: ReturnType<typeof userEvent.setup>, name: string) =>
+      user.upload(screen.getByLabelText("Use my own CSV file"), new File(["a,b"], name));
+
+    it("keeps an edit, and fills in the run's columns, not those of a wrong file", async () => {
+      const user = userEvent.setup();
+      const answer = profile("9".repeat(64), "price of another");
+      mockRun(run, answer);
+      await open();
+      await upload(user, "wrong.csv");
+      await screen.findByTestId("backtest-dataset");
+      expect(screen.getByLabelText(/Price column/)).toHaveValue(""); // the run's settings stay
+      await upload(user, "wrong too.csv");
+      await waitFor(() =>
+        expect(screen.getByLabelText(/Price column/)).toHaveValue("price of another"),
+      );
+      await user.clear(cost());
+      await user.type(cost(), "40");
+
+      Object.assign(answer, profile(SHA, "price"));
+      await upload(user, "prices.csv");
+      await waitFor(() => expect(screen.getByLabelText(/Price column/)).toHaveValue("price"));
+      expect(screen.getByLabelText(/Date column/)).toHaveValue("day");
+      expect(cost()).toHaveValue("40");
+      expect(screen.getByTestId("dataset-picked")).toHaveTextContent(
+        "This is the data the saved run used, so its columns are filled in.",
+      );
+      // And again after a visit to another page, when two parts of the page fill the form in.
+      await user.click(screen.getByRole("button", { name: "to the dataset page" }));
+      window.history.pushState({}, "", "/quant/lab");
+      await user.click(screen.getByRole("button", { name: "choose and return" }));
+      await screen.findByTestId("backtest-reopened");
+      expect(cost()).toHaveValue("40");
+    });
+
+    it("reads a file that isn't the run's in its own way", async () => {
+      const user = userEvent.setup();
+      const asked = mockRun(
+        { ...run, inputs: { ...run.inputs, options: { delimiter: "tab", missing_markers: [] } } },
+        profile("9".repeat(64), "price"),
+      );
+      await open();
+      await upload(user, "other.csv");
+      expect(await screen.findByTestId("backtest-dataset")).toHaveTextContent("other.csv");
+      expect(asked.profile).toMatchObject({ options: {} });
+      expect((asked.profile as { options: object }).options).not.toHaveProperty("delimiter");
+    });
+  });
+
   it("loads the built-in sample a run used, so there is nothing to choose", async () => {
     const run = record("quant.data.explore", { columns: [1, 2], time_column: 0 });
     const onSample = { ...run, summary: { source: "sample", sample_id: "lab_measurements" } };
@@ -419,6 +494,8 @@ describe("reopening a saved run", () => {
     );
     window.history.pushState({}, "", "/quant/datasets?run=0123456789abcdef");
     render(<QuantLab />);
-    expect(await screen.findByText(/3-step cleaning recipe is not stored/)).toBeInTheDocument();
+    expect(await screen.findByText(/3-step cleaning recipe is not stored/)).toHaveTextContent(
+      "Press Apply recipe on the Clean page.",
+    );
   });
 });

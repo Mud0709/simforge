@@ -8,9 +8,9 @@ Units are part of the contract: every field name and description states its SI u
 from __future__ import annotations
 
 import math
-from typing import Literal, Self
+from typing import Any, Literal, Self
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from simforge.core.schemas import Assumption, ModelInfo, RunMetadata, StrictModel, ValidationCheck
 
@@ -28,6 +28,9 @@ MIN_DRAG_RATE = 1e-200  # s^-1, for a drag coefficient above 0
 # ground otherwise crashed the run. With k <= 1e4 s^-1, drag changes so short a flight by
 # under 1%, so the drag-free time is a fair measure of it.
 MIN_FLIGHT_TIME = 1e-6  # s
+# About the strongest gust measured outside a tornado (113 m/s, Barrow Island, 1996). A round
+# limit on the input, not on the model.
+MAX_WIND = 100.0  # m/s
 
 
 class ProjectileParameters(StrictModel):
@@ -88,6 +91,19 @@ class ProjectileParameters(StrictModel):
             )
 
 
+class WindProjectileParameters(ProjectileParameters):
+    """A single flight's settings. The studies that share ``ProjectileParameters`` (the angle
+    sweep, the integrators) are for still air: their references have no wind in them."""
+
+    wind_speed: float = Field(
+        default=0.0,
+        ge=-MAX_WIND,
+        le=MAX_WIND,
+        description="Steady horizontal wind in m/s. Positive blows away from the launcher (a "
+        "tailwind), negative back towards it (a headwind). 0 means still air.",
+    )
+
+
 class SolverSettings(StrictModel):
     method: Literal["RK45", "DOP853", "Radau"] = Field(
         default="DOP853",
@@ -101,7 +117,7 @@ class SolverSettings(StrictModel):
 
 
 class ProjectileRequest(StrictModel):
-    parameters: ProjectileParameters = Field(default_factory=ProjectileParameters)
+    parameters: WindProjectileParameters = Field(default_factory=WindProjectileParameters)
     solver: SolverSettings = Field(default_factory=SolverSettings)
     n_samples: int = Field(
         default=400, ge=10, le=5000, description="Number of points in the resampled series."
@@ -109,6 +125,12 @@ class ProjectileRequest(StrictModel):
     save_experiment: bool = Field(
         default=True, description="Record inputs and summary metrics in the experiment log."
     )
+
+    @field_validator("parameters", mode="before")
+    @classmethod
+    def _still_air_settings(cls, value: Any) -> Any:
+        """Settings without a wind (from a study) are the same settings in still air."""
+        return value.model_dump() if type(value) is ProjectileParameters else value
 
     @model_validator(mode="after")
     def _projectile_must_fly(self) -> Self:
@@ -118,7 +140,10 @@ class ProjectileRequest(StrictModel):
 
 class TrajectoryMetrics(StrictModel):
     flight_time: float = Field(description="s")
-    range: float = Field(description="Horizontal distance at landing, m")
+    range: float = Field(
+        description="Horizontal distance at landing, m; negative when a headwind carried the "
+        "projectile back past the launcher"
+    )
     max_height: float = Field(description="m")
     apex_time: float = Field(description="s")
     impact_speed: float = Field(description="m/s")
@@ -154,7 +179,8 @@ class Comparison(StrictModel):
         "interpolating the solver's dense output, so it also carries interpolation error."
     )
     max_energy_balance_residual: float = Field(
-        description="max |KE + PE + W_drag - E0| / E0 over step nodes. Exactly 0 for the "
+        description="max |KE + PE + W_drag - E0| / E0 over step nodes (in a wind, which can add "
+        "energy, divided by the largest KE + PE instead). Exactly 0 for the "
         "true solution, so this measures numerical error (the landing node also carries "
         "interpolation error)."
     )
@@ -177,7 +203,7 @@ class ProjectileSeries(StrictModel):
 
 class ProjectileResponse(StrictModel):
     model: ModelInfo
-    parameters: ProjectileParameters
+    parameters: WindProjectileParameters
     solver: SolverSettings
     units: dict[str, str]
     assumptions: list[Assumption]

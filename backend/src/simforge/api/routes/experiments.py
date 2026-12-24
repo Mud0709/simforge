@@ -95,6 +95,13 @@ def label_experiment(run_id: str, labels: RunLabels, repo: Repository) -> Logged
     return _logged(updated)
 
 
+@router.delete("/{run_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_experiment(run_id: str, repo: Repository) -> None:
+    """Remove a saved run for good. A replay of it stays, and still names the run it repeated."""
+    if not repo.delete(run_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"No experiment with run_id {run_id!r}")
+
+
 def _sent_record(run_id: str, repo: ExperimentRepository, sent: str) -> ExperimentRecord:
     """The run the browser sent back, refused if it is not one this server could have made."""
 

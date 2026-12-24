@@ -1,14 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import type { SampleId } from "@/lib/api/client";
 import { loadSample, requestError, useQuantData } from "@/lib/quant/dataset";
 
 /**
  * What a data page shows before there is any data: one button that loads a sample suited to
- * the page, and the way to your own file. The sample is read once and nothing is saved.
+ * the page, and the picker for any other data. The sample is read once and nothing is saved.
  */
 export function NeedsData({
   sample,
@@ -16,6 +15,7 @@ export function NeedsData({
   onUse,
   waiting = false,
   testId,
+  children,
 }: {
   sample: SampleId;
   /** The sample's name on the dataset page. */
@@ -25,6 +25,8 @@ export function NeedsData({
   /** The page may still open a sample by itself: say so rather than ask for data. */
   waiting?: boolean;
   testId: string;
+  /** The page's own `DatasetPicker`, for any other data. */
+  children: ReactNode;
 }) {
   const { setDataset } = useQuantData();
   const [loading, setLoading] = useState(false);
@@ -48,16 +50,13 @@ export function NeedsData({
   return (
     <div className="needs-data" data-testid={testId}>
       <h2>This page needs some data</h2>
-      <p>
-        {title} is a sample that suits it. You can also pick another sample or your own CSV file on
-        the Datasets page, then come back here.
-      </p>
+      <p>{title} is a sample that suits it. You can also pick other data below.</p>
       <p className="needs-data-actions">
         <button type="button" disabled={loading} onClick={() => void pickSample()}>
           {loading ? "Loading…" : "Use the sample"}
         </button>
-        <Link href="/quant/datasets">Choose my own data</Link>
       </p>
+      {children}
       {error && (
         <p className="api-error" role="alert">
           {error}

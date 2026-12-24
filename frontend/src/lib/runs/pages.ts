@@ -20,6 +20,7 @@ export const PAGES: Record<ModelId, string> = {
   "physics.orbits.integrators": "/physics/orbits/integrators",
   "physics.pendulum": "/physics/pendulum",
   "physics.charged_particle": "/physics/charged-particle",
+  "physics.three_body.figure_eight": "/physics/three-body",
   "physics.collisions.pi": "/physics/collisions/pi",
   "physics.projectile.drag_comparison": "/physics/projectile/drag-comparison",
   // IB Foundations (Track A) live in their own area, apart from the main labs.
@@ -70,6 +71,17 @@ const NAMES = new Map([
   ...MENUS.flatMap(pagesOf).map((l) => [l.href, l.label] as const),
   ...[...PHYSICS, ...ECONOMICS, ...MATHS].map((m) => [m.href, m.name] as const),
 ]);
+
+const QUESTIONS = new Map([
+  ...MENUS.flatMap(pagesOf).map((l) => [l.href, l.question] as const),
+  ...[...PHYSICS, ...ECONOMICS, ...MATHS].map((m) => [m.href, m.question] as const),
+]);
+
+/** A model's page as a report names it: what it is called, what it asks and where it is. */
+export function pageOf(modelId: string): { name: string; question?: string; href: string } {
+  const href = (PAGES as Record<string, string>)[modelId] ?? "";
+  return { name: runName(modelId), question: QUESTIONS.get(href), href };
+}
 
 /** The name a run goes by in the log: its page's, or the model id when it has no page. */
 export function runName(modelId: string): string {

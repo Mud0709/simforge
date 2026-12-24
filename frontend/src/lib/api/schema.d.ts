@@ -338,7 +338,11 @@ export interface paths {
     get: operations["get_experiment_api_v1_experiments__run_id__get"];
     put?: never;
     post?: never;
-    delete?: never;
+    /**
+     * Delete Experiment
+     * @description Remove a saved run for good. A replay of it stays, and still names the run it repeated.
+     */
+    delete: operations["delete_experiment_api_v1_experiments__run_id__delete"];
     options?: never;
     head?: never;
     /** Label Experiment */
@@ -2292,6 +2296,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/physics/three-body/figure-eight/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Figure Eight Info */
+    get: operations["figure_eight_info_api_v1_physics_three_body_figure_eight_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/three-body/figure-eight/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Figure Eight Presets */
+    get: operations["figure_eight_presets_api_v1_physics_three_body_figure_eight_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/three-body/figure-eight/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Figure Eight */
+    post: operations["simulate_figure_eight_api_v1_physics_three_body_figure_eight_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/quant/backtest/overfit": {
     parameters: {
       query?: never;
@@ -2741,7 +2796,7 @@ export interface components {
       method_note: string;
       /**
        * Range
-       * @description Horizontal distance at landing, m
+       * @description Horizontal distance at landing, m; negative when a headwind carried the projectile back past the launcher
        */
       range: number;
     };
@@ -4068,7 +4123,7 @@ export interface components {
       impact_speed: components["schemas"]["ErrorMetric"];
       /**
        * Max Energy Balance Residual
-       * @description max |KE + PE + W_drag - E0| / E0 over step nodes. Exactly 0 for the true solution, so this measures numerical error (the landing node also carries interpolation error).
+       * @description max |KE + PE + W_drag - E0| / E0 over step nodes (in a wind, which can add energy, divided by the largest KE + PE instead). Exactly 0 for the true solution, so this measures numerical error (the landing node also carries interpolation error).
        */
       max_energy_balance_residual: number;
       max_height: components["schemas"]["ErrorMetric"];
@@ -6723,6 +6778,200 @@ export interface components {
        * @default 1737000
        */
       r2?: number;
+    };
+    /**
+     * FigureEightCurves
+     * @description Star 2 is the other outer star and star 3 starts in the middle. Positions are seen from the
+     *     centre of mass.
+     */
+    FigureEightCurves: {
+      /**
+       * Closest
+       * @description Distance between the two nearest stars, in au.
+       */
+      closest: number[];
+      /**
+       * Eight X
+       * @description The perfect figure eight, in au.
+       */
+      eight_x: number[];
+      /**
+       * Eight Y
+       * @description The perfect figure eight, in au.
+       */
+      eight_y: number[];
+      /**
+       * Kinetic
+       * @description Kinetic energy, as a share of |total energy|.
+       */
+      kinetic: number[];
+      /**
+       * Loop
+       * @description Each whole time round, counted from 1.
+       */
+      loop: number[];
+      /**
+       * Misfit
+       * @description The furthest any star was from that turned eight, in % of the size.
+       */
+      misfit: number[];
+      /**
+       * Potential
+       * @description Potential energy, as a share of |total energy|.
+       */
+      potential: number[];
+      /**
+       * T
+       * @description years
+       */
+      t: number[];
+      /**
+       * Turn
+       * @description How far the best-fitting figure eight had turned in that loop, in degrees.
+       */
+      turn: number[];
+      /**
+       * X1
+       * @description au
+       */
+      x1: number[];
+      /**
+       * X2
+       * @description au
+       */
+      x2: number[];
+      /**
+       * X3
+       * @description au
+       */
+      x3: number[];
+      /**
+       * Y1
+       * @description au
+       */
+      y1: number[];
+      /**
+       * Y2
+       * @description au
+       */
+      y2: number[];
+      /**
+       * Y3
+       * @description au
+       */
+      y3: number[];
+    };
+    /** FigureEightOut */
+    FigureEightOut: {
+      /**
+       * Closest
+       * @description The smallest distance between two stars, in au. 0.0001 of the size if the run ended because they came at least that near.
+       */
+      closest: number;
+      /**
+       * Ending
+       * @description Why the run stopped: completed; flew_apart (a star passed 5 times the size from the middle); too_close (two stars came within 0.0001 of the size, or following them would take too long); unpredictable (two solutions of different accuracy no longer agree).
+       * @enum {string}
+       */
+      ending: "completed" | "flew_apart" | "too_close" | "unpredictable";
+      /**
+       * Followed
+       * @description Time the stars were followed for, in years.
+       */
+      followed: number;
+      /**
+       * Kept The Eight
+       * @description That holds for every whole time round.
+       */
+      kept_the_eight: boolean;
+      /**
+       * Loops Followed
+       * @description The same time, in times round the perfect eight.
+       */
+      loops_followed: number;
+      /**
+       * Loops On The Eight
+       * @description Whole times round, from the start, in which every star stayed within a quarter of the size of a figure eight, which may have turned.
+       */
+      loops_on_the_eight: number;
+      /**
+       * Period
+       * @description Time round the perfect figure eight, in years.
+       */
+      period: number;
+      /**
+       * Top Speed
+       * @description The fastest any star moved, in km/s.
+       */
+      top_speed: number;
+      /**
+       * Turned
+       * @description How far the figure eight had turned by the last of those, in degrees, anticlockwise positive; null if there was none.
+       */
+      turned: number | null;
+    };
+    /** FigureEightRequest */
+    FigureEightRequest: {
+      /**
+       * Loops
+       * @description How long to follow the stars, in times round the perfect figure eight.
+       * @default 5
+       */
+      loops?: number;
+      /**
+       * Mass Ratio
+       * @description Star 1's mass divided by each of the others'. 1 is the perfect figure eight.
+       * @default 1
+       */
+      mass_ratio?: number;
+      /**
+       * Nudge
+       * @description How much further from the middle star 1 starts, as a percentage of the size. 0 is the perfect figure eight.
+       * @default 0
+       */
+      nudge?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Size
+       * @description Distance from the middle of the eight to the two outer stars at the start, in au.
+       * @default 1
+       */
+      size?: number;
+      /**
+       * Star Mass
+       * @description Mass of each star, in solar masses.
+       * @default 1
+       */
+      star_mass?: number;
+    };
+    /** FigureEightResponse */
+    FigureEightResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      curves: components["schemas"]["FigureEightCurves"];
+      /** Loops */
+      loops: number;
+      /** Mass Ratio */
+      mass_ratio: number;
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      motion: components["schemas"]["FigureEightOut"];
+      /** Nudge */
+      nudge: number;
+      /** Size */
+      size: number;
+      /** Star Mass */
+      star_mass: number;
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
     };
     /** FillMissing */
     FillMissing: {
@@ -12071,7 +12320,7 @@ export interface components {
       n_steps: number;
       /**
        * Range
-       * @description Horizontal distance at landing, m
+       * @description Horizontal distance at landing, m; negative when a headwind carried the projectile back past the launcher
        */
       range: number;
       /** Rtol */
@@ -14596,7 +14845,7 @@ export interface components {
        * @default 400
        */
       n_samples?: number;
-      parameters?: components["schemas"]["ProjectileParameters"];
+      parameters?: components["schemas"]["WindProjectileParameters"];
       /**
        * Save Experiment
        * @description Record inputs and summary metrics in the experiment log.
@@ -14616,7 +14865,7 @@ export interface components {
       metadata: components["schemas"]["RunMetadata"];
       model: components["schemas"]["ModelInfo"];
       numerical: components["schemas"]["NumericalResult"];
-      parameters: components["schemas"]["ProjectileParameters"];
+      parameters: components["schemas"]["WindProjectileParameters"];
       series: components["schemas"]["ProjectileSeries"];
       solver: components["schemas"]["SolverSettings"];
       /** Units */
@@ -14783,12 +15032,12 @@ export interface components {
       invariant_note: string;
       /**
        * Max Energy Balance Residual
-       * @description max |KE + PE + W - E0| / E0 over the solver's step nodes, with W the work against drag integrated from c|v|^3. Exactly 0 for the true motion.
+       * @description max |KE + PE + W - E0| / E0 over the solver's step nodes, with W the work against drag integrated from c|v|^3 (in a wind, which can add energy, divided by the largest KE + PE). Exactly 0 for the true motion.
        */
       max_energy_balance_residual: number;
       /**
        * Max Invariant Residual
-       * @description max |I - I0| / max(1/vx^2) over the step nodes, for the hodograph invariant I (constant for the true motion). Null when I is undefined: a vertical launch (vx = 0), or a run whose vx decayed below the solver's control.
+       * @description max |I - I0| / max(1/vx^2) over the step nodes, for the hodograph invariant I (constant for the true motion), with v measured through the air. Null when I is undefined: a vertical launch (vx = 0), or a run whose vx decayed below the solver's control.
        */
       max_invariant_residual: number | null;
     };
@@ -14839,7 +15088,7 @@ export interface components {
        * @default 400
        */
       n_samples?: number;
-      parameters?: components["schemas"]["QuadraticDragParameters"];
+      parameters?: components["schemas"]["WindQuadraticDragParameters"];
       /**
        * Save Experiment
        * @description Record inputs and summary metrics in the experiment log.
@@ -14860,7 +15109,7 @@ export interface components {
       numerical: components["schemas"]["NumericalResult"];
       /** Numerical Note */
       numerical_note: string;
-      parameters: components["schemas"]["QuadraticDragParameters"];
+      parameters: components["schemas"]["WindQuadraticDragParameters"];
       series: components["schemas"]["QuadraticDragSeries"];
       solver: components["schemas"]["SolverSettings"];
       /**
@@ -14873,7 +15122,7 @@ export interface components {
         [key: string]: string;
       };
       vacuum: components["schemas"]["QuadraticVacuumFlight"];
-      /** @description The exact vertical flight and the numerical errors against it; null unless the launch angle is exactly 90 degrees (no exact 2-D solution exists). */
+      /** @description The exact vertical flight and the numerical errors against it; null unless the motion through the air is vertical: a 90-degree launch in still air, or a wind equal to the launch's horizontal speed (no exact 2-D solution exists). */
       vertical_reference: components["schemas"]["QuadraticVerticalReference"] | null;
     };
     /**
@@ -14932,7 +15181,7 @@ export interface components {
       method_note: string;
       /**
        * Range
-       * @description Horizontal distance at landing, m
+       * @description Horizontal distance at landing, m; negative when a headwind carried the projectile back past the launcher
        */
       range: number;
     };
@@ -15104,6 +15353,7 @@ export interface components {
         | components["schemas"]["InterventionResponse"]
         | components["schemas"]["PendulumResponse"]
         | components["schemas"]["ChargedResponse"]
+        | components["schemas"]["FigureEightResponse"]
         | components["schemas"]["PiResponse"]
         | components["schemas"]["DragComparisonResponse"]
         | components["schemas"]["ExternalitiesResponse"]
@@ -18837,6 +19087,103 @@ export interface components {
       /** Wavelength */
       wavelength: number;
     };
+    /**
+     * WindProjectileParameters
+     * @description A single flight's settings. The studies that share ``ProjectileParameters`` (the angle
+     *     sweep, the integrators) are for still air: their references have no wind in them.
+     */
+    WindProjectileParameters: {
+      /**
+       * Drag Coefficient
+       * @description Linear drag coefficient b in kg/s (drag force F = -b v). 0 means vacuum.
+       * @default 0.1
+       */
+      drag_coefficient?: number;
+      /**
+       * Gravity
+       * @description Gravitational acceleration in m/s^2 (default: standard gravity).
+       * @default 9.80665
+       */
+      gravity?: number;
+      /**
+       * Initial Speed
+       * @description Launch speed |v0| in m/s.
+       * @default 20
+       */
+      initial_speed?: number;
+      /**
+       * Launch Angle Deg
+       * @description Launch angle above the horizontal, in degrees.
+       * @default 45
+       */
+      launch_angle_deg?: number;
+      /**
+       * Launch Height
+       * @description Height of the launch point above the ground, in m.
+       * @default 0
+       */
+      launch_height?: number;
+      /**
+       * Mass
+       * @description Projectile mass in kg.
+       * @default 1
+       */
+      mass?: number;
+      /**
+       * Wind Speed
+       * @description Steady horizontal wind in m/s. Positive blows away from the launcher (a tailwind), negative back towards it (a headwind). 0 means still air.
+       * @default 0
+       */
+      wind_speed?: number;
+    };
+    /**
+     * WindQuadraticDragParameters
+     * @description A single flight's settings. The angle sweep keeps ``QuadraticDragParameters``: still air.
+     */
+    WindQuadraticDragParameters: {
+      /**
+       * Drag Constant
+       * @description Quadratic drag constant c in kg/m (drag force F = -c|v|v; for a ball c = rho C_d A / 2). Not the dimensionless drag coefficient C_d, and not the linear model's b in kg/s. 0 means vacuum.
+       * @default 0.01
+       */
+      drag_constant?: number;
+      /**
+       * Gravity
+       * @description Gravitational acceleration in m/s^2 (default: standard gravity).
+       * @default 9.80665
+       */
+      gravity?: number;
+      /**
+       * Initial Speed
+       * @description Launch speed |v0| in m/s.
+       * @default 20
+       */
+      initial_speed?: number;
+      /**
+       * Launch Angle Deg
+       * @description Launch angle above the horizontal, in degrees.
+       * @default 45
+       */
+      launch_angle_deg?: number;
+      /**
+       * Launch Height
+       * @description Height of the launch point above the ground, in m.
+       * @default 0
+       */
+      launch_height?: number;
+      /**
+       * Mass
+       * @description Projectile mass in kg.
+       * @default 1
+       */
+      mass?: number;
+      /**
+       * Wind Speed
+       * @description Steady horizontal wind in m/s. Positive blows away from the launcher (a tailwind), negative back towards it (a headwind). 0 means still air.
+       * @default 0
+       */
+      wind_speed?: number;
+    };
     /** XYSeries */
     XYSeries: {
       /** X */
@@ -19611,6 +19958,35 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["LoggedRun"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_experiment_api_v1_experiments__run_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        run_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {
@@ -22650,6 +23026,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ProjectileResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  figure_eight_info_api_v1_physics_three_body_figure_eight_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  figure_eight_presets_api_v1_physics_three_body_figure_eight_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_figure_eight_api_v1_physics_three_body_figure_eight_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FigureEightRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FigureEightResponse"];
         };
       };
       /** @description Validation Error */

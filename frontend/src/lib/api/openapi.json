@@ -391,7 +391,7 @@
             "type": "string"
           },
           "range": {
-            "description": "Horizontal distance at landing, m",
+            "description": "Horizontal distance at landing, m; negative when a headwind carried the projectile back past the launcher",
             "title": "Range",
             "type": "number"
           }
@@ -3211,7 +3211,7 @@
             "$ref": "#/components/schemas/ErrorMetric"
           },
           "max_energy_balance_residual": {
-            "description": "max |KE + PE + W_drag - E0| / E0 over step nodes. Exactly 0 for the true solution, so this measures numerical error (the landing node also carries interpolation error).",
+            "description": "max |KE + PE + W_drag - E0| / E0 over step nodes (in a wind, which can add energy, divided by the largest KE + PE instead). Exactly 0 for the true solution, so this measures numerical error (the landing node also carries interpolation error).",
             "title": "Max Energy Balance Residual",
             "type": "number"
           },
@@ -8472,6 +8472,353 @@
           }
         },
         "title": "FieldOnLine",
+        "type": "object"
+      },
+      "FigureEightCurves": {
+        "additionalProperties": false,
+        "description": "Star 2 is the other outer star and star 3 starts in the middle. Positions are seen from the\ncentre of mass.",
+        "properties": {
+          "closest": {
+            "description": "Distance between the two nearest stars, in au.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Closest",
+            "type": "array"
+          },
+          "eight_x": {
+            "description": "The perfect figure eight, in au.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Eight X",
+            "type": "array"
+          },
+          "eight_y": {
+            "description": "The perfect figure eight, in au.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Eight Y",
+            "type": "array"
+          },
+          "kinetic": {
+            "description": "Kinetic energy, as a share of |total energy|.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Kinetic",
+            "type": "array"
+          },
+          "loop": {
+            "description": "Each whole time round, counted from 1.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Loop",
+            "type": "array"
+          },
+          "misfit": {
+            "description": "The furthest any star was from that turned eight, in % of the size.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Misfit",
+            "type": "array"
+          },
+          "potential": {
+            "description": "Potential energy, as a share of |total energy|.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Potential",
+            "type": "array"
+          },
+          "t": {
+            "description": "years",
+            "items": {
+              "type": "number"
+            },
+            "title": "T",
+            "type": "array"
+          },
+          "turn": {
+            "description": "How far the best-fitting figure eight had turned in that loop, in degrees.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Turn",
+            "type": "array"
+          },
+          "x1": {
+            "description": "au",
+            "items": {
+              "type": "number"
+            },
+            "title": "X1",
+            "type": "array"
+          },
+          "x2": {
+            "description": "au",
+            "items": {
+              "type": "number"
+            },
+            "title": "X2",
+            "type": "array"
+          },
+          "x3": {
+            "description": "au",
+            "items": {
+              "type": "number"
+            },
+            "title": "X3",
+            "type": "array"
+          },
+          "y1": {
+            "description": "au",
+            "items": {
+              "type": "number"
+            },
+            "title": "Y1",
+            "type": "array"
+          },
+          "y2": {
+            "description": "au",
+            "items": {
+              "type": "number"
+            },
+            "title": "Y2",
+            "type": "array"
+          },
+          "y3": {
+            "description": "au",
+            "items": {
+              "type": "number"
+            },
+            "title": "Y3",
+            "type": "array"
+          }
+        },
+        "required": [
+          "t",
+          "x1",
+          "y1",
+          "x2",
+          "y2",
+          "x3",
+          "y3",
+          "closest",
+          "kinetic",
+          "potential",
+          "eight_x",
+          "eight_y",
+          "loop",
+          "turn",
+          "misfit"
+        ],
+        "title": "FigureEightCurves",
+        "type": "object"
+      },
+      "FigureEightOut": {
+        "additionalProperties": false,
+        "properties": {
+          "closest": {
+            "description": "The smallest distance between two stars, in au. 0.0001 of the size if the run ended because they came at least that near.",
+            "title": "Closest",
+            "type": "number"
+          },
+          "ending": {
+            "description": "Why the run stopped: completed; flew_apart (a star passed 5 times the size from the middle); too_close (two stars came within 0.0001 of the size, or following them would take too long); unpredictable (two solutions of different accuracy no longer agree).",
+            "enum": [
+              "completed",
+              "flew_apart",
+              "too_close",
+              "unpredictable"
+            ],
+            "title": "Ending",
+            "type": "string"
+          },
+          "followed": {
+            "description": "Time the stars were followed for, in years.",
+            "title": "Followed",
+            "type": "number"
+          },
+          "kept_the_eight": {
+            "description": "That holds for every whole time round.",
+            "title": "Kept The Eight",
+            "type": "boolean"
+          },
+          "loops_followed": {
+            "description": "The same time, in times round the perfect eight.",
+            "title": "Loops Followed",
+            "type": "number"
+          },
+          "loops_on_the_eight": {
+            "description": "Whole times round, from the start, in which every star stayed within a quarter of the size of a figure eight, which may have turned.",
+            "title": "Loops On The Eight",
+            "type": "integer"
+          },
+          "period": {
+            "description": "Time round the perfect figure eight, in years.",
+            "title": "Period",
+            "type": "number"
+          },
+          "top_speed": {
+            "description": "The fastest any star moved, in km/s.",
+            "title": "Top Speed",
+            "type": "number"
+          },
+          "turned": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How far the figure eight had turned by the last of those, in degrees, anticlockwise positive; null if there was none.",
+            "title": "Turned"
+          }
+        },
+        "required": [
+          "period",
+          "followed",
+          "loops_followed",
+          "ending",
+          "loops_on_the_eight",
+          "kept_the_eight",
+          "turned",
+          "closest",
+          "top_speed"
+        ],
+        "title": "FigureEightOut",
+        "type": "object"
+      },
+      "FigureEightRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "loops": {
+            "default": 5,
+            "description": "How long to follow the stars, in times round the perfect figure eight.",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Loops",
+            "type": "integer"
+          },
+          "mass_ratio": {
+            "default": 1.0,
+            "description": "Star 1's mass divided by each of the others'. 1 is the perfect figure eight.",
+            "maximum": 2.0,
+            "minimum": 0.5,
+            "title": "Mass Ratio",
+            "type": "number"
+          },
+          "nudge": {
+            "default": 0.0,
+            "description": "How much further from the middle star 1 starts, as a percentage of the size. 0 is the perfect figure eight.",
+            "maximum": 20.0,
+            "minimum": -20.0,
+            "title": "Nudge",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "size": {
+            "default": 1.0,
+            "description": "Distance from the middle of the eight to the two outer stars at the start, in au.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Size",
+            "type": "number"
+          },
+          "star_mass": {
+            "default": 1.0,
+            "description": "Mass of each star, in solar masses.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Star Mass",
+            "type": "number"
+          }
+        },
+        "title": "FigureEightRequest",
+        "type": "object"
+      },
+      "FigureEightResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "curves": {
+            "$ref": "#/components/schemas/FigureEightCurves"
+          },
+          "loops": {
+            "title": "Loops",
+            "type": "integer"
+          },
+          "mass_ratio": {
+            "title": "Mass Ratio",
+            "type": "number"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "motion": {
+            "$ref": "#/components/schemas/FigureEightOut"
+          },
+          "nudge": {
+            "title": "Nudge",
+            "type": "number"
+          },
+          "size": {
+            "title": "Size",
+            "type": "number"
+          },
+          "star_mass": {
+            "title": "Star Mass",
+            "type": "number"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "star_mass",
+          "size",
+          "nudge",
+          "mass_ratio",
+          "loops",
+          "units",
+          "assumptions",
+          "motion",
+          "curves",
+          "checks",
+          "metadata"
+        ],
+        "title": "FigureEightResponse",
         "type": "object"
       },
       "FillMissing": {
@@ -19487,7 +19834,7 @@
             "type": "integer"
           },
           "range": {
-            "description": "Horizontal distance at landing, m",
+            "description": "Horizontal distance at landing, m; negative when a headwind carried the projectile back past the launcher",
             "title": "Range",
             "type": "number"
           },
@@ -24509,7 +24856,7 @@
             "type": "integer"
           },
           "parameters": {
-            "$ref": "#/components/schemas/ProjectileParameters"
+            "$ref": "#/components/schemas/WindProjectileParameters"
           },
           "save_experiment": {
             "default": true,
@@ -24557,7 +24904,7 @@
             "$ref": "#/components/schemas/NumericalResult"
           },
           "parameters": {
-            "$ref": "#/components/schemas/ProjectileParameters"
+            "$ref": "#/components/schemas/WindProjectileParameters"
           },
           "series": {
             "$ref": "#/components/schemas/ProjectileSeries"
@@ -24914,7 +25261,7 @@
             "type": "string"
           },
           "max_energy_balance_residual": {
-            "description": "max |KE + PE + W - E0| / E0 over the solver's step nodes, with W the work against drag integrated from c|v|^3. Exactly 0 for the true motion.",
+            "description": "max |KE + PE + W - E0| / E0 over the solver's step nodes, with W the work against drag integrated from c|v|^3 (in a wind, which can add energy, divided by the largest KE + PE). Exactly 0 for the true motion.",
             "title": "Max Energy Balance Residual",
             "type": "number"
           },
@@ -24927,7 +25274,7 @@
                 "type": "null"
               }
             ],
-            "description": "max |I - I0| / max(1/vx^2) over the step nodes, for the hodograph invariant I (constant for the true motion). Null when I is undefined: a vertical launch (vx = 0), or a run whose vx decayed below the solver's control.",
+            "description": "max |I - I0| / max(1/vx^2) over the step nodes, for the hodograph invariant I (constant for the true motion), with v measured through the air. Null when I is undefined: a vertical launch (vx = 0), or a run whose vx decayed below the solver's control.",
             "title": "Max Invariant Residual"
           }
         },
@@ -25008,7 +25355,7 @@
             "type": "integer"
           },
           "parameters": {
-            "$ref": "#/components/schemas/QuadraticDragParameters"
+            "$ref": "#/components/schemas/WindQuadraticDragParameters"
           },
           "save_experiment": {
             "default": true,
@@ -25057,7 +25404,7 @@
             "type": "string"
           },
           "parameters": {
-            "$ref": "#/components/schemas/QuadraticDragParameters"
+            "$ref": "#/components/schemas/WindQuadraticDragParameters"
           },
           "series": {
             "$ref": "#/components/schemas/QuadraticDragSeries"
@@ -25096,7 +25443,7 @@
                 "type": "null"
               }
             ],
-            "description": "The exact vertical flight and the numerical errors against it; null unless the launch angle is exactly 90 degrees (no exact 2-D solution exists)."
+            "description": "The exact vertical flight and the numerical errors against it; null unless the motion through the air is vertical: a 90-degree launch in still air, or a wind equal to the launch's horizontal speed (no exact 2-D solution exists)."
           }
         },
         "required": [
@@ -25237,7 +25584,7 @@
             "type": "string"
           },
           "range": {
-            "description": "Horizontal distance at landing, m",
+            "description": "Horizontal distance at landing, m; negative when a headwind carried the projectile back past the launcher",
             "title": "Range",
             "type": "number"
           }
@@ -25674,6 +26021,9 @@
               },
               {
                 "$ref": "#/components/schemas/ChargedResponse"
+              },
+              {
+                "$ref": "#/components/schemas/FigureEightResponse"
               },
               {
                 "$ref": "#/components/schemas/PiResponse"
@@ -33557,6 +33907,134 @@
         "title": "WavesSummary",
         "type": "object"
       },
+      "WindProjectileParameters": {
+        "additionalProperties": false,
+        "description": "A single flight's settings. The studies that share ``ProjectileParameters`` (the angle\nsweep, the integrators) are for still air: their references have no wind in them.",
+        "properties": {
+          "drag_coefficient": {
+            "default": 0.1,
+            "description": "Linear drag coefficient b in kg/s (drag force F = -b v). 0 means vacuum.",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Drag Coefficient",
+            "type": "number"
+          },
+          "gravity": {
+            "default": 9.80665,
+            "description": "Gravitational acceleration in m/s^2 (default: standard gravity).",
+            "maximum": 1000.0,
+            "minimum": 0.01,
+            "title": "Gravity",
+            "type": "number"
+          },
+          "initial_speed": {
+            "default": 20.0,
+            "description": "Launch speed |v0| in m/s.",
+            "maximum": 10000.0,
+            "minimum": 0.001,
+            "title": "Initial Speed",
+            "type": "number"
+          },
+          "launch_angle_deg": {
+            "default": 45.0,
+            "description": "Launch angle above the horizontal, in degrees.",
+            "maximum": 90.0,
+            "minimum": 0.0,
+            "title": "Launch Angle Deg",
+            "type": "number"
+          },
+          "launch_height": {
+            "default": 0.0,
+            "description": "Height of the launch point above the ground, in m.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Launch Height",
+            "type": "number"
+          },
+          "mass": {
+            "default": 1.0,
+            "description": "Projectile mass in kg.",
+            "maximum": 1000000.0,
+            "minimum": 1e-06,
+            "title": "Mass",
+            "type": "number"
+          },
+          "wind_speed": {
+            "default": 0.0,
+            "description": "Steady horizontal wind in m/s. Positive blows away from the launcher (a tailwind), negative back towards it (a headwind). 0 means still air.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "Wind Speed",
+            "type": "number"
+          }
+        },
+        "title": "WindProjectileParameters",
+        "type": "object"
+      },
+      "WindQuadraticDragParameters": {
+        "additionalProperties": false,
+        "description": "A single flight's settings. The angle sweep keeps ``QuadraticDragParameters``: still air.",
+        "properties": {
+          "drag_constant": {
+            "default": 0.01,
+            "description": "Quadratic drag constant c in kg/m (drag force F = -c|v|v; for a ball c = rho C_d A / 2). Not the dimensionless drag coefficient C_d, and not the linear model's b in kg/s. 0 means vacuum.",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Drag Constant",
+            "type": "number"
+          },
+          "gravity": {
+            "default": 9.80665,
+            "description": "Gravitational acceleration in m/s^2 (default: standard gravity).",
+            "maximum": 1000.0,
+            "minimum": 0.01,
+            "title": "Gravity",
+            "type": "number"
+          },
+          "initial_speed": {
+            "default": 20.0,
+            "description": "Launch speed |v0| in m/s.",
+            "maximum": 10000.0,
+            "minimum": 0.001,
+            "title": "Initial Speed",
+            "type": "number"
+          },
+          "launch_angle_deg": {
+            "default": 45.0,
+            "description": "Launch angle above the horizontal, in degrees.",
+            "maximum": 90.0,
+            "minimum": 0.0,
+            "title": "Launch Angle Deg",
+            "type": "number"
+          },
+          "launch_height": {
+            "default": 0.0,
+            "description": "Height of the launch point above the ground, in m.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Launch Height",
+            "type": "number"
+          },
+          "mass": {
+            "default": 1.0,
+            "description": "Projectile mass in kg.",
+            "maximum": 1000000.0,
+            "minimum": 1e-06,
+            "title": "Mass",
+            "type": "number"
+          },
+          "wind_speed": {
+            "default": 0.0,
+            "description": "Steady horizontal wind in m/s. Positive blows away from the launcher (a tailwind), negative back towards it (a headwind). 0 means still air.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "Wind Speed",
+            "type": "number"
+          }
+        },
+        "title": "WindQuadraticDragParameters",
+        "type": "object"
+      },
       "XYSeries": {
         "additionalProperties": false,
         "properties": {
@@ -34703,6 +35181,40 @@
       }
     },
     "/api/v1/experiments/{run_id}": {
+      "delete": {
+        "description": "Remove a saved run for good. A replay of it stays, and still names the run it repeated.",
+        "operationId": "delete_experiment_api_v1_experiments__run_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Experiment",
+        "tags": [
+          "experiments"
+        ]
+      },
       "get": {
         "operationId": "get_experiment_api_v1_experiments__run_id__get",
         "parameters": [
@@ -38353,6 +38865,94 @@
           }
         },
         "summary": "Simulate Projectile",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/three-body/figure-eight/info": {
+      "get": {
+        "operationId": "figure_eight_info_api_v1_physics_three_body_figure_eight_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Figure Eight Info",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/three-body/figure-eight/presets": {
+      "get": {
+        "operationId": "figure_eight_presets_api_v1_physics_three_body_figure_eight_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Figure Eight Presets Api V1 Physics Three Body Figure Eight Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Figure Eight Presets",
+        "tags": [
+          "physics"
+        ]
+      }
+    },
+    "/api/v1/physics/three-body/figure-eight/simulate": {
+      "post": {
+        "operationId": "simulate_figure_eight_api_v1_physics_three_body_figure_eight_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FigureEightRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FigureEightResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Figure Eight",
         "tags": [
           "physics"
         ]

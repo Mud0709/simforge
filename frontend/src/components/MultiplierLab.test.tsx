@@ -45,7 +45,7 @@
  *   "Download baseline and scenario paths (CSV)" and "Download rounds of spending (CSV)".
  * - Assumptions: `EquationsList` (`components/EquationsList.tsx`, prop `equations`) with E1-E6,
  *   then the `AssumptionsList`. Validation: `ChecksTable`.
- * - Reopen (`?run=`): fills every field and the shocks from the stored inputs; runs nothing.
+ * - Reopen (`?run=`): fills every field and the shocks from the stored inputs; asks only for its result.
  *   Reference run: `ReferenceRunPanel` for model id "economy.multiplier".
  */
 import { render, screen, within } from "@testing-library/react";
@@ -573,7 +573,7 @@ describe("MultiplierLab: save, reopen and reference run (slice check 3)", () => 
     );
   });
 
-  it("reopens a stored run from ?run=: fills the form and the shocks, runs nothing", async () => {
+  it("reopens a stored run from ?run=: fills the form and the shocks, asks only for its result", async () => {
     const calls = mockApi(record("economy.multiplier", STORED));
     window.history.pushState({}, "", "/economy/multiplier?run=0123456789abcdef");
     render(<MultiplierLab />);
@@ -599,7 +599,10 @@ describe("MultiplierLab: save, reopen and reference run (slice check 3)", () => 
     expect(within(g1).getByLabelText(/^Persistence/)).toHaveValue("0.5");
     expect(within(g2).getByLabelText("Kind")).toHaveValue("private_demand");
     expect(within(g2).getByLabelText(/^Start period/)).toHaveValue("2");
-    expect(calls.filter((c) => c.startsWith("POST"))).toEqual([]);
+    // Its result is worked out again; no new run is made.
+    expect(calls.filter((c) => c.startsWith("POST"))).toEqual([
+      expect.stringMatching(/\/experiments\/0123456789abcdef\/outputs$/),
+    ]);
   });
 
   it("refuses a run from another model", async () => {

@@ -7,6 +7,7 @@ import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { sameSettings } from "@/lib/quant/reopen";
 import { startingRun } from "@/lib/starting/starting";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
+import { DatasetPicker } from "./DatasetPicker";
 import { Bench, BenchDetails } from "./Bench";
 import { QuantCharts, QuantSummary, QuantValidation } from "./QuantResults";
 import { RecipeEditor, opLabel } from "./RecipeEditor";
@@ -73,6 +74,8 @@ export function CleanPanel() {
     }
   }
 
+  const picker = <DatasetPicker testId="clean-dataset" doing="Cleaning" resultKey={resultKey} />;
+
   return (
     <section aria-label="Clean">
       <Bench
@@ -97,12 +100,12 @@ export function CleanPanel() {
                 testId="clean-needs-profile"
                 sample="messy_survey"
                 title="Survey (deliberately messy)"
-              />
+              >
+                {picker}
+              </NeedsData>
             ) : (
               <>
-                <p>
-                  Cleaning <strong data-testid="clean-dataset">{dataset.label}</strong>.
-                </p>
+                {picker}
                 <RecipeEditor steps={recipe} onChange={setRecipe} columns={dataset.columns} />
                 <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
               </>
