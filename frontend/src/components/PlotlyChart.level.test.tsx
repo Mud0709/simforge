@@ -2,7 +2,9 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { vi } from "vitest";
 
 const react = vi.hoisted(() => vi.fn());
-vi.mock("plotly.js-dist-min", () => ({ default: { react, relayout: vi.fn(), purge: vi.fn() } }));
+vi.mock("plotly.js-cartesian-dist-min", () => ({
+  default: { react, relayout: vi.fn(), purge: vi.fn() },
+}));
 
 import { PlotlyChart } from "./PlotlyChart";
 

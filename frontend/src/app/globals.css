@@ -1275,7 +1275,7 @@ button,
 
 button:disabled {
   opacity: 0.6;
-  cursor: progress;
+  cursor: default;
 }
 
 fieldset {
@@ -2197,6 +2197,44 @@ td.num {
   margin: 0;
 }
 
+/* A run in progress: a moving line, why it takes a while, and the seconds so far. */
+.run-wait {
+  position: relative;
+  display: flex;
+  flex: 1 1 100%;
+  gap: 4px 12px;
+  justify-content: space-between;
+  order: 1;
+  padding-top: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.run-wait-line {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.run-wait-line::after {
+  content: "";
+  display: block;
+  width: 30%;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+  animation: run-wait 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes run-wait {
+  to {
+    transform: translateX(234%);
+  }
+}
+
 .run-bar .step {
   padding: 5px 9px;
 }
@@ -2276,6 +2314,11 @@ td.num {
 @media (prefers-reduced-motion: reduce) {
   .glide {
     transition: none;
+  }
+
+  .run-wait-line::after {
+    width: 100%;
+    animation: none;
   }
 
   .chart-replay,

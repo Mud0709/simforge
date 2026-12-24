@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, eight new IB pages; the last four on `feature/ib-springs-fluids-resistance-decay`
+Last updated: 2026-12-24, a faster public site on `feature/faster-public-site`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,7 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge #97 (`feature/page-transitions`), then #96 (`feature/teach-suvat-page`), which contains it, each once its CI is green.
+Merge #96 (`feature/teach-suvat-page`), then #98 (`feature/faster-public-site`), which contains it, each once
+its CI is green. Then time a first run on the live site after a quiet spell.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -22,16 +23,25 @@ Merge #97 (`feature/page-transitions`), then #96 (`feature/teach-suvat-page`), w
 - **Discs (decided 2026-12-23):** resting rule built as v1.1.0; stored v1.0.0 disc runs open but
   can't be rerun. Open: a heavy disc squeezing a much lighter one still reaches the event cap.
 - **Older notes:** a NumPy upgrade changes seeded draws (re-pin those golden runs); the ruleset
-  without required checks is unchanged; the gas page's default run takes 10 s or more on purpose.
+  without required checks is unchanged; the gas page's default run takes about
+  7 s on a cloud machine (it was 13 s) and longer on the public site.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
+
+## Last task: a faster public site (2026-12-24)
+- **Cause, measured:** a run after 9 quiet minutes took 8.3 s, the next 0.2 s: the host stops the server when
+  idle. Awake, the slow pages are gas (30 s), orbit integrators (4.7 s) and the resonance sweep (4.3 s).
+- **Now:** a page with models wakes the server when it opens; the server loads 1,411 modules, not 2,003; a run
+  shows a moving line, the seconds and the reason for a wait; the gas engine is about twice as fast with
+  identical numbers; pages load a 1.4 MB build of Plotly instead of 4.6 MB (ARCHITECTURE decisions 7, 37).
+- **Measured on the preview, once:** first run after a cold start 4.0 to 4.5 s, gas 5.6 s.
 
 ## In review: a lesson on the kinematics page (2026-12-24)
 - Branch `feature/teach-suvat-page`, in review. Settings show their letter and a plain line; a
   short lesson runs on the simulator (ARCHITECTURE decision 45). Approved on
   this page; the other pages follow in their own PRs.
 
-## Last task: moving between pages (2026-12-24)
+## Before that: moving between pages (2026-12-24)
 - Pages fade and rise into each other in about 0.3 s, and a chosen question travels to the next page's
   title (ARCHITECTURE decision 44). Results do not wait for it, and reduced motion turns it off.
 - A page that isn't a `ModelPage` or `LabIndex` needs its own `PageTransition`; a browser test checks.
@@ -48,13 +58,6 @@ Merge #97 (`feature/page-transitions`), then #96 (`feature/teach-suvat-page`), w
   stay. The best-angle, integrator and drag-comparison pages are still air only.
 - **Three stars, one path** (`/physics/three-body`): three equal stars on one figure eight; move one or
   change its mass and see how long the eight lasts. Runs stop where two accuracies no longer agree.
-
-## Also: saved runs, a report and changing the data in place (2026-12-24)
-- **Saved runs** open on their result, worked out again and compared with the original's fingerprint, and
-  can be deleted from the log (ARCHITECTURE decision 42).
-- **One-page report:** any result prints on one A4 page or saves as a PDF, with no new dependency.
-- **Dataset picker** on all nine Quant pages that read a table: columns are filled in when one choice is
-  sensible and asked for when not; the old result stays until the next run (decision 43).
 
 ## Learning handoff
 - **What it is:** pages where a simple formula has a limit, and the page says where.

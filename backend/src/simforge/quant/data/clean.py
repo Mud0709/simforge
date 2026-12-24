@@ -19,7 +19,6 @@ from datetime import date, datetime, timedelta
 
 import numpy as np
 import numpy.typing as npt
-import pandas as pd
 
 from simforge.quant.data.recipe import (
     DropColumns,
@@ -161,6 +160,8 @@ class _Table:
         self._memo: dict[str, np.int8] = {}
         n = len(parsed.rows)
         columns = {name: [row[i] for row in parsed.rows] for i, name in enumerate(parsed.header)}
+        import pandas as pd  # half a second of loading that only this page needs
+
         self.df = pd.DataFrame(columns, dtype=object, index=pd.RangeIndex(n))
         if len(parsed.header) == 0:
             self.df = pd.DataFrame(index=pd.RangeIndex(n))
@@ -205,6 +206,8 @@ class _Table:
         return list(self.df[name])
 
     def set_cells(self, name: str, cells: list[str]) -> None:
+        import pandas as pd
+
         self.df[name] = pd.Series(cells, dtype=object, index=self.df.index)
         self.kinds[name] = self._classify(cells)
 

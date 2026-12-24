@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { vi } from "vitest";
 
 // The chart library loads, but drawing this figure fails (Plotly throws on some traces).
-vi.mock("plotly.js-dist-min", () => ({
+vi.mock("plotly.js-cartesian-dist-min", () => ({
   default: {
     react: () => {
       throw new TypeError("Cannot read properties of undefined (reading 'makeCalcdata')");
