@@ -21,7 +21,7 @@ import PROFILE from "./fixtures/messySurveyProfile.json";
 
 const plotly = vi.hoisted(() => ({ react: vi.fn(), purge: vi.fn() }));
 vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
-vi.mock("plotly.js-dist-min", () => ({ default: plotly }));
+vi.mock("plotly.js-cartesian-dist-min", () => ({ default: plotly }));
 
 type Trace = {
   name?: string;

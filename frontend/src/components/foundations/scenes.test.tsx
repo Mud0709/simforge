@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import fixtures from "@/lib/foundations/kit/fixtures.json";
 import type { KitId, KitResponse, KitResponses } from "@/lib/foundations/kit/types";
 import { SCENES } from ".";
+import { linesOf } from "./ChargesScene";
 import { positions } from "./DopplerScene";
 import { sampleAt } from "./HeatingScene";
 import { squares, turned } from "./LeastSquaresScene";
@@ -97,4 +98,44 @@ describe("the tries piling up", () => {
     fireEvent.change(screen.getByRole("slider", { name: "Time" }), { target: { value: "999" } });
     expect(container.querySelector(".stage-note")!.textContent).toMatch(/^1,000 tries so far/);
   });
+});
+
+describe("the picture of two charges", () => {
+  const arrow = (name: string) => {
+    const { container } = render(<>{picture(RUNS[name]!)}</>);
+    return container.querySelector('[data-testid="field-at-point"]');
+  };
+
+  it("draws an arrow at P, but none where there is no field", () => {
+    expect(arrow("charges: default")).toBeTruthy();
+    cleanup();
+    expect(arrow("charges: at the zero")).toBeNull();
+  });
+
+  it("draws lines in proportion to like charges, and one set between unlike ones", () => {
+    expect(linesOf([4, 1])).toEqual([16, 4]);
+    expect(linesOf([-2, -4])).toEqual([8, 16]);
+    expect(linesOf([4, -1])).toEqual([16, 0]);
+    expect(linesOf([1, -4])).toEqual([0, 16]);
+  });
+});
+
+describe("the forces between the plates", () => {
+  /** Which way an arrow points at the end of the flight: +1 is up on the page. */
+  const up = (name: string, force: string) => {
+    const { container } = render(<>{picture(RUNS[name]!)}</>);
+    const line = container.querySelector(`[data-testid="${force}"]`)!;
+    const dy = Number(line.getAttribute("data-dy"));
+    cleanup();
+    return -Math.sign(dy);
+  };
+
+  // By hand: the top plate is positive and the electron negative; F = qv × B.
+  it.each([
+    ["deflection: default", "electric", 1],
+    ["deflection: down", "electric", -1],
+    ["deflection: proton", "electric", -1],
+    ["deflection: straight", "magnetic", -1],
+    ["deflection: out of the page", "magnetic", 1],
+  ])("%s: the %s force", (name, force, sign) => expect(up(name, force)).toBe(sign));
 });

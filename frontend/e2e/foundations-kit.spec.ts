@@ -45,6 +45,10 @@ const PAGES: [path: string, answer: RegExp, letters: number][] = [
   ["physics/springs", /^The spring stores 0\.241 J.*4\.91 N.*9\.81 cm.*0\.481 J/, 1],
   // 2 x 0.001² x 9.81 x 6540/(9 x 1.4) = 1.02 cm/s.
   ["physics/fluid", /^It falls at 1\.02 cm\/s.*99%/, 1],
+  // The distances are as the roots of the charges, 2 to 1: 4 of the 6 cm.
+  ["physics/charges", /^The field is zero between.*4 cm from charge 1.*9\.99 µN/, 1],
+  // 1.76e11 C/kg x 10,000 V/m x (3 ns)²/2 = 0.79 cm.
+  ["physics/deflection", /^The electron gets through, bent 0\.791 cm.*14\.8°.*0\.5 mT/, 1],
   // 1.1e-6/(π x 0.0002²) = 8.75 ohms.
   ["physics/resistance", /^Its material, length and thickness set it.*8\.75 Ω.*0\.685 A/, 1],
   // 400 halved twice, plus 40.
@@ -55,8 +59,16 @@ const PAGES: [path: string, answer: RegExp, letters: number][] = [
   ],
   // One point off adds 20 + 30 to spending; half of it becomes output on the sloping part.
   ["economy/monetary-policy", /^Cutting the interest rate.*\$935 billion.*\$960 billion/, 2],
+  // 8000/(2000 x 1%) = 400 t is where a boat breaks even; half as many boats leave 700 t.
+  ["economy/commons", /^Shared fish run low.*24 boats ?, with 400 t.*12 boats.*700 t.*\$72,000/, 2],
+  // Two points under the natural rate add two points of inflation.
+  ["economy/phillips", /^You can trade.*5% to 3%.*2% to 4%.*back at 5% with inflation of 4%/, 3],
   // 9 ill among 98.1 positives in 1000.
   ["quant/probability", /^A positive test moves.*1% to 9\.17%/, 0],
+  // 2 x 0.3 + 5 x 0.15 + 20 x 0.05 = 2.35.
+  ["quant/expected-value", /^This game is not worth.*\$2\.35.*costs \$3.*lose \$0\.65/, 1],
+  // (400 x 9 + 300 x 8 + 200 x 7 + 100 x 6)/1000 = 8.
+  ["quant/sampling", /^A few students can speak.*the truth is 8 ?\./, 2],
   // (210 + 252 + 210)/1024 = 65.6%. The letter is on the second graph.
   ["quant/distributions", /^After 1,000 tries.*exact chance is 65\.6%/, 0],
 ];
