@@ -338,7 +338,11 @@ export interface paths {
     get: operations["get_experiment_api_v1_experiments__run_id__get"];
     put?: never;
     post?: never;
-    delete?: never;
+    /**
+     * Delete Experiment
+     * @description Remove a saved run for good. A replay of it stays, and still names the run it repeated.
+     */
+    delete: operations["delete_experiment_api_v1_experiments__run_id__delete"];
     options?: never;
     head?: never;
     /** Label Experiment */
@@ -17928,6 +17932,35 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["LoggedRun"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_experiment_api_v1_experiments__run_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        run_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

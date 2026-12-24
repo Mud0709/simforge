@@ -179,20 +179,29 @@ test("the CSV holds the samples: energy adds up and the areal velocity is flat",
   }
 });
 
-test("a saved run reopens from the experiment log with its inputs, and runs nothing", async ({
+test("a saved run reopens from the experiment log with its inputs and its result", async ({
   page,
 }) => {
   await page.goto("/physics/orbits");
   // [selector, typed, shown after reopening]. Values no other test uses, a bound orbit:
   // mu = G (7.1e24 + 3.3e22) = 4.76e14, r0 = 3.86e8 m, v0^2 = 8.07e5 gives energy about -8.3e5 J/kg.
+  // The boxes open in units that suit the Earth's orbit.
+  for (const [label, unit] of [
+    ["Mass m₁", "kg"],
+    ["Mass m₂", "kg"],
+    ["Relative position x₀", "km"],
+    ["Relative position y₀", "km"],
+  ] as const)
+    await page.getByLabel(`Unit: ${label}`).selectOption(unit);
+  // Reopened, each shows the unit it reads best in: 7.1e24 kg is 1.18884 × 5.9722e24 kg.
   const inputs: [string, string, string][] = [
-    ["#field-m1", "7.1e24", "7.1e+24"],
-    ["#field-m2", "3.3e22", "3.3e+22"],
-    ["#field-x0", "3.7e8", "370000000"],
-    ["#field-y0", "1.1e8", "110000000"],
-    ["#field-vx0", "-180", "-180"],
-    ["#field-vy0", "880", "880"],
-    ["#field-duration", "2.5e6", "2500000"],
+    ["#field-m1", "7.1e24", "1.18884"],
+    ["#field-m2", "3.3e22", "3.3e22"],
+    ["#field-x0", "3.7e5", "370000"],
+    ["#field-y0", "1.1e5", "110000"],
+    ["#field-vx0", "-0.18", "-0.18"],
+    ["#field-vy0", "0.88", "0.88"],
+    ["#field-duration", "30", "30"],
     ["#field-n_samples", "83", "83"],
   ];
   for (const [sel, typed] of inputs) await page.locator(sel).fill(typed);
@@ -207,6 +216,7 @@ test("a saved run reopens from the experiment log with its inputs, and runs noth
   await expect(page).toHaveURL(new RegExp(`/physics/orbits\\?run=${runId}`));
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();
   for (const [sel, , shown] of inputs) await expect(page.locator(sel)).toHaveValue(shown);
-  // Nothing runs until the user presses Run.
-  await expect(results(page).getByText("Semi-major axis a")).toHaveCount(0);
+  // Its result is back too, with nothing pressed.
+  expect(await shownRunId(page)).toBe(runId);
+  await expect(results(page).getByText("Semi-major axis a")).toBeVisible();
 });

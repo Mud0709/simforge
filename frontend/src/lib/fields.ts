@@ -1,4 +1,5 @@
 import openapi from "@/lib/api/openapi.json";
+import type { Units } from "@/lib/units";
 
 /**
  * Form fields for every lab are built from the backend's OpenAPI schema rather than
@@ -31,6 +32,8 @@ export interface NumericFieldSpec {
   slider?: { min: number; max: number; step: number } | null;
   /** Named values offered as buttons, such as the gravity of three worlds. */
   choices?: readonly { label: string; value: number }[];
+  /** Units to show and type it in; the form's own text stays in `unit` (SI). */
+  units?: Units;
 }
 
 /** Surface gravity to three figures (Earth: standard gravity), in m/s². */
@@ -50,7 +53,7 @@ export function spec(
   name: string,
   label: string,
   unit: string,
-  control: Pick<NumericFieldSpec, "slider" | "choices"> = {},
+  control: Pick<NumericFieldSpec, "slider" | "choices" | "units"> = {},
 ): NumericFieldSpec {
   const prop = schemas[schema]?.properties[name];
   if (!prop || typeof prop.default !== "number") {

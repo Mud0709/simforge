@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { BrandMark } from "@/components/BrandMark";
 import { PageKeyboard } from "@/components/PageKeyboard";
 import { EARLY_SCRIPT } from "@/lib/early";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         <header className="site-header">
           <Link href="/" className="brand">
+            <BrandMark />
             SimForge
           </Link>
           <SiteNav />

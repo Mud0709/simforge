@@ -613,7 +613,7 @@ const stored = (model_id: string, inputs: unknown) => ({
 describe("ResonanceLab: the resonance sweep on its own page", () => {
   afterEach(() => window.history.pushState({}, "", "/"));
 
-  it("reopens a saved sweep: fills the settings from the stored inputs and runs nothing", async () => {
+  it("reopens a saved sweep: fills the settings from the stored inputs and asks only for its result", async () => {
     const calls = mockRoutes(
       stored(SWEEP_ID, {
         parameters: {
@@ -644,7 +644,10 @@ describe("ResonanceLab: the resonance sweep on its own page", () => {
     expect(p.getByLabelText("Method")).toHaveValue("RK45");
     expect(p.getByLabelText(/^Relative tolerance/)).toHaveValue("1e-9");
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(calls.filter((c) => c.call.startsWith("POST"))).toEqual([]);
+    // Its result is worked out again; no new run is made.
+    expect(calls.filter((c) => c.call.startsWith("POST")).map((c) => c.call)).toEqual([
+      expect.stringMatching(/\/experiments\/0123456789abcdef\/outputs$/),
+    ]);
   });
 
   it("still reopens a plain oscillator run into the simulation form", async () => {

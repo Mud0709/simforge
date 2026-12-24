@@ -9,11 +9,9 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge the pull request of `fix/second-review-faults` into `main` once its CI is green. Then merge
-the one of `fix/steady-scene-captions`, which contains it, then the one of
-`feature/projectile-wind-and-figure-eight`, which contains both. PR #82 (which
-held #79, #81, #83 and #84) and PR #87 are merged. After that, choose which new features and IB
-topics from the second review to build.
+Merge the pull requests in this order once their CI is green: `feature/site-header` (#90),
+`feature/pages-explain-themselves` (#92), `feature/saved-runs-and-dataset-picker` (#94), then
+`feature/projectile-wind-and-figure-eight` (#93), which contains all three.
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
@@ -36,25 +34,22 @@ topics from the second review to build.
 - **Three stars, one path** (`/physics/three-body`): three equal stars on one figure eight; move one or
   change its mass and see how long the eight lasts. Runs stop where two accuracies no longer agree.
 
-## Also built: readable words during playback (2026-12-24)
-- Captions, labels and the clock change at most four times a second while a run plays, and nothing
-  beside them moves (ARCHITECTURE decision 39). Kept at full speed: the big counter on the π page.
+## Before that: saved runs, a report and changing the data in place (2026-12-24)
+- **Saved runs** open on their result, worked out again and compared with the original's fingerprint, and
+  can be deleted from the log (ARCHITECTURE decision 42).
+- **One-page report:** any result prints on one A4 page or saves as a PDF, with no new dependency.
+- **Dataset picker** on all nine Quant pages that read a table: columns are filled in when one choice is
+  sensible and asked for when not; the old result stays until the next run (decision 43).
+- Not built: grouping saved runs.
 
-## Before that: faults found by the second whole-site review (2026-12-24)
-- **Run button:** pages whose picture stands still (slope, Doppler, gravity, energy) lost it after a
-  run; the workspace now adds one whenever the picture brings none.
-- **Wrong or clashing words:** AD-AS says whether wages rise or fall in the long run, and calls the gap
-  at full employment unmet demand; Kinematics reports the range with drag when drag is on.
-- **Refused choices:** a closed pipe and a cost-push shock now start from values the models accept;
-  server limits are said in plain words.
-- **Smaller:** a level temperature is drawn level, wrong addresses get a page, each lab has an index
-  page, captions sit under their own graph, and a comma between digits in a CSV is explained.
-- No model's numbers changed, only words, so versions stay the same.
-
-## Before that: moving pictures, real data and the rest of the IB track (2026-12-23)
-- Pendulum, π collisions, charged particle and drag comparison pages (ARCHITECTURE decision 39); 14
-  IB pages on one kit (decision 40); real CO₂, oil price and income data with sources.
-- `orbits.integrators` is version 1.1.0; its older runs are view-only.
+## Earlier the same day
+- **Pages that explain themselves (#92):** each IB page shows its formula with the run's numbers and a
+  practice question checked against the model; a new IB page needs both (decision 41). Orbits and gas
+  take everyday units, and the New Keynesian page opens on two plain settings.
+- **The top of the site (#90):** menus open as panels with a drawing per topic, and the home page opens on
+  a full-width scene. A new topic in `lib/nav/menus.ts` needs a drawing in `LabFigure.tsx`.
+- Faults of the second whole-site review fixed (#88); captions stay readable during playback (#89).
+- No model's numbers changed in any of these, so versions stay the same.
 
 ## Learning handoff
 - **What it is:** drag that listens to the air instead of the ground, and an orbit that is exact but fragile.

@@ -239,6 +239,10 @@ async function run() {
   await userEvent.click(runButton());
   await screen.findByText(/Run complete/);
 }
+/** Chooses the unit a box is shown in. */
+const setUnit = (label: string, unit: string) =>
+  userEvent.selectOptions(screen.getByLabelText(`Unit: ${label}`), unit);
+
 async function setText(el: HTMLElement, text: string) {
   await userEvent.clear(el);
   await userEvent.type(el, text);
@@ -262,13 +266,11 @@ describe("GasLab: the form", () => {
     // radius R_MODEL = 1.88e-10, temperature 300, seed 1, max_events 150000, one species of 40
     // argon-like discs (39.948 u) and a square box of 114 R = 2.1432e-8 m.
     expect(species(1).getByLabelText(/^Number of discs/)).toHaveValue("40");
-    expect(Number((species(1).getByLabelText(/^Mass/) as HTMLInputElement).value)).toBeCloseTo(
-      6.6335e-26,
-      29, // 39.948 * 1.6605390666e-27 = 6.63352e-26; 4 significant figures are enough here
-    );
-    expect(field(/^Disc radius R/)).toHaveValue("1.88e-10");
-    expect(Number((field(/^Box width/) as HTMLInputElement).value)).toBeCloseTo(2.1432e-8, 12);
-    expect(Number((field(/^Box height/) as HTMLInputElement).value)).toBeCloseTo(2.1432e-8, 12);
+    // Argon's atomic mass.
+    expect(species(1).getByLabelText(/^Mass/)).toHaveValue("39.948");
+    expect(field(/^Disc radius R/)).toHaveValue("0.188");
+    expect(field(/^Box width/)).toHaveValue("21.432");
+    expect(field(/^Box height/)).toHaveValue("21.432");
     expect(field(/^Starting temperature/)).toHaveValue("300");
     expect(field(/^Random seed/)).toHaveValue("1");
     expect(field(/^Events/)).toHaveValue("150000");
@@ -283,8 +285,9 @@ describe("GasLab: the form", () => {
     expect(screen.getByText(PRESETS[1]!.note)).toBeInTheDocument();
     expect(species(1).getByLabelText(/^Number of discs/)).toHaveValue("20");
     expect(species(2).getByLabelText(/^Number of discs/)).toHaveValue("20");
-    expect(Number((species(1).getByLabelText(/^Mass/) as HTMLInputElement).value)).toBe(M_HE);
-    expect(field(/^Box width/)).toHaveValue("1e-8");
+    // 6.6464e-27 / 1.6605390666e-27
+    expect(species(1).getByLabelText(/^Mass/)).toHaveValue("4.00256");
+    expect(field(/^Box width/)).toHaveValue("10");
     expect(field(/^Starting temperature/)).toHaveValue("350");
     expect(screen.getByLabelText(/^Starting speeds/)).toHaveValue("equal_speeds");
     expect(posts(fetchMock)).toHaveLength(0);
@@ -310,10 +313,11 @@ describe("GasLab: running", () => {
     const fetchMock = mockApi();
     render(<GasLab />);
     await setText(species(1).getByLabelText(/^Number of discs/), "30");
+    await setUnit("Mass of one disc", "kg");
     await setText(species(1).getByLabelText(/^Mass/), "6.6e-26");
-    await setText(field(/^Disc radius R/), "2e-10");
-    await setText(field(/^Box width/), "1.2e-8");
-    await setText(field(/^Box height/), "1.4e-8");
+    await setText(field(/^Disc radius R/), "0.2");
+    await setText(field(/^Box width/), "12");
+    await setText(field(/^Box height/), "14");
     await setText(field(/^Starting temperature/), "250");
     await setText(field(/^Random seed/), "9");
     await setText(field(/^Events/), "20000");
@@ -324,7 +328,7 @@ describe("GasLab: running", () => {
     const call = calls[0]! as unknown[];
     expect(call[0]).toBe("/api/v1/physics/kinetic/gas/simulate");
     expect((call[1] as RequestInit).method).toBe("POST");
-    // "6.6e-26" and "2e-10" must reach the server as numbers, not strings.
+    // Numbers in SI units, whatever the boxes show: 0.2 nm is 2e-10 m.
     expect(JSON.parse(bodyOf(call))).toEqual({
       species: [{ count: 30, mass: 6.6e-26 }],
       radius: 2e-10,
@@ -385,6 +389,7 @@ describe("GasLab: client validation and the species rows", () => {
   it("blocks a mass outside [1e-27, 1e-20] kg (a mass typed in grams is the usual slip)", async () => {
     const fetchMock = mockApi();
     render(<GasLab />);
+    await setUnit("Mass of one disc", "kg");
     await setText(species(1).getByLabelText(/^Mass/), "1e-30");
     await userEvent.click(runButton());
     expect(screen.getByText(/^Must be ≥ /)).toBeInTheDocument();
@@ -425,7 +430,8 @@ describe("GasLab: client validation and the species rows", () => {
     await userEvent.click(screen.getByRole("button", { name: "Remove species 1" }));
     expect(screen.queryByRole("group", { name: "Species 2" })).not.toBeInTheDocument();
     // The old species 2 is the argon-like one.
-    expect(Number((species(1).getByLabelText(/^Mass/) as HTMLInputElement).value)).toBe(M_AR);
+    // 6.6335e-26 / 1.6605390666e-27
+    expect(species(1).getByLabelText(/^Mass/)).toHaveValue("39.9479");
   });
 
   it("the added species sends two entries", async () => {

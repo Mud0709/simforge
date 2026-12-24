@@ -1,6 +1,6 @@
 /**
  * Reopening a saved run: a lab page opened with ?run=<id> fills its form with that run's
- * stored inputs and runs nothing until the user presses Run.
+ * stored inputs and asks only for that run's result.
  */
 import { render, screen, within } from "@testing-library/react";
 import { vi } from "vitest";
@@ -76,7 +76,7 @@ const SOLOW_INPUTS = {
 };
 
 describe("reopening a run", () => {
-  it("fills the Solow form from the stored inputs and runs nothing", async () => {
+  it("fills the Solow form from the stored inputs and asks only for its result", async () => {
     const calls = mockApi(record("economy.solow", SOLOW_INPUTS));
     openPage("/economy/solow?run=0123456789abcdef");
     render(<SolowLab />);
@@ -84,7 +84,10 @@ describe("reopening a run", () => {
     expect(screen.getByLabelText(/^Capital share/)).toHaveValue("0.35");
     expect(screen.getByLabelText(/^Policy year/)).toHaveValue("12");
     expect(screen.getByLabelText(/^Horizon/)).toHaveValue("80");
-    expect(calls.filter((c) => c.startsWith("POST"))).toEqual([]);
+    // Its result is worked out again; no new run is made.
+    expect(calls.filter((c) => c.startsWith("POST"))).toEqual([
+      expect.stringMatching(/\/experiments\/0123456789abcdef\/outputs$/),
+    ]);
   });
 
   it("fills the projectile form, including the solver", async () => {
@@ -137,7 +140,10 @@ describe("reopening a run", () => {
     expect(screen.getByLabelText(/^Gravity/)).toHaveValue("9.81");
     expect(screen.getByLabelText("Method")).toHaveValue("RK45");
     expect(screen.getByLabelText(/^Relative tolerance/)).toHaveValue("1e-8");
-    expect(calls.filter((c) => c.startsWith("POST"))).toEqual([]);
+    // Its result is worked out again; no new run is made.
+    expect(calls.filter((c) => c.startsWith("POST"))).toEqual([
+      expect.stringMatching(/\/experiments\/0123456789abcdef\/outputs$/),
+    ]);
   });
 
   it("refuses a linear-drag run on the quadratic-drag page", async () => {
@@ -171,7 +177,10 @@ describe("reopening a run", () => {
     expect(screen.queryByLabelText(/^Launch angle/)).not.toBeInTheDocument();
     expect(screen.getByLabelText(/^Number of angles/)).toHaveValue("11");
     expect(screen.getByLabelText("Method")).toHaveValue("Radau");
-    expect(calls.filter((c) => c.startsWith("POST"))).toEqual([]);
+    // Its result is worked out again; no new run is made.
+    expect(calls.filter((c) => c.startsWith("POST"))).toEqual([
+      expect.stringMatching(/\/experiments\/0123456789abcdef\/outputs$/),
+    ]);
   });
 
   it("refuses the other drag law's sweep on each projectile page", async () => {

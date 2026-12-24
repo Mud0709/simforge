@@ -19,7 +19,10 @@ export function usePresetOf<T>(run: T | null): {
   const watch = (settings: ReactNode) => (
     <PresetLoaded.Provider value={setLoaded}>
       <div
-        onChangeCapture={() => setLoaded(null)}
+        // Showing a setting in another unit doesn't change it.
+        onChangeCapture={(e) => {
+          if (!(e.target as Element).closest(".unit-choice")) setLoaded(null);
+        }}
         // A button can edit too (add a disc, switch the case). A preset's own click comes after
         // this one and puts its name back.
         onClickCapture={(e) => {

@@ -10,7 +10,7 @@ export default function OrbitIntegratorsPage() {
   return (
     <ModelPage
       title="Long-run integrator comparison"
-      words={["symplectic", "rk4", "order"]}
+      words={["symplectic", "rk4", "order", "au"]}
       lead="Which method keeps the planet in its orbit?"
       about={
         <>

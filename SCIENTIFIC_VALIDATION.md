@@ -4875,6 +4875,20 @@ Track A module (Maths AA 4.2-4.3, conventions from secondary sources, see
   shortest decimal naming its double.
 - The IB conventions are taken from secondary revision notes, not the official AA guide.
 
+## Worked formulas, practice questions and units on the pages (2026-12-24)
+
+These add no model. They restate a run's numbers, so what is checked is that they agree with it.
+
+| Claim | How it is checked | Kind |
+|---|---|---|
+| A printed formula line gives the answer beside it | The page evaluates the line as printed and compares it with the run's value at the figures shown; a line that disagrees is not shown. `worked.test.ts` does this for every IB model's starting run | tested, and checked on every run |
+| A practice question's answer is right | `test_practice_questions.py` runs the model on each question's own numbers and compares | tested for the 58 questions |
+| A unit changes only what is shown | `units.test.ts` against the IAU and CODATA constants; form tests that the request is still in SI | tested |
+| The multiplier picture's two parts add up to the run's ΔY | ΔA(t) is computed as ΔY(t) − b·ΔY(t − 1), so the sum holds by construction; the split is tested against a hand-worked k = 2 economy | proved, and tested |
+| The Solow picture's line is the break-even line | n + g + ng + δ, tested by hand; a hand-worked economy (α = 0.5, δ = 0.1, s = 0.2, k* = 4) is steady on it | tested |
+
+Marking accepts an answer within 1%. That is a choice about rounding, not a scientific tolerance.
+
 ## Reproducibility and replay (run record v2, roadmap 1.4)
 
 `POST /api/v1/experiments/{run_id}/replay` reruns a stored run with its stored inputs and the
@@ -4966,8 +4980,8 @@ each fail a test.
 - `within_tolerance` covers the summary only; time series are not stored, so not compared.
 - Model versions were not bumped when PRs #8 and #9 changed some outputs (the t = 0 landing
   fix, check notes). A v1 record affected by those fixes replays as `differs`, which is true.
-- Deleting runs is deferred: with no authentication, a delete endpoint would let anyone
-  delete anyone's runs. To remove runs, stop the server and edit or delete the SQLite file.
+- A deleted run can't be brought back or replayed. With no accounts, anyone who can use a shared
+  server can delete any run on it; the public site stores no runs, so this can't happen there.
 
 ## Comparison and export (roadmap 1.6)
 
@@ -5012,6 +5026,25 @@ median of about **1.47 s** over 5 repeats, on an Intel Xeon 2.10 GHz cloud conta
 timed in-process through FastAPI's test client, so it includes the HTTP layer but no network
 or browser time. This is one measurement on one machine, not a bound: a slower computer, or a
 busy one, will take longer. The page shows "Recomputing reference run …" while it waits.
+
+### A saved run opened on its page
+The page shows the recomputed response above, never a stored curve, and says so: "worked out again and is
+identical to the saved one" needs `digest_match` true; false and null have sentences of their own, and
+such a result doesn't carry the saved run's id.
+
+**Tested** (`frontend/e2e/saved-runs.spec.ts`): for the default run of every page that saves runs, the
+result appears with nothing pressed, the page calls it identical, and the form matches it (no
+"previous settings" mark). The same test prints the report and counts one A4 page. Deleting is tested over
+HTTP for a readable run, an unreadable one and a missing one (`backend/tests/api/test_run_delete.py`), and
+in the browser. **Not tested:** the report's length for settings other than the defaults, where a
+long answer could reach a second page.
+
+### Columns filled in for a new dataset
+Which column is the price is a guess, not a fact about the file, so the rule fills one in only when a
+single column qualifies, and the page names it. **Tested** (`frontend/src/lib/quant/guess.test.ts`,
+`frontend/e2e/dataset-picker.spec.ts`): one, several and no candidates, a column with values at or below
+0 never offered as prices, and a file with `Close` and `Adj Close` left for the reader to decide. **Limit:**
+a file whose only column of numbers isn't a price is still filled in, and named.
 
 ### CSV: what is written is the number that was computed
 **Guaranteed by the language specification, and tested.** Each number is written with

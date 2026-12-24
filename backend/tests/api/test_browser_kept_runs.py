@@ -55,6 +55,7 @@ def test_nothing_is_visible_to_the_next_visitor(hosted: TestClient) -> None:
     assert hosted.get(RUNS).json() == []
     assert hosted.get(f"{RUNS}/{run_id}").status_code == 404
     assert hosted.patch(f"{RUNS}/{run_id}", json={"name": "x"}).status_code == 404
+    assert hosted.delete(f"{RUNS}/{run_id}").status_code == 404
     assert hosted.post(f"{RUNS}/{run_id}/replay", json={}).status_code == 404
 
 

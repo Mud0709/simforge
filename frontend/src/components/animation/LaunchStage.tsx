@@ -68,6 +68,10 @@ interface Props {
   onAim?: (aim: { speed: number; angle: number }) => void;
   label: string;
   title: string;
+  /** The page's own sky and ground, which turn to night with a dark theme. */
+  night?: boolean;
+  /** Pixels at the top to leave as empty sky, for a heading laid over the picture. */
+  clear?: number;
 }
 
 const WORLDS = {
@@ -75,6 +79,10 @@ const WORLDS = {
   mars: { sky: "#f9e6d6", high: "#eccbb0", far: "#e3bb9f", near: "#cf9877", ground: "#b56d4b", edge: "#8f4e31", grid: "rgba(120,60,30,.12)", ink: "#2b1a12", soft: "#6d4a39", tick: "#2b1208", path: "#2563eb", up: "#126b33", old: "rgba(95,60,45,.45)", steel: "#4a3f40", wheel: "#7c4a2c" }, // prettier-ignore
   moon: { sky: "#1b2030", high: "#0d1018", far: "#2b3040", near: "#454a58", ground: "#8d919b", edge: "#b9bdc6", grid: "rgba(200,215,245,.09)", ink: "#f2f4f8", soft: "#aab3c4", tick: "#14171f", path: "#7eaaff", up: "#5fd08a", old: "rgba(215,225,245,.42)", steel: "#c3c9d5", wheel: "#6f7685" }, // prettier-ignore
 } as const;
+/** The same colours by name, from `.home-scene` in globals.css. */
+const THEMED = Object.fromEntries(
+  Object.keys(WORLDS.earth).map((k) => [k, `var(--scene-${k})`]),
+) as Record<keyof typeof WORLDS.earth, string>;
 const BALL = "#e4570f";
 const GROUND = 46;
 
@@ -94,7 +102,17 @@ function vacuumReach({ speed, angle, height, gravity: g }: Launch) {
 const maxOf = (v: readonly number[]) => v.reduce((a, b) => Math.max(a, b), 0);
 const minOf = (v: readonly number[]) => v.reduce((a, b) => Math.min(a, b), 0);
 
-export function LaunchStage({ launch, flight, ghost, before, onAim, label, title }: Props) {
+export function LaunchStage({
+  launch,
+  flight,
+  ghost,
+  before,
+  onAim,
+  label,
+  title,
+  night = false,
+  clear = 0,
+}: Props) {
   const [ref, { width: W, height: H }] = useSize<SVGSVGElement>({ width: 900, height: 400 });
   const id = useId();
   const grabbed = useRef(false);
@@ -108,7 +126,7 @@ export function LaunchStage({ launch, flight, ghost, before, onAim, label, title
     el?.addEventListener("touchstart", hold, { passive: false });
     return () => el?.removeEventListener("touchstart", hold);
   }, [ref]);
-  const w = worldFor(launch.gravity);
+  const w = night ? THEMED : worldFor(launch.gravity);
   const small = W < 600;
   const left = small ? 40 : 60;
 
@@ -138,7 +156,7 @@ export function LaunchStage({ launch, flight, ghost, before, onAim, label, title
   );
   const spanX = Math.max(reachX - back, reachY / 4, 1e-6) * 1.14;
   const spanY = Math.max(reachY * 1.2, reachX / 8, 1e-6);
-  const s = Math.min((W - left - 34) / spanX, (H - GROUND - 22) / spanY);
+  const s = Math.min((W - left - 34) / spanX, (H - GROUND - 22 - clear) / spanY);
   const base = H - GROUND;
   const X = (x: number) => left + (x - back) * s;
   const Y = (y: number) => base - y * s;
@@ -162,7 +180,7 @@ export function LaunchStage({ launch, flight, ghost, before, onAim, label, title
   const firstMark = Math.ceil((back - (left - 14) / s) / stepM);
   for (let k = Math.min(0, firstMark); X(k * stepM) < W - 14 && k < 60; k++) across.push(k * stepM);
   const up: number[] = [];
-  for (let k = 1; Y(k * stepM) > 14 && k < 60; k++) up.push(k * stepM);
+  for (let k = 1; Y(k * stepM) > 14 + clear && k < 60; k++) up.push(k * stepM);
 
   const hill = (rise: number, f: number, shift: number) => {
     let d = `M0 ${base}`;
@@ -271,7 +289,7 @@ export function LaunchStage({ launch, flight, ghost, before, onAim, label, title
   } else {
     front = (
       <FlightLayer
-        {...{ flight, launch, X, Y, base, W, points, text, w, cannon, small, x0 }}
+        {...{ flight, launch, X, Y, base, W, points, text, w, cannon, small, x0, clear }}
         angleMark={
           Math.abs(angle) > 4 && (
             <>
@@ -322,7 +340,7 @@ export function LaunchStage({ launch, flight, ghost, before, onAim, label, title
         <path d={hill(15, 0.0104, 4)} fill={w.near} />
         <g stroke={w.grid}>
           {across.map((m) => (
-            <path key={m} d={`M${px(X(m))} 0V${base}`} />
+            <path key={m} d={`M${px(X(m))} ${clear}V${base}`} />
           ))}
           {up.map((m) => (
             <path key={m} d={`M0 ${px(Y(m))}H${W}`} />
@@ -436,6 +454,7 @@ function FlightLayer({
   cannon,
   small,
   x0,
+  clear,
   angleMark,
 }: {
   flight: Flight;
@@ -447,10 +466,11 @@ function FlightLayer({
   W: number;
   points: (p: Path, upTo?: number) => string;
   text: (s: string, x: number, y: number, o?: { anchor?: "start" | "middle" | "end"; fill?: string; size?: number; bold?: boolean; halo?: string; testid?: string }) => ReactNode; // prettier-ignore
-  w: (typeof WORLDS)[keyof typeof WORLDS];
+  w: Record<keyof typeof WORLDS.earth, string>;
   cannon: ReactNode;
   small: boolean;
   x0: number;
+  clear: number;
   angleMark: ReactNode;
 }) {
   const k = f.sample;
@@ -523,7 +543,7 @@ function FlightLayer({
           strokeWidth={2}
         />
       ))}
-      {!small && text(`Dots are ${plain(gap)} s apart`, 12, 20, { fill: w.soft, size: 12 })}
+      {!small && text(`Dots are ${plain(gap)} s apart`, 12, 20 + clear, { fill: w.soft, size: 12 })}
       {cannon}
       {angleMark}
       {showTop && (

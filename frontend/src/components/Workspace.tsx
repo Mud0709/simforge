@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { useNowShown } from "@/lib/runs/openedRun";
 import type { ModelResponse } from "@/lib/api/client";
 import type { NumericFieldSpec } from "@/lib/fields";
 import { isStartingRun } from "@/lib/starting/starting";
@@ -12,8 +13,12 @@ import { AnswerPoints } from "./AnswerPoints";
 import { GuessFirst, useGuess } from "./GuessFirst";
 import { LabProvider, RunBar, RunBarIfMissing } from "./playback";
 import { usePresetOf } from "./Presets";
+import { Practice } from "./Practice";
 import { RunName } from "./RunName";
+import { ReportGraphs } from "./ReportGraphs";
+import { RunReport } from "./RunReport";
 import { WhatHappened } from "./WhatHappened";
+import { WorkedFormula } from "./WorkedFormula";
 
 type OutputRegion = "visualisation" | "results" | "assumptions" | "validation";
 
@@ -149,6 +154,7 @@ export function Workspace({
   const { preset, watch } = usePresetOf(result);
   const [detailsOpen, setDetailsOpen] = useDetailsOpen();
   const numbers = useMemo(() => (result ? readings(result) : null), [result]);
+  useNowShown(result);
   const filled = (c: ReactNode) => c !== null && c !== undefined && c !== false;
 
   const body = (id: OutputRegion) => {
@@ -191,7 +197,14 @@ export function Workspace({
         guess={guess.outcome}
       />
     ));
-  const name = <RunName run={staleNote ? null : result} />;
+  // The numbers in the formula are the run's, so they go when the settings no longer match it.
+  const formula = <WorkedFormula run={staleNote ? null : result} />;
+  const name = (
+    <>
+      <RunName run={staleNote ? null : result} />
+      <RunReport run={staleNote ? null : result} fields={fields} cases={cases} />
+    </>
+  );
   const question = tryThis.length > 0 && <TryThis questions={tryThis} />;
   const caution = warnings.length > 0 && (
     <ul className="card ws-warnings" aria-label="Before you use these numbers">
@@ -203,72 +216,77 @@ export function Workspace({
 
   return (
     <AnswerPoints previous={previous} current={staleNote ? null : result}>
-      <LabProvider runButton={runButton}>
-        <p className="sr-only" role="status" aria-live="polite">
-          {status}
-        </p>
-        <div className={filled(scene) ? "workspace" : "workspace no-scene"}>
-          <Section id="parameters" title="Parameters" className="ws-parameters">
-            {/* Beside a scene the settings are few; a longer form would push the question out of sight. */}
-            {!filled(scene) && question}
-            {watch(guess.watch(parameters))}
-            {filled(scene) && question}
-          </Section>
-          {filled(scene) ? (
-            <section ref={view} className="card ws-view" aria-label="Animation">
-              {scene}
-              <RunBarIfMissing />
-              {happened}
-              {name}
-            </section>
-          ) : (
-            <div ref={view} className="card ws-view">
-              {graphs}
-              <RunBar />
-              {happened}
-              {name}
-            </div>
-          )}
-          {(filled(scene) || summary || caution || filled(notice)) && (
-            <div className="ws-below">
-              {notice}
-              {caution}
-              {filled(scene) && <div className="card ws-graph-card">{graphs}</div>}
-              {summary}
-            </div>
-          )}
-        </div>
-        <details
-          className="card ws-details"
-          open={detailsOpen}
-          onToggle={(e) => {
-            if (e.currentTarget.open !== detailsOpen) setDetailsOpen(e.currentTarget.open);
-          }}
-        >
-          <summary>Full results, checks and assumptions</summary>
-          <div className="ws-main">
-            <Section id="results" title="Results">
-              {body("results")}
+      <ReportGraphs>
+        <LabProvider runButton={runButton}>
+          <p className="sr-only" role="status" aria-live="polite">
+            {status}
+          </p>
+          <div className={filled(scene) ? "workspace" : "workspace no-scene"}>
+            <Section id="parameters" title="Parameters" className="ws-parameters">
+              {/* Beside a scene the settings are few; a longer form would push the question out of sight. */}
+              {!filled(scene) && question}
+              {watch(guess.watch(parameters))}
+              {filled(scene) && question}
             </Section>
-            <Section id="validation" title="Validation">
-              {body("validation")}
-            </Section>
-            {filled(reference) && (
-              <Section id="reference" title="Reference run">
-                {reference}
-              </Section>
+            {filled(scene) ? (
+              <section ref={view} className="card ws-view" aria-label="Animation">
+                {scene}
+                <RunBarIfMissing />
+                {happened}
+                {formula}
+                {name}
+              </section>
+            ) : (
+              <div ref={view} className="card ws-view">
+                {graphs}
+                <RunBar />
+                {happened}
+                {formula}
+                {name}
+              </div>
             )}
-            <Section id="assumptions" title="Assumptions">
-              {body("assumptions")}
-            </Section>
-            {filled(about) && (
-              <Section id="about" title="How the model works">
-                {about}
-              </Section>
+            {(filled(scene) || summary || caution || filled(notice)) && (
+              <div className="ws-below">
+                {notice}
+                {caution}
+                {filled(scene) && <div className="card ws-graph-card">{graphs}</div>}
+                {summary}
+                <Practice run={result} />
+              </div>
             )}
           </div>
-        </details>
-      </LabProvider>
+          <details
+            className="card ws-details"
+            open={detailsOpen}
+            onToggle={(e) => {
+              if (e.currentTarget.open !== detailsOpen) setDetailsOpen(e.currentTarget.open);
+            }}
+          >
+            <summary>Full results, checks and assumptions</summary>
+            <div className="ws-main">
+              <Section id="results" title="Results">
+                {body("results")}
+              </Section>
+              <Section id="validation" title="Validation">
+                {body("validation")}
+              </Section>
+              {filled(reference) && (
+                <Section id="reference" title="Reference run">
+                  {reference}
+                </Section>
+              )}
+              <Section id="assumptions" title="Assumptions">
+                {body("assumptions")}
+              </Section>
+              {filled(about) && (
+                <Section id="about" title="How the model works">
+                  {about}
+                </Section>
+              )}
+            </div>
+          </details>
+        </LabProvider>
+      </ReportGraphs>
     </AnswerPoints>
   );
 }

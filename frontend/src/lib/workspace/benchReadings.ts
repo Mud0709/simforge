@@ -9,6 +9,13 @@ import { NK3_FIELDS } from "@/lib/economy/nk3Fields";
 import { formatSig } from "@/lib/format";
 import type { Reading, Readings } from "./readings";
 
+const WIDTH_R = "The width of the interval for r";
+const WIDTH_SLOPE = "The width of the interval for the slope";
+const WIDTH_ROBUST = "The width of the robust interval for the slope";
+type Interval = { interval_low: number | null; interval_high: number | null };
+const width = (i: Interval | undefined) =>
+  i?.interval_low == null || i.interval_high == null ? "none" : i.interval_high - i.interval_low;
+
 const share = (label: string, v: number | null | undefined): Reading => ({
   label,
   value: v == null ? null : 100 * v,
@@ -125,6 +132,8 @@ export function benchReadings(r: ModelResponse): Readings | null {
         { label: "Rows used", value: String(best.n) },
       ],
       how: "Calculated from your rows",
+      about: { confidence: WIDTH_R },
+      spoken: [{ label: WIDTH_R, value: width(best.pearson) }],
     };
   }
   if (isModelResponse(r, "quant.stats.correlation.coverage"))
@@ -144,6 +153,11 @@ export function benchReadings(r: ModelResponse): Readings | null {
         { label: "Rows used", value: String(r.fit.n_used) },
       ],
       how: "Least-squares fit to your rows",
+      about: { confidence: WIDTH_SLOPE, robust: WIDTH_ROBUST },
+      spoken: [
+        { label: WIDTH_SLOPE, value: width(slope) },
+        { label: WIDTH_ROBUST, value: width(slope?.robust[0]) },
+      ],
     };
   }
   if (isModelResponse(r, "quant.stats.ols.coverage"))

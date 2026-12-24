@@ -4,8 +4,10 @@ import type { Data } from "plotly.js";
 import { memo, useMemo } from "react";
 
 import type { ModelResponse, Nk3Response } from "@/lib/api/client";
+import { zigzags } from "@/lib/economy/zigzag";
 import { formatSig } from "@/lib/format";
 import { overlayFor, referenceTraces } from "@/lib/reference/overlay";
+import { followTime } from "@/lib/workspace/follow";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
@@ -20,6 +22,11 @@ const STABLE = "#16a34a";
 
 /** Lines slide from the last run, so it is clear what a setting did. */
 const BETWEEN_RUNS = {};
+
+/** Why the lines swing: E1, spending follows the interest rate of the period before. */
+const ZIGZAG =
+  "The zigzag is a delay. Spending reacts to last period's interest rate, so when output is high " +
+  "the bank raises the rate, spending drops one period later, the bank eases, and spending comes back.";
 
 type Props = { result: Nk3Response };
 
@@ -101,6 +108,7 @@ function Nk3ChartsView({
   );
 
   const xaxis = { title: { text: "Period" } };
+  const swings = useMemo(() => zigzags(result.output_gap), [result]);
   const gap = (
     name: string,
     title: string,
@@ -110,6 +118,7 @@ function Nk3ChartsView({
   ) => (
     <Graph name={name}>
       <PlotlyChart
+        follow={followTime}
         title={title}
         data={series[key]}
         slide={BETWEEN_RUNS}
@@ -119,6 +128,7 @@ function Nk3ChartsView({
         0 is where it would be without the shock.
         {settles !== undefined &&
           ` The dashed line is where it settles${settles === 0 ? ": back at 0" : ""}.`}
+        {swings && ` ${ZIGZAG}`}
       </p>
     </Graph>
   );

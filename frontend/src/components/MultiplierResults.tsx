@@ -6,6 +6,7 @@ import { memo, useMemo } from "react";
 import type { ModelResponse, MultiplierResponse } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { overlayFor, referenceTraces } from "@/lib/reference/overlay";
+import { followTime } from "@/lib/workspace/follow";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
@@ -101,6 +102,7 @@ function MultiplierChartsView({
       <GraphTabs>
         <Graph name="Output">
           <PlotlyChart
+            follow={followTime}
             title="Output Y: with and without the change"
             data={output}
             slide={{ "With the change": { x: periods, y: baseline.output } }}
@@ -110,6 +112,7 @@ function MultiplierChartsView({
         </Graph>
         <Graph name="Change in output">
           <PlotlyChart
+            follow={followTime}
             title="Change in output ΔY"
             data={deviationTraces}
             layout={{
@@ -140,6 +143,7 @@ function MultiplierChartsView({
         )}
         <Graph name="Budget">
           <PlotlyChart
+            follow={followTime}
             title="Budget balance"
             data={budget}
             slide={{ "With the change": { x: periods, y: baseline.budget_balance } }}

@@ -7,21 +7,39 @@ type StoredTable = {
   recipe?: { steps: number };
 };
 
+/** What the server reads as missing when nothing else is asked for. */
+export const DEFAULT_MARKERS = ["NA", "N/A", "NaN", "None", "null"];
+
 /** The import settings in one canonical text: marker order and repeats do not matter. */
-function settings(o: ParseOptions | undefined): string {
+export function settings(o: ParseOptions | undefined): string {
   const types = (o?.column_types ?? []).map((t) => [t.column, t.type] as const);
   return JSON.stringify([
     o?.delimiter ?? "comma",
-    [...new Set(o?.missing_markers ?? [])].sort(),
+    [...new Set(o?.missing_markers ?? DEFAULT_MARKERS)].sort(),
     types.sort((a, b) => a[0] - b[0]),
   ]);
+}
+
+/** Whether a dataset is the very file a saved run used. */
+export const sameFile = (run: LoggedRun, d: ChosenDataset) =>
+  (run.inputs as unknown as StoredTable).dataset?.sha256 === d.sha256;
+
+/** Whether it is that file, read the same way and with no cleaning on either side. */
+export function usedBy(run: LoggedRun, d: ChosenDataset, recipe: RecipeStep[]): boolean {
+  const stored = run.inputs as unknown as StoredTable;
+  return (
+    sameFile(run, d) &&
+    settings(d.options) === settings(stored.options) &&
+    !stored.recipe?.steps &&
+    recipe.length === 0
+  );
 }
 
 /** Whether two sets of import settings read a file the same way. */
 export const sameSettings = (a: ParseOptions, b: ParseOptions) => settings(a) === settings(b);
 
 function describe(o: ParseOptions | undefined): string {
-  const markers = o?.missing_markers ?? [];
+  const markers = o?.missing_markers ?? DEFAULT_MARKERS;
   const types = (o?.column_types ?? []).map((t) => `column ${t.column + 1} as ${t.type}`);
   return (
     `delimiter ${o?.delimiter ?? "comma"}, missing-value markers ` +

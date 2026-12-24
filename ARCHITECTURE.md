@@ -322,6 +322,14 @@ a name that is longer than its axis (`wrapName`), and a test refuses an axis nam
 **A run is named where it is saved.** `RunName` sits under the answer on every page that saves runs
 (`SaveRun` on the Quant pages) and writes through the same `PATCH` as the experiment log.
 
+**The top of the site.** `SiteNav` opens each menu as one panel as wide as the screen: a column per
+topic, then the question of the page being pointed at and a link to the lab's own page (`index`).
+Topics are drawn by `LabFigure`: small SVG curves from each topic's own formula, hidden from screen
+readers. A new topic in `menus.ts` needs a drawing there; `LabFigure.test.tsx` fails without one.
+The home page's launcher is the full-width scene behind the heading. `LaunchStage` gets the
+heading's measured height (`clear`), so the path never crosses the text, and takes its colours from
+`.home-scene` in `globals.css` (`night`), which turns to night in a dark theme.
+
 **Pages about SimForge itself.** `/` (a small launcher computed in the browser from the exact no-air
 formula, then the questions), `/guide`, `/faq` and `/about` are static and linked from the footer
 (`SITE_LINKS`), so the menu bar holds simulators only. `lib/nav/menus.ts` and
@@ -345,7 +353,8 @@ the run before the visitor's first one. It is not saved and has no run id of its
 written by `scripts/starting-runs.mjs`, which presses each page's own run button, so the defaults are
 kept in one place. `tests/api/test_starting_runs.py` needs one file per model and computes each one again:
 a model that changes without its file being remade fails there. `e2e/starting-runs.spec.ts` checks
-the other half: that each page's form still sends the stored request. A page opened on a saved run skips it.
+the other half: that each page's form still sends the stored request. A page opened on a saved run shows
+that run instead (decision 42).
 
 **Guess first.** While the settings differ from the result, `GuessFirst` asks whether the headline number
 will go up, down or stay the same. It can be ignored. `lib/workspace/guess.ts` marks the guess from the two
@@ -448,9 +457,9 @@ its SHA-256 before use and passes it to the model's rebuild under `recipe_suppli
 limit has room for a 32 KiB recipe escaped six-fold, so an oversized recipe is a 422 that
 names the limit, never a bare 413. The browser keeps the chosen file, options and recipe in a
 `QuantDataProvider` around every `/quant` page, in memory only.
-The provider also holds the saved run last reopened: a Quant page sends the user to the dataset
-page to choose the file again, and `useReopenedRun` applies the kept run when they come back. A
-run stores the file's SHA-256 and column positions, so `lib/quant/reopen.ts` fills in the column
+The provider also holds the saved run last reopened, so its settings are applied again once its file is
+chosen, on the page itself or on the dataset page (decision 43). A run
+stores the file's SHA-256 and column positions, so `lib/quant/reopen.ts` fills in the column
 names only when the chosen file has that hash and no recipe was used. The hash, not the file's
 name, also decides whether a result on the page is stale.
 
@@ -568,11 +577,11 @@ one-line **headline** from a stored summary (computed when the log is read, so o
 one too; an unknown model or an older summary shape gets "—"), and says whether a replay
 needs a file (`replay_needs_file`, true for an uploaded dataset). The page filters by lab,
 loads 50 runs at a time, replays a run in place and links to `/<page>?run=<id>`, where the
-lab page fills its form from the stored inputs without running anything. A run can carry a
+lab page fills its form from the stored inputs and shows its result (decision 42). A run can carry a
 **name** and a **note** (schema v3, migrated like v2: backup, one transaction). They are
 labels, not part of the scientific record: `PATCH` can change only them, and the page shows
 them as plain text. With no authentication, anyone using the deployment can edit labels;
-deletion stays deferred because it could destroy records. A row that no longer parses as a
+deletion came later (decision 42). A row that no longer parses as a
 record (only possible if the database is edited outside SimForge: a non-object `inputs`, a
 non-finite number, bad JSON) raises `UnreadableRecordError`: the list shows it as a placeholder
 (its identity columns, no data, a note saying it cannot be read) so pages keep their size, and
@@ -1232,6 +1241,13 @@ Real datasets are bundled files with a named source and a licence that allows it
 (`samples/README.md`), read like any other sample. **Rejected:** fetching them live, which needs the
 network, changes results from day to day and breaks replay.
 
+Four economies play their own computed periods this way: AD-AS, the New Keynesian model (three bars
+around normal), the multiplier (each period's extra output split into the change itself, ΔA, and
+income spent again, b·ΔY of the period before) and Solow (the saving curve against the line of what
+keeps capital level). The multiplier's split and the Solow line are worked out in the browser from
+the run's own numbers, with the model's own rule. The IB pages that only compare two equilibria
+still have no path to play.
+
 **Three stars (2026-12-24).** The figure eight is unstable to large changes, so a long run can turn into
 rounding noise that still looks smooth. `three_body/model.py` solves each run at two accuracies and cuts it
 where they part; the response says why it ended (`ending`). The stars are numbered 1 to 3, because the
@@ -1252,6 +1268,66 @@ export, so these are written once (2026-12-23):
 - **Test data** `kit/fixtures.json` holds real responses, written by
   `backend/scripts/export_kit_fixtures.py`; expected numbers in the tests are worked by hand.
 - Earlier Foundations modules keep their own components; nothing is moved for its own sake.
+
+### 41. A page explains itself from the run's own numbers
+Built 2026-12-24, all in the browser; no model or request changed.
+- **The formula with this run's numbers** (`lib/worked/`, `WorkedFormula`): each IB page writes its
+  formula, puts the run's inputs in and shows the result. `workedLine` evaluates the printed line
+  itself and adds digits until it gives the run's answer to the figures shown; if it never does, the
+  line is left out, so a page cannot print a sum that is wrong.
+- **A practice question** (`lib/practice/`, `Practice`): the questions are data in `questions.json`,
+  each with the request that has the same numbers. A backend test runs the model on every request and
+  compares, so an answer key cannot drift from the model. Marking accepts 1% and names a known slip.
+- **Units people use** (`lib/units.ts`, `units` on a field): only what is shown changes. The form keeps
+  the SI text, so requests, hashes and replays are as before. The playback clock picks its unit by the run's length, so an orbit
+  counts in days (`clockText`).
+- **A plain way into a hard model** (`Nk3Simple`): two controls write the same shock and the same φ_π
+  as the full list, which is folded below. There is one state, so the two cannot disagree.
+- **The sentence after a run** talks about the numbers a setting is about (`about` and `spoken` in
+  `readings.ts`), which may be several.
+- **Words** (`lib/words.ts`): one plain line per term; a test fails for a word no page shows.
+**Rejected:** asking the backend for these texts. They restate numbers it already sends, and a new
+field would change every stored output.
+
+### 42. A saved run opens on its result, can be deleted, and prints as one page
+**Opening (2026-12-24).** The log keeps inputs and no curves (decision 5). `useReopenedRun` fills in
+the form, `lib/runs/openedRun.ts` holds the run being opened, and `useStartingRun` asks for
+`POST /experiments/{id}/outputs` in place of the page's starting run. The page says whether the
+result is identical to the saved one (`digest_match`), differs, or can't be worked out. Only an
+identical result keeps the saved run's id; any other is shown as an unsaved run. A run on an uploaded
+file can't be shown until the file is chosen again. Storing the curves was the alternative: it would show
+old results of changed models, but the log would grow by megabytes and v1 to v3 runs would have none.
+
+**Deleting.** `DELETE /experiments/{run_id}` removes one row, also an unreadable one. On the public site the
+server stores nothing, so the browser removes its own copy (`removeRun`). The log asks first,
+because nothing can bring a run back. There are no accounts, so on a shared server anyone can delete
+any run; that is why it was left out until the public site stopped storing runs. CORS still allows no
+`DELETE` from another website.
+
+**The report.** `RunReport` shows the question, the answer, one graph, the key numbers, the settings
+and the run's identity on one A4 page and hands it to the browser's own print window, which also saves
+PDFs, so there is no PDF library. It draws from what the page already shows (`ReportGraphs`
+collects the open graph), so it can't disagree with it. It is offered only while the result
+belongs to the settings on screen.
+
+### 43. The data is changed on the page that uses it
+**Decision (2026-12-24).** `DatasetPicker` sits at the top of all nine Quant pages that read a
+table: the built-in samples, or a CSV file of the reader's own. The dataset page stays the place to see a
+file's profile and change how it is read.
+- **Columns are filled in only when one answer is sensible** (`lib/quant/guess.ts`): the column
+  already chosen, the only one named as a price, or the only one of numbers (above 0, where the page
+  needs prices). Otherwise the box stays empty and the page asks. Either way it says which
+  columns it took. Picking the first column of numbers was rejected: `Close` and `Adj Close` give two
+  different backtests, and nobody would notice.
+- **The old result stays**, marked as the previous data's, until the page is run again.
+- **Settings that belong to one table** don't follow to the next: the period and periods per year are
+  cleared, and cleaning steps are put aside with their dataset and come back with it (`switchTo`).
+- **A saved run on a file** gets its own columns, by position, when that very file is chosen
+  (SHA-256) and read the same way, and never a guess. Settings changed since are kept on top.
+- **A saved run on a sample** brings that sample with it, whatever data was in use, so its result
+  always stands beside its own data.
+- The names of the samples are kept in the frontend, so the list needs no request; a browser test compares
+  them with the server's.
 
 ## API endpoints
 
@@ -1348,6 +1424,7 @@ export, so these are written once (2026-12-23):
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |
 | GET | `/api/v1/experiments?lab=&limit=&offset=` | The log, newest first, with each model's one-line headline |
 | PATCH | `/api/v1/experiments/{run_id}` | Set a run's name and note (nothing else can change) |
+| DELETE | `/api/v1/experiments/{run_id}` | Remove a run for good: 204, or 404 if there is none |
 | POST | `/api/v1/experiments/{run_id}/replay` | Rerun a stored run; verdict identical / within tolerance / differs |
 | POST | `/api/v1/experiments/{run_id}/outputs` | Recompute a stored run's full response, with whether it is bit-identical; saves nothing |
 | GET | `/api/v1/experiments/{run_id}/export` | The run record as a versioned JSON download (`export_version: 1`) |
@@ -1363,7 +1440,7 @@ export, so these are written once (2026-12-23):
    registry test then checks that stored inputs rebuild the same computation.
 4. Run `make api-types`, then build the UI in `frontend/src/components/` inside `Workspace`
    (a study: inside `Bench`), with its route in `src/app/` and its entry in
-   `lib/nav/menus.ts`, with form fields declared through `spec()` in `lib/fields.ts`. Add the model to the
+   `lib/nav/menus.ts` (a new topic also needs a drawing in `LabFigure.tsx`), with form fields declared through `spec()` in `lib/fields.ts`. Add the model to the
    response union in `api/outputs.py` and `lib/api/models.ts`, give it CSV tables
    (`lib/export/tables.ts`), reference curves (`lib/reference/overlay.ts`) and its stored
    fields (`lib/reference/compare.ts`), and add a case to `e2e/stored-fields.spec.ts`.
@@ -1371,6 +1448,8 @@ export, so these are written once (2026-12-23):
    `node scripts/starting-runs.mjs <model id>` with the app running. Remake the file whenever the
    model or the page's defaults change. A `Bench` page also names its settings in
    `lib/workspace/settings.ts`.
+   Name the terms its page shows in `lib/words.ts`. An IB page also gets its formula in
+   `lib/worked/` and a question in `lib/practice/questions.json` (a test fails without one).
 5. Add a chapter to the lab's learning guide (`docs/`).
 
 ## Deliberately not included (yet)

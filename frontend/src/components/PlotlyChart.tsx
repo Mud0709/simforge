@@ -8,6 +8,7 @@ import { INK } from "@/lib/charts/ink";
 import { type Line, SLIDE_MS, slideFrame, slidesOf } from "@/lib/charts/slide";
 import { useAnswerPoints } from "./AnswerPoints";
 import { type Follow, Playhead } from "./Playhead";
+import { useOfferGraph, usePrinted } from "./ReportGraphs";
 
 interface Props {
   data: Data[];
@@ -169,6 +170,8 @@ const fixed = (range: unknown) =>
  * client inside an effect; `Plotly.react` diffs against the previous figure for cheap updates.
  */
 export function PlotlyChart({ data: own, layout: ownLayout, title, height, follow, slide }: Props) {
+  useOfferGraph(title, own, ownLayout);
+  const printed = usePrinted();
   const { data, layout } = useAnswerPoints(title, own, ownLayout);
   const ref = useRef<HTMLDivElement>(null);
   // "load": the chart library could not be fetched; "draw": it loaded but rejected the figure.
@@ -198,7 +201,8 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
     loadPlotly().then(
       async ({ default: Plotly }) => {
         if (cancelled || !el) return;
-        const styles = getComputedStyle(document.documentElement);
+        // From the graph itself: a report is on white paper whatever the theme.
+        const styles = getComputedStyle(el);
         const fg = styles.getPropertyValue("--fg").trim() || "#1a1d24";
         const grid = styles.getPropertyValue("--grid").trim() || "#e3e6ec";
         const surface = styles.getPropertyValue("--surface").trim() || "#ffffff";
@@ -237,7 +241,7 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
                 ...fixed(axes.y ?? level),
               },
             },
-            CONFIG,
+            printed ? { ...CONFIG, staticPlot: true } : CONFIG,
           );
         try {
           await draw(data);

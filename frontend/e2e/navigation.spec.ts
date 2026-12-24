@@ -83,13 +83,13 @@ test("tabbing out of an open menu closes it", async ({ page }) => {
   const nav = page.getByRole("navigation", { name: "Main" });
   const ib = nav.locator("summary", { hasText: "IB Foundations" });
   await ib.click();
-  const last = nav.getByRole("link", { name: "IB Maths: data", exact: true });
+  const last = nav.getByRole("link", { name: "All IB modules", exact: true });
   await last.focus();
   await page.keyboard.press("Tab"); // leaves the menu for the Experiments link
   await expect(nav.locator("details[open]")).toHaveCount(0);
 });
 
-for (const width of [375, 900]) {
+for (const width of [360, 900]) {
   test(`every menu fits on a ${width}px screen`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
@@ -102,5 +102,15 @@ for (const width of [375, 900]) {
       expect(box!.x + box!.width, `${label} right edge`).toBeLessThanOrEqual(width);
       await page.keyboard.press("Escape");
     }
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(wide, "nothing runs off the side").toBeLessThanOrEqual(width);
   });
 }
+
+test("pointing at a page in a menu shows the question it asks", async ({ page }) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await nav.locator("summary", { hasText: "Physics" }).click();
+  await nav.getByRole("link", { name: "Pendulum", exact: true }).hover();
+  await expect(nav.getByText("Does a bigger swing take longer?")).toBeVisible();
+});

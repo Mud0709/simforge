@@ -10,7 +10,7 @@ export default function Nk3MonteCarloPage() {
   return (
     <ModelPage
       title="Monte Carlo"
-      words={["logPoints", "phillips", "okun"]}
+      words={["logPoints", "phillips", "okun", "rateSensitivity", "rule"]}
       lead="How wrong could a forecast be?"
       links={
         <>

@@ -72,6 +72,17 @@ const NAMES = new Map([
   ...[...PHYSICS, ...ECONOMICS, ...MATHS].map((m) => [m.href, m.name] as const),
 ]);
 
+const QUESTIONS = new Map([
+  ...MENUS.flatMap(pagesOf).map((l) => [l.href, l.question] as const),
+  ...[...PHYSICS, ...ECONOMICS, ...MATHS].map((m) => [m.href, m.question] as const),
+]);
+
+/** A model's page as a report names it: what it is called, what it asks and where it is. */
+export function pageOf(modelId: string): { name: string; question?: string; href: string } {
+  const href = (PAGES as Record<string, string>)[modelId] ?? "";
+  return { name: runName(modelId), question: QUESTIONS.get(href), href };
+}
+
 /** The name a run goes by in the log: its page's, or the model id when it has no page. */
 export function runName(modelId: string): string {
   if (modelId === "quant.data.clean") return NAMES.get("/quant/clean")!; // reopens at the dataset

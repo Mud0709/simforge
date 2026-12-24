@@ -18,3 +18,11 @@ it("launches, then says how a new angle compares", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Launch" }));
   expect(screen.getByRole("status")).toHaveTextContent("It went further: 40.8 m instead of 35.3 m");
 });
+
+it("opens on a landed throw, and a replay is not compared with itself", async () => {
+  render(<HomeLauncher />);
+  expect(screen.getByRole("status")).toHaveTextContent("The ball landed 35.3 m away");
+  await userEvent.click(screen.getByRole("button", { name: "Launch" }));
+  await userEvent.click(screen.getByRole("button", { name: "Launch" }));
+  expect(screen.getByRole("status")).toHaveTextContent("The ball landed 35.3 m away");
+});
