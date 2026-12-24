@@ -60,7 +60,7 @@
  * - Reopen (`?run=`) fills the five parameters, the horizon and the shocks from the stored inputs
  *   and runs nothing; a run of another model is refused. `ReferenceRunPanel` for "economy.nk3".
  */
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 
@@ -882,5 +882,50 @@ describe("Nk3Lab: save, reopen and reference run (slice check 4)", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Pin as reference run" }));
     expect(new URLSearchParams(window.location.search).get("ref")).toBe("nk3-run-1");
     expect(screen.getByText(/computed in this session/)).toBeInTheDocument();
+  });
+});
+
+describe("Nk3Lab: the two plain settings", () => {
+  const event = () => screen.getByLabelText("What happens?");
+  const tough = () => screen.getByLabelText("How tough is the bank on inflation?");
+
+  it("starts on the default shock, with every other setting folded away", () => {
+    render(<Nk3Lab />);
+    expect(event()).toHaveDisplayValue("People spend more");
+    expect(tough()).toHaveValue("0.5");
+    expect(screen.getByText("All settings").closest("details")).not.toHaveAttribute("open");
+  });
+
+  it("sets the same shock as the list below, inside the cost-push limit", async () => {
+    render(<Nk3Lab />);
+    await set(/^Persistence ρ/, "1", shockGroup(1));
+    await userEvent.selectOptions(event(), "Firms' costs jump");
+    expect(within(shockGroup(1)).getByLabelText("Kind")).toHaveValue("cost_push");
+    expect(within(shockGroup(1)).getByLabelText(/^Persistence ρ/)).toHaveValue("0.5");
+    await userEvent.selectOptions(event(), "People spend less");
+    expect(within(shockGroup(1)).getByLabelText(/^Size/)).toHaveValue("-1");
+  });
+
+  it("says when the shocks below are not one of its events", async () => {
+    render(<Nk3Lab />);
+    await userEvent.click(screen.getByRole("button", { name: "Add shock" }));
+    expect(event()).toHaveDisplayValue("Your own, set below");
+  });
+
+  it("moves φ_π and says what that means", () => {
+    render(<Nk3Lab />);
+    fireEvent.change(tough(), { target: { value: "1.5" } });
+    expect(screen.getByLabelText(PHI_PI)).toHaveValue("1.5");
+    expect(tough()).toHaveAccessibleDescription(
+      "When inflation is 1 point above target, the bank raises the real interest rate by 1.5 points.",
+    );
+  });
+
+  it("warns beside the slider when the economy would never settle", async () => {
+    render(<Nk3Lab />);
+    await set(PHI_X, "0.8"); // 0.25 < 2(1 − 0.8) = 0.4
+    expect(tough()).not.toHaveAccessibleDescription(/never die down/);
+    await set(PHI_X, "0.9"); // 0.25 > 0.2
+    expect(tough()).toHaveAccessibleDescription(/never die down/);
   });
 });

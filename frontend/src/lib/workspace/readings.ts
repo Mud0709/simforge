@@ -12,6 +12,7 @@ import { flight } from "@/lib/physics/air";
 import { kitModule } from "@/lib/foundations/kit";
 import { isKit } from "@/lib/foundations/kit/ids";
 import { inputFields } from "@/lib/reference/compare";
+import { DISTANCES, TIMES, inUnit, readable, unitFor } from "@/lib/units";
 import { benchReadings } from "./benchReadings";
 
 export interface Reading {
@@ -24,7 +25,7 @@ export interface Reading {
 }
 
 /** A setting as a sentence names it. */
-export type ChangeField = Pick<NumericFieldSpec, "name" | "label" | "unit"> & {
+export type ChangeField = Pick<NumericFieldSpec, "name" | "label" | "unit" | "units"> & {
   /** The setting's value in words, for a choice, a list or a switch; `r` is the run it is from. */
   say?: (value: unknown, r: ModelResponse) => string;
 };
@@ -176,12 +177,10 @@ export function readings(r: ModelResponse): Readings | null {
     const e = r.elements;
     return {
       items: [
-        e.period < 2 * 86400
-          ? { label: "Period", value: e.period / 3600, unit: "hours" }
-          : { label: "Period", value: e.period / 86400, unit: "days" },
+        { label: "Period", ...readable(TIMES, e.period) },
         { label: "Eccentricity", value: e.e },
-        { label: "Closest distance", value: e.periapsis, unit: "m" },
-        { label: "Farthest distance", value: e.apoapsis, unit: "m" },
+        { label: "Closest distance", ...readable(DISTANCES, e.periapsis) },
+        { label: "Farthest distance", ...readable(DISTANCES, e.apoapsis) },
       ],
       how: FORMULA,
     };
@@ -771,8 +770,8 @@ export function changeSentence(
     );
   };
   const kind = changed.find(optionOf);
-  const to = kind && optionOf(kind);
-  if (to) {
+  const option = kind && optionOf(kind);
+  if (option) {
     // Settings only one of the two cases has come and go with the case.
     // A sweep's range is set to suit the setting it sweeps, so it isn't a choice of its own.
     const comes = (key: string) =>
@@ -780,7 +779,7 @@ export function changeSentence(
     const others = changed.some(
       (c) => c !== kind && c.from != null && c.to != null && !comes(c.key),
     );
-    return `You switched to “${to.label}”${others ? ", and other settings changed too" : ""}. ${effect}`.trim();
+    return `You switched to “${option.label}”${others ? ", and other settings changed too" : ""}. ${effect}`.trim();
   }
 
   const shock = shockChange(changed, current);
@@ -801,7 +800,10 @@ export function changeSentence(
   }
   if (!field || typeof a !== "number" || typeof b !== "number")
     return `You changed one setting. ${effect}`.trim();
-  const unit = symbol(field.unit);
-  const change = `from ${typed(a)}${unit} to ${typed(b)}${unit}`;
+  // Both in the unit the new value reads best in, so the two can be compared.
+  const shown = field.units && unitFor(field.units, b || a);
+  const unit = shown ? ` ${shown.label}` : symbol(field.unit);
+  const [from, to] = shown ? [inUnit(a, shown), inUnit(b, shown)] : [a, b];
+  const change = `from ${typed(from)}${unit} to ${typed(to)}${unit}`;
   return `You changed ${inSentence(field.label)} ${change}. ${effect}`.trim();
 }

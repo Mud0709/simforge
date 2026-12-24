@@ -24,6 +24,22 @@ export const WORDS = {
     "φ_π and φ_x",
     "How strongly the central bank moves the real interest rate when inflation (φ_π) or output (φ_x) is off target.",
   ],
+  rateSensitivity: [
+    "Rate sensitivity a",
+    "How much output falls, in percent, one period after the real interest rate goes up by 1 point.",
+  ],
+  nkGaps: [
+    "x, π̃, r̃ and ũ",
+    "How far output, inflation, the real interest rate and unemployment are from normal. All four are 0 when nothing has happened.",
+  ],
+  persistence: [
+    "Persistence ρ",
+    "The share of a shock still there one period later. At 0 it lasts one period, at 1 it never fades.",
+  ],
+  triangle: [
+    "Stability triangle",
+    "The settings that let the economy settle. Outside it the bank reacts so hard that each swing is bigger than the last.",
+  ],
   spectralRadius: [
     "Spectral radius",
     "How fast shocks die out: about the share of a gap that is left after each period. At 1 or more they never do.",

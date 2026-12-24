@@ -958,6 +958,16 @@ legend {
   margin-bottom: 12px;
 }
 
+.field.number:has(> .unit-choice) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.field.number > .unit-choice {
+  width: auto;
+  padding: 3px 4px;
+  font-family: inherit;
+}
+
 .field.number > label {
   margin: 0;
   font-weight: 500;
@@ -1076,6 +1086,19 @@ input[type="radio"] {
 
 .field input[aria-invalid="true"] {
   border-color: var(--danger);
+}
+
+/* A slider with a word at each end instead of a number box. */
+.field.tough input {
+  padding: 0;
+}
+
+.tough-ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 2px 0 6px;
+  font-size: 0.8125rem;
+  color: var(--muted);
 }
 
 /* A row of inline labelled fields (simulation panels on the Quant pages): each label sits

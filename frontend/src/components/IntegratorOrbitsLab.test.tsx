@@ -288,6 +288,10 @@ async function runStudy() {
   await userEvent.click(screen.getByRole("button", { name: "Run study" }));
   await screen.findByTestId("growth-euler-100");
 }
+/** Chooses the unit a box is shown in. */
+const setUnit = (label: string, unit: string) =>
+  userEvent.selectOptions(screen.getByLabelText(`Unit: ${label}`), unit);
+
 async function setText(el: HTMLElement, text: string) {
   await userEvent.clear(el);
   await userEvent.type(el, text);
@@ -325,12 +329,12 @@ describe("IntegratorOrbitsLab: the form", () => {
     mockApi();
     render(<IntegratorOrbitsLab />);
     // Defaults from OrbitIntegratorRequest in backend/.../orbits/integrator_schemas.py:50-72.
-    expect(field(/^Mass m₁/)).toHaveValue("1.988409870698051e+30");
-    expect(field(/^Mass m₂/)).toHaveValue("5.9722e+24");
-    expect(field(/^Relative position x₀/)).toHaveValue("147099733358.89624");
+    expect(field(/^Mass m₁/)).toHaveValue("1");
+    expect(field(/^Mass m₂/)).toHaveValue("1");
+    expect(field(/^Relative position x₀/)).toHaveValue("0.983301");
     expect(field(/^Relative position y₀/)).toHaveValue("0");
     expect(field(/^Relative velocity, x/)).toHaveValue("0");
-    expect(field(/^Relative velocity, y/)).toHaveValue("30286.35009294769");
+    expect(field(/^Relative velocity, y/)).toHaveValue("30.2864");
     expect(field(/^Orbits/)).toHaveValue("20");
     expect((field(/^Steps per orbit/) as HTMLTextAreaElement).value).toMatch(
       /^\s*100\s*,\s*1000\s*$/,
@@ -346,7 +350,7 @@ describe("IntegratorOrbitsLab: the form", () => {
     await setText(field(/^Mass m₁/), "0");
     await setText(field(/^Orbits/), "2.5");
     await userEvent.click(screen.getByRole("button", { name: "Run study" }));
-    expect(screen.getByText(/Must be ≥ 1/)).toBeInTheDocument();
+    expect(screen.getByText("Must be ≥ 1 kg")).toBeInTheDocument();
     expect(screen.getByText(/Must be a whole number/)).toBeInTheDocument();
     expect(posts(fetchMock)).toHaveLength(0);
   });
@@ -375,6 +379,7 @@ describe("IntegratorOrbitsLab: running", () => {
   it("submits the request built from the fields, methods in the contract's order", async () => {
     const fetchMock = mockApi();
     render(<IntegratorOrbitsLab />);
+    await setUnit("Mass m₂", "kg");
     await setText(field(/^Mass m₂/), "2e30");
     await setText(field(/^Orbits/), "7");
     await setText(field(/^Steps per orbit/), "40, 100");
@@ -586,9 +591,9 @@ describe("IntegratorOrbitsLab: the presets", () => {
     render(<IntegratorOrbitsLab />);
     await setText(field(/^Steps per orbit/), "30, 60");
     await userEvent.click(await screen.findByRole("button", { name: "eccentric (e = 0.7)" }));
-    expect(field(/^Mass m₁/)).toHaveValue("2e+30");
-    expect(field(/^Relative position x₀/)).toHaveValue("45000000000");
-    expect(field(/^Relative velocity, y/)).toHaveValue("55000");
+    expect(field(/^Mass m₁/)).toHaveValue("1.00583");
+    expect(field(/^Relative position x₀/)).toHaveValue("0.300806");
+    expect(field(/^Relative velocity, y/)).toHaveValue("55");
     expect(screen.getByText(PRESETS[1]!.note)).toBeInTheDocument();
     expect((field(/^Steps per orbit/) as HTMLTextAreaElement).value).toMatch(/30\D+60/);
     expect(posts(fetchMock)).toHaveLength(0);
@@ -631,12 +636,12 @@ describe("IntegratorOrbitsLab: reopening a saved run with ?run= (acceptance 4)",
     open();
     render(<IntegratorOrbitsLab />);
     expect(await screen.findByText(/Loaded the inputs of run 01234567/)).toBeInTheDocument();
-    expect(field(/^Mass m₁/)).toHaveValue("3e+30");
-    expect(field(/^Mass m₂/)).toHaveValue("4e+29");
-    expect(field(/^Relative position x₀/)).toHaveValue("250000000000");
-    expect(field(/^Relative position y₀/)).toHaveValue("10000000000");
-    expect(field(/^Relative velocity, x/)).toHaveValue("-100");
-    expect(field(/^Relative velocity, y/)).toHaveValue("22000");
+    expect(field(/^Mass m₁/)).toHaveValue("1.50874");
+    expect(field(/^Mass m₂/)).toHaveValue("0.201166");
+    expect(field(/^Relative position x₀/)).toHaveValue("1.67115");
+    expect(field(/^Relative position y₀/)).toHaveValue("0.0668459");
+    expect(field(/^Relative velocity, x/)).toHaveValue("-0.1");
+    expect(field(/^Relative velocity, y/)).toHaveValue("22");
     expect(field(/^Orbits/)).toHaveValue("7");
     expect((field(/^Steps per orbit/) as HTMLTextAreaElement).value).toMatch(/12\D+34\D+56/);
     expect(screen.getByRole("checkbox", { name: /^Euler/ })).not.toBeChecked();

@@ -1,24 +1,31 @@
 import type { TwoBodyRequest } from "@/lib/api/client";
 import { type NumericFieldSpec, spec } from "@/lib/fields";
+import { DISTANCES, MASSES, SPEEDS, TIMES } from "@/lib/units";
+
+/** Metres in one AU. */
+const AU = DISTANCES[2]!.per;
 
 /**
  * The two-body form's fields (roadmap 4.3): bounds and defaults come from the contract. The
  * input is the relative state of body 2 seen from body 1 at t = 0.
  */
 export const ORBITS_FIELDS = [
-  spec("TwoBodyRequest", "m1", "Mass m₁", "kg"),
-  spec("TwoBodyRequest", "m2", "Mass m₂", "kg"),
+  spec("TwoBodyRequest", "m1", "Mass m₁", "kg", { units: MASSES }),
+  spec("TwoBodyRequest", "m2", "Mass m₂", "kg", { units: MASSES }),
   spec("TwoBodyRequest", "x0", "Relative position x₀", "m", {
-    slider: { min: 2e10, max: 3e11, step: 1e9 },
+    units: DISTANCES,
+    slider: { min: 0.1 * AU, max: 2 * AU, step: 0.01 * AU },
   }),
-  spec("TwoBodyRequest", "y0", "Relative position y₀", "m"),
+  spec("TwoBodyRequest", "y0", "Relative position y₀", "m", { units: DISTANCES }),
   spec("TwoBodyRequest", "vx0", "Relative velocity, x", "m/s", {
+    units: SPEEDS,
     slider: { min: -20000, max: 20000, step: 200 },
   }),
   spec("TwoBodyRequest", "vy0", "Relative velocity, y", "m/s", {
+    units: SPEEDS,
     slider: { min: 10000, max: 42000, step: 200 },
   }),
-  spec("TwoBodyRequest", "duration", "Duration T", "s"),
+  spec("TwoBodyRequest", "duration", "Duration T", "s", { units: TIMES }),
   spec("TwoBodyRequest", "n_samples", "Samples", ""),
 ] as const satisfies readonly NumericFieldSpec[];
 

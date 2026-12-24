@@ -6,6 +6,7 @@ import { memo, useMemo } from "react";
 import type { AdAsResponse, ModelResponse } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { overlayFor, referenceTraces } from "@/lib/reference/overlay";
+import { followTime } from "@/lib/workspace/follow";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
@@ -205,6 +206,7 @@ function AdAsChartsView({
       <GraphTabs>
         <Graph name="Output gap">
           <PlotlyChart
+            follow={followTime}
             title="Output gap x"
             data={gapTraces}
             slide={BETWEEN_RUNS}
@@ -216,6 +218,7 @@ function AdAsChartsView({
         </Graph>
         <Graph name="Price level">
           <PlotlyChart
+            follow={followTime}
             title="Price level p"
             data={priceTraces}
             slide={BETWEEN_RUNS}
@@ -227,6 +230,7 @@ function AdAsChartsView({
         </Graph>
         <Graph name="Inflation">
           <PlotlyChart
+            follow={followTime}
             title="Inflation π"
             data={inflationTraces}
             slide={BETWEEN_RUNS}

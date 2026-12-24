@@ -6,6 +6,7 @@ import { memo, useMemo } from "react";
 import type { ModelResponse, SolowResponse } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { overlayFor, referenceTraces } from "@/lib/reference/overlay";
+import { followTime } from "@/lib/workspace/follow";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
@@ -135,6 +136,7 @@ function SolowChartsView({
       <GraphTabs>
         <Graph name="Consumption">
           <PlotlyChart
+            follow={followTime}
             title="Consumption per effective worker over time"
             data={consumption}
             slide={{ [changed]: { x: years, y: baseline.consumption } }}
@@ -147,6 +149,7 @@ function SolowChartsView({
         </Graph>
         <Graph name="Capital">
           <PlotlyChart
+            follow={followTime}
             title="Capital per effective worker over time"
             data={capital}
             slide={{ [changed]: { x: years, y: baseline.capital } }}
@@ -159,6 +162,7 @@ function SolowChartsView({
         </Graph>
         <Graph name="Output per worker">
           <PlotlyChart
+            follow={followTime}
             title="Output per actual worker, index"
             data={perWorker}
             slide={{ [changed]: { x: years, y: baseline.output_per_worker_index } }}
