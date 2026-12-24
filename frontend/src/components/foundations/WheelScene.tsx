@@ -125,8 +125,8 @@ export function WheelScene({ run }: { run: R }) {
                         </text>
                         {n < done && (
                           <>
-                            <circle cx={x + 24} cy={y} r={6} fill={BODY_COLOURS[k]} />
-                            <Label x={x + 35} y={y + 5} anchor="start">
+                            <circle cx={x + 27} cy={y} r={6} fill={BODY_COLOURS[k]} />
+                            <Label x={x + 38} y={y + 5} anchor="start">
                               {money(prizes[k]!)}
                             </Label>
                           </>

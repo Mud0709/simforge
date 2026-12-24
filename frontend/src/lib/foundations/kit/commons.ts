@@ -12,18 +12,18 @@ function answer({ parameters: p, result: r }: R): string {
   const { free, best, settled: s } = r;
   if (free.boats === 0)
     return `Nobody fishes here. Even with all ${whole(p.fish_at_first!)} t of fish in the sea, a boat would catch less than the ${money(p.boat_cost!)} a year it costs.`;
-  const most = `${boats(best.boats)} would leave ${whole(best.fish)} t and earn ${money(best.surplus)} a year more than ${best.boats === 1 ? "it costs" : "they cost"}.`;
+  const most = `${boats(best.boats)} there would be ${whole(best.fish)} t, and fishing would earn ${money(best.surplus)} a year more than it costs.`;
   const [left, before] = apart(s.fish, free.fish);
   if (p.policy === "none")
-    return `Shared fish run low because no boat pays for the fish it takes from the others. Boats keep coming until one more would earn nothing: that is at ${boats(free.boats)}, with ${left} t of fish left. Only ${most}`;
+    return `Shared fish run low because no boat pays for the fish it takes from the others. Boats keep coming until one more would earn nothing: that is at ${boats(free.boats)}, with ${left} t of fish left. With only ${most}`;
   const rule =
     p.policy === "limit" ? `A limit of ${boats(p.licences!)}` : `A tax of ${money(p.tax!)} a boat`;
   if (!r.policy_bites)
     return p.policy === "limit"
-      ? `${rule} changes nothing, because only ${boats(free.boats)} would come anyway. Fish still run low, with ${left} t left. Only ${most}`
-      : `Without a tax, boats keep coming until one more would earn nothing: that is at ${boats(free.boats)}, with ${left} t of fish left. Only ${most}`;
+      ? `${rule} changes nothing, because only ${boats(free.boats)} would come anyway. Fish still run low, with ${left} t left. With only ${most}`
+      : `Without a tax, boats keep coming until one more would earn nothing: that is at ${boats(free.boats)}, with ${left} t of fish left. With only ${most}`;
   if (s.boats === 0)
-    return `${rule} keeps every boat away, so all ${left} t of fish stay in the sea and nobody gains from them. A few boats would be better: ${most}`;
+    return `${rule} keeps every boat away, so all ${left} t of fish stay in the sea and nobody gains from them. With ${most}`;
   const keeps = `${rule} stops the fish from running low: ${boats(s.boats)} fish instead of ${whole(free.boats)}, and ${left} t are left instead of ${before} t.`;
   if (near(s.boats, best.boats))
     return `${keeps} The catch then sells for ${money(s.surplus)} a year more than the boats cost, the most this sea can give.`;
@@ -122,7 +122,12 @@ export const commons: KitModule<R> = {
       trace: "Anyone may fish",
       at: () => 0,
     },
-    { chart: "Revenue", phrase: /only [\d.,]+ boats?/, trace: "Anyone may fish", at: () => 0 },
+    {
+      chart: "Revenue",
+      phrase: /because only [\d.,]+ boats?/,
+      trace: "Anyone may fish",
+      at: () => 0,
+    },
     { chart: "Revenue", phrase: /low: [\d.,]+ boats?/, trace: "With your rule", at: () => 0 },
     {
       chart: "Revenue",
@@ -130,8 +135,12 @@ export const commons: KitModule<R> = {
       trace: "Anyone may fish",
       at: () => 0,
     },
-    { chart: "Revenue", phrase: /Only [\d.,]+ boats?/, trace: "Best number", at: () => 0 },
-    { chart: "Revenue", phrase: /better: [\d.,]+ boats?/, trace: "Best number", at: () => 0 },
+    {
+      chart: "Revenue",
+      phrase: /With (?:only )?[\d.,]+ boats?/,
+      trace: "Best number",
+      at: () => 0,
+    },
     {
       chart: "Revenue",
       phrase: /up to \$[\d.,]+, with [\d.,]*\d/,

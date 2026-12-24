@@ -49673,13 +49673,13 @@
         "id": "true",
         "label": "True mean",
         "x": [8.0, 8.0],
-        "y": [0.0, 37.0]
+        "y": [0.0, 42.55]
       },
       {
         "id": "this",
         "label": "Your survey",
         "x": [8.09253523122423],
-        "y": [0.0]
+        "y": [37.0]
       },
       {
         "id": "lean",
@@ -49723,9 +49723,9 @@
       "run_id": "sampling: default",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "ed27364d261ddf99855de3be74dff38906b85ee0107940627160ca3dad5093a8",
-      "output_digest": "f00edb8bb96a2eeca8db5b9d9e7af4497f5ad0f2395f315f2d1988970d400726",
+      "output_digest": "e1347917da770d2907dfd764a28ba81b1c50caeea6ed9c99610c68e1d0d9f5a4",
       "simforge_version": "0.1.0",
-      "git_commit": "06bb9821c20d095dfaa22a12ede6ce798dd36a76-dirty",
+      "git_commit": "2822b8052567f5d8cabd82b4d4bfbdd425063c06-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -49874,13 +49874,13 @@
         "id": "true",
         "label": "True mean",
         "x": [8.0, 8.0],
-        "y": [0.0, 500.0]
+        "y": [0.0, 575.0]
       },
       {
         "id": "this",
         "label": "Your survey",
         "x": [9.509764459675804],
-        "y": [0.0]
+        "y": [500.0]
       },
       {
         "id": "lean",
@@ -49924,9 +49924,9 @@
       "run_id": "sampling: convenience",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "07a7d48794ab615b9c4174ada86a3f9d95b0949db866926e0f100831a7384ee4",
-      "output_digest": "d671eaca8e233e803edbcc70a8ca00c880a2dc67f9953c258d1d7187e0e761d3",
+      "output_digest": "1bb3bba7e1ac674773fa4bb9cd0254b815145c0461f3068d4a0385a8658b0298",
       "simforge_version": "0.1.0",
-      "git_commit": "06bb9821c20d095dfaa22a12ede6ce798dd36a76-dirty",
+      "git_commit": "2822b8052567f5d8cabd82b4d4bfbdd425063c06-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -50074,13 +50074,13 @@
         "id": "true",
         "label": "True mean",
         "x": [8.0, 8.0],
-        "y": [0.0, 500.0]
+        "y": [0.0, 575.0]
       },
       {
         "id": "this",
         "label": "Your survey",
         "x": [8.595755176962468],
-        "y": [0.0]
+        "y": [500.0]
       },
       {
         "id": "lean",
@@ -50124,9 +50124,9 @@
       "run_id": "sampling: quota",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "36e8df648c4c9d3df279ae76a06fde7269361e2a1536f1a44b73c98688252e45",
-      "output_digest": "c0d9ebf2e1401fa38facc2b39baa3bbfdc31985a1e18cf4f059d882b0273ed11",
+      "output_digest": "7d6f0b8756e6f0db65e1ebb5232097460529329ef716f2379474f12dd8920867",
       "simforge_version": "0.1.0",
-      "git_commit": "06bb9821c20d095dfaa22a12ede6ce798dd36a76-dirty",
+      "git_commit": "2822b8052567f5d8cabd82b4d4bfbdd425063c06-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -50274,13 +50274,13 @@
         "id": "true",
         "label": "True mean",
         "x": [8.0, 8.0],
-        "y": [0.0, 46.0]
+        "y": [0.0, 52.9]
       },
       {
         "id": "this",
         "label": "Your survey",
         "x": [8.007541050898643],
-        "y": [0.0]
+        "y": [28.0]
       },
       {
         "id": "lean",
@@ -50324,9 +50324,9 @@
       "run_id": "sampling: stratified",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "bc3295aedc6335ea5be1324f857f59039e791c7e537f1291c498b0b439e2396f",
-      "output_digest": "e4b7829585586922f9894e7d10dd8db682532488b1a784fe476451a7cb88093c",
+      "output_digest": "064ce8c55c627aa9ae9f9210a2f32427f03c341045c4cec698a1665e8c95936c",
       "simforge_version": "0.1.0",
-      "git_commit": "06bb9821c20d095dfaa22a12ede6ce798dd36a76-dirty",
+      "git_commit": "2822b8052567f5d8cabd82b4d4bfbdd425063c06-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -50475,13 +50475,13 @@
         "id": "true",
         "label": "True mean",
         "x": [8.0, 8.0],
-        "y": [0.0, 87.0]
+        "y": [0.0, 100.05]
       },
       {
         "id": "this",
         "label": "Your survey",
         "x": [8.283038421210481],
-        "y": [0.0]
+        "y": [14.0]
       },
       {
         "id": "lean",
@@ -50525,9 +50525,9 @@
       "run_id": "sampling: systematic",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "2b9854ffbcc22fe891e31ee9fd2499e422fb9002a469b90f2aa06b5ba5858314",
-      "output_digest": "207fc6d721b88c73de5f325cfeea975851cdb3acbe8240ce0fc62e8d54ff413a",
+      "output_digest": "dce0abf27634f1ef63a7f29a1d38a48821f14a1d21ba7a2dadedb696bfe2e389",
       "simforge_version": "0.1.0",
-      "git_commit": "06bb9821c20d095dfaa22a12ede6ce798dd36a76-dirty",
+      "git_commit": "2822b8052567f5d8cabd82b4d4bfbdd425063c06-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -50676,13 +50676,13 @@
         "id": "true",
         "label": "True mean",
         "x": [8.0, 8.0],
-        "y": [0.0, 42.0]
+        "y": [0.0, 48.3]
       },
       {
         "id": "this",
         "label": "Your survey",
         "x": [8.23204103115653],
-        "y": [0.0]
+        "y": [29.0]
       },
       {
         "id": "lean",
@@ -50726,9 +50726,9 @@
       "run_id": "sampling: small",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "2c7587ba83689950f90073c8a5fdc0866191e5b08b7d89a75df22496223611cd",
-      "output_digest": "8f114d69bdefa5e410e31ae4df94a0a1634029d897dbb600fbd0a203fc7b9157",
+      "output_digest": "1036c173d619c386d6e57a6725fc269cd0198cd3502b92538839417e70bac772",
       "simforge_version": "0.1.0",
-      "git_commit": "06bb9821c20d095dfaa22a12ede6ce798dd36a76-dirty",
+      "git_commit": "2822b8052567f5d8cabd82b4d4bfbdd425063c06-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -50873,13 +50873,13 @@
         "id": "true",
         "label": "True mean",
         "x": [8.0, 8.0],
-        "y": [0.0, 54.0]
+        "y": [0.0, 62.099999999999994]
       },
       {
         "id": "this",
         "label": "Your survey",
         "x": [7.972840328135624],
-        "y": [0.0]
+        "y": [42.0]
       },
       {
         "id": "lean",
@@ -50923,9 +50923,9 @@
       "run_id": "sampling: large",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "c41e0055ebe3b1be3c26023335bf5c7166ef42d6c231e9a336ff9c4cf4d737ef",
-      "output_digest": "2105ceeb288c514ce87893d65f68f5275fc2ca83be8874e56e78d3baaf9c9420",
+      "output_digest": "56d6e05b7f24e8e0af1eb62ff0bb6ad10b5eddf7c0a61ec9896e9b8445fd69cf",
       "simforge_version": "0.1.0",
-      "git_commit": "06bb9821c20d095dfaa22a12ede6ce798dd36a76-dirty",
+      "git_commit": "2822b8052567f5d8cabd82b4d4bfbdd425063c06-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -51094,13 +51094,13 @@
         "id": "true",
         "label": "True mean",
         "x": [9.0, 9.0],
-        "y": [0.0, 500.0]
+        "y": [0.0, 575.0]
       },
       {
         "id": "this",
         "label": "Your survey",
         "x": [9.009764459675804],
-        "y": [0.0]
+        "y": [500.0]
       },
       {
         "id": "lean",
@@ -51144,9 +51144,9 @@
       "run_id": "sampling: alike",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "25f3e852c28de1bf8fab5a68d5575664e465cf9b929cc3cb9f8bd7956e0d2e28",
-      "output_digest": "ae6db52ca6f80033e3d14706abc8353b18fd979e80b9bead4d6718bd84141fa3",
+      "output_digest": "18202e5478683e9035247a78a9e90bbd947a46c546e9440be7cb19313864dc88",
       "simforge_version": "0.1.0",
-      "git_commit": "06bb9821c20d095dfaa22a12ede6ce798dd36a76-dirty",
+      "git_commit": "2822b8052567f5d8cabd82b4d4bfbdd425063c06-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -51289,13 +51289,13 @@
         "id": "true",
         "label": "True mean",
         "x": [9.0, 9.0],
-        "y": [0.0, 500.0]
+        "y": [0.0, 575.0]
       },
       {
         "id": "this",
         "label": "Your survey",
         "x": [9.0],
-        "y": [0.0]
+        "y": [500.0]
       },
       {
         "id": "lean",
@@ -51336,9 +51336,9 @@
       "run_id": "sampling: same",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "ccdc5c812bf200247c7048aaa37fd5a57a1a1a615d407d5b0f54901d2bcee156",
-      "output_digest": "06f8215ddca8b1e31b4c3ad6cf280f65dcb5dfa63b027675319f99d0a0996eac",
+      "output_digest": "6b385473f20331640a5a23f994118a4cb08c03cbd95f4d1217455e5596c681b7",
       "simforge_version": "0.1.0",
-      "git_commit": "06bb9821c20d095dfaa22a12ede6ce798dd36a76-dirty",
+      "git_commit": "2822b8052567f5d8cabd82b4d4bfbdd425063c06-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",

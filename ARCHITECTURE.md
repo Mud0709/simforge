@@ -1409,6 +1409,10 @@ file's profile and change how it is read.
 | GET, POST | `/api/v1/foundations/quant/correlation/info`, `.../simulate` | IB Foundations Q2: Pearson's r, both regression lines and a prediction, from two lists of numbers |
 | GET, POST | `/api/v1/foundations/quant/distributions/info`, `.../simulate` | IB Foundations Q3: seeded binomial or normal tries beside the exact chances |
 | GET, POST | `/api/v1/foundations/quant/probability/info`, `.../simulate` | IB Foundations Q4: conditional probability from a test, a table or three sources |
+| GET, POST | `/api/v1/foundations/economy/commons/info`, `.../simulate` | IB Foundations E11: a shared fishing ground with free entry, licences or a tax |
+| GET, POST | `/api/v1/foundations/economy/phillips/info`, `.../simulate` | IB Foundations E12: short-run and long-run Phillips curves after a demand or cost change |
+| GET, POST | `/api/v1/foundations/quant/expected-value/info`, `.../simulate` | IB Foundations Q5: expected value, fair price and simulated games |
+| GET, POST | `/api/v1/foundations/quant/sampling/info`, `.../simulate` | IB Foundations Q6: five sampling methods on a made-up school |
 | POST | `/api/v1/foundations/physics/shm/simulate` | IB Foundations P5: SHM of a spring or a small-angle pendulum over two periods (x, v, a, energies), the 2.3 engine's x, the pendulum's exact period, and per-run checks |
 | GET | `/api/v1/foundations/physics/uncertainty/info`, `.../presets` | IB Foundations P11: model metadata and presets |
 | POST | `/api/v1/foundations/physics/uncertainty/simulate` | IB Foundations P11: two measurements combined by +, −, ×, ÷ or a power: the IB rule, the true worst case, the quadrature spread, a seeded sample and per-run checks |

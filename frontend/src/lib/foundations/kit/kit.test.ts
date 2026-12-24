@@ -577,10 +577,12 @@ describe("waves, monetary policy and conditional probability", () => {
 describe("shared resources, the Phillips curve, expected value and sampling", () => {
   it("a shared sea", () => {
     // 8000/(2000 x 1%) = 400 t; 0.4/0.01 x (1 - 0.4) = 24 boats; half of them leave 700 t.
-    expect(say("commons: default")).toMatch(/24 boats, with 400 t.*Only 12 boats.*700 t.*\$72,000/);
+    expect(say("commons: default")).toMatch(
+      /24 boats, with 400 t.*With only 12 boats.*700 t.*\$72,000/,
+    );
     expect(say("commons: limit")).toMatch(/12 boats fish instead of 24.*700 t.*400 t.*the most/);
     expect(say("commons: loose")).toMatch(/30 boats changes nothing.*only 24 boats/);
-    expect(say("commons: closed")).toMatch(/keeps every boat away.*all 1000 t.*12 boats would/);
+    expect(say("commons: closed")).toMatch(/keeps every boat away.*all 1000 t.*With 12 boats/);
     // 5 boats leave 875 t and earn 5 x (17,500 - 8000); 18 leave 550 t: 18 x (11,000 - 8000).
     expect(say("commons: few")).toMatch(/\$47,500 a year.*A few more boats.*\$72,000, with 12/);
     expect(say("commons: many")).toMatch(/\$54,000 a year.*Fewer boats/);

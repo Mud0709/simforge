@@ -3187,7 +3187,7 @@
   },
   "model_id": "quant.foundations.sampling",
   "model_version": "1.0.0",
-  "output_digest": "cd8f6fce3f5c2e4a344d627be3e32557a83e245851e456e6cdc7364483809b53",
+  "output_digest": "1348138fd40f5f1ed90e111d96cc31cff7b76dd860b9e01dc1024be5dd3f4a3a",
   "summary": {
    "lean": 0.002435271515359716,
    "method": "stratified",

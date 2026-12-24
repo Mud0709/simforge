@@ -182,12 +182,13 @@ def run(r: SamplingInputs) -> KitRun[SamplingResult, SamplingSummary]:
     middle, half = true, max(float(np.max(np.abs(seen - true))) * 1.1, 0.1)
     edges = np.linspace(middle - half, middle + half, BINS + 1)
     counts, _ = np.histogram(means[r.method], edges)
+    mine = min(int(np.searchsorted(edges, sample_mean, side="right")) - 1, BINS - 1)
     centres = (edges[:-1] + edges[1:]) / 2
     numbers = [float(i + 1) for i in range(len(METHODS))]
     lines = [
         Line(id="surveys", label="Surveys", x=centres.tolist(), y=[float(c) for c in counts]),
-        Line(id="true", label="True mean", x=[true, true], y=[0.0, float(counts.max())]),
-        Line(id="this", label="Your survey", x=[sample_mean], y=[0.0]),
+        Line(id="true", label="True mean", x=[true, true], y=[0.0, 1.15 * float(counts.max())]),
+        Line(id="this", label="Your survey", x=[sample_mean], y=[float(counts[mine])]),
         Line(id="lean", label="Bias", x=numbers, y=[results[m].lean for m in METHODS]),
         Line(id="scatter", label="Scatter", x=numbers, y=[results[m].scatter for m in METHODS]),
     ]
