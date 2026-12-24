@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+import sysconfig
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -120,15 +121,17 @@ def test_server_with_its_own_log_refuses_a_sent_run(client: TestClient, hosted: 
 
 
 def test_public_entry_point_stores_nothing_and_names_the_commit() -> None:
+    # The host has the libraries but not this package. Under -S the editable install's .pth file
+    # is not read, so here too only hosted.py can make the package importable.
     env = {k: v for k, v in os.environ.items() if not k.startswith("SIMFORGE_")}
     code = (
         "import os, hosted; from simforge.config import Settings; "
         "print(Settings().run_storage, os.environ['SIMFORGE_GIT_COMMIT'])"
     )
     out = subprocess.run(
-        [sys.executable, "-c", code],
+        [sys.executable, "-S", "-c", code],
         cwd=BACKEND,
-        env=env | {"VERCEL_GIT_COMMIT_SHA": "abc123"},
+        env=env | {"VERCEL_GIT_COMMIT_SHA": "abc123", "PYTHONPATH": sysconfig.get_path("purelib")},
         capture_output=True,
         text=True,
         check=True,
