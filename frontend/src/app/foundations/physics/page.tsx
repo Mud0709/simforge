@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { LabFigure } from "@/components/LabFigure";
 import { PageTransition } from "@/components/PageTransition";
 import { ModuleCards } from "@/components/ModuleCards";
 import { PHYSICS, PHYSICS_LAB } from "@/lib/nav/foundations";
@@ -10,7 +11,8 @@ export const metadata: Metadata = { title: "IB Foundations: Physics" };
 export default function FoundationsPhysicsPage() {
   return (
     <PageTransition>
-      <header className="page-header">
+      <header className="page-header index-header">
+        <LabFigure of="IB Physics" />
         <p className="eyebrow">
           <Link href="/foundations">IB Foundations</Link>
         </p>

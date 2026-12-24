@@ -28,6 +28,11 @@ Merge the open pull requests in this order, each once its CI is green and its ba
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
+## In review: a visual polish (2026-12-24)
+- `feature/site-look`: the home page's sky on the lists and cards, a drawing for each IB simulation, one
+  slider style, larger key numbers, a tinted answer (ARCHITECTURE decision 46). For the author to look at
+  before it is merged. The guide's screenshots (`public/guide/`) still show the older look.
+
 ## In review: lessons and plain settings on every page (2026-12-24)
 - #100 (IB pages, with the six newest), then #101 (Physics lab), #102 (Economy lab) and #104 (Quant lab), each on
   top of the one before (ARCHITECTURE decision 45). Lessons quote numbers of the default runs.
