@@ -86,10 +86,14 @@ async function put(page: Page, value: string) {
   else await field.fill(value);
 }
 
+/** A sweep works for several seconds, and longer when other runs share the server. */
+const RUNS = { timeout: 30_000 };
+
 for (const { path, tab, steps } of LESSONS)
   test(`the lesson of ${path}${tab ? ` (${tab})` : ""} answers every step it sets`, async ({
     page,
   }, info) => {
+    test.slow();
     const told: string[] = [];
     await page.goto(path);
     const lesson = page.locator(".lesson");
@@ -101,7 +105,7 @@ for (const { path, tab, steps } of LESSONS)
     for (const [i, step] of steps.entries()) {
       await expect(lesson).toContainText(`Step ${i + 1} of ${steps.length}`);
       // The step's own run is in: nothing says that the results belong to other settings.
-      await expect(run).toBeEnabled();
+      await expect(run).toBeEnabled(RUNS);
       await expect(page.locator(".stale")).toHaveCount(0);
       await expect(page.locator(".field-error, .api-error")).toHaveCount(0);
       await expect(reply).toBeEmpty();
@@ -110,7 +114,7 @@ for (const { path, tab, steps } of LESSONS)
 
       await put(page, step.to);
       await run.click();
-      await expect(reply).not.toBeEmpty();
+      await expect(reply).not.toBeEmpty(RUNS);
       await expect(reply).not.toContainText("That is a different change");
       told.push(`  = ${await reply.textContent()}`);
       await page

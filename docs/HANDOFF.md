@@ -9,7 +9,7 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge #97 (`feature/page-transitions`), then #96 (`feature/teach-suvat-page`), which contains it, each once its CI is green.
+Merge #96 (`feature/teach-suvat-page`), then #100 and the lab pages' pull requests in the order below, each once its CI is green.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -28,8 +28,9 @@ Merge #97 (`feature/page-transitions`), then #96 (`feature/teach-suvat-page`), w
 
 ## In review: lessons and plain settings on the IB pages (2026-12-24)
 - `feature/teach-suvat-page` (#96): the kinematics page. `feature/teach-ib-pages` (#100), on top of it:
-  the other IB pages (ARCHITECTURE decision 45). Merge #96 first.
-- Next, in their own PRs: the Physics, Economy and Quant lab pages.
+  the other IB pages (ARCHITECTURE decision 45). `feature/teach-physics-labs`, on top of that: the 18
+  Physics lab pages.
+- Next, in their own PRs: the Economy and Quant lab pages.
 
 ## Last task: moving between pages (2026-12-24)
 - Pages fade and rise into each other in about 0.3 s, and a chosen question travels to the next page's
