@@ -9,9 +9,7 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge #93 (`feature/projectile-wind-and-figure-eight`), then #91
-(`feature/ib-interference-monetary-probability`), which contains it, then #95
-(`feature/ib-springs-fluids-resistance-decay`), which contains both, each once its CI is green.
+Merge #97 (`feature/page-transitions`) once its CI is green. #91, #93 and #95 are merged.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -28,7 +26,13 @@ Merge #93 (`feature/projectile-wind-and-figure-eight`), then #91
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## Last task: eight IB pages (2026-12-24)
+## Last task: moving between pages (2026-12-24)
+- Pages fade and rise into each other in about 0.3 s, and a chosen question travels to the next page's
+  title (ARCHITECTURE decision 44). Results do not wait for it, and reduced motion turns it off.
+- A page that isn't a `ModelPage` or `LabIndex` needs its own `PageTransition`; a browser test checks.
+- Lab pages now show the menus' drawings.
+
+## Before that: eight IB pages (2026-12-24)
 - **#95:** springs (A.2, A.3), a ball in a fluid (A.2), resistance of wires and sensors (B.5), background count
   and decay chains (E.3), a Sankey diagram on the energy page, and four learning log drafts. Reviewed.
 - **#91:** travelling waves (C.2), two-source interference (C.3), monetary policy (Econ 3.5), conditional

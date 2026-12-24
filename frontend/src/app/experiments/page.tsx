@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { PageTransition } from "@/components/PageTransition";
 import { ExperimentLog } from "@/components/ExperimentLog";
 import { RUNS_IN_BROWSER } from "@/lib/runs/browserRuns";
 
@@ -7,7 +8,7 @@ export const metadata: Metadata = { title: "Experiments" };
 
 export default function ExperimentsPage() {
   return (
-    <>
+    <PageTransition>
       <header className="page-header">
         <h1>Experiments</h1>
         <p>
@@ -18,6 +19,6 @@ export default function ExperimentsPage() {
         </p>
       </header>
       <ExperimentLog />
-    </>
+    </PageTransition>
   );
 }

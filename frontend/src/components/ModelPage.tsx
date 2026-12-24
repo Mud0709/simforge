@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { WORDS, type Word } from "@/lib/words";
 import { AboutProvider } from "./AboutModel";
+import { PageQuestion, PageTransition } from "./PageTransition";
 
 /**
  * A model page: its name, the question it answers and the simulator. The full description waits
@@ -40,32 +41,34 @@ export function ModelPage({
     </div>
   );
   return (
-    <AboutProvider about={foldAbout ? null : text}>
-      <header className="page-header lab-header">
-        <h1>{title}</h1>
-        <p>{lead}</p>
-        {links && <p className="page-links">{links}</p>}
-      </header>
-      {children}
-      {words.length > 0 && (
-        <section className="card words" aria-labelledby="words-heading">
-          <h2 id="words-heading">Words on this page</h2>
-          <dl>
-            {words.map((w) => (
-              <div key={w}>
-                <dt>{WORDS[w][0]}</dt>
-                <dd>{WORDS[w][1]}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
-      {foldAbout && (
-        <details className="card ws-details">
-          <summary>How the model works</summary>
-          {text}
-        </details>
-      )}
-    </AboutProvider>
+    <PageTransition>
+      <AboutProvider about={foldAbout ? null : text}>
+        <header className="page-header lab-header">
+          <h1>{title}</h1>
+          <PageQuestion>{lead}</PageQuestion>
+          {links && <p className="page-links">{links}</p>}
+        </header>
+        {children}
+        {words.length > 0 && (
+          <section className="card words" aria-labelledby="words-heading">
+            <h2 id="words-heading">Words on this page</h2>
+            <dl>
+              {words.map((w) => (
+                <div key={w}>
+                  <dt>{WORDS[w][0]}</dt>
+                  <dd>{WORDS[w][1]}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+        {foldAbout && (
+          <details className="card ws-details">
+            <summary>How the model works</summary>
+            {text}
+          </details>
+        )}
+      </AboutProvider>
+    </PageTransition>
   );
 }

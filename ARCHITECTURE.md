@@ -1336,6 +1336,25 @@ file's profile and change how it is read.
 - The names of the samples are kept in the frontend, so the list needs no request; a browser test compares
   them with the server's.
 
+### 44. Moving between pages is animated by the browser, inside each page
+**Decision (2026-12-24).** `PageTransition` goes round what a page draws: the old page fades out as
+the new one rises 12 px, in about 0.3 s. A question chosen from a list travels to its place under the
+new page's title (`CarriedQuestion`), and a lab's drawing to the top of its own page. It uses React's
+`ViewTransition` and the browser's View Transitions, so there is no new dependency; a browser without them
+changes page at once, as before.
+- **Results do not wait for it.** The new page loads under the animation. React holds a page's
+  effects, and so the request for its first result, until an animation ends unless something updates, so
+  `PageTransition` updates at the start. Measured on a production build on one machine (median of 7),
+  the first result came 42 to 49 ms after the click, against 35 to 48 ms with no animation and 370 to
+  391 ms without that update.
+- **It sits in each page, not in the root layout.** Swapping pages from the layout also remade the
+  layouts between, and the Quant layout keeps the file someone has opened, which was lost.
+- **Clicks:** the browser gives the arriving page no clicks until the animation ends, so it is kept short.
+- **Back and Forward** get a plain fade, because React leaves them out; a phone's own swipe gets none.
+- **Reduced motion** turns all of it off.
+**Rejected:** an animation library (a new dependency for the same effect), and sliding whole pages
+sideways, which suggests an order that the pages don't have.
+
 ## API endpoints
 
 | Method | Path | Purpose |
@@ -1454,7 +1473,7 @@ file's profile and change how it is read.
    `execute(entry, ...)` from the endpoint, and add the entry to `api/registry.py`. The
    registry test then checks that stored inputs rebuild the same computation.
 4. Run `make api-types`, then build the UI in `frontend/src/components/` inside `Workspace`
-   (a study: inside `Bench`), with its route in `src/app/` and its entry in
+   (a study: inside `Bench`), in a `ModelPage` (it brings the page transition), with its route in `src/app/` and its entry in
    `lib/nav/menus.ts` (a new topic also needs a drawing in `LabFigure.tsx`), with form fields declared through `spec()` in `lib/fields.ts`. Add the model to the
    response union in `api/outputs.py` and `lib/api/models.ts`, give it CSV tables
    (`lib/export/tables.ts`), reference curves (`lib/reference/overlay.ts`) and its stored

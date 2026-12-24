@@ -2950,6 +2950,23 @@ SI number, because saved runs are compared by their exact inputs. Only the box o
 
 **Checkpoint.** Why would rounding the stored number to match the box break the replay of an old run?
 
+### 12.4b Moving between pages without a wait
+Click a question in a list and it glides to its place under the next page's title. In a film, an
+object that stays on screen across a cut tells you that you are still following the same thing. The
+same trick works here: you can see that the page you opened is about the question you chose.
+
+The browser does it with two pictures. It takes a picture of the old page, the new page is put in,
+and then it fades from the picture to the real thing. So the new page is **already loading**
+under the animation, and its results don't wait for it. Only clicks do, for about 0.3 s.
+
+One trap was hidden there. React runs a page's start-up jobs, such as fetching its first result,
+after the page has been drawn, and by default it put them off until the animation was over. Nothing
+looked broken, but the result came about 0.35 s later. Only timing it before and after showed that. A small
+update at the start of the animation makes React do the jobs at once.
+
+Some people feel ill when things slide on a screen, and their computer can tell a website so
+(`prefers-reduced-motion`). For them the page simply changes.
+
 ### 12.5 Checkpoint
 The physics integrators had a *discretisation* error that shrank with the step size. Why does
 the Solow model have none, even though it is also computed one step at a time? (Hint:

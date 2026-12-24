@@ -388,9 +388,97 @@ main:focus {
   fill: #fff;
 }
 
+/* ---- Moving between pages ---- */
+/* The old page fades out as the new one rises the last few pixels (components/PageTransition).
+   That is about 0.3 s of animation. The browser gives the arriving page no clicks until it ends,
+   so keep it short. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* The bar and the footer belong to every page, so they hold still, and a page that was scrolled
+   leaves underneath the bar. */
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(site-header) {
+  z-index: 2;
+  animation: none;
+}
+
+::view-transition-old(site-header),
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(site-header),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-old(.page) {
+  animation: page-out 0.1s ease-in both;
+}
+
+::view-transition-new(.page) {
+  animation: page-in 0.24s cubic-bezier(0.2, 0, 0, 1) 0.07s both;
+}
+
+/* The question you chose, or a lab's drawing, travels to its place on the new page. */
+::view-transition-group(.carried) {
+  z-index: 1;
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+::view-transition-old(.carried),
+::view-transition-new(.carried) {
+  animation-duration: 0.2s;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  ::view-transition-old(*) {
+    display: none;
+  }
+}
+
+/* As wide as its words, so it keeps its shape while it travels. */
+.questions .question,
+.module .module-question {
+  width: fit-content;
+}
+
+.questions .question {
+  display: block;
+}
+
+.carried-figure {
+  width: fit-content;
+}
+
 /* ---- Home ---- */
 /* The simulator is as wide as the screen; everything after it keeps the usual margins. */
-main:has(> .home-hero) {
+main:has(> .page > .home-hero) {
   max-width: none;
   padding-inline: 0;
   padding-top: 0;
@@ -600,7 +688,7 @@ main:has(> .home-hero) {
 }
 
 .questions a,
-.questions span {
+.questions li > span {
   display: block;
 }
 
@@ -613,7 +701,7 @@ main:has(> .home-hero) {
   text-decoration: underline;
 }
 
-.questions span {
+.questions li > span {
   font-size: 0.85rem;
   color: var(--muted);
 }
