@@ -6,10 +6,14 @@ import { stillPlease } from "./journey";
  */
 export function drawIn(chart: HTMLElement) {
   if (stillPlease()) return;
-  chart.querySelectorAll<SVGElement>(".cartesianlayer .plot > g").forEach((layer) =>
-    layer.animate?.([{ clipPath: "inset(-20% 100% -20% -5%)" }, { clipPath: "inset(-20% -5%)" }], {
-      duration: 700,
-      easing: "cubic-bezier(0.45, 0, 0.2, 1)",
-    }),
-  );
+  // Measured from the whole drawing: a flat line has no height of its own to measure from.
+  const cover = (right: string) => ({ clipPath: `inset(-99px ${right} -99px -99px) view-box` });
+  chart
+    .querySelectorAll<SVGElement>(".cartesianlayer :is(.scatterlayer, .barlayer)")
+    .forEach((layer) =>
+      layer.animate?.([cover("100%"), cover("-99px")], {
+        duration: 700,
+        easing: "cubic-bezier(0.45, 0, 0.2, 1)",
+      }),
+    );
 }

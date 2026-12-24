@@ -38,6 +38,8 @@ const lasted = async (page: Page) => {
 /** The simulator's own move takes 550 ms, the longest of all. */
 const WHOLE_MOVE_MS = 500;
 
+const title = (page: Page) => page.getByRole("heading", { level: 1 });
+
 const SURFACE = "::view-transition-group(surface)";
 const WORDS = "::view-transition-group(words)";
 
@@ -99,6 +101,58 @@ test("a press during the move ends it and still counts", async ({ page }) => {
   expect(await lasted(page)).toBeLessThan(WHOLE_MOVE_MS);
 });
 
+test("a menu pressed during the move opens and stays open", async ({ page }) => {
+  await watchTransitions(page);
+  await page.goto("/physics");
+  await page.locator('main a[href="/physics/orbits"]').click();
+  await page.waitForFunction(() => (window as Watched).ready);
+  const menu = await page.locator(".nav-menu > summary", { hasText: "Economics" }).boundingBox();
+  await page.mouse.click(menu!.x + 10, menu!.y + 10);
+  await expect(page.locator(".nav-menu[open]")).toHaveCount(1);
+  expect(await lasted(page)).toBeLessThan(WHOLE_MOVE_MS);
+});
+
+test("letting go of a drag over a link during the move does not follow it", async ({ page }) => {
+  await watchTransitions(page);
+  await page.goto("/physics");
+  await page.locator('main a[href="/physics/orbits"]').click();
+  await page.waitForFunction(() => (window as Watched).ready);
+  const link = await page.getByRole("link", { name: "Experiments" }).boundingBox();
+  await page.mouse.move(600, 500);
+  await page.mouse.down();
+  await page.mouse.move(link!.x + 10, link!.y + 10);
+  await page.mouse.up();
+  await expect(title(page)).toHaveText("Two-body orbits");
+  await expect(page).toHaveURL("/physics/orbits");
+});
+
+test("a graph's lines are uncovered once, and are whole afterwards", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as Watched;
+    w.moved = [];
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...args) {
+      if (this.closest(".js-plotly-plot")) w.moved!.push("graph");
+      return animate.apply(this, args);
+    };
+  });
+  await page.goto("/economy/solow");
+  await expect.poll(() => moved(page)).toContain("graph");
+  const covered = () =>
+    page.evaluate(
+      () =>
+        document.getAnimations().filter((a) => {
+          const on = (a.effect as KeyframeEffect | null)?.target;
+          return on?.closest(".js-plotly-plot");
+        }).length,
+    );
+  await expect.poll(covered).toBe(0);
+  const first = await moved(page);
+  await page.getByRole("button", { name: /^Run/ }).first().click();
+  await expect(page.getByText("Run complete", { exact: false }).first()).toBeAttached();
+  expect(await moved(page)).toBe(first);
+});
+
 test("a new page starts work before its animation is over", async ({ page }) => {
   await watchTransitions(page);
   await page.goto("/physics");
@@ -126,7 +180,6 @@ async function watchPieces(page: Page) {
   });
 }
 
-const title = (page: Page) => page.getByRole("heading", { level: 1 });
 const forget = (page: Page) => page.evaluate(() => ((window as Watched).moved = []));
 
 test("the first page is simply there, later ones rise in, also on Back", async ({ page }) => {

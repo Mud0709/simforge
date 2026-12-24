@@ -235,8 +235,10 @@
   details[open]:not(.nav-menu) > :not(summary) {
     animation: rise-small 0.36s var(--flow);
   }
+}
 
-  /* ---- Cards further down rise as they are scrolled into view ---- */
+/* ---- Cards further down rise as they are scrolled into view; on paper nothing scrolls ---- */
+@media screen and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .home-labs > .card,
     .home-ib,

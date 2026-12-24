@@ -257,7 +257,7 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
           );
         try {
           await draw(data);
-          if (!shown.current) drawIn(el);
+          if (!shown.current && !printed) drawIn(el);
           shown.current = true;
           const still = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
           if (slide && !still) {

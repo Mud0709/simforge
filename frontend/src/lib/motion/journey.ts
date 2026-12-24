@@ -153,14 +153,16 @@ export function partDrawn(part: HTMLElement) {
 
 /** Listen for the whole visit. Capture, so that the names are on before the router starts. */
 export function watchClicks() {
-  let hurried = false;
+  /** Where a press landed that ended an animation, until its click has been dealt with. */
+  let hurried: { x: number; y: number } | null = null;
   document.addEventListener(
     "pointerdown",
-    () => {
+    (e) => {
       // The browser gives an arriving page no clicks. Someone who presses already has seen enough:
-      // finish the animation now, and pass the press on to what is under it (below).
+      // finish the animation now, and pass a plain click on to what is under it (below). A slider
+      // or list only gets the focus, and needs a second press.
       const move = (document as WithTransition).activeViewTransition;
-      hurried = !!move;
+      hurried = move ? { x: e.clientX, y: e.clientY } : null;
       move?.skipTransition();
     },
     { capture: true },
@@ -169,19 +171,23 @@ export function watchClicks() {
     "click",
     (e) => {
       const target = e.target instanceof Element ? e.target : null;
-      if (hurried && e.isTrusted && !target?.closest(PRESSABLE)) {
-        hurried = false;
+      const modified = e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+      const press = hurried;
+      if (e.isTrusted) hurried = null;
+      if (press && e.isTrusted && !target?.closest(PRESSABLE)) {
+        const dragged = Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10;
         const under = document.elementFromPoint(e.clientX, e.clientY)?.closest(PRESSABLE);
-        if (under instanceof HTMLElement) {
+        if (!dragged && !modified && under instanceof HTMLElement) {
+          // The new click stands for this one: a menu would take this one as a click elsewhere.
+          e.stopImmediatePropagation();
           under.focus();
           under.click();
         }
         return;
       }
-      hurried = false;
       const link = target?.closest<HTMLAnchorElement>("a[href]");
-      if (!link || link.target || e.button !== 0) return;
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (!link || link.target || link.hasAttribute("download") || modified || e.button !== 0)
+        return;
       if (link.origin === location.origin && link.pathname !== location.pathname) depart(link);
     },
     { capture: true },

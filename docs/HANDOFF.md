@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, every IB page has a lesson, on `feature/teach-ib-pages`
+Last updated: 2026-12-24, richer motion between and inside pages, on `feature/flowing-motion`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -46,11 +46,12 @@ Merge the open pull requests in this order, each once its CI is green and its ba
 - A page with models wakes the server when it opens; a run shows a moving line and the reason for a wait; pages
   load a 1.4 MB build of Plotly instead of 4.6 MB (ARCHITECTURE decisions 7, 37).
 
-## Before that: moving between pages (2026-12-24)
-- Pages fade and rise into each other in about 0.3 s, and a chosen question travels to the next page's
-  title (ARCHITECTURE decision 44). Results do not wait for it, and reduced motion turns it off.
-- A page that isn't a `ModelPage` or `LabIndex` needs its own `PageTransition`; a browser test checks.
-- Lab pages now show the menus' drawings.
+## In review: motion between and inside pages (2026-12-24)
+- What is chosen grows into its simulator and shrinks back on leaving; the page rises in piece by piece;
+  drawings, graphs, menus, folds and buttons move a little (ARCHITECTURE decision 44, `app/motion.css`,
+  `lib/motion/`). A matter of taste: it waits for the author's look before it merges.
+- A page that isn't a `ModelPage` or `LabIndex` needs its own `PageTransition`; a browser test checks. An
+  element that is replaced while it moves ends the whole animation without an error.
 
 ## Before that: eight IB pages (2026-12-24)
 - **#95:** springs (A.2, A.3), a ball in a fluid (A.2), resistance of wires and sensors (B.5), background count
