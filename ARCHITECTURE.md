@@ -1298,6 +1298,8 @@ and the run's identity on one A4 page and hands it to the browser's own print wi
 PDFs, so there is no PDF library. It draws from what the page already shows (`ReportGraphs`
 collects the open graph), so it can't disagree with it. It is offered only while the result
 belongs to the settings on screen.
+To stay on one page the graph gets shorter first, then the text gets smaller, down to 7.5pt: how
+much room the text needs depends on the fonts of the reader's computer.
 
 ### 43. The data is changed on the page that uses it
 **Decision (2026-12-24).** `DatasetPicker` sits at the top of all nine Quant pages that read a

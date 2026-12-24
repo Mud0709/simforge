@@ -21,6 +21,10 @@ const MM = 96 / 25.4;
 /** An A4 page less the margins of the print style, and room for two lines that break differently. */
 const PAGE_HEIGHT = (297 - 2 * 12 - 12) * MM;
 const GRAPH = { tallest: 320, shortest: 170 };
+/** Text size in points: how much it gives way at a time, and the size it never goes below. */
+const TEXT = { usual: 9.5, step: 0.25, smallest: 7.5 };
+/** A phone shows the report in one narrow column, whose height says nothing about the page. */
+const PAPER_WIDTH = 186 * MM;
 
 const when = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -84,15 +88,21 @@ function Report({
   onClose: () => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  // The graph gives way to a long list of settings, so the report stays on one page.
+  // The graph gives way to a long list of settings, so the report stays on one page. When it can
+  // give no more, the text does: how much room the text needs depends on the reader's own font.
   const paper = useRef<HTMLElement>(null);
   const [graphHeight, setGraphHeight] = useState(GRAPH.tallest);
   useLayoutEffect(() => {
     const el = paper.current;
     if (!el) return;
     const { paddingTop, paddingBottom } = getComputedStyle(el);
-    const over = el.scrollHeight - parseFloat(paddingTop) - parseFloat(paddingBottom) - PAGE_HEIGHT;
-    if (over > 0) setGraphHeight(Math.max(GRAPH.shortest, Math.floor(GRAPH.tallest - over)));
+    const over = () =>
+      el.scrollHeight - parseFloat(paddingTop) - parseFloat(paddingBottom) - PAGE_HEIGHT;
+    const givesWay = GRAPH.tallest - GRAPH.shortest;
+    if (el.clientWidth >= PAPER_WIDTH)
+      for (let size = TEXT.usual; over() > givesWay && size > TEXT.smallest;)
+        el.style.fontSize = `${(size -= TEXT.step)}pt`;
+    if (over() > 0) setGraphHeight(Math.max(GRAPH.shortest, Math.floor(GRAPH.tallest - over())));
   }, []);
   useEffect(() => {
     const scrolled = window.scrollY;

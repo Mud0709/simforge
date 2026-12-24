@@ -3134,13 +3134,14 @@ body.reporting > *:not(.report-view, #js-plotly-tester) {
   padding: 8mm;
   background: var(--surface);
   color: var(--fg);
+  /* The report makes this smaller when its text needs more than a page; the rest follow in em. */
   font-size: 9.5pt;
   line-height: 1.4;
 }
 
 .report h1 {
   margin: 0;
-  font-size: 17pt;
+  font-size: 1.79em;
   line-height: 1.2;
 }
 
@@ -3150,18 +3151,18 @@ body.reporting > *:not(.report-view, #js-plotly-tester) {
 
 .report h2 {
   margin: 0 0 1mm;
-  font-size: 10.5pt;
+  font-size: 1.1em;
 }
 
 .report-question {
   margin: 0;
   color: var(--muted);
-  font-size: 11pt;
+  font-size: 1.16em;
 }
 
 .report-answer {
   margin: 3mm 0;
-  font-size: 10.5pt;
+  font-size: 1.1em;
 }
 
 .report-cautions {
@@ -3216,14 +3217,14 @@ body.reporting > *:not(.report-view, #js-plotly-tester) {
   padding-left: 4mm;
   columns: 2;
   column-gap: 8mm;
-  font-size: 8pt;
+  font-size: 0.84em;
   line-height: 1.35;
 }
 
 .report-small {
   margin: 1mm 0 0;
   color: var(--muted);
-  font-size: 8pt;
+  font-size: 0.84em;
 }
 
 .report footer {
