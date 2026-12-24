@@ -114,7 +114,7 @@ function sankey(efficiency: number): ChartSpec {
         zeroline: false,
       },
     },
-    note: "A Sankey diagram: the width of each arrow is its share of the energy taken in.",
+    note: "A Sankey diagram: the wider the arrow, the more energy. Read both widths at the left edge.",
   };
 }
 

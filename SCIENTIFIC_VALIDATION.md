@@ -5103,3 +5103,43 @@ or "within tolerance". Two reasons:
   lost on reload, because the server never stores the file.
 - Assumed, not tested: Plotly's built-in PNG download is enough for chart images, and large
   responses pass the frontend proxy.
+
+## IB Foundations, fourth set: springs, fluids, resistance, background and decay chains
+
+Models `physics.foundations.{springs,fluid,resistance,background}`, all v1.0.0. Code:
+`backend/src/simforge/foundations/physics/<module>/`. Tests:
+`backend/tests/foundations/physics/test_springs_fluids_resistance_decay.py`, the cases in `test_registry.py` and
+`test_golden_digests.py`; page text in `frontend/src/lib/foundations/kit/kit.test.ts`.
+
+**Status of the claims.** Closed forms of ideal school models, right to rounding. **Not exact physics:** Stokes'
+law is the limit of very slow flow; the page flags a Reynolds number of 1 or more, and just below 1 the law is still a few per cent
+off. The thermistor and light-sensor curves are typical fits with typical starting numbers.
+
+### Formulas
+| Module | Formulas |
+|---|---|
+| Springs | `F = kx`; `E = ½kx²`; `x = mg/k`; launch `v = x√(k/m)` after `(π/2)√(m/k)` |
+| Fluid | `Fb = ρVg`; `v = 2r²gΔρ/(9η)`; `v(t) = v(1 − e^(−t/τ))`, `τ = m/(6πηr)`; Reynolds number `2rρv/η` |
+| Resistance | `R = ρL/A`; `R = R₂₅e^(B(1/T − 1/298.15))`; `R = R₁₀(10/lux)^γ`; `V₁ = V R₁/(R₁ + R₂)` |
+| Background | measured = source + background; daughters `N₀λ₁(e^(−λ₁t) − e^(−λ₂t))/(λ₂ − λ₁)`, written so that equal half-lives work |
+
+### Tested
+- **Hand-worked cases** for each module: 9.81 cm and 0.241 J; 0.25 J and 1 m/s; 1.018 cm/s; 8.754 Ω; a
+  thermistor at 25 °C sharing the voltage equally; 140 counts and an apparent half-life of 5.76 min; 500 daughters
+  at 10 min.
+- **Independent references**: the launch, the fall and the decay chain against a numerical solution of their
+  differential equations; the moment with most daughters against a search.
+- **Random cases** for each module, every accepted one passing its per-run checks.
+
+### Per-run checks
+| Module | Checks |
+|---|---|
+| Springs | `area` (1000 strips under the force line); `balanced` when it hangs; `energy_kept` during the launch |
+| Fluid | `balance` (the textbook formula against the force balance), `small_steps` (Newton's second law in 2000 steps) |
+| Resistance | `end_to_end` and `side_by_side` (a hundred pieces, a hundred strands); `loop` and `reading` with a sensor |
+| Background | `one_half_life`, `looks_halved`; `peak` and `two_halves` for a chain |
+
+### Known limitations
+A spring without mass or friction that obeys Hooke's law at any stretch; a smooth ball far from walls, without
+the extra fluid it has to set in motion; a wire at one temperature, ideal meter and supply; averages without the
+scatter of real counts, and a detector that misses nothing. The syllabus references come from secondary sources.

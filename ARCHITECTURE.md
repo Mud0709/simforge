@@ -1343,6 +1343,10 @@ field would change every stored output.
 | GET, POST | `/api/v1/foundations/physics/heating/info`, `.../simulate` | IB Foundations P7: temperature and phase of a heated sample over time |
 | GET, POST | `/api/v1/foundations/physics/gas-laws/info`, `.../simulate` | IB Foundations P7: an ideal gas before and after one change |
 | GET, POST | `/api/v1/foundations/physics/circuits/info`, `.../simulate` | IB Foundations P8: three resistors on a real cell, in series, parallel or both |
+| GET, POST | `/api/v1/foundations/physics/springs/info`, `.../simulate` | IB Foundations P12: a hung load or a launched trolley, force and stored energy |
+| GET, POST | `/api/v1/foundations/physics/fluid/info`, `.../simulate` | IB Foundations P13: a ball in a fluid with weight, buoyancy and Stokes drag |
+| GET, POST | `/api/v1/foundations/physics/resistance/info`, `.../simulate` | IB Foundations P14: a wire from its resistivity, or a sensor in a potential divider |
+| GET, POST | `/api/v1/foundations/physics/background/info`, `.../simulate` | IB Foundations P15: a count with background, or a decay chain of two |
 | GET, POST | `/api/v1/foundations/quant/correlation/info`, `.../simulate` | IB Foundations Q2: Pearson's r, both regression lines and a prediction, from two lists of numbers |
 | GET, POST | `/api/v1/foundations/quant/distributions/info`, `.../simulate` | IB Foundations Q3: seeded binomial or normal tries beside the exact chances |
 | GET, POST | `/api/v1/foundations/quant/probability/info`, `.../simulate` | IB Foundations Q4: conditional probability from a test, a table or three sources |
