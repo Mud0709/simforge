@@ -103,41 +103,68 @@ export const probability: KitModule<R> = {
     {
       legend: "What you know",
       fields: [
-        choice(S, "kind", "Situation", {
-          test: "A test for an illness",
-          table: "A group, counted",
-          three: "Three sources (HL)",
-        }),
-        { field: spec(S, "base", "Share of people who are ill, P(A)", "", unit), when: is("test") },
+        choice(
+          S,
+          "kind",
+          "Situation",
+          {
+            test: "A test for an illness",
+            table: "A group, counted",
+            three: "Three sources (HL)",
+          },
+          "Each one gives you a clue. How much does it tell you?",
+        ),
         {
-          field: spec(S, "hit", "Ill people who test positive, P(B|A)", "", unit),
+          field: spec(S, "base", "Share of people who are ill, P(A)", "", {
+            ...unit,
+            plain: "How common the illness is, from 0 (nobody) to 1 (everybody).",
+          }),
           when: is("test"),
         },
         {
-          field: spec(S, "false_alarm", "Healthy people who test positive, P(B|A′)", "", unit),
+          field: spec(S, "hit", "Ill people who test positive, P(B|A)", "", {
+            ...unit,
+            plain: "How well the test spots people who are ill.",
+          }),
+          when: is("test"),
+        },
+        {
+          field: spec(S, "false_alarm", "Healthy people who test positive, P(B|A′)", "", {
+            ...unit,
+            plain: "How often the test is wrong about a healthy person.",
+          }),
           when: is("test"),
         },
         ...(
           [
-            ["both", "In A and in B"],
-            ["only_a", "Only in A"],
-            ["only_b", "Only in B"],
-            ["neither", "In neither"],
+            ["both", "In A and in B", "How many people are in both groups."],
+            ["only_a", "Only in A", "How many are in A, but not in B."],
+            ["only_b", "Only in B", "How many are in B, but not in A."],
+            ["neither", "In neither", "How many are in no group at all."],
           ] as const
-        ).map(([name, label]) => ({
-          field: spec(S, name, label, "people", { slider: { min: 0, max: 50, step: 1 } }),
+        ).map(([name, label, plain]) => ({
+          field: spec(S, name, label, "people", { slider: { min: 0, max: 50, step: 1 }, plain }),
           when: is("table"),
         })),
         {
-          field: spec(S, "share_1", "Share of items from source 1", "", unit),
+          field: spec(S, "share_1", "Share of items from source 1", "", {
+            ...unit,
+            plain: "How much of everything comes from source 1.",
+          }),
           when: is("three"),
         },
         {
-          field: spec(S, "share_2", "Share of items from source 2", "", unit),
+          field: spec(S, "share_2", "Share of items from source 2", "", {
+            ...unit,
+            plain: "How much comes from source 2. Source 3 makes the rest.",
+          }),
           when: is("three"),
         },
         ...([1, 2, 3] as const).map((i) => ({
-          field: spec(S, `chance_${i}`, `Chance of a fault from source ${i}`, "", small),
+          field: spec(S, `chance_${i}`, `Chance of a fault from source ${i}`, "", {
+            ...small,
+            plain: `How often something from source ${i} is broken.`,
+          }),
           when: is("three"),
         })),
       ],

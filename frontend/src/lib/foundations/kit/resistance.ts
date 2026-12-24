@@ -29,35 +29,51 @@ export const resistance: KitModule<R> = {
     {
       legend: "What you test",
       fields: [
-        choice(S, "kind", "Component", {
-          wire: "A wire",
-          thermistor: "Thermistor (heat sensor)",
-          light: "LDR (light sensor)",
-        }),
+        choice(
+          S,
+          "kind",
+          "Component",
+          {
+            wire: "A wire",
+            thermistor: "Thermistor (heat sensor)",
+            light: "LDR (light sensor)",
+          },
+          "A plain wire, or a sensor whose resistance changes with heat or light.",
+        ),
         {
-          field: spec(S, "resistivity", "Resistivity ρ of the material", "Ω m", {
+          field: spec(S, "resistivity", "Resistivity of the material", "Ω m", {
             slider: null,
             choices: [
               { label: "Copper", value: 1.7e-8 },
               { label: "Constantan", value: 4.9e-7 },
               { label: "Nichrome", value: 1.1e-6 },
             ],
+            letter: "ρ",
+            plain: "How badly the material itself carries current.",
           }),
           when: is("wire"),
         },
         {
-          field: spec(S, "length", "Length", "m", { slider: { min: 0.1, max: 5, step: 0.1 } }),
+          field: spec(S, "length", "Length", "m", {
+            slider: { min: 0.1, max: 5, step: 0.1 },
+            letter: "L",
+            plain: "How far the current has to go through the wire.",
+          }),
           when: is("wire"),
         },
         {
           field: spec(S, "diameter", "Diameter", "mm", {
             slider: { min: 0.1, max: 2, step: 0.1 },
+            letter: "d",
+            plain: "How thick the wire is.",
           }),
           when: is("wire"),
         },
         {
           field: spec(S, "temperature", "Temperature", "°C", {
             slider: { min: -10, max: 100, step: 1 },
+            letter: "T",
+            plain: "How hot the thermistor is.",
           }),
           when: is("thermistor"),
         },
@@ -69,6 +85,7 @@ export const resistance: KitModule<R> = {
               { label: "Indoors", value: 300 },
               { label: "Cloudy day", value: 2000 },
             ],
+            plain: "How much light falls on the sensor.",
           }),
           when: is("light"),
         },
@@ -79,18 +96,28 @@ export const resistance: KitModule<R> = {
       fields: [
         spec(S, "voltage", "Voltage of the supply", "V", {
           slider: { min: 1, max: 12, step: 0.5 },
+          letter: "V",
+          plain: "How hard the supply pushes the current.",
         }),
         {
           field: spec(S, "fixed_resistance", "Fixed resistor", "Ω", {
             slider: { min: 100, max: 10000, step: 100 },
+            letter: "R",
+            plain: "An ordinary resistor in line with the sensor. The two share the voltage.",
           }),
           when: is("thermistor", "light"),
         },
         {
-          field: choice(S, "measure", "Voltmeter across", {
-            fixed: "The fixed resistor",
-            sensor: "The sensor",
-          }),
+          field: choice(
+            S,
+            "measure",
+            "Voltmeter across",
+            {
+              fixed: "The fixed resistor",
+              sensor: "The sensor",
+            },
+            "Which of the two you read the voltage of.",
+          ),
           when: is("thermistor", "light"),
         },
       ],

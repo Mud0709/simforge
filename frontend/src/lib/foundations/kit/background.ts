@@ -31,34 +31,48 @@ export const background: KitModule<R> = {
     {
       legend: "What you measure",
       fields: [
-        choice(S, "kind", "Situation", {
-          background: "A source and background",
-          chain: "A daughter that decays too",
-        }),
+        choice(
+          S,
+          "kind",
+          "Situation",
+          {
+            background: "A source and background",
+            chain: "A daughter that decays too",
+          },
+          "Count the radiation, or follow what the source turns into.",
+        ),
         spec(S, "half_life", "Half-life of the source", "min", {
           slider: { min: 1, max: 20, step: 0.5 },
+          letter: "T½",
+          plain: "The time in which half of the nuclei decay.",
         }),
         {
           field: spec(S, "source_rate", "Counts from the source at the start", "a minute", {
             slider: { min: 50, max: 1000, step: 10 },
+            plain: "What the detector gets from the source alone.",
           }),
           when: counting,
         },
         {
           field: spec(S, "background_rate", "Background count", "a minute", {
             slider: { min: 0, max: 200, step: 5 },
+            plain:
+              "What the detector counts with no source: rocks, air and space give off a little.",
           }),
           when: counting,
         },
         {
           field: spec(S, "daughter_half_life", "Half-life of the daughter", "min", {
             slider: { min: 0.5, max: 40, step: 0.5 },
+            plain: "The same for the nuclei the source turns into, called the daughter.",
           }),
           when: chained,
         },
         {
           field: spec(S, "nuclei", "Parent nuclei at the start", "", {
             slider: { min: 100, max: 5000, step: 100 },
+            letter: "N₀",
+            plain: "How many nuclei you begin with. The first kind is called the parent.",
           }),
           when: chained,
         },
@@ -66,7 +80,13 @@ export const background: KitModule<R> = {
     },
     {
       legend: "When you look",
-      fields: [spec(S, "time", "Time", "min", { slider: { min: 0, max: 60, step: 1 } })],
+      fields: [
+        spec(S, "time", "Time", "min", {
+          slider: { min: 0, max: 60, step: 1 },
+          letter: "t",
+          plain: "How long after the start you look.",
+        }),
+      ],
     },
   ],
   tryThis: (v) =>

@@ -29,15 +29,31 @@ export const waves: KitModule<R> = {
     {
       legend: "The wave",
       fields: [
-        choice(S, "kind", "Type of wave", {
-          transverse: "Transverse: swings across",
-          longitudinal: "Longitudinal: swings along",
+        choice(
+          S,
+          "kind",
+          "Type of wave",
+          {
+            transverse: "Transverse: swings across",
+            longitudinal: "Longitudinal: swings along",
+          },
+          "Which way each bit of the medium swings: across the wave’s path, or along it.",
+        ),
+        spec(S, "frequency", "Frequency", "Hz", {
+          slider: { min: 0.5, max: 5, step: 0.1 },
+          letter: "f",
+          plain: "How many waves pass a point each second.",
         }),
-        spec(S, "frequency", "Frequency", "Hz", { slider: { min: 0.5, max: 5, step: 0.1 } }),
         spec(S, "wave_speed", "Speed of the wave", "m/s", {
           slider: { min: 0.2, max: 4, step: 0.1 },
+          letter: "v",
+          plain: "How fast the pattern travels.",
         }),
-        spec(S, "amplitude", "Amplitude", "cm", { slider: { min: 1, max: 10, step: 0.5 } }),
+        spec(S, "amplitude", "Amplitude", "cm", {
+          slider: { min: 1, max: 10, step: 0.5 },
+          letter: "A",
+          plain: "How far each bit swings from its resting place.",
+        }),
       ],
     },
     {
@@ -45,6 +61,8 @@ export const waves: KitModule<R> = {
       fields: [
         spec(S, "place", "Distance from the source", "m", {
           slider: { min: 0, max: 2, step: 0.05 },
+          letter: "x",
+          plain: "The spot in the medium you keep an eye on.",
         }),
       ],
     },

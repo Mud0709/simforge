@@ -1,5 +1,6 @@
 /** Lessons of the IB physics pages built from the kit. */
 import type { KitResponses } from "@/lib/foundations/kit/types";
+import { num } from "@/lib/workspace/answers/words";
 import { say } from "./say";
 import type { LessonPlan } from "./types";
 
@@ -404,6 +405,364 @@ export const circuits: Plan<"physics.foundations.circuits"> = {
       reply: (r) =>
         `${say(r.result.terminal_voltage, "V")}. The other ${say(r.result.lost_voltage, "V")} is ` +
         "used up inside the cell, which is why a cell gets warm.",
+    },
+  ],
+};
+
+export const waves: Plan<"physics.foundations.waves"> = {
+  offer: "See what a wave carries and what it leaves behind, in 4 short steps.",
+  steps: [
+    {
+      title: "Only the pattern travels",
+      settings: {},
+      say:
+        "Watch the orange point. It only swings up and down on the spot, while the pattern moves " +
+        "past it. A wave carries energy, not matter. This one is transverse: it swings across.",
+      ask: "Change the type to longitudinal. Which way does the point swing now?",
+      change: "kind",
+      to: "longitudinal",
+      reply:
+        "Along the wave. The slices bunch up and spread out, and that pattern travels. Sound in " +
+        "air is a wave like this.",
+    },
+    {
+      title: "How long is one wave?",
+      settings: {},
+      say:
+        "The source makes 2 waves a second ({f}), and in that second they travel 1 m ({v}). Two " +
+        "waves fit in 1 m, so each is 0.5 m long. That is the wavelength: {λ} = {v} ÷ {f}.",
+      ask: "Set {f} to 4 Hz. How long is each wave now?",
+      change: "frequency",
+      to: "4",
+      reply: (r) =>
+        `${say(r.result.wavelength, "m")}. Four waves have to fit in the same 1 m, so each is half ` +
+        "as long.",
+    },
+    {
+      title: "A bigger wave",
+      settings: {},
+      say: "The amplitude {A} is how far a point swings from the middle. Here it is 5 cm.",
+      ask: "Does a bigger wave arrive sooner? Set {A} to 10 cm.",
+      change: "amplitude",
+      to: "10",
+      reply: (r) =>
+        `No. It still takes ${say(r.result.delay, "s")} to reach the orange point. Each point ` +
+        `swings further and faster, up to ${say(r.result.top_speed, "m/s")}, but the pattern ` +
+        "travels at the same {v}.",
+    },
+    {
+      title: "In step, or opposite",
+      settings: {},
+      say:
+        "The orange point is 0.75 m from the source: 1½ wavelengths. So it goes up when the source " +
+        "goes down. Its phase difference is 180°.",
+      ask: "Move the point to where it swings exactly in step with the source: change {x}.",
+      change: "place",
+      to: "0.5",
+      meets: (x, r) => x > 0 && r.result.phase_difference < 0.5,
+      reply: (r) =>
+        `${say(r.parameters.place!, "m")} is a whole number of wavelengths, so the phase ` +
+        "difference is 0°. Points a whole wavelength apart always move together.",
+    },
+  ],
+};
+
+export const interference: Plan<"physics.foundations.interference"> = {
+  offer: "See how two lights can make darkness, in 4 short steps.",
+  steps: [
+    {
+      title: "Bright in the middle",
+      settings: { screen_place: "0" },
+      say:
+        "Light from two slits meets on a screen. In the middle both paths are the same length, so " +
+        "the waves arrive in step and add up: it is bright.",
+      ask: "Move {x} away from the middle until you find a dark place.",
+      change: "screen_place",
+      to: "2.5",
+      meets: (_, r) => r.result.meeting === "opposite",
+      reply: (r) =>
+        `One path is now ${num(r.result.waves_difference, 2)} wavelengths longer. At a half, and ` +
+        "at 1½ or 2½, a top of one wave meets a bottom of the other, and they cancel.",
+    },
+    {
+      title: "Which colour spreads more?",
+      settings: {},
+      say:
+        "The bright lines are called fringes. In this red light the first one is 5.06 mm from the " +
+        "middle, and the others follow at the same distance.",
+      ask: "Change the light to blue: set {λ} to 450 nm.",
+      change: "wavelength",
+      to: "450",
+      reply: (r) =>
+        `Now they are ${say(1e3 * r.result.spacing, "mm")} apart. Blue waves are shorter, so you ` +
+        "don’t have to go as far out for one path to be a whole wave longer.",
+    },
+    {
+      title: "Slits closer together",
+      settings: {},
+      say:
+        "The distance between fringes is {λ}{D} ÷ {d}: the wavelength times the distance to the " +
+        "screen, divided by the gap between the slits.",
+      ask: "Halve the gap: set {d} to 0.125 mm. Do the fringes move closer too?",
+      change: "slit_gap",
+      to: "0.125",
+      reply: (r) =>
+        `No, further apart: ${say(1e3 * r.result.spacing, "mm")}. {d} is under the line of the ` +
+        "fraction, so half the gap gives twice the spacing.",
+    },
+    {
+      title: "Sound does it too",
+      settings: { waves: "sound" },
+      say:
+        "Two speakers play the same note, and its waves are 0.4 m long. Where you stand, one path " +
+        "is half a wave longer, so it is quiet between two loud speakers.",
+      ask: "Put the speakers almost together: set {d} to 0.1 m. Is there still a quiet place?",
+      change: "speaker_gap",
+      to: "0.1",
+      reply:
+        "No. The paths can never differ by more than the 0.1 m between the speakers, and it takes " +
+        "0.2 m, half a wave, to cancel.",
+    },
+  ],
+};
+
+export const springs: Plan<"physics.foundations.springs"> = {
+  offer: "See how a spring pulls back and stores energy, in 4 short steps.",
+  steps: [
+    {
+      title: "Twice the load",
+      settings: {},
+      say:
+        "This load stretches the spring until its pull is as big as the weight, 4.91 N. That takes " +
+        "9.81 cm.",
+      ask: "Hang up twice as much: set {m} to 1 kg. How far does it stretch?",
+      change: "mass",
+      to: "1",
+      reply: (r) =>
+        `${say(100 * r.result.extension, "cm")}, twice as far. The force grows in step with the ` +
+        "stretch. That is Hooke’s law: {F} = {k}{x}.",
+    },
+    {
+      title: "A stiffer spring",
+      settings: {},
+      say:
+        "Stretching a spring stores energy in it, ½{k}{x}². Here that is 0.241 J: the shaded " +
+        "triangle under the force graph.",
+      ask: "Take a spring twice as stiff: set {k} to 100 N/m. Does it store more?",
+      change: "spring_constant",
+      to: "100",
+      reply: (r) =>
+        `No, half as much: ${say(r.result.stored_energy, "J")}. The same load stretches it only ` +
+        "half as far, and the stretch counts squared.",
+    },
+    {
+      title: "Let it go",
+      settings: { situation: "launch" },
+      say:
+        "Squeeze the spring by 10 cm and let go. It gives all of its 0.25 J to the trolley, which " +
+        "leaves at 1 m/s.",
+      ask: "Squeeze it twice as far: set {x} to 20 cm. How fast does the trolley leave?",
+      change: "squeeze",
+      to: "20",
+      reply: (r) =>
+        `At ${say(r.result.launch_speed!, "m/s")}, twice as fast. The spring stored ` +
+        `${say(r.result.stored_energy, "J")}, 4 times as much, and kinetic energy grows with {v}².`,
+    },
+    {
+      title: "A heavier trolley",
+      settings: { situation: "launch" },
+      say: "The energy depends on the spring and the squeeze. The mass isn’t in ½{k}{x}².",
+      ask: "Make the trolley 4 times as heavy: set {m} to 2 kg.",
+      change: "mass",
+      to: "2",
+      reply: (r) =>
+        `It gets the same ${say(r.result.stored_energy, "J")} but leaves at only ` +
+        `${say(r.result.launch_speed!, "m/s")}. With 4 times the mass, half the speed holds the ` +
+        "same energy.",
+    },
+  ],
+};
+
+export const fluid: Plan<"physics.foundations.fluid"> = {
+  offer: "See why things sink, rise or stay put in a fluid, in 4 short steps.",
+  steps: [
+    {
+      title: "Three forces",
+      settings: {},
+      say:
+        "A steel ball sinks in glycerol. Its weight pulls down. Buoyancy pushes up. Drag holds it " +
+        "back more the faster it goes, until the three balance and its speed stops changing.",
+      ask: "That final speed is 1.02 cm/s here. Try a ball twice as wide: set {r} to 2 mm.",
+      change: "radius",
+      to: "2",
+      reply: (r) =>
+        `${say(100 * r.result.terminal_speed, "cm/s")}, 4 times as fast. The bigger ball has 8 ` +
+        "times the weight, but at the same speed only twice the drag.",
+    },
+    {
+      title: "Thicker fluid",
+      settings: {},
+      say: "Viscosity {η} says how thick a fluid is. Stokes’ law gives the drag: 6π{η}{r}{v}.",
+      ask: "Make the fluid twice as thick: set {η} to 2.8 Pa s.",
+      change: "viscosity",
+      to: "2.8",
+      reply: (r) =>
+        `The ball ends up half as fast, at ${say(100 * r.result.terminal_speed, "cm/s")}. In a ` +
+        "fluid twice as thick, half the speed gives the same drag.",
+    },
+    {
+      title: "Lighter than the fluid",
+      settings: {},
+      say:
+        "Buoyancy is the weight of the fluid the ball pushes aside. This fluid has a density " +
+        "{ρf} of 1260 kg/m³. Steel has 7800, so its weight wins and it sinks.",
+      ask: "Use a wooden ball: set {ρb} to 700 kg/m³.",
+      change: "ball_density",
+      to: "700",
+      reply:
+        "It rises. The fluid it pushes aside weighs more than the ball does, so buoyancy wins. " +
+        "Drag now points down, because it always acts against the motion.",
+    },
+    {
+      title: "Neither up nor down",
+      settings: { ball_density: "700" },
+      say: "So a dense ball sinks and a light one rises. Somewhere in between it does neither.",
+      ask: "Find the density {ρb} at which the ball stays where you put it.",
+      change: "ball_density",
+      to: "1260",
+      meets: (_, r) => r.result.direction === "floats",
+      reply:
+        "Exactly as dense as the fluid. Its weight and the buoyancy cancel, and with no motion " +
+        "there is no drag. A submarine stays at one depth this way.",
+    },
+  ],
+};
+
+export const resistance: Plan<"physics.foundations.resistance"> = {
+  offer: "See what makes a wire resist, and how a sensor works, in 5 short steps.",
+  steps: [
+    {
+      title: "A longer wire",
+      settings: {},
+      say:
+        "This nichrome wire is 1 m long. Its resistance is 8.75 Ω, so 6 V drives 0.685 A " +
+        "through it.",
+      ask: "Make it twice as long: set {L} to 2 m.",
+      change: "length",
+      to: "2",
+      reply: (r) =>
+        `Twice the resistance, ${say(r.result.resistance, "Ω")}, and half the current. The current ` +
+        "has twice as much metal to get through.",
+    },
+    {
+      title: "A thicker wire",
+      settings: {},
+      say: "A thicker wire gives the current more room, like a wider pipe.",
+      ask: "Make it twice as thick: set {d} to 0.8 mm. Is the resistance half of 8.75 Ω?",
+      change: "diameter",
+      to: "0.8",
+      reply: (r) =>
+        `Less: a quarter, ${say(r.result.resistance, "Ω")}. What counts is the area of the cut end, ` +
+        "and twice the diameter gives 4 times the area.",
+    },
+    {
+      title: "Another metal",
+      settings: {},
+      say:
+        "The material matters too. Its resistivity {ρ} says how badly it carries current, and the " +
+        "resistance is {ρ} times length divided by area.",
+      ask: "Make the wire of copper: set {ρ} to 1.7e-8 Ω m.",
+      change: "resistivity",
+      to: "1.7e-8",
+      reply: (r) =>
+        `Only ${say(r.result.resistance, "Ω")}, about 65 times less. That is why cables are copper, ` +
+        "and why toasters, which have to get hot, use nichrome.",
+    },
+    {
+      title: "Measuring heat",
+      settings: { kind: "thermistor", temperature: "20" },
+      say:
+        "A thermistor’s resistance depends on its temperature. It shares the 6 V with a fixed " +
+        "resistor, and the bigger resistance gets the bigger share. The meter shows the fixed " +
+        "one’s share: 2.66 V.",
+      ask: "Warm the sensor up: set {T} to 60 °C.",
+      change: "temperature",
+      to: "60",
+      reply: (r) =>
+        `The thermistor drops to ${say(r.result.resistance, "Ω")}, so the fixed resistor gets more: ` +
+        `${say(r.result.output_voltage!, "V")}. Read the voltage and you know the temperature.`,
+    },
+    {
+      title: "Measuring light",
+      settings: { kind: "light", measure: "sensor" },
+      say:
+        "An LDR does the same with light. The meter is now across the sensor itself, and it shows " +
+        "4 V.",
+      ask: "Make it darker: set the brightness to 10 lux.",
+      change: "brightness",
+      to: "10",
+      reply: (r) =>
+        `In the dark the LDR has ${say(r.result.resistance, "Ω")}, so it takes ` +
+        `${say(r.result.output_voltage!, "V")}. A street light can switch on when this voltage ` +
+        "gets high enough.",
+    },
+  ],
+};
+
+export const background: Plan<"physics.foundations.background"> = {
+  offer: "Measure a radioactive source without being fooled, in 4 short steps.",
+  steps: [
+    {
+      title: "Half, and half again",
+      settings: { background_rate: "0", time: "5" },
+      say:
+        "This source starts at 400 counts a minute. Its half-life {T½} is 5 minutes, so after 5 " +
+        "minutes 200 are left.",
+      ask: "How many after 10 minutes? Guess, then set {t} to 10.",
+      change: "time",
+      to: "10",
+      reply: (r) =>
+        `${num(r.result.counting!.measured)}, not 0. Each half-life takes away half of what is ` +
+        "left, not half of what you began with.",
+    },
+    {
+      title: "It never gets quiet",
+      settings: {},
+      say:
+        "A detector also counts radiation from rocks, air and space: the background. Here it adds " +
+        "40, so you read 140 when the source gives only 100.",
+      ask: "Wait until the source has almost died out: set {t} to 60 minutes.",
+      change: "time",
+      to: "60",
+      reply: (r) =>
+        `You still read ${num(r.result.counting!.measured)} a minute. Almost all of it is ` +
+        "background. You can measure it like this, or with the source taken away.",
+    },
+    {
+      title: "The wrong half-life",
+      settings: {},
+      say:
+        "Say you forget the background. Your reading falls from 440 to half of that, 220, after " +
+        "5.76 minutes, so you would get the half-life wrong.",
+      ask: "Take the background away: set it to 0 a minute.",
+      change: "background_rate",
+      to: "0",
+      reply: (r) =>
+        `Now the reading halves in ${num(r.result.counting!.naive_half_life!)} minutes, the true ` +
+        "half-life. In a real experiment you subtract the background from every reading first.",
+    },
+    {
+      title: "When the product decays too",
+      settings: { kind: "chain" },
+      say:
+        "Often a nucleus decays into one that is radioactive as well: its daughter. Here, after 10 " +
+        "minutes, there are 500 daughter nuclei, the most there will ever be.",
+      ask: "Give the daughter a much shorter half-life: 1 minute.",
+      change: "daughter_half_life",
+      to: "1",
+      reply: (r) =>
+        `Now only about ${num(r.result.chain!.daughter, 2)} are left at 10 minutes. They decay almost as ` +
+        "soon as they form, so they can’t pile up.",
     },
   ],
 };
