@@ -9,9 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge the pull requests in this order once their CI is green: `fix/steady-scene-captions` (#89),
-`feature/site-header` (#90), `feature/pages-explain-themselves` (#92), then
-`feature/saved-runs-and-dataset-picker`, which contains all three.
+Merge #92 (`feature/pages-explain-themselves`), then #94 (`feature/saved-runs-and-dataset-picker`),
+which contains it, each once its CI is green. #88, #89 and #90 are merged.
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
