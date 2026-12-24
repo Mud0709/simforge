@@ -1662,6 +1662,22 @@ td.num {
   font-weight: 700;
 }
 
+/* A study page's setting has its letter beside its label and box. */
+.field.lettered:not(.number) {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  column-gap: 10px;
+}
+
+.field.lettered:not(.number) > .letter-big {
+  margin-top: -4px;
+}
+
+.field.lettered:not(.number) > .plain {
+  grid-column: 2;
+}
+
+.recipe.asked,
 .field.asked {
   margin-inline: -8px;
   padding: 6px 8px;
@@ -3134,8 +3150,8 @@ button.secondary[aria-pressed="true"] {
   margin-top: 4px;
 }
 
-.bench-controls .field > label,
-.bench-controls .field-row label {
+.bench-controls .field > label:not(.checkbox),
+.bench-controls .field-row label:not(.checkbox) {
   display: block;
   margin-bottom: 0;
 }
@@ -3144,6 +3160,10 @@ button.secondary[aria-pressed="true"] {
 .bench-controls .field input,
 .bench-result .stats dd {
   font-family: inherit;
+}
+
+.bench-controls .field > .checkbox {
+  margin-bottom: 0;
 }
 
 .bench-controls :is(.note, button) + :is(.field, fieldset, label, details, .more-settings) {

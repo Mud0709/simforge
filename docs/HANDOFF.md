@@ -9,8 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge the open pull requests in this order, each once its CI is green and its base is `main`: #99, #105, #103,
-#100, #101, #102, #104. Then time a first run on the live site after a quiet spell.
+Merge the open pull requests in this order, each once its CI is green and its base is `main`: #103, #100,
+#101, #102, #104, #106. Then time a first run on the live site after a quiet spell.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -42,7 +42,10 @@ Merge the open pull requests in this order, each once its CI is green and its ba
 - Open: a report that picking a speed put the settings back to their defaults. Not reproduced in Chromium or
   WebKitGTK; a reload would have looked the same.
 
-## Also in review: a faster public site (2026-12-24)
+## Also in review: a dropped connection (2026-12-24)
+- #106: the public site sends a run once more when the connection drops, and says so (ARCHITECTURE decision 37).
+
+## Before that: a faster public site (2026-12-24)
 - A page with models wakes the server when it opens; a run shows a moving line and the reason for a wait; pages
   load a 1.4 MB build of Plotly instead of 4.6 MB (ARCHITECTURE decisions 7, 37).
 

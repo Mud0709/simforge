@@ -2090,15 +2090,27 @@ It splits on commas and spaces, then rejects non-numbers, non-positive values, v
 (`steps.ts:7-13` reads `openapi.json`), so the frontend and backend can't disagree about
 what's allowed.
 
-### [2] Sending it: `frontend/src/lib/api/client.ts:343-378`
+### [2] Sending it: `frontend/src/lib/api/client.ts:343-403`
 
-<!-- src: frontend/src/lib/api/client.ts:343-354 -->
+<!-- src: frontend/src/lib/api/client.ts:343-366 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (init?.method !== "POST") return send(path, init);
-  const { signal, done } = startRun();
+  const { signal, resent, done } = startRun();
+  const run = () => send<T>(path, { ...init, signal });
   try {
-    return await send(path, { ...init, signal });
+    return await run().catch(async (err: unknown) => {
+      // Only a lost connection, once: a refusal would be the same again. And only where the server
+      // stores nothing, because one with its own log may already have saved this run.
+      if (!(err instanceof ConnectionLost) || !RUNS_IN_BROWSER || signal.aborted) throw err;
+      resent();
+      await new Promise((resolve) => {
+        setTimeout(resolve, RESEND_AFTER);
+        signal.addEventListener("abort", resolve); // cancelled: no need to wait
+      });
+      if (signal.aborted) throw err;
+      return run();
+    });
   } catch (err) {
     if (signal.aborted) throw new ApiError(0, "Run cancelled.");
     throw err;
@@ -2110,10 +2122,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 A `POST` asks the server to compute, so it can be cancelled (12.4). `startRun` hands out a *signal*, a
 flag the browser watches: raise it and the request is dropped. `finally` runs either way and marks the run
-as over. `request<T>` has a *type parameter*: `T` is "whatever type the caller expects back". The sending
-itself is the next function:
+as over. On the public site a run whose connection drops is sent once more; one that the server refused is
+not, because it would only be refused again. `request<T>` has a *type parameter*: `T` is "whatever type the
+caller expects back". The sending itself is the next function:
 
-<!-- src: frontend/src/lib/api/client.ts:356-378 -->
+<!-- src: frontend/src/lib/api/client.ts:381-403 -->
 ```ts
 async function send<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -2123,12 +2136,7 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { "Content-Type": "application/json", ...init?.headers },
     });
   } catch {
-    throw new ApiError(
-      0,
-      RUNS_IN_BROWSER
-        ? "Could not reach SimForge. Check your connection and try again."
-        : "Could not reach the SimForge API. Is the backend running on :8000?",
-    );
+    throw new ConnectionLost();
   }
   if (res.ok) noteAnswer();
   if (!res.ok) {
@@ -2136,7 +2144,12 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(res.status, describeError(body.detail, res.status));
   }
   if (res.status === 204) return undefined as T; // nothing to read
-  return keepSavedRun((await res.json()) as T);
+  const body: unknown = await res.json().catch((err: unknown) => {
+    // A SyntaxError is a whole answer that isn't JSON. Anything else was cut off part-way, and
+    // browsers name that differently (Firefox can call it an AbortError).
+    throw err instanceof SyntaxError ? err : new ConnectionLost();
+  });
+  return keepSavedRun(body as T);
 }
 ```
 
@@ -2944,6 +2957,12 @@ The page knocks as soon as you open it, so the server starts while you are still
 them. And if you do have to wait, the page says how long it has been and why. *Check yourself:* why does
 the second run after a break feel so much faster than the first, when the physics is the same?
 
+**A letter lost in the post.** Sometimes the connection breaks and no answer comes. If the letter was only
+"work this out for me", posting it again is safe: the same question has the same answer. If it was "work
+this out *and write it in your book*", a second letter could put it in the book twice. So the public site,
+whose server keeps no book, sends a run again by itself, once. On your own computer, where the server keeps
+the log, it doesn't.
+
 **Smooth orbits.** Halley's comet is stored at equal steps of *time*, and it moves about 60 times faster
 near the Sun than far away. So the points were furthest apart where the path bends most, and the
 curve had corners. The page now adds points between the samples, on the exact ellipse, for drawing
@@ -2991,8 +3010,8 @@ Some people feel ill when things slide on a screen, and their computer can tell 
 (`prefers-reduced-motion`). For them the page simply changes.
 
 ### 12.4c A lesson inside the simulator
-A page can be correct and still say nothing to someone who has never met "initial velocity". Every IB
-Foundations page and every Physics lab page now offers a lesson of a few steps. Each step sets the sliders,
+A page can be correct and still say nothing to someone who has never met "initial velocity". Every simulator
+page now offers a lesson of a few steps. Each step sets the sliders,
 runs the model, says one idea and asks for one change. The reply comes only if you changed that setting and no other. This is the
 control-variables rule again: if two things moved, the page can't say which one mattered.
 
@@ -8252,6 +8271,8 @@ a tenth of the speed of light, relativity would change the numbers by about half
 **Added with the rest of the IB physics pages (2026-12-23):** Parts F7 to F13 (slope, energy,
 standing waves, Doppler, heating, gas laws, circuits), and F14 (a moving trolley, a collision in a
 plane, the map of a gravitational field).
+
+**Added with the resent run (2026-12-24):** "A letter lost in the post" in 12.4.
 
 **Added with the faster public site (2026-12-24):** "A server that falls asleep" in 12.4, and in 28.7 why
 the gas engine writes one formula out in its loop.

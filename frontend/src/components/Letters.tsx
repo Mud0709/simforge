@@ -3,7 +3,7 @@ import { Fragment } from "react";
 import type { Tone } from "@/lib/fields";
 import type { Tones } from "@/lib/lessons/types";
 
-/** A quantity's own letter, large or in a sentence. */
+/** A quantity's own letter, large or in a sentence; what follows a "_" goes below the line. */
 export function Letter({
   children,
   tone,
@@ -14,6 +14,7 @@ export function Letter({
   tone?: Tone;
   big?: boolean;
 }) {
+  const [main, below] = children.split("_");
   return (
     <b
       className={big ? "letter letter-big" : "letter"}
@@ -22,7 +23,8 @@ export function Letter({
       // Beside a setting it repeats the name that is already read out.
       aria-hidden={big || undefined}
     >
-      {children}
+      {main}
+      {below && <sub>{below}</sub>}
     </b>
   );
 }

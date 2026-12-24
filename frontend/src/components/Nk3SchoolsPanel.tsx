@@ -15,14 +15,17 @@ import {
 import { type NumericFieldSpec, spec, validateField } from "@/lib/fields";
 import { NK3_TABS } from "@/lib/economy/nk3Fields";
 import { formatSig } from "@/lib/format";
+import { SCHOOLS_LESSON } from "@/lib/lessons/labEconomy";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
+import { Setting } from "./Setting";
 import { useStartingRun } from "./useStartingRun";
 
 /** Inputs a reopened run brings back to the panel (as typed text, except the preset). */
@@ -36,10 +39,14 @@ const DEFAULT_PRESET = "demand.one_off";
 const COST_PUSH_PERSISTENCE_CAP = 0.9; // 3.3 D3, mirrored from the server
 const PERSISTENCE_CAP = 0.95; // 3.4 D2, mirrored from the server
 
-const HORIZON = spec("SchoolsRequest", "horizon", "Horizon", "periods");
+const HORIZON = spec("SchoolsRequest", "horizon", "Horizon", "periods", {
+  plain: "How many periods to follow.",
+});
 const persistenceField = (kind: string): NumericFieldSpec => ({
   name: "persistence",
   label: "Persistence ρ",
+  letter: "ρ",
+  plain: "How much of the hit is left one period later.",
   unit: "",
   description: "How much of the shock is left the next period (0 to the cap).",
   default: 0.5,
@@ -122,13 +129,26 @@ export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
   useStartingRun("economy.nk3.schools", openingKey, setResult, setResultKey, body !== null);
   const stale = result !== null && resultKey !== bodyKey;
 
+  const lesson = useLesson({
+    plan: SCHOOLS_LESSON,
+    defaults: { preset: DEFAULT_PRESET, persistence: "0.5", horizon: String(HORIZON.default) },
+    values: { preset, persistence, horizon },
+    fill: (v) => {
+      setPreset(v.preset ?? DEFAULT_PRESET);
+      setPersistence(v.persistence ?? "0.5");
+      setHorizon(v.horizon ?? String(HORIZON.default));
+    },
+    result,
+    stale,
+  });
+
   async function run() {
     setTouched(true);
     if (!body || pError || hError) return;
     setRunning(true);
     setError(null);
     try {
-      setResult(await runSchools(body));
+      setResult(await runSchools({ ...body, ...lesson.unsaved }));
       setResultKey(bodyKey);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Unexpected error");
@@ -147,6 +167,7 @@ export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
       <Bench
         tryThis={TRY_THIS.schools}
         run={result}
+        lesson={lesson}
         cases={cases}
         stale={stale}
         empty="Pick a shock and compare. The three sets are drawn together, one graph per gap."
@@ -158,7 +179,7 @@ export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
         error={error}
         controls={
           <>
-            <div className="field">
+            <Setting name="preset" plain="What hits the economy, in period 0.">
               <label htmlFor="schools-preset">Shock for the three sets</label>
               <select
                 id="schools-preset"
@@ -172,7 +193,7 @@ export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
                   </option>
                 ))}
               </select>
-            </div>
+            </Setting>
             {persistent && (
               <NumberField
                 field={pField}

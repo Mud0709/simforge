@@ -48,13 +48,15 @@ export function useLesson<R extends ModelResponse>({
   /** The page's default settings and the ones in the form now, as text. */
   defaults: FormText;
   values: FormText;
-  fill: (values: Record<string, string>) => void;
+  /** Puts a step's settings in the form; a promise when it has to load data first. */
+  fill: (values: Record<string, string>) => void | Promise<void>;
   result: R | null;
   /** The settings have moved on since `result`. */
   stale: boolean;
 }): LessonOnPage {
   const [at, setAt] = useState<number | null>(null);
   const [opened, setOpened] = useState(0);
+  const [failed, setFailed] = useState(false);
   const step = (at !== null && plan?.steps[at]) || null;
   const card = useShowAnswer<HTMLElement>(step ? result : null);
   // Only after the filled-in form is on the page can it be sent.
@@ -64,10 +66,18 @@ export function useLesson<R extends ModelResponse>({
 
   const go = (to: number | null) => {
     const next = (to !== null && plan?.steps[to]) || null;
-    setAt(next ? to : null);
-    if (!next) return;
-    fill({ ...defaults, ...next.settings });
-    setOpened((n) => n + 1);
+    setFailed(false);
+    if (!next) {
+      setAt(null);
+      return;
+    }
+    const open = () => {
+      setAt(to);
+      setOpened((n) => n + 1);
+    };
+    const filled = fill({ ...defaults, ...next.settings });
+    if (filled) filled.then(open, () => setFailed(true));
+    else open();
   };
   return {
     card: plan && (
@@ -76,6 +86,7 @@ export function useLesson<R extends ModelResponse>({
         plan={plan}
         at={step ? at : null}
         go={go}
+        failed={failed}
         progress={
           step && result && !stale
             ? progress(step, { ...defaults, ...step.settings }, values, result)
@@ -94,16 +105,24 @@ function LessonCard<R>({
   plan,
   at,
   go,
+  failed,
   progress,
   ref,
 }: {
   plan: LessonPlan<R>;
   at: number | null;
   go: (to: number | null) => void;
+  /** The step's data didn't load. */
+  failed: boolean;
   progress: Progress;
   ref?: Ref<HTMLElement>;
 }) {
   const running = useRunning();
+  const problem = failed && (
+    <p className="api-error" role="alert">
+      The data didn’t load. Try again.
+    </p>
+  );
   const step: LessonStep<R> | undefined = at === null ? undefined : plan.steps[at];
   if (at === null || !step)
     return (
@@ -115,6 +134,7 @@ function LessonCard<R>({
         <button type="button" onClick={() => go(0)}>
           Show me how it works
         </button>
+        {problem}
       </section>
     );
   const last = at === plan.steps.length - 1;
@@ -143,6 +163,7 @@ function LessonCard<R>({
         {progress.at === "answered" && <Letters text={progress.reply} tones={plan.tones} />}
         {progress.at === "elsewhere" && "That is a different change. Try the one above, or go on."}
       </p>
+      {problem}
       <div className="lesson-steps">
         <button
           type="button"
