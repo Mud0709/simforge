@@ -1268,7 +1268,8 @@ Built 2026-12-24, all in the browser; no model or request changed.
   each with the request that has the same numbers. A backend test runs the model on every request and
   compares, so an answer key cannot drift from the model. Marking accepts 1% and names a known slip.
 - **Units people use** (`lib/units.ts`, `units` on a field): only what is shown changes. The form keeps
-  the SI text, so requests, hashes and replays are as before.
+  the SI text, so requests, hashes and replays are as before. The playback clock picks its unit by the run's length, so an orbit
+  counts in days (`clockText`).
 - **A plain way into a hard model** (`Nk3Simple`): two controls write the same shock and the same φ_π
   as the full list, which is folded below. There is one state, so the two cannot disagree.
 - **The sentence after a run** talks about the numbers a setting is about (`about` and `spoken` in
