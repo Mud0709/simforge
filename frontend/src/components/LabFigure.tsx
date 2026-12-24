@@ -5,29 +5,31 @@
  */
 import type { ReactNode } from "react";
 
-const W = 128;
-const H = 56;
+export const W = 128;
+export const H = 56;
 
 /** A curve through `n` + 1 points, `u` running from 0 to 1 across the drawing. */
-function curve(y: (u: number) => number, from = 4, to = W - 4, n = 48): string {
+export function curve(y: (u: number) => number, from = 4, to = W - 4, n = 48): string {
   return Array.from({ length: n + 1 }, (_, i) => {
     const u = i / n;
     return `${i ? "L" : "M"}${(from + (to - from) * u).toFixed(1)} ${y(u).toFixed(1)}`;
   }).join("");
 }
 
-const main = (d: string) => <path className="fig-main" d={d} />;
-const soft = (d: string) => <path className="fig-soft" d={d} />;
-const dashed = (d: string) => <path className="fig-soft" strokeDasharray="3 4" d={d} />;
-const dot = (x: number, y: number, r = 4) => <circle className="fig-dot" cx={x} cy={y} r={r} />;
-const axes = soft(`M4 4V52H${W - 4}`);
+export const main = (d: string) => <path className="fig-main" d={d} />;
+export const soft = (d: string) => <path className="fig-soft" d={d} />;
+export const dashed = (d: string) => <path className="fig-soft" strokeDasharray="3 4" d={d} />;
+export const dot = (x: number, y: number, r = 4) => (
+  <circle className="fig-dot" cx={x} cy={y} r={r} />
+);
+export const axes = soft(`M4 4V52H${W - 4}`);
 
-const SCATTER = [
+export const SCATTER = [
   [14, 42], [26, 45], [36, 34], [48, 38], [60, 27], [72, 31], [84, 19], [98, 23], [112, 12],
 ] as const; // prettier-ignore
 
 /** The least-squares line through the points. */
-function fitted(points: readonly (readonly [number, number])[]) {
+export function fitted(points: readonly (readonly [number, number])[]) {
   const mean = (k: 0 | 1) => points.reduce((s, p) => s + p[k], 0) / points.length;
   const [mx, my] = [mean(0), mean(1)];
   const slope =
@@ -35,12 +37,12 @@ function fitted(points: readonly (readonly [number, number])[]) {
     points.reduce((s, [x]) => s + (x - mx) ** 2, 0);
   return (x: number) => my + slope * (x - mx);
 }
-const line = fitted(SCATTER);
+export const line = fitted(SCATTER);
 
 const PRICES = [40, 36, 39, 31, 34, 27, 30, 24] as const;
 const HOLD = [44, 40, 43, 35, 38, 30, 33, 26, 29, 22] as const;
 const RULE = [44, 42, 43, 39, 37, 33, 30, 22, 20, 11] as const;
-const steps = (v: readonly number[], to: number) =>
+export const steps = (v: readonly number[], to: number) =>
   v.map((y, i) => `${i ? "L" : "M"}${(6 + ((to - 6) * i) / (v.length - 1)).toFixed(1)} ${y}`).join(""); // prettier-ignore
 
 const FIGURES: Record<string, ReactNode> = {

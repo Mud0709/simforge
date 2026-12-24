@@ -7,7 +7,7 @@ import { MENUS } from "@/lib/nav/menus";
 export function LabIndex({ menu, about }: { menu: string; about: string }) {
   return (
     <PageTransition>
-      <header className="page-header">
+      <header className="page-header index-header">
         <CarriedFigure lab={menu}>
           <LabFigure of={menu} />
         </CarriedFigure>

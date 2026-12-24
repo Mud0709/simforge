@@ -2848,6 +2848,11 @@ real answer from the server, not a drawing: a script opens each page, presses Ru
 and a backend test runs the same request again and compares. It also counts as the run before yours,
 so your very first change already gets a "what changed" sentence.
 
+**Drawing a slider.** Browsers each draw a slider their own way, so the page draws its own. The
+stylesheet has to colour the track up to the thumb, but CSS can't ask a slider for its value. So the page tells it:
+`sliderAt` works out how far along the value is, (value − min) ÷ (max − min), a number from 0 to 1, and passes it as
+the CSS variable `--at`. For a launch angle of 45° on a slider from 0° to 90° that is 0.5, so half the track is blue.
+
 **Guess first.** Change a setting and the page asks whether its main number will go up, go down or stay the
 same. You can ignore it and press Run. If you do guess, the result says whether you were right.
 A wrong guess is the useful kind: it shows you which part of your picture needs fixing, and you only
