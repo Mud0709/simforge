@@ -277,4 +277,50 @@ export const economy: Formulas = {
       },
     ];
   },
+
+  "economy.foundations.commons": ({ parameters: p, result: r }) => {
+    if (r.free.boats === 0) return [];
+    const [k, price, cost] = [p.fish_at_first!, p.price!, p.boat_cost!];
+    const [q, g] = [p.catch_share! / 100, p.growth! / 100];
+    return [
+      {
+        finds: "Fish left when anyone may fish, in tonnes",
+        formula: "S = c ÷ (p × q)",
+        numbers: (n) => `${n(cost)} ÷ (${n(price)} × ${n(q)})`,
+        value: r.free.fish,
+        where: "Here one boat's catch, q × S, sells for exactly its cost c.",
+      },
+      {
+        finds: "Boats when anyone may fish",
+        formula: "boats = g ÷ q × (1 − S ÷ K)",
+        numbers: (n) => `${n(g)} ÷ ${n(q)} × (1 − ${n(r.free.fish)} ÷ ${n(k)})`,
+        value: r.free.boats,
+        where: "They catch exactly the fish that are born, g × S × (1 − S ÷ K).",
+      },
+      {
+        finds: "What fishing earns with the best number of boats, in $ a year",
+        formula: "surplus = boats × (p × q × S − c)",
+        numbers: (n) =>
+          `${n(r.best.boats)} × (${n(price)} × ${n(q)} × ${n(r.best.fish)} − ${n(cost)})`,
+        value: r.best.surplus,
+        where: "The best number is half of those that come freely.",
+      },
+    ];
+  },
+
+  "economy.foundations.phillips": ({ parameters: p, result: r }) => {
+    const cost = p.event === "cost";
+    const push = (n: Print) => (cost ? ` + ${n(p.cost_push!)}` : "");
+    return [
+      {
+        finds: "Inflation just after",
+        formula: `π = πe − b × (u − uₙ)${cost ? " + cost push" : ""}`,
+        numbers: (n) =>
+          `${n(p.expected_inflation!)} − ${n(p.slope!)} × (${n(r.short.unemployment)} − ${n(p.natural!)})${push(n)}`,
+        value: r.short.inflation,
+        unit: "%",
+        where: "πe is the inflation people expect and uₙ the natural rate of unemployment.",
+      },
+    ];
+  },
 };

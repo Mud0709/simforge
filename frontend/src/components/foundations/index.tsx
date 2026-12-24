@@ -17,6 +17,11 @@ import { SpringScene } from "./SpringScene";
 import { FluidScene } from "./FluidScene";
 import { ResistanceScene } from "./ResistanceScene";
 import { NucleiScene } from "./NucleiScene";
+import { CommonsScene } from "./CommonsScene";
+import { WheelScene } from "./WheelScene";
+import { SchoolScene } from "./SchoolScene";
+import { ChargesScene } from "./ChargesScene";
+import { PlatesScene } from "./PlatesScene";
 import { WaveScene } from "./WaveScene";
 
 type Scenes = { [K in KitId]?: (run: KitResponses[K]) => ReactNode };
@@ -48,5 +53,10 @@ export const SCENES: Scenes = {
   "physics.foundations.interference": (run) => (
     <InterferenceScene key={run.metadata.run_id} run={run} />
   ),
+  "economy.foundations.commons": (run) => <CommonsScene key={run.metadata.run_id} run={run} />,
+  "quant.foundations.expected_value": (run) => <WheelScene key={run.metadata.run_id} run={run} />,
+  "quant.foundations.sampling": (run) => <SchoolScene key={run.metadata.run_id} run={run} />,
+  "physics.foundations.charges": (run) => <ChargesScene key={run.metadata.run_id} run={run} />,
+  "physics.foundations.deflection": (run) => <PlatesScene key={run.metadata.run_id} run={run} />,
   "quant.foundations.probability": (run) => <PeopleScene key={run.metadata.run_id} run={run} />,
 };

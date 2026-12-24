@@ -6,12 +6,12 @@ collision counts of its discs when it was scheduled; after an event only the dis
 rescheduled (O(N log N)), and an entry whose counts no longer match is stale and skipped
 (Rapaport, *The Art of Molecular Dynamics Simulation*, ch. 14).
 
-The contact time and closing speed come from 4.2's ``_pair`` (imported, so the two engines use
-the same formula). The elastic impulse, the wall times and floors, τ and the overlap measure
-are short and inline in 4.2's ``simulate``, so they are re-implemented here with the same
-formulas and e = e_w = 1; 4.2's engine is not changed. One change: 4.2's τ has a floor of
-4ε·1 s, far larger than the time between events of an argon-like gas (about 10⁻¹³ s), so here
-the floor is 4ε·t_s with t_s = L/V, which makes the engine scale-free (plan D1).
+The contact time and closing speed use 4.2's ``_pair`` formula, written out in ``_schedule`` for
+speed and tested to be equal to the last bit. The elastic impulse, the wall times and floors, τ
+and the overlap measure are short and inline in 4.2's ``simulate``, so they are re-implemented
+here with the same formulas and e = e_w = 1; 4.2's engine is not changed. One change: 4.2's τ
+has a floor of 4ε·1 s, far larger than the time between events of an argon-like gas (about 10⁻¹³
+s), so here the floor is 4ε·t_s with t_s = L/V, which makes the engine scale-free (plan D1).
 
 Positions are anchors, x(t) = x_k + v (t − t_k) per disc, never corrected (4.2 D5). Units: SI.
 Pure: no I/O. Only +, −, ×, /, √ and ``math.fsum``, so a run is bitwise reproducible.
@@ -28,7 +28,6 @@ from dataclasses import dataclass
 from typing import Literal
 
 from simforge.core.cancellation import stop_if_cancelled
-from simforge.physics.collisions.engine_discs import _pair
 
 EPS = 2.0**-52
 Kind = Literal["pair", "left", "right", "bottom", "top"]
@@ -88,6 +87,8 @@ class GasEngine:
                 dx, dy = self.x[b] - self.x[a], self.y[b] - self.y[a]
                 if dx * dx + dy * dy - sigma2 <= 0.0:  # 4.2's own touching test
                     raise ValueError(f"discs {a} and {b} touch or overlap at the start")
+        # |vx| + |vy|: 4.2's speed in the rounding floors (no underflow from squaring)
+        self.speed = [abs(a) + abs(b) for a, b in zip(self.vx, self.vy, strict=True)]
         self.tl = [0.0] * n  # anchor times
         self.count = [0] * n
         self.pair_collisions = [0] * n
@@ -139,46 +140,81 @@ class GasEngine:
         dt = t - self.tl[k]
         return self.x[k] + self.vx[k] * dt, self.y[k] + self.vy[k] * dt
 
-    def _push(self, entry: _Entry) -> None:
-        heapq.heappush(self._heap, entry)
-        self.heap_peak = max(self.heap_peak, len(self._heap))
-
-    def _schedule(self, i: int, exclude_below: int = -1, skip: int = -1) -> None:
+    def _schedule(self, i: int, exclude_below: int = -1, skip: int = -1) -> float:
         """Push disc i's wall candidates and its pair candidates with every other disc k
-        (k > exclude_below, k ≠ skip), positions taken at the current time t."""
+        (k > exclude_below, k ≠ skip), positions taken at the current time t. Returns the
+        smallest squared distance between disc i's centre and theirs, for the overlap measure.
+
+        Nearly all of a run is spent in this loop, so 4.2's ``_pair`` is written out in it, and
+        the discs that never meet i leave before the square roots. Every operation that decides
+        a kept candidate is ``_pair``'s own, in its order, so the numbers are the same to the
+        last bit (``test_gas_engine.py`` compares the two). ``_pair`` takes the pair as (a, b)
+        with a < b; swapping them only flips the signs of Δr and Δv together, which cancel.
+        """
         t = self.t
+        heap = self._heap
+        push = heapq.heappush
+        sqrt = math.sqrt
+        count = self.count
+        ci = count[i]
         xi, yi = self._at(i, t)
         vxi, vyi = self.vx[i], self.vy[i]
-        si = abs(vxi) + abs(vyi)  # 4.2's |vx| + |vy| floors (no underflow from squaring)
+        si = self.speed[i]
         sigma = 2.0 * self.radius
-        for k in range(self.n):
+        sigma2 = sigma * sigma
+        nearest = math.inf
+        discs = zip(self.x, self.y, self.vx, self.vy, self.tl, self.speed, strict=True)
+        for k, (xk, yk, vxk, vyk, tk, sk) in enumerate(discs):
             if k in (i, skip) or k <= exclude_below:
                 continue
-            xk, yk = self._at(k, t)
-            a, b = (i, k) if i < k else (k, i)
-            if a == i:
-                dr = (xk - xi, yk - yi)
-                dv = (self.vx[k] - vxi, self.vy[k] - vyi)
+            dt = t - tk
+            dx = xk + vxk * dt - xi
+            dy = yk + vyk * dt - yi
+            dist2 = dx * dx + dy * dy
+            if dist2 < nearest:
+                nearest = dist2
+            dvx = vxk - vxi
+            dvy = vyk - vyi
+            b = dx * dvx + dy * dvy
+            if b >= 0.0:
+                continue  # moving apart
+            c = dist2 - sigma2
+            cross = dx * dvy - dy * dvx
+            d = (dvx * dvx + dvy * dvy) * sigma * sigma - cross * cross
+            if d < 0.0 < c:
+                continue  # passes by
+            dist = sqrt(dist2)
+            b_min = 4.0 * EPS * dist * (si + sk)
+            if not b < -b_min:
+                continue
+            floor = b_min / dist
+            if c <= 0.0:
+                wait = 0.0
+                closing = max(sqrt(max(d, 0.0)) / sigma, -b / dist, floor)
             else:
-                dr = (xi - xk, yi - yk)
-                dv = (vxi - self.vx[k], vyi - self.vy[k])
-            hit = _pair(dr, dv, sigma, si if a == i else abs(self.vx[k]) + abs(self.vy[k]),
-                        abs(self.vx[k]) + abs(self.vy[k]) if a == i else si)  # fmt: skip
-            if hit is not None:
-                self._push((t + hit[0], (0, a, b), hit[1], a, b, -1, self.count[a], self.count[b]))
+                root = sqrt(d)
+                wait = c / (-b + root)
+                closing = max(root / sigma, floor)
+            if not closing > 0.0:
+                continue
+            if i < k:
+                push(heap, (t + wait, (0, i, k), closing, i, k, -1, ci, count[k]))
+            else:
+                push(heap, (t + wait, (0, k, i), closing, k, i, -1, count[k], ci))
         floor = 4.0 * EPS * si
         lx, ly = self.box
         rad = self.radius
         if -vxi > floor:
-            self._push((t + max(xi - rad, 0.0) / -vxi, (1, i, 0), -vxi, i, -1, 0, self.count[i], 0))
+            push(heap, (t + max(xi - rad, 0.0) / -vxi, (1, i, 0), -vxi, i, -1, 0, ci, 0))
         elif vxi > floor:
-            dt = max(lx - rad - xi, 0.0) / vxi
-            self._push((t + dt, (1, i, 1), vxi, i, -1, 1, self.count[i], 0))
+            push(heap, (t + max(lx - rad - xi, 0.0) / vxi, (1, i, 1), vxi, i, -1, 1, ci, 0))
         if -vyi > floor:
-            self._push((t + max(yi - rad, 0.0) / -vyi, (1, i, 2), -vyi, i, -1, 2, self.count[i], 0))
+            push(heap, (t + max(yi - rad, 0.0) / -vyi, (1, i, 2), -vyi, i, -1, 2, ci, 0))
         elif vyi > floor:
-            dt = max(ly - rad - yi, 0.0) / vyi
-            self._push((t + dt, (1, i, 3), vyi, i, -1, 3, self.count[i], 0))
+            push(heap, (t + max(ly - rad - yi, 0.0) / vyi, (1, i, 3), vyi, i, -1, 3, ci, 0))
+        if len(heap) > self.heap_peak:  # the heap only grows in here
+            self.heap_peak = len(heap)
+        return nearest
 
     def _valid(self, e: _Entry) -> bool:
         _, _, _, i, j, _, ci, cj = e
@@ -230,7 +266,7 @@ class GasEngine:
                 heapq.heappush(self._heap, e)
         _, _, _, i, j, side, _, _ = chosen
         t_ev = max(t_min, self.t)
-        v_max = max(abs(a) + abs(b) for a, b in zip(self.vx, self.vy, strict=True))
+        v_max = max(self.speed)
         simultaneous = self._last_t is not None and t_ev - self._last_t <= self.tau(v_max or 1.0)
         self.t = t_ev
 
@@ -245,12 +281,11 @@ class GasEngine:
 
         for k in moved:
             self.count[k] += 1
-        self._measure_overlap(moved)
+            self.speed[k] = abs(self.vx[k]) + abs(self.vy[k])
+        nearest = self._schedule(i, skip=j)
         if j >= 0:
-            self._schedule(i, skip=j)
-            self._schedule(j)
-        else:
-            self._schedule(i)
+            nearest = min(nearest, self._schedule(j))
+        self._measure_overlap(moved, nearest)
         if len(self._heap) > self._next_compact:
             self._compact()
 
@@ -315,20 +350,13 @@ class GasEngine:
             self.vy[i] = -self.vy[i]
         return impulse
 
-    def _measure_overlap(self, moved: tuple[int, ...]) -> None:
-        """Overlaps left by rounding: measured, never corrected (4.2 D5); O(N) per event."""
+    def _measure_overlap(self, moved: tuple[int, ...], nearest: float) -> None:
+        """Overlaps left by rounding: measured, never corrected (4.2 D5). ``nearest`` is the
+        smallest squared distance from a moved disc to any other, from ``_schedule``."""
         lx, ly = self.box
         rad = self.radius
-        sigma = 2.0 * rad
-        t = self.t
-        worst = self.max_overlap
+        worst = max(self.max_overlap, 2.0 * rad - math.sqrt(nearest))
         for k in moved:
             xk, yk = self.x[k], self.y[k]
             worst = max(worst, rad - xk, xk + rad - lx, rad - yk, yk + rad - ly)
-            for o in range(self.n):
-                if o == k:
-                    continue
-                xo, yo = self._at(o, t)
-                dx, dy = xo - xk, yo - yk
-                worst = max(worst, sigma - math.sqrt(dx * dx + dy * dy))
-        self.max_overlap = max(worst, 0.0)
+        self.max_overlap = worst

@@ -58,6 +58,8 @@ give feedback.
 - [Part 25 — IB Foundations: measuring GDP and inflation](#part-25--ib-foundations-measuring-gdp-and-inflation)
 - [Part 26 — IB Foundations: percentage taxes, a minimum wage and tax bands](#part-26--ib-foundations-percentage-taxes-a-minimum-wage-and-tax-bands)
 - [Part 27 — IB Foundations: monetary policy](#part-27--ib-foundations-monetary-policy)
+- [Part 28 — IB Foundations: shared resources](#part-28--ib-foundations-shared-resources)
+- [Part 29 — IB Foundations: the Phillips curve](#part-29--ib-foundations-the-phillips-curve)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ---
@@ -2602,6 +2604,91 @@ and the rate is where they meet. $20 billion of extra money gives the same cut a
 - **E27.1** Halve the reaction. What rate would close the gap now?
 - **E27.2** Start with spending of $1100 billion and the neoclassical curve. What should the bank do?
 - **E27.3** Name one effect of a rate cut that this page leaves out. (Hint: Part 23.)
+
+## Part 28 — IB Foundations: shared resources
+
+`/foundations/economy/commons`, model `economy.foundations.commons` v1.0.0.
+
+### 28.1 Two properties **[IB 2.8]**
+A fish in the open sea is **rivalrous** (if you catch it, I can't) and **non-excludable** (nobody can keep
+you out). That makes the sea a **common pool resource**. A park with a gate is excludable, and a street
+lamp is not rivalrous, so neither has this problem.
+
+### 28.2 Why too many boats come **[IB 2.8]**
+One more boat catches fish, and leaves fewer for all the others. The owner sees the first effect and not
+the second, a **negative externality**. So boats keep coming while a boat still earns something. On the page
+a boat catches 1% of the fish a year. At 400 t that is 4 t, worth $8000, exactly what a boat costs. There it
+stops: 24 boats, 400 t left and nobody earns more than elsewhere.
+
+With 12 boats 700 t would stay. Each boat then catches 7 t, and together they earn $72,000 more than they
+cost. Fewer boats catch 84 t instead of 96 t, but at half the cost.
+
+### 28.3 How fish grow back
+Few fish have few young. A full sea has no room for more. In between, the stock grows fastest. The
+simplest formula for that is `growth = g × S × (1 − S/K)`, and the stock settles where growth equals the
+catch:
+
+<!-- src: backend/src/simforge/foundations/economy/commons/model.py:84-91 -->
+```python
+    def outcome(boats: float) -> Outcome:
+        fish = k * (1 - q * boats / g)
+        return Outcome(
+            boats=boats,
+            fish=fish,
+            catch=q * boats * fish,
+            surplus=boats * (earns * fish - r.boat_cost),
+        )
+```
+
+The curve of revenue against boats bends down because of this: beyond 20 boats, more boats catch *less*.
+
+### 28.4 Rules **[IB 2.8]**
+- **Licences** set the number directly. With 30 licences nothing changes, since only 24 boats would come.
+- **A tax** makes each boat pay for the harm it does. The right one is $6000: what a boat still earns
+  above its cost when there are 12. Fishers end up with nothing extra; the government has the money.
+
+Both work here because the page knows the sea. A real government has to estimate it, and must also catch
+those who break the rule. Elinor Ostrom showed that villages often manage shared resources well with rules
+of their own.
+
+**Checkpoint:** why do cheaper boats not make the fishers richer in the end?
+
+### 28.5 Exercises (no solutions)
+- **EE28.1** The price of fish doubles. Work out how many fish are left with free entry, then check it.
+- **EE28.2** The Fish tab dips below 400 t before it settles. Explain that with the boats that came early.
+
+## Part 29 — IB Foundations: the Phillips curve
+
+`/foundations/economy/phillips`, model `economy.foundations.phillips` v1.0.0. All of it is HL.
+
+### 29.1 The short run **[IB 3.3, HL]**
+When spending rises, firms look for workers. Unemployment falls, and wages and prices rise faster than
+people expected. So in the short run there is a trade: 3% unemployment instead of 5%, for 4% inflation
+instead of 2%. That is a move **along** the short-run curve (A to B).
+
+### 29.2 The long run **[IB 3.3, HL]**
+Workers signed their contracts expecting 2%. Next time they expect 4% and ask for more. The whole
+short-run curve **shifts** up, and unemployment goes back to its **natural rate** (B to C). The long-run
+curve is a vertical line there. In a formula: `π = πe − b(u − uₙ)`. If inflation equals what people expect,
+`π = πe`, then `u` must equal `uₙ`.
+
+The tab "Keep it there" shows what holding unemployment at 3% takes: a new surprise every year, so 2, 4, 6, 8%
+and so on.
+
+### 29.3 Dearer production **[IB 3.3, HL]**
+If oil gets dearer, the curve shifts up at once and there is no trade to make: unemployment and inflation both
+rise. That is **stagflation**. More spending would bring the jobs back at the price of even more inflation.
+
+### 29.4 What this page leaves out
+Real data are a cloud, not a line, and the cloud moves. How fast expectations follow is a guess here (one
+step). If people saw the policy coming, B might never happen. The New Keynesian pages of the Economy lab
+model expectations properly.
+
+**Checkpoint:** which curve moves when people expect more inflation, and which never moves on this page?
+
+### 29.5 Exercises (no solutions)
+- **EE29.1** Inflation is 10% and expected. How much extra unemployment, and for how long, brings it to 4%?
+- **EE29.2** Draw the same story in an AD-AS diagram with an upward-sloping SRAS.
 
 ## Appendix — Symbol table
 

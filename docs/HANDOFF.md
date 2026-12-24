@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, eight new IB pages; the last four on `feature/ib-springs-fluids-resistance-decay`
+Last updated: 2026-12-24, every IB page has a lesson, on `feature/teach-ib-pages`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,7 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge #96 (`feature/teach-suvat-page`), then #100 and the lab pages' pull requests in the order below, each once its CI is green.
+Merge the open pull requests in this order, each once its CI is green and its base is `main`: #99, #105, #103,
+#100, #101, #102, #104. Then time a first run on the live site after a quiet spell.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -22,17 +23,24 @@ Merge #96 (`feature/teach-suvat-page`), then #100 and the lab pages' pull reques
 - **Discs (decided 2026-12-23):** resting rule built as v1.1.0; stored v1.0.0 disc runs open but
   can't be rerun. Open: a heavy disc squeezing a much lighter one still reaches the event cap.
 - **Older notes:** a NumPy upgrade changes seeded draws (re-pin those golden runs); the ruleset
-  without required checks is unchanged; the gas page's default run takes 10 s or more on purpose.
+  without required checks is unchanged; the gas page's default run takes about
+  7 s on a cloud machine (it was 13 s) and longer on the public site.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## In review: lessons and plain settings on the IB pages (2026-12-24)
-- `feature/teach-suvat-page` (#96): the kinematics page. `feature/teach-ib-pages` (#100), on top of it:
-  the other IB pages (ARCHITECTURE decision 45). `feature/teach-physics-labs`, on top of that: the 18
-  Physics lab pages (#101). `feature/teach-economy-labs`, on top of that: the 8 Economics lab pages (#102).
-  `feature/teach-quant-labs`, last: the 14 Quant lab pages. With it every simulator page has a lesson.
+## In review: lessons and plain settings on every page (2026-12-24)
+- #100 (IB pages, with the six newest), then #101 (Physics lab), #102 (Economy lab) and #104 (Quant lab), each on
+  top of the one before (ARCHITECTURE decision 45). Lessons quote numbers of the default runs.
 
-## Last task: moving between pages (2026-12-24)
+## Also in review: six more IB pages (2026-12-24)
+- **#105:** the electric field of two charges (D.2) and a charge between two plates (D.3).
+- **#99:** shared resources (Econ 2.8), the Phillips curve (3.3 HL), expected value (AA 4.7) and sampling (AA 4.1).
+
+## Also in review: a faster public site (2026-12-24)
+- A page with models wakes the server when it opens; a run shows a moving line and the reason for a wait; pages
+  load a 1.4 MB build of Plotly instead of 4.6 MB (ARCHITECTURE decisions 7, 37).
+
+## Before that: moving between pages (2026-12-24)
 - Pages fade and rise into each other in about 0.3 s, and a chosen question travels to the next page's
   title (ARCHITECTURE decision 44). Results do not wait for it, and reduced motion turns it off.
 - A page that isn't a `ModelPage` or `LabIndex` needs its own `PageTransition`; a browser test checks.
@@ -50,15 +58,7 @@ Merge #96 (`feature/teach-suvat-page`), then #100 and the lab pages' pull reques
 - **Three stars, one path** (`/physics/three-body`): three equal stars on one figure eight; move one or
   change its mass and see how long the eight lasts. Runs stop where two accuracies no longer agree.
 
-## Also: saved runs, a report and changing the data in place (2026-12-24)
-- **Saved runs** open on their result, worked out again and compared with the original's fingerprint, and
-  can be deleted from the log (ARCHITECTURE decision 42).
-- **One-page report:** any result prints on one A4 page or saves as a PDF, with no new dependency.
-- **Dataset picker** on all nine Quant pages that read a table: columns are filled in when one choice is
-  sensible and asked for when not; the old result stays until the next run (decision 43).
-
 ## Learning handoff
-- **What it is:** pages where a simple formula has a limit, and the page says where.
-- **Key concept:** Stokes' law gives a number for any ball, also where it does not apply. A formula never
-  warns you; the Reynolds number does.
-- **Trade-off:** the sensors use typical curves, which show the right shape but not your own component.
+- **What it is:** two pages about electric fields: where two of them cancel, and what one does to a flying charge.
+- **Key concept:** fields add as arrows and potentials add as numbers, so zero field and zero potential are different places.
+- **Trade-off:** the plates' field stops sharply at their ends, so the path is an exact formula; a real field bulges out.

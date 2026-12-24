@@ -1,5 +1,6 @@
 /** Lessons of the IB maths pages built from the kit. */
 import type { KitResponses } from "@/lib/foundations/kit/types";
+import { money } from "@/lib/foundations/kit/money";
 import { num, percent } from "@/lib/workspace/answers/words";
 import type { LessonPlan } from "./types";
 
@@ -156,6 +157,118 @@ export const probability: Plan<"quant.foundations.probability"> = {
       reply: (r) =>
         `Nothing. ${num(100 * r.result.p_a)}% of all people are in A, and ` +
         `${num(100 * r.result.a_given_b)}% of those in B. That is what independent means.`,
+    },
+  ],
+};
+
+export const expectedValue: Plan<"quant.foundations.expected_value"> = {
+  offer: "Find out whether a game of chance is worth playing, in 4 short steps.",
+  steps: [
+    {
+      title: "What a prize is worth",
+      settings: {},
+      say:
+        "Half the time you win nothing, sometimes $2 or $5, and 1 time in 20 you win $20. Multiply " +
+        "each prize by its chance and add them up: $2.35. That is the expected value, E(X).",
+      ask: "A game costs $3. Which price would make it fair?",
+      change: "price",
+      to: "2.35",
+      meets: (_, r) => r.result.fair,
+      reply: (r) =>
+        `${money(r.parameters.price!)}, exactly what a prize is worth on average. Over many games ` +
+        "you neither gain nor lose. That is what fair means here.",
+    },
+    {
+      title: "Luck can fool you",
+      settings: { games: "10" },
+      say:
+        "The computer played 10 games and won $3.40 a game on average, more than the $3 they cost. " +
+        "It looks like a good game.",
+      ask: "Play 10 other games: set the luck to 2.",
+      change: "seed",
+      to: "2",
+      reply: (r) =>
+        `This time it is only ${money(r.result.average)} a game. Ten games are far too few to judge ` +
+        "by.",
+    },
+    {
+      title: "Play long enough",
+      settings: { games: "10" },
+      say: "The game itself hasn’t changed: a prize is still worth $2.35 on average.",
+      ask: "Play much longer: set {n} to 5000.",
+      change: "games",
+      to: "5000",
+      reply: (r) =>
+        `The average is now ${money(r.result.average)}, very close to $2.35. Luck evens out over ` +
+        "many games. That is how a casino can count on its money.",
+    },
+    {
+      title: "One big prize",
+      settings: {},
+      say: "At $3 a game you lose $0.65 a game on average.",
+      ask: "Double the biggest prize: set {x₄} to $40. Is it worth playing now?",
+      change: "prize_4",
+      to: "40",
+      reply: (r) =>
+        `On average, yes: you gain ${money(r.result.gain)} a game. But you still win nothing half ` +
+        "the time. The gain comes from a prize that you rarely see.",
+    },
+  ],
+};
+
+export const sampling: Plan<"quant.foundations.sampling"> = {
+  offer: "Learn how 40 students can speak for 1000, and how they can’t, in 4 short steps.",
+  steps: [
+    {
+      title: "Ask a few",
+      settings: {},
+      say:
+        "The 1000 students of this school sleep 8 hours on average. You ask 40 of them, picked at " +
+        "random, and they say 8.24. Other surveys like this one typically miss by 0.217 hours.",
+      ask: "Ask 4 times as many: set {n} to 160.",
+      change: "sample_size",
+      to: "160",
+      reply: (r) =>
+        `The typical miss is now ${num(r.result.chosen.scatter)} hours, about half. To halve it, ` +
+        "you have to ask 4 times as many people.",
+    },
+    {
+      title: "Whoever is easy to find",
+      settings: {},
+      say:
+        "Random means that every student has the same chance of being asked. That is work: you need " +
+        "a list of all 1000.",
+      ask: "Take the easy way: change the method to convenience.",
+      change: "method",
+      to: "convenience",
+      reply: (r) =>
+        `Now the survey says ${num(r.result.sample_mean)} hours. It asked only the youngest, and ` +
+        "they sleep longest. An error that always goes the same way is called bias.",
+    },
+    {
+      title: "More of the same",
+      settings: { method: "convenience" },
+      say: "This survey is 1.5 hours off. Maybe 40 students are too few?",
+      ask: "Ask 200 students in the same way: set {n} to 200.",
+      change: "sample_size",
+      to: "200",
+      reply: (r) =>
+        `It still says ${num(r.result.sample_mean)} hours instead of 8. Asking more people doesn’t ` +
+        "help much if you ask the wrong ones.",
+    },
+    {
+      title: "Some from every year",
+      settings: {},
+      say:
+        "Older students sleep less here, so the mix matters. By luck this random sample has 21 of " +
+        "the youngest, where 16 would be their fair share.",
+      ask: "Change the method to stratified.",
+      change: "method",
+      to: "stratified",
+      reply: (r) =>
+        `Now every year has its share: ${r.result.picked_groups.join(", ")}. The typical miss falls ` +
+        `from 0.217 to ${num(r.result.chosen.scatter)} hours. This one says ` +
+        `${num(r.result.sample_mean)}, so some luck is left.`,
     },
   ],
 };

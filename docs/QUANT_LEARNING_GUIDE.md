@@ -50,6 +50,8 @@ in Part 8, without solutions on purpose: send me your working and I'll give feed
 - [Part 20 — IB Foundations Q3: how many tries until luck evens out?](#part-20--ib-foundations-q3-how-many-tries-until-luck-evens-out)
 - [Part 21 — IB Foundations Q1 again: data in classes](#part-21--ib-foundations-q1-again-data-in-classes)
 - [Part 22 — IB Foundations Q4: how much does a clue change the chance?](#part-22--ib-foundations-q4-how-much-does-a-clue-change-the-chance)
+- [Part 23 — IB Foundations Q5: is this game worth playing?](#part-23--ib-foundations-q5-is-this-game-worth-playing)
+- [Part 24 — IB Foundations Q6: can a few students speak for a school?](#part-24--ib-foundations-q6-can-a-few-students-speak-for-a-school)
 - [Changelog](#changelog)
 
 ---
@@ -2442,7 +2444,95 @@ theorem does: it turns `P(B|A)` round into `P(A|B)`.
 - **EQ22.1** Which would help more in 22.1: catching 100% of ill people, or halving the false alarms?
 - **EQ22.2** Two events can't happen together, and neither is impossible. Are they independent?
 
+## Part 23 — IB Foundations Q5: is this game worth playing?
+
+`/foundations/quant/expected-value`, model `quant.foundations.expected_value` v1.0.0.
+
+### 23.1 An average before you play **[IB AA 4.7]**
+Play the wheel 100 times. About 50 games give nothing, 30 give $2, 15 give $5 and 5 give $20. That is
+60 + 75 + 100 = $235, or $2.35 a game. You don't need the 100: `E(X) = Σ x P(X = x)` multiplies each prize by
+its chance and adds up.
+
+<!-- src: backend/src/simforge/foundations/quant/expected_value/model.py:71-73 -->
+```python
+    expected = sum((p * c for p, c in zip(prizes, chances, strict=True)), Fraction(0))
+    squares = sum((p * p * c for p, c in zip(prizes, chances, strict=True)), Fraction(0))
+    gain = expected - typed(r.price)
+```
+
+The numbers are kept as exact fractions, because in binary 0.3 × 2 + 0.15 × 5 + 0.05 × 20 can miss 2.35 in the
+last digit, and then a fair game would not look fair.
+
+### 23.2 Fair **[IB AA 4.7]**
+A game is **fair** when the expected gain is 0, so when the price equals `E(X)`.
+Here `X` is the prize. If a question calls your *gain* `X`, price already taken off, then fair means `E(X) = 0`. At $3 you lose $0.65 a game
+on average. That is not what happens in any single game: most games lose $3, and one in twenty wins $17.
+
+### 23.3 Luck fades slowly
+The first graph shows the average prize so far. After 10 games it can be anywhere. After 1000 it usually lies
+within about $0.14 of 2.35, the standard deviation of one prize divided by `√1000`. Four times as many games
+only halve that. The average settles; your total loss does not. It keeps growing.
+
+### 23.4 How different the games are **[IB AA 4.14, HL]**
+`Var(X) = E(X²) − [E(X)]²` = 24.95 − 5.5225 = 19.4. Its root, $4.41, is the standard deviation of one prize.
+
+**Checkpoint:** after five games without a prize, is the sixth more likely to win?
+
+### 23.5 Exercises (no solutions)
+- **EQ23.1** Change only prize 4 so that a game at $3 is fair.
+- **EQ23.2** Find two wheels with the same expected value and very different standard deviations.
+
+## Part 24 — IB Foundations Q6: can a few students speak for a school?
+
+`/foundations/quant/sampling`, model `quant.foundations.sampling` v1.0.0. The school is made up, which is the
+point: we know the true mean, 8 hours of sleep, and can see how far each survey is off.
+
+### 24.1 Five ways to choose **[IB AA 4.1]**
+- **Simple random:** every group of 40 is equally likely.
+- **Systematic:** start somewhere at random and take every 25th on the list.
+- **Stratified:** the right number from each year (16, 12, 8 and 4), at random inside the year.
+- **Quota:** the same numbers from each year, but whoever is easiest to find.
+- **Convenience:** whoever is easiest to find.
+
+<!-- src: backend/src/simforge/foundations/quant/sampling/model.py:112-121 -->
+```python
+    if method == "random":
+        return np.asarray(rng.choice(SCHOOL, n, replace=False))
+    if method == "systematic":
+        step = SCHOOL / n
+        places = np.floor((rng.random() + np.arange(n)) * step).astype(int)
+        return np.asarray(
+            np.minimum(places, SCHOOL - 1)
+        )  # rounding could reach 1000, once in 10^13 tries
+    if method == "convenience":
+        return np.arange(n)
+```
+
+### 24.2 Bias and scatter **[IB AA 4.1]**
+Repeat the survey 500 times. Two things can go wrong. The answers can **scatter** around the truth: luck, and
+it shrinks when you ask more students. Or they can all lean to one side: **bias**. The convenience sample says
+9.5 hours every time, because it only meets the youngest. Asking 200 instead of 40 still leaves it an hour off.
+
+Quota sampling gets the years right, so it leans less. But the easy to find sleep longer, and it can't know.
+It improves only once so many are asked that the easy ones run out.
+
+### 24.3 Why stratified beats random here
+A random sample can happen to catch too many of the youngest. A stratified one can't, so that part of the
+luck is gone: a typical miss of 0.15 hours instead of 0.22. If every year slept the same, there would be
+nothing to gain.
+
+A systematic sample does as well here, because the list is sorted by year: every 25th student gives each year
+its share. It would fail on a list with a rhythm of its own, such as every 25th being a class leader.
+
+**Checkpoint:** you see one survey and not the truth. Which of bias and scatter could you notice?
+
+### 24.4 Exercises (no solutions)
+- **EQ24.1** How many students would you take from each year in a stratified sample of 70?
+- **EQ24.2** From 40 to 160 students, by what factor does the scatter of a random sample shrink? Compare with
+  `√4`, and explain the small difference (hint: 160 is a good part of 1000).
+
 ## Changelog
+- **2026-12-24 (IB Foundations Q5, Q6):** Parts 23 and 24 added: expected value and fair games, and sampling.
 - **2026-12-24 (IB Foundations Q4):** Part 22 added: conditional probability, independence and
   Bayes' theorem.
 - **2026-12-24:** Part 6.3 says how the data is changed on any Quant page, and when a program may guess a
