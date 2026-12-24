@@ -11,7 +11,7 @@ import { Label, Stage, evenTimes } from "./Stage";
 type R = KitResponses["quant.foundations.probability"];
 const PART = 2.5; // seconds for each of the four parts
 const BRANCH = [COLOURS.orange, COLOURS.blue, COLOURS.green];
-const PART_NAMES = ["Everyone", "Split by branch", "The clue", "Only those with the clue"];
+const PART_NAMES = ["Everyone", "Split in groups", "The clue", "Only those with the clue"];
 
 export function PeopleScene({ run }: { run: R }) {
   const { parameters: p, result: r } = run;

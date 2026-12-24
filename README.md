@@ -283,6 +283,11 @@ A.2), work, energy and power (`.../energy`, A.3), standing waves (`.../standing-
 Doppler effect (`.../doppler`, C.5), heating and changes of phase (`.../heating`, B.1), the gas laws
 (`.../gas-laws`, B.3) and circuits (`.../circuits`, B.5). Each has a moving picture drawn from the run.
 
+**IB Foundations: waves, monetary policy and conditional probability** (Track A). Travelling waves
+(`/foundations/physics/waves`, C.2), two-source interference of light or sound (`.../interference`, C.3),
+monetary policy (`/foundations/economy/monetary-policy`, 3.5) and conditional probability with Bayes'
+theorem (`/foundations/quant/probability`, AA 4.6, 4.11 and 4.13).
+
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what
 is actually in it: row and column counts, inferred column types (with the reason for each,

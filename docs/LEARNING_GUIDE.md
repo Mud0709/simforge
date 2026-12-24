@@ -136,6 +136,8 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part F12 — IB Foundations: the gas laws](#part-f12--ib-foundations-the-gas-laws)
 - [Part F13 — IB Foundations: resistors in circuits](#part-f13--ib-foundations-resistors-in-circuits)
 - [Part F14 — IB Foundations: three new pictures on the first pages](#part-f14--ib-foundations-three-new-pictures-on-the-first-pages)
+- [Part F15 — IB Foundations: travelling waves](#part-f15--ib-foundations-travelling-waves)
+- [Part F16 — IB Foundations: two-source interference](#part-f16--ib-foundations-two-source-interference)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -3224,7 +3226,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:271-283 -->
+<!-- src: backend/src/simforge/api/outputs.py:286-298 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -7608,6 +7610,76 @@ under the picture are not: they come from the formulas.
 3. Give the two bodies equal masses. Where do the pulls cancel, and what do the lines look like there?
 
 ---
+
+## Part F15 — IB Foundations: travelling waves
+
+`/foundations/physics/waves`, model `physics.foundations.waves` v1.0.0.
+
+### F15.1 The wave moves, the medium does not **[IB C.2]**
+Shake the end of a rope up and down. The shape runs along the rope, but each piece of rope only goes up
+and down. In the picture the arrow travels with the wave and the orange point stays at its place. In a
+**transverse** wave the medium swings across the direction of travel, in a **longitudinal** one (sound)
+along it.
+
+### F15.2 v = fλ **[IB C.2]**
+In one period `T` the source makes one whole wave, and that wave moves forward one wavelength. So the
+speed is `λ/T`, and since `f = 1/T`, `v = fλ`. With 1 m/s and 2 Hz: `λ = 0.5 m`.
+
+The medium sets `v`. The source sets `f`. The wavelength is what is left over: double `f` and `λ` halves.
+
+### F15.3 Phase difference **[IB C.2]**
+A point one wavelength away copies the source exactly: **in phase**, 0°. Half a wavelength away it does
+the opposite: 180°. In between, `360° × distance/λ`. At 0.75 m, that is 1.5 wavelengths, so opposite.
+
+**Checkpoint:** the graph along the wave and the graph at one point look the same. What is the distance
+between two tops on each of them?
+
+### F15.4 Exercises (no solutions)
+- **EF15.1** Sound at 340 m/s has a frequency of 170 Hz. How far apart are two places in opposite phase?
+- **EF15.2** The top speed of the medium is `2πfA`. Can it be more than the speed of the wave?
+
+## Part F16 — IB Foundations: two-source interference
+
+`/foundations/physics/interference`, model `physics.foundations.interference` v1.0.0.
+
+### F16.1 Two waves, one place **[IB C.3]**
+Two speakers play the same note. Where their waves arrive in step, the air moves twice as much: loud.
+Where one is half a wave behind, one pushes while the other pulls: quiet. What decides is only the
+**path difference**, how much further one wave had to travel:
+- `nλ`: in step, **constructive**;
+- `(n + ½)λ`: opposite, **destructive**.
+
+### F16.2 The fringe spacing **[IB C.3]**
+For light the slits are a fraction of a millimetre apart and the screen metres away. The two paths are
+then almost parallel, and going `s = λD/d` along the screen adds one wavelength to the path difference.
+For red light (633 nm), slits 0.25 mm apart and a screen at 2 m: `s = 5.06 mm`.
+
+That is an approximation for small angles. The page uses the true distances and shows both. For light
+they agree. For speakers 1.5 m apart, heard from 4 m, they don't, and the formula is only a guide.
+
+<!-- src: backend/src/simforge/foundations/physics/interference/core.py:30-33 -->
+```python
+def path_difference(s: Setting, x: float) -> float:
+    """r₂ − r₁, from r₂² − r₁² = 2xd: subtracting the paths would lose most digits for light."""
+    near, far = paths(s, x)
+    return 2 * x * s.gap / (near + far)
+```
+
+Why not simply subtract? Each path is about 2 m and the difference is 0.0000006 m. A computer keeps about
+16 digits, and the first seven or so would cancel. `r₂² − r₁² = (r₂ − r₁)(r₂ + r₁)` gives the same number
+without the loss.
+
+### F16.3 Wide slits **[IB C.3, HL]**
+A real slit has a width `b`, and light from its two edges interferes too. That one-slit pattern sits over
+the fringes and dims them away from the middle. Where it is zero, at `b sin θ = λ`, a bright fringe can be
+missing altogether.
+
+**Checkpoint:** why do two separate lamps make no fringes?
+
+### F16.4 Exercises (no solutions)
+- **EF16.1** Show that a dark fringe is halfway between two bright ones.
+- **EF16.2** Slits 0.30 mm apart are each 0.10 mm wide. Which bright fringe is missing? Check it on the page.
+- **EF16.3** How close must two speakers be for there to be no quiet place at all?
 
 ## Appendix — Symbol table
 

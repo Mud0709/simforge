@@ -3975,6 +3975,53 @@ Straight lines only; no test of whether r could be chance (the Quant Lab's corre
 fixed chance p and independent trials; a real quantity such as height is only roughly normal. The syllabus
 references come from secondary sources, not the official guide.
 
+## IB Foundations, third set: travelling waves, interference, monetary policy, conditional probability
+
+Models `physics.foundations.{waves,interference}`, `economy.foundations.monetary_policy` and
+`quant.foundations.probability`, all v1.0.0. Code: `backend/src/simforge/foundations/<lab>/<module>/`.
+Tests: `backend/tests/foundations/physics/test_waves_interference.py`, `economy/test_monetary_policy.py`,
+`quant/test_probability.py`, the cases in `test_registry.py` and `test_golden_digests.py`; page text in
+`frontend/src/lib/foundations/kit/kit.test.ts`.
+
+**Status of the claims.** Closed forms of ideal school models, right to rounding. `s = λD/d` is a
+**small-angle approximation** and is labelled so beside the exact places. The curves and reactions in
+monetary policy are made up: they show directions, not any real economy.
+
+### Formulas
+| Module | Formulas |
+|---|---|
+| Waves | `v = fλ`; `y = A sin 2π(t/T − x/λ)`; phase difference `360° × x/λ`, folded into 0 to 180° |
+| Interference | `Δ = 2xd/(r₁ + r₂)`, which is `r₂ − r₁` without its cancellation; places of a chosen Δ from the hyperbola `x²/a² − D²/((d/2)² − a²) = 1`, `a = Δ/2`; intensity `cos²(πΔ/λ) × (sin β/β)²`, `β = πb sin θ/λ`, relative to the middle |
+| Monetary policy | `i = i₀ − ΔM/m`, not below 0; `ΔC + ΔI = (i₀ − i)(c + k) × confidence`; then the AD-AS engine; real rate `i − expected inflation` |
+| Probability | `P(A∣B) = P(A ∩ B)/P(B)` in exact fractions of the typed decimals, rounded once |
+
+### Tested
+- **Hand-worked defaults**: λ = 0.5 m and 1.5 wavelengths; fringes 5.064 mm apart; speakers quiet at
+  0.547 m; output 935 to 960, price level 87 to 92, gap closed at 2.4%; 0.009/0.0981 = 9.17%.
+- **Independent references**: strong and weak places against SciPy root finding on the two distances;
+  the path difference against 50-digit arithmetic; wide slits against adding up many small sources;
+  conditional chances against counting every outcome of two dice, and against a simulation (statistical).
+- **Random cases** for each module, every accepted one passing its per-run checks. In random economies a
+  cut never lowers output, and the rate said to close the gap does close it.
+- **Limits of the formula**: `s = λD/d` is right to 1 part in 100,000 for the laser's first bright fringe,
+  while the speakers' third loud place lies more than 50% further out than it says; a test holds both.
+- **Refusals** say what to change: a point too far away to draw, slits wider than their gap, more money
+  removed than there is, shares above 1, a clue that can never happen.
+
+### Per-run checks
+| Module | Checks |
+|---|---|
+| Waves | `copy` (the point repeats the source later), `moves_on` |
+| Interference | `paths`, `arrows` (two waves added as arrows), `fringe_…` (each place put back into the path lengths) |
+| Monetary policy | `money_market`, `closes_gap` |
+| Probability | `all_branches`, `after_clue`, `odds` (Bayes by odds) |
+
+### Known limitations
+A sine wave that never fades; two equal, coherent sources; the one-slit factor is the far-field
+(Fraunhofer) formula, so it needs a screen far away compared with `b²/λ`; no exchange-rate channel and no
+delay in monetary policy; chances taken as exactly known. The syllabus references come from secondary
+sources, not the official guides.
+
 ## IB Foundations: additions to the first pages (P1, P3, P9, E1-E3, E8, Q1)
 
 No number that a released model gave before has changed, so the versions stay at 1.0.0 and older saved runs

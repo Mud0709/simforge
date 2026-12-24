@@ -40,7 +40,11 @@ export function InterferenceScene({ run }: { run: R }) {
   const behind = place >= 0 ? [r.waves_difference, 0] : [0, r.waves_difference];
 
   return (
-    <AnimationPlayer tracks={tracks} unit="wave">
+    <AnimationPlayer
+      tracks={tracks}
+      unit="wave"
+      say={(i) => `wave ${Math.min(CYCLES, Math.floor(tracks[0]!.t[i]! + 1e-9) + 1)} of ${CYCLES}`}
+    >
       {({ tau }) => (
         <Stage
           label={
@@ -65,13 +69,8 @@ export function InterferenceScene({ run }: { run: R }) {
             const { split, mid, left, right, toY } = s;
             const sources = [mid + s.gap / 2, mid - s.gap / 2]; // lower, upper
             const target = toY(place);
-            // The strip: one slice for every few samples of the calculated pattern.
-            const every = Math.ceil(pattern.x.length / 240);
-            const slices = pattern.x.flatMap((x, i) => {
-              if (i % every) return [];
-              return [{ y: toY(x), glow: pattern.y[i]! }];
-            });
-            const thick = px((2 * side * s.perUnit * every) / (pattern.x.length - 1) + 0.6);
+            // The strip runs from one end of the calculated pattern to the other, upwards.
+            const strip = [toY(side), 2 * side * s.perUnit] as const;
             const rows = [
               { name: "Wave 1", y: H * 0.2, of: (n: number) => wave(n - behind[1]!) },
               { name: "Wave 2", y: H * 0.45, of: (n: number) => wave(n - behind[0]!) },
@@ -109,6 +108,16 @@ export function InterferenceScene({ run }: { run: R }) {
                   <clipPath id="between">
                     <rect x={left} y={0} width={right - left} height={H} />
                   </clipPath>
+                  <linearGradient id="glow" x1="0" y1="1" x2="0" y2="0">
+                    {pattern.y.map((glow, i) => (
+                      <stop
+                        key={i}
+                        offset={i / (pattern.y.length - 1)}
+                        stopColor={colour}
+                        stopOpacity={px(glow)}
+                      />
+                    ))}
+                  </linearGradient>
                 </defs>
                 <g clipPath="url(#between)" data-testid="crests">
                   {rings}
@@ -120,16 +129,14 @@ export function InterferenceScene({ run }: { run: R }) {
                     strokeWidth={5}
                   />
                 )}
-                <rect x={right} y={0} width={16} height={H} fill="#10131a" />
-                {slices.map(({ y, glow }) => (
+                {["#10131a", "url(#glow)"].map((fill) => (
                   <rect
-                    key={y}
+                    key={fill}
                     x={right}
-                    y={px(y - thick / 2)}
+                    y={px(strip[0])}
                     width={16}
-                    height={thick}
-                    fill={colour}
-                    fillOpacity={px(glow)}
+                    height={px(strip[1])}
+                    fill={fill}
                   />
                 ))}
                 {sources.map((y, i) => (

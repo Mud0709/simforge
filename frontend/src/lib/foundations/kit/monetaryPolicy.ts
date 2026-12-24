@@ -36,7 +36,7 @@ function answer(run: R): string {
   const [r0, r1] = apart(i0, i1, rate);
   const cause =
     p.policy === "money"
-      ? `${cut ? "More" : "Less"} money in the economy takes the interest rate from ${r0} to ${r1}, so loans get ${cut ? "cheaper" : "dearer"}`
+      ? `${cut ? "More" : "Less"} money in the economy takes the interest rate from ${r0} to ${r1}, which makes loans ${cut ? "cheaper" : "dearer"}`
       : `${cut ? "Cutting" : "Raising"} the interest rate from ${r0} to ${r1} makes loans ${cut ? "cheaper" : "dearer"}`;
   const floor = r.at_floor ? " The rate can't go below 0%, so it stops there." : "";
   const spent = Math.abs(r.consumption_change + r.investment_change);

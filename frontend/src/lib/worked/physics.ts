@@ -538,7 +538,7 @@ export const physics: Formulas = {
       unit: "m",
     },
     {
-      finds: "Wavelengths between the source and P",
+      finds: "Wavelengths between the source and your point",
       formula: "distance ÷ λ",
       numbers: (n) => `${n(p.place!)} ÷ ${n(r.wavelength)}`,
       value: r.waves_between,

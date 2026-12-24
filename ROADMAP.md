@@ -232,6 +232,7 @@ recorded plan; built modules are marked ✅ below).
 | E4-E7, E9 ✅ | Externalities (2.8), the AD-AS diagram (3.2), exchange rates (4.5), trade and protection (4.1-4.2), measuring GDP and inflation (3.1, 3.3) | built 2026-12-23 as five pages in `/foundations/economy`; Track B order unchanged |
 | P1, P3, P9, E1-E3, E8, Q1 ✅ | Additions to the first pages: a moving trolley, a moving collision in a plane, field lines and equipotentials, surplus and elasticity graphs, percentage taxes, a minimum wage, tax bands, grouped data | added 2026-12-23; Track B order unchanged |
 | P2, P4, P6-P8 ✅ | Forces on a slope (A.2), work, energy and power (A.3), standing waves (C.4), the Doppler effect (C.5), heating (B.1), gas laws (B.3), circuits (B.5) | built 2026-12-23 as seven pages in `/foundations/physics`; Track B order unchanged |
+| P6, E10, Q4 ✅ | Travelling waves (C.2), two-source interference (C.3), monetary policy (3.5), conditional probability (AA 4.6, 4.11, 4.13) | built 2026-12-24 as four pages; Track B order unchanged |
 
 **Track B is the primary sequence and progresses independently.** The interleaving points are
 suggestions, not dependencies: no Track A module is a prerequisite for any Track B step, and

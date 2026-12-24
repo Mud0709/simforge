@@ -36,7 +36,7 @@ function answer(r: R): string {
   const nearly = Math.min(off, 0.5 - off) > 0.005 ? "almost " : "";
   const how =
     s.meeting === "between"
-      ? "so they partly cancel"
+      ? `so they partly ${s.waves_difference % 1 > 0.25 && s.waves_difference % 1 < 0.75 ? "cancel" : "add up"}`
       : s.meeting === "opposite"
         ? `so they arrive ${nearly}opposite and it is ${weak}`
         : s.intensity < 0.05
@@ -146,21 +146,21 @@ export const interference: KitModule<R> = {
     const { result: s } = r;
     const { strong } = words(r);
     const firstStrong = s.fringes.find((f) => f.kind === "strong");
-    const here = "Intensity at your place";
+    const here = "Intensity there, against the middle";
     return {
       items: [
         isLight(r)
-          ? { label: "Distance between bright fringes", value: 1e3 * s.spacing, unit: "mm" }
+          ? { label: "Fringe spacing", value: 1e3 * s.spacing, unit: "mm" }
           : {
               label: "First loud place beside the middle",
               value: firstStrong?.place ?? "none",
               unit: firstStrong ? "m" : undefined,
             },
-        { label: here, value: 100 * s.intensity, unit: "% of the middle" },
         isLight(r)
-          ? { label: "Path difference there", value: 1e9 * s.path_difference, unit: "nm" }
-          : { label: "Path difference there", value: s.path_difference, unit: "m" },
+          ? { label: "Path difference at your place", value: 1e9 * s.path_difference, unit: "nm" }
+          : { label: "Path difference at your place", value: s.path_difference, unit: "m" },
         { label: "In wavelengths", value: s.waves_difference },
+        { label: here, value: 100 * s.intensity, unit: "%" },
       ],
       how: isLight(r)
         ? "Exact path lengths; fringe distance from s = λD/d"
@@ -199,7 +199,7 @@ export const interference: KitModule<R> = {
         }),
         layout: {
           xaxis: { title: { text: x } },
-          yaxis: { title: { text: "Intensity (middle = 1)" }, rangemode: "tozero" },
+          yaxis: { title: { text: "Intensity (middle = 1)" }, range: [-0.1, 1.08] },
         },
       },
       {

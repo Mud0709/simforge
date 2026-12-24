@@ -17,7 +17,8 @@ export function WaveScene({ run }: { run: R }) {
   const along = p.kind === "longitudinal";
   /** Displacement as a fraction of the amplitude. */
   const swing = (x: number, t: number) => Math.sin(2 * Math.PI * (t / r.period - x / r.wavelength));
-  const pieces = Math.min(400, Math.max(60, Math.ceil((24 * reach) / r.wavelength)));
+  // Enough for a smooth curve; fewer slices when each one is drawn as its own line.
+  const pieces = Math.min(800, Math.ceil(((along ? 24 : 48) * reach) / r.wavelength));
   const places = Array.from({ length: pieces + 1 }, (_, i) => (reach * i) / pieces);
 
   return (

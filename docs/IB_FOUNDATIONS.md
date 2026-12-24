@@ -307,6 +307,18 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
   groupings only (5, 10, 20 groups of 100 people), since non-nested groupings have no order.
   Tax bands, with average and marginal rates that differ, were added 2026-12-23.
 
+#### E10. Monetary policy (cost S)
+**Status: built (2026-12-24)** as `economy.foundations.monetary_policy`, page
+`/foundations/economy/monetary-policy`.
+- **Syllabus (from secondary sources, not the official guide):** Econ 3.5: real and nominal interest
+  rates, expansionary and contractionary policy to close a gap, its limits (rates near zero, low
+  confidence); the money market (HL).
+- **Model:** the interest rate is set, or found where money demand meets a changed supply. Each
+  percentage point moves consumption and investment by a chosen amount, and the AD-AS page's own
+  engine (E5) does the rest. The rate stops at 0.
+- **Not built:** money creation by banks and the money multiplier, the central bank's separate tools
+  (HL), the exchange-rate channel.
+
 #### E9. Measuring economic activity (cost S, lower priority)
 **Status: built (2026-12-23)** as `economy.foundations.gdp`, page
 `/foundations/economy/gdp`. Nominal, real and per-person GDP and GNI, and a weighted price index.
@@ -449,8 +461,12 @@ x = x₀ sin(ωt + φ) rather than the cosine form below.
 
 #### P6. Waves, superposition, standing waves and the Doppler effect (cost M-L)
 **Status: C.4 and C.5 built (2026-12-23)** as `physics.foundations.standing_waves` and
-`physics.foundations.doppler`, pages `/foundations/physics/standing-waves` and `.../doppler`. Not built: a
-travelling-wave page and two-source interference (C.2, C.3; extensions).
+`physics.foundations.doppler`, pages `/foundations/physics/standing-waves` and `.../doppler`. **C.2 and
+the interference part of C.3 built (2026-12-24)** as `physics.foundations.waves` and
+`physics.foundations.interference`, pages `.../waves` and `.../interference`: a travelling wave with
+phase difference; two slits or two speakers with exact path lengths, `s = λD/d` beside them, and the
+width of the slits (HL). Not built: refraction and Snell's law, diffraction by one slit on its own page,
+gratings (HL).
 - **Syllabus:** Physics C.2 Wave model, C.3 Wave phenomena, C.4 Standing waves and resonance,
   C.5 Doppler effect.
 - **Objective:** see `v = fλ`, superposition, standing-wave harmonics in strings and pipes,
@@ -591,8 +607,18 @@ are marked "verify" until checked against the author's copy of the guide. Module
   such, for the tries.
 - **Decision (2026-12-23):** no shared random engine with P10. Each needs two library calls and its own
   exact law, so there is nothing to share.
-- **Not built:** general discrete distributions and expected value (4.7), Bayes' theorem (4.13),
-  finding μ or σ from given chances.
+- **Not built:** general discrete distributions and expected value (4.7), finding μ or σ from given
+  chances. Bayes' theorem (4.13) is in Q4.
+
+#### Q4. Conditional probability, independence and Bayes (cost S)
+**Status: built (2026-12-24)** as `quant.foundations.probability`, page
+`/foundations/quant/probability`.
+- **Syllabus (from secondary sources, not the official guide):** AA SL 4.6 and 4.11 (Venn and two-way
+  tables, conditional probability, independence); HL 4.13 (Bayes' theorem, at most three events).
+- **Three situations:** a test for an illness, a table of counts, three sources. A crowd of dots is
+  sorted by the clue, so P(A|B) is a share that can be seen.
+- **Validation:** exact fractions of the typed decimals; every outcome of two dice counted; a simulation.
+- **Not built:** drawing without replacement, counting (4.10 HL).
 
 ---
 
@@ -609,7 +635,7 @@ and reuse of existing code.
 | 4 | **P1 + P2** Kinematics graphs and slope forces | A.1-A.2; P1 reuses the projectile engine | S-M | projectile engine |
 | 5 | **P11** Uncertainty and graphing | Useful across the whole course and the IA; precursor to Quant | M | none yet |
 
-Every module of this catalogue is built (2026-12-23). What each one leaves out is listed under it.
+Every module of this catalogue is built (2026-12-24). What each one leaves out is listed under it.
 
 ## How the two tracks coexist
 - **Track B is the primary sequence.** It proceeds in its own order (the remaining steps of

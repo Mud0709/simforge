@@ -437,6 +437,64 @@ describe("binomial and normal distributions", () => {
   });
 });
 
+describe("waves, monetary policy and conditional probability", () => {
+  it("travelling waves", () => {
+    // λ = 1/2 = 0.5 m, so 0.75 m is one and a half of them; 0.6 m is 1.2, and 0.2 x 360 = 72.
+    expect(say("waves: default")).toMatch(/0\.5 m, .*1\.5 wavelengths away.*opposite/);
+    expect(say("waves: in step")).toMatch(/2 wavelengths away.*together/);
+    expect(say("waves: between")).toMatch(/1\.2 wavelengths away.*72°/);
+    expect(say("waves: source")).toMatch(/the source itself/);
+    expect(marked("waves: default")[0]![0]).toBeCloseTo(0.75, 9);
+  });
+  it("two-source interference", () => {
+    // s = 633 nm x 2 m / 0.25 mm = 5.064 mm, so the first dark place is at half of it, 2.532.
+    const light = say("interference: default");
+    expect(light).toMatch(/first 2\.53 mm.*5 mm out.*0\.987 wavelengths.*almost in step.*bright/);
+    expect(say("interference: dark")).toMatch(/0\.5 wavelengths, so they arrive opposite.*dark/);
+    expect(say("interference: middle")).toMatch(/both paths are equal/);
+    // Three waves out, at the zero of slits a third as wide as their gap.
+    expect(say("interference: missing")).toMatch(/3 wavelengths.*slits this wide send almost no/);
+    // λ = 0.4 m: the hyperbola 0.1 √(1 + 16/(0.75² − 0.1²)) = 0.547 m.
+    expect(say("interference: speakers")).toMatch(/first 0\.547 m.*quiet/);
+    // Speakers 0.1 m apart never make a path 0.2 m longer.
+    expect(say("interference: one speaker")).toMatch(/cancel nowhere.*partly add up/);
+    const [dark, place] = marked("interference: default") as [number[], number[]];
+    expect(Math.abs(dark[0]! - 2.532)).toBeLessThan(0.05); // the nearest calculated point
+    expect(place[0]).toBe(5);
+  });
+  it("monetary policy", () => {
+    // One point is worth 20 + 30 = 50: AD 870 -> 920, on the slope of AS Y = 500 + 5P.
+    expect(say("monetary-policy: default")).toMatch(
+      /5% to 4%.*\$50 billion more.*\$935 billion to \$960 billion.*87 to 92.*2\.4%/,
+    );
+    expect(marked("monetary-policy: default")).toEqual([
+      [935, 87],
+      [960, 92],
+      [400, 5], // the same two moments in the money market
+      [420, 4],
+    ]);
+    expect(say("monetary-policy: closes")).toMatch(/2\.4%.*gap is closed/);
+    expect(say("monetary-policy: floor")).toMatch(/can't go below 0%/);
+    expect(say("monetary-policy: trap")).toMatch(/already 0%.*nobody spends more/);
+    expect(say("monetary-policy: worried")).toMatch(/nobody reacts/);
+    expect(say("monetary-policy: shy")).toMatch(/\$20 billion more.*Even a rate of 0%/);
+    expect(say("monetary-policy: too hot")).toMatch(/dearer.*7% to close the inflationary gap/);
+    const r = run("monetary-policy: money");
+    const market = kitModule(r).charts(r)[1]!;
+    expect(market.title).toMatch(/money/i);
+    expect(market.data.length).toBeGreaterThanOrEqual(3);
+  });
+  it("conditional probability", () => {
+    // 0.009 / (0.009 + 0.0891) = 9.17%.
+    expect(say("probability: default")).toMatch(/1% to 9\.17%.*98 test positive, and 9 of/);
+    expect(say("probability: useless")).toMatch(/changes nothing.*independent/);
+    // 18 of the 40 in B, against 30 of all 80.
+    expect(say("probability: table")).toMatch(/37\.5% to 45%.*40 people.*18/);
+    // 0.005 / (0.005 + 0.006 + 0.01) = 23.8%, and 0.01 / 0.021 = 47.6%.
+    expect(say("probability: three")).toMatch(/50% to 23\.8%.*source is 3.*20%.*47\.6%/);
+  });
+});
+
 describe("a list of numbers", () => {
   const limits = { min: 3, max: 5 };
   it("reads numbers however they are separated", () => {
