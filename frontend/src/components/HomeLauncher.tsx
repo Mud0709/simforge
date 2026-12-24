@@ -1,30 +1,39 @@
 "use client";
 
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 import { G, type Throw, throwBall, whatHappened } from "@/lib/home/launch";
+import { useSize } from "@/lib/workspace/useSize";
 import { LaunchStage } from "./animation/LaunchStage";
 
-/** The home page's small simulator: two settings, one button, and what happened. */
-export function HomeLauncher() {
-  const [speed, setSpeed] = useState(20);
-  const [angle, setAngle] = useState(30);
-  const [now, setNow] = useState<Throw | null>(null);
+/** The throw the page opens on, already landed. */
+const FIRST = throwBall(20, 30);
+
+/**
+ * The top of the home page: a small simulator as wide as the screen, with the page's heading
+ * (`children`) in its sky. The picture keeps the path clear of the heading, however tall it is.
+ */
+export function HomeLauncher({ children }: { children?: ReactNode }) {
+  const [sky, { height: heading }] = useSize<HTMLDivElement>({ width: 0, height: 0 });
+  const [speed, setSpeed] = useState(FIRST.speed);
+  const [angle, setAngle] = useState(FIRST.angle);
+  const [now, setNow] = useState<Throw>(FIRST);
   const [before, setBefore] = useState<Throw | null>(null);
-  const [sample, setSample] = useState(0);
+  const [sample, setSample] = useState(FIRST.t.length - 1);
   const frame = useRef(0);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
-  const last = now ? now.t.length - 1 : 0;
-  const landed = now !== null && sample === last;
-  const aiming = now === null || now.speed !== speed || now.angle !== angle;
+  const last = now.t.length - 1;
+  const landed = sample === last;
+  const aiming = now.speed !== speed || now.angle !== angle;
 
   function launch(e: FormEvent) {
     e.preventDefault();
     cancelAnimationFrame(frame.current);
     const next = throwBall(speed, angle);
     const end = next.t.length - 1;
-    setBefore(now);
+    // The same throw again is a replay, still compared with the one before it.
+    if (aiming) setBefore(now);
     setNow(next);
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
       setSample(end);
@@ -49,27 +58,34 @@ export function HomeLauncher() {
   };
 
   return (
-    <form className="card launcher" onSubmit={launch} aria-label="Launch a ball">
-      <LaunchStage
-        label={aiming ? "A cannon, aimed with the two settings" : "The ball's path"}
-        title="Drag the arrow or use the sliders to aim"
-        launch={{ speed, angle, height: 0, gravity: G }}
-        flight={
-          aiming
-            ? null
-            : {
-                t: now.t,
-                x: now.x,
-                y: now.y,
-                sample,
-                landed,
-                range: now.range,
-                maxHeight: now.maxHeight,
-              }
-        }
-        before={aiming ? now : before}
-        onAim={aim}
-      />
+    <form className="home-hero" onSubmit={launch} aria-label="Launch a ball">
+      <div className="home-scene">
+        <div className="home-sky" ref={sky}>
+          {children}
+        </div>
+        <LaunchStage
+          night
+          clear={heading}
+          label={aiming ? "A cannon, aimed with the two settings" : "The ball's path"}
+          title="Drag the arrow or use the sliders to aim"
+          launch={{ speed, angle, height: 0, gravity: G }}
+          flight={
+            aiming
+              ? null
+              : {
+                  t: now.t,
+                  x: now.x,
+                  y: now.y,
+                  sample,
+                  landed,
+                  range: now.range,
+                  maxHeight: now.maxHeight,
+                }
+          }
+          before={aiming ? now : before}
+          onAim={aim}
+        />
+      </div>
       <div className="launcher-controls">
         <button type="submit">Launch</button>
         <label>
@@ -96,12 +112,12 @@ export function HomeLauncher() {
             onChange={(e) => aim({ speed: Number(e.target.value), angle })}
           />
         </label>
+        <p className="launcher-answer" role="status">
+          {landed && !aiming
+            ? whatHappened(now, before)
+            : "How far will the ball go? Guess, then press Launch."}
+        </p>
       </div>
-      <p className="launcher-answer" role="status">
-        {now && landed && !aiming
-          ? whatHappened(now, before)
-          : "How far will the ball go? Guess, then press Launch."}
-      </p>
     </form>
   );
 }

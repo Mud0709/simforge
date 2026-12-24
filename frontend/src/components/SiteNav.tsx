@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type KeyboardEvent, useEffect, useRef } from "react";
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
-import { EXPERIMENTS, MENUS, currentMenu } from "@/lib/nav/menus";
+import { EXPERIMENTS, MENUS, type NavLink, type NavMenu, currentMenu } from "@/lib/nav/menus";
+import { LabFigure } from "./LabFigure";
 
 /**
  * The main navigation: four menus (native <details>, so they open with Enter or Space and work
@@ -52,28 +53,7 @@ export function SiteNav() {
           }}
         >
           <summary aria-current={active === m.label ? "true" : undefined}>{m.label}</summary>
-          <div className="nav-panel">
-            {m.groups.map((g) => (
-              <div key={g.heading} className="nav-group">
-                <p className="nav-heading" id={`nav-${m.label}-${g.heading}`.replaceAll(" ", "-")}>
-                  {g.heading}
-                </p>
-                <ul aria-labelledby={`nav-${m.label}-${g.heading}`.replaceAll(" ", "-")}>
-                  {g.links.map((l) => (
-                    <li key={l.href}>
-                      <Link
-                        href={l.href}
-                        aria-current={pathname === l.href ? "page" : undefined}
-                        onClick={() => closeAll()}
-                      >
-                        {l.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+          <NavPanel menu={m} pathname={pathname} onChoose={() => closeAll()} />
         </details>
       ))}
       <Link
@@ -84,5 +64,79 @@ export function SiteNav() {
         {EXPERIMENTS.label}
       </Link>
     </nav>
+  );
+}
+
+/**
+ * An open menu, as wide as the page: the lab's topics side by side, each under a small drawing,
+ * then what the lab is about. Pointing at a page shows the question that page asks there.
+ */
+function NavPanel({
+  menu,
+  pathname,
+  onChoose,
+}: {
+  menu: NavMenu;
+  pathname: string;
+  onChoose: () => void;
+}) {
+  const [question, setQuestion] = useState<string>();
+  const page = (l: NavLink) => (
+    <Link
+      href={l.href}
+      aria-current={pathname === l.href ? "page" : undefined}
+      onClick={onChoose}
+      onPointerEnter={() => setQuestion(l.question)}
+      onFocus={() => setQuestion(l.question)}
+    >
+      {l.label}
+    </Link>
+  );
+  // A menu with one topic (IB) gives each of its links a drawing instead.
+  const only = menu.groups.length === 1 ? menu.groups[0] : undefined;
+  return (
+    <div className="nav-panel" onPointerLeave={() => setQuestion(undefined)}>
+      <div className="nav-inner">
+        {only ? (
+          <ul className="nav-topics nav-tiles" aria-label={only.heading}>
+            {only.links.map((l) => (
+              <li key={l.href}>
+                <LabFigure of={l.label} />
+                {page(l)}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="nav-topics">
+            {menu.groups.map((g) => {
+              const id = `nav-${menu.label}-${g.heading}`.replaceAll(" ", "-");
+              return (
+                <div key={g.heading} className="nav-group">
+                  <LabFigure of={g.heading} />
+                  <p className="nav-heading" id={id}>
+                    {g.heading}
+                  </p>
+                  <ul aria-labelledby={id}>
+                    {g.links.map((l) => (
+                      <li key={l.href}>{page(l)}</li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        <div className="nav-about">
+          <p>{question ?? menu.about}</p>
+          <Link
+            href={menu.index.href}
+            aria-current={pathname === menu.index.href ? "page" : undefined}
+            onClick={onChoose}
+          >
+            {menu.index.label}
+          </Link>
+        </div>
+      </div>
+    </div>
   );
 }

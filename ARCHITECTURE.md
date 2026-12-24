@@ -321,6 +321,14 @@ a name that is longer than its axis (`wrapName`), and a test refuses an axis nam
 **A run is named where it is saved.** `RunName` sits under the answer on every page that saves runs
 (`SaveRun` on the Quant pages) and writes through the same `PATCH` as the experiment log.
 
+**The top of the site.** `SiteNav` opens each menu as one panel as wide as the screen: a column per
+topic, then the question of the page being pointed at and a link to the lab's own page (`index`).
+Topics are drawn by `LabFigure`: small SVG curves from each topic's own formula, hidden from screen
+readers. A new topic in `menus.ts` needs a drawing there; `LabFigure.test.tsx` fails without one.
+The home page's launcher is the full-width scene behind the heading. `LaunchStage` gets the
+heading's measured height (`clear`), so the path never crosses the text, and takes its colours from
+`.home-scene` in `globals.css` (`night`), which turns to night in a dark theme.
+
 **Pages about SimForge itself.** `/` (a small launcher computed in the browser from the exact no-air
 formula, then the questions), `/guide`, `/faq` and `/about` are static and linked from the footer
 (`SITE_LINKS`), so the menu bar holds simulators only. `lib/nav/menus.ts` and
@@ -1351,7 +1359,7 @@ export, so these are written once (2026-12-23):
    registry test then checks that stored inputs rebuild the same computation.
 4. Run `make api-types`, then build the UI in `frontend/src/components/` inside `Workspace`
    (a study: inside `Bench`), with its route in `src/app/` and its entry in
-   `lib/nav/menus.ts`, with form fields declared through `spec()` in `lib/fields.ts`. Add the model to the
+   `lib/nav/menus.ts` (a new topic also needs a drawing in `LabFigure.tsx`), with form fields declared through `spec()` in `lib/fields.ts`. Add the model to the
    response union in `api/outputs.py` and `lib/api/models.ts`, give it CSV tables
    (`lib/export/tables.ts`), reference curves (`lib/reference/overlay.ts`) and its stored
    fields (`lib/reference/compare.ts`), and add a case to `e2e/stored-fields.spec.ts`.
