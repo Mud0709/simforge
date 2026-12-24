@@ -1,4 +1,8 @@
-import type { ProjectileParameters, SolverSettings } from "@/lib/api/client";
+import type {
+  ProjectileParameters,
+  SolverSettings,
+  WindProjectileParameters,
+} from "@/lib/api/client";
 import { GRAVITIES, type NumericFieldSpec, spec } from "@/lib/fields";
 
 export const PARAMETER_FIELDS = [
@@ -14,6 +18,15 @@ export const PARAMETER_FIELDS = [
     choices: GRAVITIES,
   }),
 ] as const satisfies readonly NumericFieldSpec[];
+
+/** The wind of a single flight; the studies that share the fields above are for still air. */
+export const WIND_FIELD = spec(
+  "WindProjectileParameters",
+  "wind_speed",
+  "Wind behind the ball",
+  "m/s",
+  { slider: { min: -30, max: 30, step: 1 } },
+);
 
 export const SOLVER_FIELDS = [
   spec("SolverSettings", "rtol", "Relative tolerance", ""),
@@ -39,3 +52,9 @@ export function toProjectileParameters(values: Record<string, string>): Projecti
     gravity: num("gravity"),
   };
 }
+
+/** The same for a single flight, which can have a wind. */
+export const toFlightParameters = (values: Record<string, string>): WindProjectileParameters => ({
+  ...toProjectileParameters(values),
+  wind_speed: Number(values.wind_speed),
+});

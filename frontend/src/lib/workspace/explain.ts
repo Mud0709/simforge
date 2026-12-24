@@ -68,11 +68,19 @@ const PROJECTILE: Record<string, Setting> = {
   "parameters.mass": "mass",
   "parameters.drag_coefficient": "drag",
   "parameters.gravity": "gravity",
+  "parameters.wind_speed": "wind",
 };
 
 /** A first throw has nothing to be compared with, so it gets its distance and what adds to it. */
 function firstThrow(r: ProjectileResponse): string | null {
-  const { range, drag } = asThrow(r);
+  const { range, drag, wind } = asThrow(r);
+  if (wind && drag > 0 && Math.abs(range) > 0.005) {
+    if (range < 0)
+      return `The wind blew this throw back: it landed ${num(-range)} m behind the cannon. Less wind would let it go further.`;
+    return wind > 0
+      ? `This throw went ${num(range)} m with the wind behind it. More wind would make it go further.`
+      : `This throw went ${num(range)} m against the wind. Less wind would make it go further.`;
+  }
   if (!(range > 0.005)) return null; // straight up: nothing makes it go further but the angle
   const help = drag > 0 ? "A faster launch, thinner air or weaker" : "A faster launch or weaker";
   return `This throw went ${num(range)} m. ${help} gravity would make it go further.`;
@@ -85,8 +93,9 @@ const asThrow = ({ parameters: p, analytical: a }: ProjectileResponse): Throw =>
   mass: p.mass!,
   drag: p.drag_coefficient!,
   gravity: p.gravity!,
+  wind: p.wind_speed ?? 0,
   // cos 90° is not exactly 0 in the computer, which leaves a range of about 1e-15 m.
-  range: p.launch_angle_deg === 90 ? 0 : a.range,
+  range: p.launch_angle_deg === 90 && !p.wind_speed ? 0 : a.range,
   time: a.flight_time,
   peak: a.max_height,
 });

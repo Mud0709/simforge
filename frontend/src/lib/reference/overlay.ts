@@ -231,6 +231,7 @@ export function referenceSeries(r: ModelResponse): ChartSeries {
   // before and after the policy, and the Gini values are compared in the table.
   // No overlay for the pendulum, the charged particle, the π collisions or the drag comparison:
   // each already draws the prediction or the other kinds of air it is compared with.
+  // None for the three stars: the picture already draws the perfect figure eight behind them.
   // No overlay for the two-body orbits (4.3): the run is itself the exact solution of the
   // model (Kepler's equation solved at each sample), so there is nothing to compare it with.
   // No overlay for the IB Foundations collisions (Track A2): each run is one exact collision,

@@ -107,6 +107,7 @@ describe("colours written in the components", () => {
       "PlotlyChart.tsx #1a1d24",
       "animation/OrbitScene.tsx #0d1220",
       "animation/OrbitRaceScene.tsx #0d1220",
+      "animation/FigureEightScene.tsx #0d1220",
       // Written on the ice and steam blocks, which are pale in both themes.
       "foundations/HeatingScene.tsx #0f172a",
     ]);

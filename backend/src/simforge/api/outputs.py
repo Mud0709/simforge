@@ -66,7 +66,7 @@ from simforge.api.routes.physics import (
     QUADRATIC_ANGLE_SWEEP,
     QUADRATIC_DRAG,
 )
-from simforge.api.routes.physics_more import CHARGED, COMPARISON, PENDULUM, PI
+from simforge.api.routes.physics_more import CHARGED, COMPARISON, FIGURE_EIGHT, PENDULUM, PI
 from simforge.api.routes.quant import (
     BACKTEST_OVERFIT,
     BACKTEST_RUN,
@@ -137,6 +137,7 @@ from simforge.physics.projectile.quadratic_schemas import (
     QuadraticDragResponse,
 )
 from simforge.physics.projectile.schemas import AngleSweepResponse, ProjectileResponse
+from simforge.physics.three_body.schemas import FigureEightResponse
 from simforge.quant.backtest.schemas import (
     BacktestResponse,
     OverfitResponse,
@@ -218,6 +219,7 @@ ModelResponse = Annotated[
     | Annotated[InterventionResponse, Tag(INTERVENTION.info.id)]
     | Annotated[PendulumResponse, Tag(PENDULUM.info.id)]
     | Annotated[ChargedResponse, Tag(CHARGED.info.id)]
+    | Annotated[FigureEightResponse, Tag(FIGURE_EIGHT.info.id)]
     | Annotated[PiResponse, Tag(PI.info.id)]
     | Annotated[DragComparisonResponse, Tag(COMPARISON.info.id)]
     | Annotated[ExternalitiesResponse, Tag(EXTERNALITIES.info.id)]
