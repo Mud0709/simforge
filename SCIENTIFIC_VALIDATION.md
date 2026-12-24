@@ -5269,3 +5269,41 @@ or very profitable seas have not settled after the 60 years drawn; the page then
 after one step. A survey's students always answer, and honestly. Quota
 and convenience samples take the same students every time, so their scatter is 0 by construction; real ones would
 also scatter. Samples come in tens, so that a stratified one copies the four years exactly. The syllabus references come from secondary sources.
+
+## IB Foundations, sixth set: two charges, and a charge between two plates
+
+Models `physics.foundations.{charges,deflection}`, both v1.0.0. Code: `backend/src/simforge/foundations/physics/<module>/`.
+Tests: `test_charges_deflection.py` under `backend/tests/foundations/physics/`, the cases in `test_registry.py` and
+`test_golden_digests.py`; page text in `frontend/src/lib/foundations/kit/kit.test.ts`.
+
+**Status of the claims.** Everything is a closed form for an idealised situation, right to rounding. Only the moment
+at which the particle hits a plate or leaves is found by a search along that closed form, to about 12 figures. The
+field lines and equipotentials in the picture are drawn by small steps and are illustrations.
+
+### Formulas
+| Module | Formulas |
+|---|---|
+| Two charges | `F = k q₁q₂/r²`; `E = kq/r²`, added as vectors; `V = kq₁/r₁ + kq₂/r₂`; no field at `d√q₁/(√q₁ ± √q₂)` from charge 1 (sizes; + for equal signs) |
+| Between plates | `E = V/d`; `x″ = ωy′`, `y″ = a − ωx′` with `a = qE/m`, `ω = qB/m`, solved exactly; straight when `v = E/B` |
+
+### Tested
+- **Hand-worked cases:** 4 nC and 1 nC 6 cm apart (9.99 µN, no field at 4 cm), opposite charges (12 cm, or nowhere),
+  a point in a 3-4-5 triangle; an electron at 2 × 10⁷ m/s and 200 V (0.791 cm, 14.8°, 3 ns), 400 V (hits), a proton,
+  0.5 mT for a straight path with every particle, and a half circle of radius `mv/(eB)`.
+- **Independent references:** `k` worked out from ε₀ (CODATA 2022), within 1e-9; two charges from far away as one
+  (within 0.5%); 60 random flights against Newton's second law with `F = q(E + v × B)` in three dimensions, solved
+  with DOP853 (within 1e-6 of the plates' size), which also shows that the particle did not leave earlier.
+- **Symmetry:** 200 random pairs of charges seen from the other side.
+- **Extreme inputs:** 600 random settings across the input range finish within a second each, with every check passed.
+
+### Per-run checks
+| Module | Checks |
+|---|---|
+| Two charges | `force_from_field` (the field of one at the other), `slope` (the field against the slope of the potential, a diagnostic), `cancels` where the field is zero |
+| Between plates | `energy` (energy gained against the work of the electric force), `parabola` without a magnetic field |
+
+### Known limitations
+Point charges that stay where they are, in empty space. The plates' field stops sharply at their ends. Relativity is
+left out, which is why a particle enters at 30 million m/s at most; a note says so if the plates make it faster. A run
+with more than 100 visible turns between the plates is refused (tested against the motion itself). The
+syllabus references come from secondary sources.

@@ -103,5 +103,7 @@ export const PAGES = [
   page("economy.foundations.phillips", "/foundations/economy/phillips", "Run"),
   page("quant.foundations.expected_value", "/foundations/quant/expected-value", "Run"),
   page("quant.foundations.sampling", "/foundations/quant/sampling", "Run"),
+  page("physics.foundations.charges", "/foundations/physics/charges", "Run"),
+  page("physics.foundations.deflection", "/foundations/physics/deflection", "Run"),
   page("quant.foundations.probability", "/foundations/quant/probability", "Run"),
 ];

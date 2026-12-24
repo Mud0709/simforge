@@ -45,7 +45,9 @@ from simforge.api.routes.foundations_physics import SHM as FOUNDATIONS_SHM
 from simforge.api.routes.foundations_physics import UNCERTAINTY as FOUNDATIONS_UNCERTAINTY
 from simforge.api.routes.foundations_physics_kit import (
     BACKGROUND,
+    CHARGES,
     CIRCUITS,
+    DEFLECTION,
     DOPPLER,
     ENERGY,
     FLUID,
@@ -120,9 +122,11 @@ from simforge.foundations.economy.monetary_policy.schemas import MonetaryPolicyR
 from simforge.foundations.economy.phillips.schemas import PhillipsResponse
 from simforge.foundations.economy.trade.schemas import TradeResponse
 from simforge.foundations.physics.background.schemas import BackgroundResponse
+from simforge.foundations.physics.charges.schemas import ChargesResponse
 from simforge.foundations.physics.circuits.schemas import CircuitsResponse
 from simforge.foundations.physics.collisions.schemas import FoundationsCollisionsResponse
 from simforge.foundations.physics.decay.schemas import FoundationsDecayResponse
+from simforge.foundations.physics.deflection.schemas import DeflectionResponse
 from simforge.foundations.physics.doppler.schemas import DopplerResponse
 from simforge.foundations.physics.energy.schemas import EnergyResponse
 from simforge.foundations.physics.fluid.schemas import FluidResponse
@@ -274,7 +278,9 @@ ModelResponse = Annotated[
     | Annotated[CommonsResponse, Tag(COMMONS.info.id)]
     | Annotated[PhillipsResponse, Tag(PHILLIPS.info.id)]
     | Annotated[ExpectedValueResponse, Tag(EXPECTED_VALUE.info.id)]
-    | Annotated[SamplingResponse, Tag(SAMPLING.info.id)],
+    | Annotated[SamplingResponse, Tag(SAMPLING.info.id)]
+    | Annotated[ChargesResponse, Tag(CHARGES.info.id)]
+    | Annotated[DeflectionResponse, Tag(DEFLECTION.info.id)],
     Discriminator(_model_id),
 ]
 

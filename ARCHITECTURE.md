@@ -1465,6 +1465,8 @@ starts by itself (someone who knows the topic would have to close it every time)
 | GET, POST | `/api/v1/foundations/physics/fluid/info`, `.../simulate` | IB Foundations P13: a ball in a fluid with weight, buoyancy and Stokes drag |
 | GET, POST | `/api/v1/foundations/physics/resistance/info`, `.../simulate` | IB Foundations P14: a wire from its resistivity, or a sensor in a potential divider |
 | GET, POST | `/api/v1/foundations/physics/background/info`, `.../simulate` | IB Foundations P15: a count with background, or a decay chain of two |
+| GET, POST | `/api/v1/foundations/physics/charges/info`, `.../simulate` | IB Foundations P16: field, potential and force of two point charges |
+| GET, POST | `/api/v1/foundations/physics/deflection/info`, `.../simulate` | IB Foundations P17: a charged particle between two plates, with an optional magnetic field |
 | GET, POST | `/api/v1/foundations/quant/correlation/info`, `.../simulate` | IB Foundations Q2: Pearson's r, both regression lines and a prediction, from two lists of numbers |
 | GET, POST | `/api/v1/foundations/quant/distributions/info`, `.../simulate` | IB Foundations Q3: seeded binomial or normal tries beside the exact chances |
 | GET, POST | `/api/v1/foundations/quant/probability/info`, `.../simulate` | IB Foundations Q4: conditional probability from a test, a table or three sources |

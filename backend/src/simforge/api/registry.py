@@ -38,7 +38,9 @@ from simforge.api.routes.foundations_physics import SHM as FOUNDATIONS_SHM
 from simforge.api.routes.foundations_physics import UNCERTAINTY as FOUNDATIONS_UNCERTAINTY
 from simforge.api.routes.foundations_physics_kit import (
     BACKGROUND,
+    CHARGES,
     CIRCUITS,
+    DEFLECTION,
     DOPPLER,
     ENERGY,
     FLUID,
@@ -171,6 +173,8 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     PHILLIPS,
     EXPECTED_VALUE,
     SAMPLING,
+    CHARGES,
+    DEFLECTION,
 )
 
 _BY_ID = {entry.info.id: entry for entry in ENTRIES}

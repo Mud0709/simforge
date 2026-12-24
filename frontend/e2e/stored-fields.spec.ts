@@ -827,6 +827,16 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { situation: "launch", spring_constant: 73, mass: 0.37, squeeze: 6.1 },
   ],
   [
+    "physics.foundations.charges (opposite)",
+    "/foundations/physics/charges/simulate",
+    { charge_1: 3.7, charge_2: -1.3, distance: 7.1, point_x: 2.9, point_y: -3.3 },
+  ],
+  [
+    "physics.foundations.deflection (alpha)",
+    "/foundations/physics/deflection/simulate",
+    { particle: "alpha", speed: 1.7, voltage: 730, gap: 3.1, length: 8.3, magnetic: 13 },
+  ],
+  [
     "physics.foundations.fluid (rises)",
     "/foundations/physics/fluid/simulate",
     { radius: 0.7, ball_density: 710, fluid_density: 1310, viscosity: 2.3 },

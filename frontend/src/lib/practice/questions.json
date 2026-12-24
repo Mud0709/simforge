@@ -3249,5 +3249,166 @@
       },
       "read": "result.true_mean"
     }
+  },
+  {
+    "id": "coulomb-force",
+    "model": "physics.foundations.charges",
+    "ask": "Two charges of 3 nC and 5 nC are 10 cm apart. Take k = 8.99 × 10⁹ N m²/C². How large is the force on each of them?",
+    "unit": "µN",
+    "answer": 13.5,
+    "steps": [
+      {
+        "say": "Multiply the charges, in nC, and k: 10⁹ × 10⁻⁹ × 10⁻⁹ leaves 10⁻⁹",
+        "calc": "8.99 × 3 × 5",
+        "gives": 134.85,
+        "unit": "nN m²"
+      },
+      {
+        "say": "Divide by the distance in metres, squared",
+        "calc": "134.85 ÷ 0.1²",
+        "gives": 13485,
+        "unit": "nN"
+      },
+      {
+        "say": "Turn nanonewtons into micronewtons",
+        "calc": "13485 ÷ 1000",
+        "gives": 13.5,
+        "unit": "µN"
+      }
+    ],
+    "slip": {
+      "calc": "134.85 ÷ 0.1 ÷ 1000",
+      "value": 1.35,
+      "says": "The distance is squared: twice as far away means a quarter of the force."
+    },
+    "check": {
+      "run": {
+        "charge_1": 3,
+        "charge_2": 5,
+        "distance": 10
+      },
+      "read": "result.force",
+      "scale": 1000000.0
+    }
+  },
+  {
+    "id": "zero-field",
+    "model": "physics.foundations.charges",
+    "ask": "A charge of 9 nC and a charge of 1 nC are 20 cm apart. How far from the 9 nC charge is the field zero?",
+    "unit": "cm",
+    "answer": 15,
+    "steps": [
+      {
+        "say": "The fields are equal where the distances are as the roots of the charges",
+        "calc": "√(9) ÷ √(1)",
+        "gives": 3,
+        "unit": "times as far"
+      },
+      {
+        "say": "So the 20 cm is 3 parts and 1 part. Find one part",
+        "calc": "20 ÷ (3 + 1)",
+        "gives": 5,
+        "unit": "cm"
+      },
+      {
+        "say": "Take the 3 parts on the side of the 9 nC charge",
+        "calc": "3 × 5",
+        "gives": 15,
+        "unit": "cm"
+      }
+    ],
+    "slip": {
+      "calc": "20 × 9 ÷ 10",
+      "value": 18,
+      "says": "The field falls with the square of the distance, so use the roots of the charges, 3 and 1, not 9 and 1."
+    },
+    "check": {
+      "run": {
+        "charge_1": 9,
+        "charge_2": 1,
+        "distance": 20
+      },
+      "read": "result.zero_at"
+    }
+  },
+  {
+    "id": "plates-field",
+    "model": "physics.foundations.deflection",
+    "ask": "Two plates are 4 cm apart with 600 V between them. An electron has a charge of 1.6 × 10⁻¹⁹ C. How large is the electric force on it?",
+    "unit": "fN",
+    "answer": 2.4,
+    "steps": [
+      {
+        "say": "Find the field from the voltage and the distance in metres",
+        "calc": "600 ÷ 0.04",
+        "gives": 15000,
+        "unit": "V/m"
+      },
+      {
+        "say": "Multiply by the charge, in units of 10⁻¹⁹ C",
+        "calc": "15000 × 1.6",
+        "gives": 24000,
+        "unit": "× 10⁻¹⁹ N"
+      },
+      {
+        "say": "Turn it into femtonewtons: 1 fN is 10⁻¹⁵ N, or 10 000 of these",
+        "calc": "24000 ÷ 10000",
+        "gives": 2.4,
+        "unit": "fN"
+      }
+    ],
+    "slip": {
+      "calc": "600 × 0.04 × 1.6 ÷ 10000",
+      "value": 0.00384,
+      "says": "The field is the voltage divided by the distance, not multiplied by it."
+    },
+    "check": {
+      "run": {
+        "voltage": 600,
+        "gap": 4
+      },
+      "read": "result.electric_force",
+      "scale": 1000000000000000.0
+    }
+  },
+  {
+    "id": "speed-selector",
+    "model": "physics.foundations.deflection",
+    "ask": "Between two plates 2 cm apart there are 300 V. Which magnetic field lets electrons at 10 million m/s fly straight through?",
+    "unit": "mT",
+    "answer": 1.5,
+    "steps": [
+      {
+        "say": "Find the electric field",
+        "calc": "300 ÷ 0.02",
+        "gives": 15000,
+        "unit": "V/m"
+      },
+      {
+        "say": "The forces cancel when E = vB, so divide by the speed",
+        "calc": "15000 ÷ 10000000",
+        "gives": 0.0015,
+        "unit": "T"
+      },
+      {
+        "say": "Turn teslas into milliteslas",
+        "calc": "0.0015 × 1000",
+        "gives": 1.5,
+        "unit": "mT"
+      }
+    ],
+    "slip": {
+      "calc": "300 ÷ 10000000 × 1000",
+      "value": 0.03,
+      "says": "300 V is the voltage. The force depends on the field, so divide by the 0.02 m between the plates first."
+    },
+    "check": {
+      "run": {
+        "voltage": 300,
+        "gap": 2,
+        "speed": 10
+      },
+      "read": "result.straight_field"
+    }
   }
 ]
