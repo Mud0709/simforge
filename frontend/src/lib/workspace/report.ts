@@ -6,6 +6,7 @@ import { isKit } from "@/lib/foundations/kit/ids";
 import type { KitModule, KitResponse } from "@/lib/foundations/kit/types";
 import { sampleLabel } from "@/lib/quant/dataset";
 import { inputFields } from "@/lib/reference/compare";
+import { readable } from "../units";
 import type { Case, ChangeField } from "./readings";
 import { METHOD, typed } from "./readings";
 
@@ -119,6 +120,10 @@ export function settingRows(
       const field = fields.find((f) => f.name === name);
       if (field?.say) return [{ label: label(field.label), value: field.say(value, r) }];
       if (value === null || value === undefined) return [];
+      if (field?.units && typeof value === "number") {
+        const said = readable(field.units, value); // in the unit its box on the page shows
+        return [{ label: label(field.label), value: withUnit(inWords(said.value), said.unit) }];
+      }
       const option = cases.find((c) => c.kind === value && (c.field ?? "kind") === name);
       const unit = typeof value === "number" ? unitOf(field?.unit ?? units[name] ?? "") : "";
       return [

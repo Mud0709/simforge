@@ -44,6 +44,13 @@ describe("the settings in a report", () => {
     expect(rows(many as unknown as ModelResponse).Discs).toMatch(/; and 3 more$/);
   });
 
+  it("gives a mass, a distance and a time in the units the page shows", () => {
+    expect(rows(starting("physics.orbits.two_body"))).toMatchObject({
+      "Mass m₁": "1 Sun masses",
+      "Duration T": "365.257 days",
+    });
+  });
+
   it("shows no stored names or raw values, whatever the model", () => {
     for (const file of readdirSync("public/starting").filter((f) => f !== "samples.json")) {
       const r = starting(file.replace(/\.json$/, ""));
