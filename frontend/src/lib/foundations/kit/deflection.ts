@@ -13,9 +13,8 @@ export const PARTICLE = {
 } as const;
 
 const page = (mT: number) => `${whole(Math.abs(mT))} mT ${mT > 0 ? "into" : "out of"} the page`;
-/** Whether the path is straight, up to rounding. */
-export const isStraight = ({ parameters: p, result: r }: Pick<R, "parameters" | "result">) =>
-  r.outcome === "through" && Math.abs(r.deflection) < 1e-6 * p.gap!;
+/** The strongest magnetic field that the page accepts, in mT. */
+const MOST = 1000;
 
 function answer(run: R): string {
   const { parameters: p, result: r } = run;
@@ -23,8 +22,14 @@ function answer(run: R): string {
   const [volts, mT] = [p.voltage!, p.magnetic!];
   if (volts === 0 && mT === 0)
     return `${it} gets through in a straight line, because there is no field to push it.`;
-  if (isStraight(run))
-    return volts !== 0 && mT !== 0
+  const both = Math.max(Math.abs(r.electric_force), Math.abs(r.magnetic_force));
+  // 0 where the two forces balance, 1 where one of them acts alone.
+  const left = Math.abs(r.electric_force + r.magnetic_force) / both;
+  const off = Math.abs(r.deflection) / p.gap!;
+  if (r.outcome === "through" && left > 1e-9 && left < 0.01 && off < 0.01)
+    return `${it} gets through almost in a straight line, because the electric and the magnetic force almost cancel. They cancel exactly at ${page(r.straight_field)}.`;
+  if (r.outcome === "through" && off < 1e-6)
+    return left <= 1e-9
       ? `${it} gets through in a straight line, because the electric and the magnetic force cancel. That happens at one speed only, v = E ÷ B. Slower or faster ones are bent.`
       : `${it} gets through almost in a straight line: the force is too weak to bend it much in ${whole(p.length!)} cm.`;
   const up = r.deflection > 0;
@@ -35,13 +40,13 @@ function answer(run: R): string {
         ? "The magnetic force is always at right angles to its motion, so it turns without getting faster."
         : `As it enters, the ${Math.abs(r.electric_force) > Math.abs(r.magnetic_force) ? "electric" : "magnetic"} force is the stronger one.`;
   const fix =
-    volts !== 0 && mT === 0
+    volts !== 0 && mT === 0 && Math.abs(r.straight_field) <= MOST
       ? ` A magnetic field of ${page(r.straight_field)} would keep it straight.`
       : "";
   if (r.outcome === "through")
     return `${it} gets through, bent ${whole(Math.abs(r.deflection))} cm ${up ? "up" : "down"}. It leaves at ${whole(Math.abs(r.angle!))}° to its first direction. ${why}${fix}`;
   if (r.outcome === "back")
-    return `${it} doesn't get through: the fields turn it round, and it comes back out ${whole(Math.abs(r.deflection))} cm ${up ? "above" : "below"} the place where it entered. ${why}`;
+    return `${it} doesn't get through: the ${volts === 0 ? "magnetic field turns" : "fields turn"} it round, and it comes back out ${whole(Math.abs(r.deflection))} cm ${up ? "above" : "below"} the place where it entered. ${why}`;
   return `${it} doesn't get through: it hits the ${r.outcome} plate after ${whole(r.distance)} cm. ${why}${fix}`;
 }
 

@@ -8,6 +8,19 @@ import type { KitModule, KitResponses } from "./types";
 type R = KitResponses["physics.foundations.charges"];
 const S = "ChargesRequest";
 
+/** The field and the potential at P. Where two cancel, rounding leaves a trace: that is shown as 0. */
+export function atPoint({ parameters: p, result: r }: Pick<R, "parameters" | "result">) {
+  const [one, two] = [Math.hypot(...r.field_1), Math.hypot(...r.field_2)];
+  const [x, y] = [p.point_x! / 100, p.point_y! / 100];
+  const volts = one * Math.hypot(x, y) + two * Math.hypot(x - p.distance! / 100, y);
+  const none = r.field_strength < 1e-9 * (one + two);
+  return {
+    field: none ? [0, 0] : r.field,
+    strength: none ? 0 : r.field_strength,
+    potential: Math.abs(r.potential) < 1e-9 * volts ? 0 : r.potential,
+  };
+}
+
 function answer({ parameters: p, result: r }: R): string {
   const force = `The charges ${r.attract ? "pull each other together" : "push each other apart"} with ${sized(r.force, forces)}.`;
   if (r.zero_at === null)
@@ -71,11 +84,15 @@ export const charges: KitModule<R> = {
     "Double charge 1 only. Is the force on charge 1 now different from the force on charge 2?",
   ],
   before: "Set the two charges and run. The field between and around them appears here.",
-  readings: ({ result: r }) => ({
+  readings: ({ parameters, result: r }) => ({
     items: [
       { label: "Force on each charge", value: r.force * 1e6, unit: "µN" },
-      { label: "Field at P", value: r.field_strength, unit: "N/C" },
-      { label: "Potential at P (HL)", value: r.potential, unit: "V" },
+      { label: "Field at P", value: atPoint({ parameters, result: r }).strength, unit: "N/C" },
+      {
+        label: "Potential at P (HL)",
+        value: atPoint({ parameters, result: r }).potential,
+        unit: "V",
+      },
       { label: "Potential energy of the pair (HL)", value: r.energy * 1e6, unit: "µJ" },
     ],
     how: "Exact for point charges",
@@ -89,7 +106,8 @@ export const charges: KitModule<R> = {
       at: () => 0,
     },
   ],
-  charts: ({ parameters: p, lines }) => {
+  charts: ({ parameters: p, result: r, lines }) => {
+    const far = r.zero_at !== null && !lines.some((l) => l.id === "zero");
     const [field, volts] = [broken(lines, "field"), broken(lines, "potential")];
     const x = { title: { text: "Distance from charge 1 (cm)" } };
     const line = (name: string, { x: xs, y: ys }: typeof field, colour: string) => ({
@@ -116,7 +134,7 @@ export const charges: KitModule<R> = {
             range: cut(field.parts, p.distance!),
           },
         },
-        note: `Above 0 the field points to the right, below 0 to the left. ${breaks}`,
+        note: `Above 0 the field points to the right, below 0 to the left. ${breaks}${far ? " The place without a field is too far away for this graph." : ""}`,
       },
       {
         tab: "Potential (HL)",
@@ -130,14 +148,18 @@ export const charges: KitModule<R> = {
       },
     ];
   },
-  tables: ({ result: r }) => [
+  tables: ({ parameters, result: r }) => [
     {
       title: "The field at P",
       columns: ["To the right (N/C)", "Up (N/C)", "Size (N/C)"],
       rows: [
         ["From charge 1", ...r.field_1, Math.hypot(...r.field_1)],
         ["From charge 2", ...r.field_2, Math.hypot(...r.field_2)],
-        ["Together", ...r.field, r.field_strength],
+        [
+          "Together",
+          ...atPoint({ parameters, result: r }).field,
+          atPoint({ parameters, result: r }).strength,
+        ],
       ],
     },
     {
@@ -147,7 +169,7 @@ export const charges: KitModule<R> = {
         ["Force on each charge (N)", r.force],
         ["The charges", r.attract ? "attract" : "repel"],
         ["Field is zero at, from charge 1 towards charge 2 (cm)", r.zero_at ?? "nowhere"],
-        ["Potential at P (V)", r.potential],
+        ["Potential at P (V)", atPoint({ parameters, result: r }).potential],
         ["Potential energy of the pair (J)", r.energy],
       ],
     },

@@ -158,16 +158,17 @@ def _springs_headline(s: dict[str, Any]) -> str:
 
 def _charges_headline(s: dict[str, Any]) -> str:
     verb = "attract" if s["attract"] else "repel"
-    where = (
-        "nowhere zero"
-        if s["zero_at"] is None
-        else f"zero {fmt.words(s['zero_at'])} cm from charge 1"
-    )
-    return f"The charges {verb} each other; the field is {where}"
+    if s["zero_at"] is None:
+        return f"The charges {verb} each other; the field is zero nowhere"
+    side = "outside" if s["attract"] else "between"
+    where = f"{side} them, {fmt.words(abs(s['zero_at']))} cm from charge 1"
+    return f"The charges {verb} each other; the field is zero {where}"
 
 
 def _deflection_headline(s: dict[str, Any]) -> str:
     if s["outcome"] == "through":
+        if abs(s["deflection"]) < 1e-6:
+            return "It gets through in a straight line"
         return f"It gets through, {fmt.words(abs(s['deflection']))} cm off its line"
     if s["outcome"] == "back":
         return "It turns round and comes back out"

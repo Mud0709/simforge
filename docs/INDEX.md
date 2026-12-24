@@ -93,7 +93,7 @@ is in `CLAUDE.md`).
 - 178-211: Phase 7: Integration and visual polish ⏳
 - 212-254: Track A: IB Foundations (ADDITIVE) ⏳
 
-## `SCIENTIFIC_VALIDATION.md` (5306 lines)
+## `SCIENTIFIC_VALIDATION.md` (5307 lines)
 - 6-32: Principles
 - 33-226: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 38-49: Model
@@ -447,11 +447,11 @@ is in `CLAUDE.md`).
   - 5244-5254: Tested
   - 5255-5262: Per-run checks
   - 5263-5270: Known limitations
-- 5271-5306: IB Foundations, sixth set: two charges, and a charge between two plates
+- 5271-5307: IB Foundations, sixth set: two charges, and a charge between two plates
   - 5281-5286: Formulas
   - 5287-5296: Tested
   - 5297-5302: Per-run checks
-  - 5303-5306: Known limitations
+  - 5303-5307: Known limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (2718 lines)
 - 17-66: How to use this guide

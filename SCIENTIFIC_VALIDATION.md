@@ -5302,5 +5302,6 @@ field lines and equipotentials in the picture are drawn by small steps and are i
 
 ### Known limitations
 Point charges that stay where they are, in empty space. The plates' field stops sharply at their ends. Relativity is
-left out, which is why speeds stop at 30 million m/s. A run with more than 100 turns between the plates is refused. The
+left out, which is why a particle enters at 30 million m/s at most; a note says so if the plates make it faster. A run
+with more than 100 visible turns between the plates is refused (tested against the motion itself). The
 syllabus references come from secondary sources.

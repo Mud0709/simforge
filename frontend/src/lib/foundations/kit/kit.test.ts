@@ -4,11 +4,12 @@ import { exportTables } from "@/lib/export/tables";
 import { compareRuns } from "@/lib/reference/compare";
 import { marksFor } from "@/lib/workspace/points";
 import { KIT, kitModule } from ".";
+import { atPoint } from "./charges";
 import fixtures from "./fixtures.json";
 import { readList, startsOf } from "./build";
 import { KIT_IDS } from "./ids";
 import { named } from "./names";
-import { type ChartSpec, type KitResponse, isChoice, isList } from "./types";
+import { type ChartSpec, type KitResponse, type KitResponses, isChoice, isList } from "./types";
 
 // Real responses, written by backend/scripts/export_kit_fixtures.py. The numbers expected of the
 // answers below are worked by hand from the page's starting settings, not read from the file.
@@ -641,6 +642,21 @@ describe("electric fields", () => {
     const [chart] = KIT["physics.foundations.charges"].charts(run("charges: default") as never);
     const y = (chart!.data[0] as { y: (number | null)[] }).y;
     expect(y.filter((v) => v === null)).toHaveLength(2);
+  });
+  it("shows 0, not rounding, where the field is zero", () => {
+    const at = run("charges: at the zero") as KitResponses["physics.foundations.charges"];
+    expect(atPoint(at)).toMatchObject({ field: [0, 0], strength: 0 });
+    expect(atPoint(at).potential).toBeGreaterThan(0);
+  });
+  it("leaves out a zero that is too far for the graph, and says so", () => {
+    const [chart] = KIT["physics.foundations.charges"].charts(run("charges: far zero") as never);
+    expect(chart!.data).toHaveLength(1);
+    expect(chart!.note).toMatch(/too far away for this graph/);
+    expect(marked("charges: far zero")).toHaveLength(0);
+  });
+  it("says that forces cancel only where they do", () => {
+    expect(say("deflection: weak")).toMatch(/too weak to bend it much/);
+    expect(say("deflection: nearly")).toMatch(/almost cancel.*333\.?\d* mT/);
   });
   it("says whether the particle gets through", () => {
     expect(say("deflection: default")).toMatch(

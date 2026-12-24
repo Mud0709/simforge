@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Literal, Self
 
 from pydantic import Field, model_validator
@@ -17,6 +18,7 @@ PARTICLES = {
     "alpha": (2, 6.6446573450e-27),
 }
 MOST_LOOPS = 100
+SMALLEST_LOOP = 1e-3  # of the distance between the plates
 
 
 class DeflectionInputs(KitInputs):
@@ -43,16 +45,45 @@ class DeflectionInputs(KitInputs):
 
     @model_validator(mode="after")
     def _few_loops(self) -> Self:
-        q, m = PARTICLES[self.particle]
-        spin = abs(q) * E_CHARGE * abs(self.magnetic) * 1e-3 / m
-        drift = abs(self.voltage) / (self.gap * 1e-2) / max(abs(self.magnetic) * 1e-3, 1e-300)
-        slow = min(drift, self.speed * 1e6)
-        if drift > 0 and spin * self.length * 1e-2 / slow > 2 * 3.1416 * MOST_LOOPS:
+        units, mass = PARTICLES[self.particle]
+        spin = units * E_CHARGE * self.magnetic * 1e-3 / mass
+        gap = self.gap * 1e-2
+        turns, width = loops(
+            speed=self.speed * 1e6,
+            drift=self.voltage / gap / (self.magnetic * 1e-3) if self.magnetic else math.inf,
+            spin=spin,
+            gap=gap,
+            length=self.length * 1e-2,
+        )
+        # Loops too small to see, as where the two forces balance, are a straight line.
+        if turns > MOST_LOOPS and width > SMALLEST_LOOP * gap:
             raise ValueError(
                 "in this magnetic field the particle would turn round and round more than "
                 f"{MOST_LOOPS} times between the plates; use a weaker one"
             )
         return self
+
+
+def loops(
+    speed: float, drift: float, spin: float, gap: float, length: float
+) -> tuple[float, float]:
+    """How many turns it makes on its way to the far end, and how wide they are in m.
+
+    In crossed fields it circles (``spin``, rad/s) round a point that moves along the plates at
+    ``drift`` = E/B. It makes no full turn if it hits a plate or comes back out on its first one.
+    """
+    if not spin or drift <= 0:
+        return 0.0, 0.0  # no turning, or carried back to the entrance within one turn
+    width = 2 * abs((speed - drift) / spin)
+    if width >= gap / 2:
+        return 0.0, width
+    # Along the plates it is at (θ + k sin θ) drift/spin after turning by θ.
+    k = (speed - drift) / drift
+    if k > 1:
+        furthest_back = 2 * math.pi - math.acos(-1 / k)
+        if furthest_back + k * math.sin(furthest_back) <= 0:
+            return 0.0, width
+    return length * abs(spin) / (2 * math.pi * drift), width
 
 
 class DeflectionRequest(DeflectionInputs):

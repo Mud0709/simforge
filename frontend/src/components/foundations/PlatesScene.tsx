@@ -27,14 +27,18 @@ export function PlatesScene({ run: { parameters: p, result: r, lines } }: { run:
         <Stage
           label={`${name} flying between two plates`}
           note={
-            "The arrows show the forces, to one scale. " +
-            (real ? "" : "The height and the length are drawn to different scales. ") +
+            (p.voltage === 0 && p.magnetic === 0
+              ? "No force acts on it. "
+              : "The arrows show the forces, to one scale. ") +
+            (real
+              ? ""
+              : "The height and the length are drawn to different scales, so angles are not the real ones. ") +
             "The flight is shown far slower than it is."
           }
         >
           {(W, H) => {
             const plate = 12;
-            const room = [W * 0.62, H - 96] as const;
+            const room = [W * 0.62, H - 150] as const;
             const same = Math.min(room[0] / length, room[1] / gap);
             const [sx, sy] = real ? [same, same] : [room[0] / length, room[1] / gap];
             const left = (W - length * sx) / 2 + W * 0.05;
@@ -114,18 +118,26 @@ export function PlatesScene({ run: { parameters: p, result: r, lines } }: { run:
                   strokeDasharray="5 5"
                 />
                 <path d={`M${drawn}`} fill="none" stroke={COLOURS.orange} strokeWidth={2.5} />
-                <Arrow
-                  from={[x, y]}
-                  to={[x, y - arrow(electric)]}
-                  colour={COLOURS.purple}
-                  width={3.5}
-                />
-                <Arrow
-                  from={[x, y]}
-                  to={[x + arrow((first * magnetic[0]) / b), y - arrow((first * magnetic[1]) / b)]}
-                  colour={COLOURS.green}
-                  width={3.5}
-                />
+                <g data-testid="electric" data-dy={-arrow(electric)}>
+                  {" "}
+                  <Arrow
+                    from={[x, y]}
+                    to={[x, y - arrow(electric)]}
+                    colour={COLOURS.purple}
+                    width={3.5}
+                  />
+                </g>
+                <g data-testid="magnetic" data-dy={-arrow((first * magnetic[1]) / b)}>
+                  <Arrow
+                    from={[x, y]}
+                    to={[
+                      x + arrow((first * magnetic[0]) / b),
+                      y - arrow((first * magnetic[1]) / b),
+                    ]}
+                    colour={COLOURS.green}
+                    width={3.5}
+                  />
+                </g>
                 <circle
                   data-testid="particle"
                   cx={px(x)}

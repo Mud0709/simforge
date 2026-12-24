@@ -7,6 +7,7 @@ import {
   potential,
 } from "@/lib/foundations/gravity/field";
 import { COLOURS } from "@/lib/foundations/kit/build";
+import { atPoint } from "@/lib/foundations/kit/charges";
 import type { KitResponses } from "@/lib/foundations/kit/types";
 import { Arrow, INK, px } from "../animation/stage";
 import { Label, Stage } from "./Stage";
@@ -32,6 +33,7 @@ export function ChargesScene({ run: { parameters: p, result: r } }: { run: R }) 
   const q = [p.charge_1!, p.charge_2!] as const;
   const d = p.distance!;
   const zero = r.zero_at;
+  const here = atPoint({ parameters: p, result: r });
   // What the picture has room for, in cm.
   const zeroShown = zero !== null && zero > -4 * d && zero < 5 * d;
   const pointShown = Math.hypot(p.point_x! - d / 2, p.point_y!) < 4 * d;
@@ -43,7 +45,11 @@ export function ChargesScene({ run: { parameters: p, result: r } }: { run: R }) 
       note={
         "Blue lines show which way a small positive charge is pushed. Purple lines join places of " +
         "equal potential (HL) and cross the field lines at right angles." +
-        (pointShown ? "" : " Your point is too far away for this picture.")
+        (!pointShown
+          ? " Your point is too far away for this picture."
+          : here.strength > 0
+            ? " The black arrow shows only the direction of the field at P."
+            : " At P there is no field.")
       }
     >
       {(W, H) => {
@@ -85,7 +91,7 @@ export function ChargesScene({ run: { parameters: p, result: r } }: { run: R }) 
         const levels = [0.6, 1, 1.5, 2.2, 3.5, 6].flatMap((k) => [k * size, -k * size]);
         const mark = zeroShown ? at(zero, 0) : null;
         const point = pointShown ? at(p.point_x!, p.point_y!) : null;
-        const arrow = 46 / r.field_strength;
+        const arrow = here.strength > 0 ? 46 / here.strength : 0;
         const view = { xMin: 0, xMax: W, yMin: 0, yMax: H };
         const all = bodies(-1);
         return (
@@ -156,12 +162,16 @@ export function ChargesScene({ run: { parameters: p, result: r } }: { run: R }) 
             )}
             {point && (
               <>
-                <Arrow
-                  from={point}
-                  to={[point[0] + r.field[0]! * arrow, point[1] - r.field[1]! * arrow]}
-                  colour={INK}
-                  width={3.5}
-                />
+                {here.strength > 0 && (
+                  <g data-testid="field-at-point">
+                    <Arrow
+                      from={point}
+                      to={[point[0] + here.field[0]! * arrow, point[1] - here.field[1]! * arrow]}
+                      colour={INK}
+                      width={3.5}
+                    />
+                  </g>
+                )}
                 <circle cx={px(point[0])} cy={px(point[1])} r={5} fill={INK} />
                 <Label x={point[0] - 10} y={point[1] + 16} anchor="end">
                   P

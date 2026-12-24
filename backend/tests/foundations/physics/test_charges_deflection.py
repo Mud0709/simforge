@@ -62,8 +62,8 @@ def test_unlike_charges() -> None:
 
 def test_far_away_two_charges_look_like_one() -> None:
     r = two(point_x=4000, point_y=3000).result
-    # The next term is of the order of distance/radius = 6/5000.
-    assert r.field_strength == pytest.approx(K * 5e-9 / 50**2, rel=5e-3)
+    # The next term is at most distance/radius = 6/5000 of it.
+    assert r.field_strength == pytest.approx(K * 5e-9 / 50**2, rel=1.2e-3)
 
 
 def test_swapping_and_flipping_the_charges() -> None:
@@ -184,6 +184,66 @@ def test_paths_against_newtons_second_law() -> None:
     assert set(seen) == {"through", "top", "bottom", "back"}
 
 
+def test_a_field_that_balances_is_never_refused() -> None:
+    # 300 V over 2 cm at 5e5 m/s: B = E/v = 30 mT, where it would circle about 100 times.
+    r = fly(speed=0.5, voltage=300, magnetic=30).result
+    assert r.outcome == "through"
+    assert r.time == pytest.approx(0.06 / 5e5, rel=1e-9)
+    assert abs(r.deflection) < 1e-9
+    # Millions of circles of no size, and a field given to three figures only.
+    r = fly(speed=0.01, voltage=100, gap=1, length=100, magnetic=1000).result
+    assert r.time == pytest.approx(1 / 1e4, rel=1e-9)
+    r = fly(speed=0.3, voltage=1000, gap=1, length=30, magnetic=333).result
+    assert r.outcome == "through"
+    assert abs(r.deflection) < 1e-3
+
+
+def test_only_real_loops_are_refused() -> None:
+    # Half a circle and out again: r = mv/(eB) = 2.3 mm.
+    assert fly(voltage=0, magnetic=50).result.outcome == "back"
+    assert fly(magnetic=50).result.outcome == "back"
+    refused = accepted = 0
+    rng = random.Random(3)
+    for _ in range(3000):
+        kw = {
+            "speed": 10 ** rng.uniform(-2, 1.47),
+            "voltage": rng.choice([-1, 1]) * 10 ** rng.uniform(1, 3.69),
+            "gap": 10 ** rng.uniform(-1, 1),
+            "length": 10 ** rng.uniform(0, 2),
+            "magnetic": rng.choice([-1, 1]) * 10 ** rng.uniform(0, 3),
+        }
+        spin = 1.602176634e-19 / 9.1093837139e-31 * kw["magnetic"] / 1000
+        try:
+            out = fly(**kw).result
+        except ValidationError as error:
+            assert "round and round" in str(error)  # noqa: PT017
+            refused += 1
+            if refused > 15:
+                continue
+            # The first 100 turns by Newton's second law, in units of a turn and of E/B.
+            drift = kw["voltage"] / kw["gap"] * 100 / (kw["magnetic"] / 1000)
+            unit = 100 * drift / abs(spin)  # cm
+            path = solve_ivp(
+                lambda _, s: [s[2], s[3], s[3], 1 - s[2]],
+                (0, 200 * math.pi),
+                [0, 0, kw["speed"] * 1e6 / drift, 0],
+                method="DOP853",
+                rtol=1e-10,
+                atol=1e-12,
+                max_step=0.1,
+            )
+            x, y = path.y[0] * unit, path.y[1] * unit
+            assert drift > 0, kw
+            assert x.min() >= -1e-6 * unit, kw
+            assert x.max() < kw["length"] * (1 + 1e-6), kw
+            assert np.abs(y).max() < kw["gap"] / 2, kw
+        else:
+            accepted += 1
+            assert out.time > 0
+    assert refused > 15
+    assert accepted > 1000
+
+
 def test_the_whole_range_of_settings_finishes() -> None:
     rng = random.Random(1)
     refused = 0
@@ -204,4 +264,4 @@ def test_the_whole_range_of_settings_finishes() -> None:
             continue
         assert all(c.passed for c in out.checks), (kw, out.checks)
         assert out.elapsed_ms < 1000
-    assert refused < 200
+    assert refused < 60

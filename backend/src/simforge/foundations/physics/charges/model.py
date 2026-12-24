@@ -155,7 +155,7 @@ def run(r: ChargesInputs) -> KitRun[ChargesResult, ChargesSummary]:
                 y=[potential(s, 0.0) for s in spots],
             ),
         ]
-    if zero is not None:
+    if zero is not None and -reach <= zero <= d + reach:
         lines.append(Line(id="zero", label="Field is zero", x=[100 * zero], y=[0.0]))
     summary = ChargesSummary(
         force=result.force,

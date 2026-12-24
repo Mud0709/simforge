@@ -8103,7 +8103,7 @@ A proton feels the same force the other way, but it is 1836 times heavier, so it
 A magnetic field pushes a moving charge with `F = qvB`, always at right angles to its motion. So it turns the
 particle and never changes its speed. Alone it makes a circle, `r = mv/(qB)`.
 
-<!-- src: backend/src/simforge/foundations/physics/deflection/model.py:92-93 -->
+<!-- src: backend/src/simforge/foundations/physics/deflection/model.py:94-95 -->
 ```python
     push, spin = q * field / mass, q * b / mass
     first = push - spin * v  # the acceleration as it enters
@@ -8119,13 +8119,13 @@ the magnetic field. That makes a filter for speeds, used in front of many instru
 
 ### F22.4 What this page leaves out
 Real fields bulge out a little at the ends of the plates. Gravity is far too weak to matter here. At 30 million m/s,
-a tenth of the speed of light, relativity would change the numbers by about half a percent, so the page goes no faster.
+a tenth of the speed of light, relativity would change the numbers by about half a percent, so no particle enters faster than that.
 
 **Checkpoint:** the electron leaves the electric field faster than it entered. Where does that energy come from?
 
 ### F22.5 Exercises (no solutions)
 - **EF22.1** From which voltage on does the electron hit the plate? Work it out from the 0.79 cm at 200 V.
-- **EF22.2** Set the voltage to 0 and find a magnetic field that sends the electron back out. Predict how far below
+- **EF22.2** Set the voltage to 0 and type in a magnetic field of 25 mT. The electron comes back out. Predict how far below
   the entrance it comes out.
 
 ## Appendix — Symbol table

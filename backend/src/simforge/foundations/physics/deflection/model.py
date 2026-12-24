@@ -17,10 +17,12 @@ from simforge.economy.equations import Equation
 from simforge.foundations.kit import KitRun, Line, check, clock
 from simforge.foundations.physics.deflection.schemas import (
     E_CHARGE,
+    MOST_LOOPS,
     PARTICLES,
     DeflectionInputs,
     DeflectionResult,
     DeflectionSummary,
+    loops,
 )
 
 MODEL_INFO = ModelInfo(
@@ -113,6 +115,12 @@ def run(r: DeflectionInputs) -> KitRun[DeflectionResult, DeflectionSummary]:
     if spin:
         step = min(step, 2 * math.pi / abs(spin) / 60)
     late = step
+    if spin:
+        drift = push / spin
+        turns, width = loops(v, drift, spin, d, end)
+        if turns > MOST_LOOPS:
+            # A straight line but for loops too small to see: look only near the far end.
+            late = max(step, (end - width / 2) / drift - step)
     while beyond(late) < 0:
         late += step
     leaves = brentq(beyond, late - step, late, xtol=1e-13 * late, rtol=1e-14)
@@ -176,7 +184,7 @@ def run(r: DeflectionInputs) -> KitRun[DeflectionResult, DeflectionSummary]:
         Line(id="up", label="Speed upwards", x=clock_ns, y=[s[1] / 1e6 for s in speeds]),
     ]
     notes = []
-    if result.speed_out > 30:
+    if result.speed_out > 30.5:
         notes.append(
             f"It reaches {result.speed_out:.3g} million m/s, a tenth of the speed of light or "
             "more. Relativity would change this path by a percent or so."
