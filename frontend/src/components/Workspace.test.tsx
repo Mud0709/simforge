@@ -1,7 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { vi } from "vitest";
 
 import { RunBar } from "./playback";
 import { Workspace } from "./Workspace";
@@ -15,6 +16,27 @@ const PLACEHOLDERS = {
 const region = (name: string) => within(screen.getByRole("region", { name }));
 
 describe("Workspace", () => {
+  it("never shows a second run button while the page is being put together", () => {
+    const mounted = vi.fn();
+    function Button() {
+      useEffect(mounted, []);
+      return <button>Run</button>;
+    }
+    render(
+      <Workspace
+        parameters={<p>form</p>}
+        runButton={<Button />}
+        scene={<RunBar>controls</RunBar>}
+        visualisation={null}
+        results={null}
+        assumptions={null}
+        validation={null}
+        placeholders={PLACEHOLDERS}
+      />,
+    );
+    expect(mounted).toHaveBeenCalledTimes(1);
+  });
+
   it("always has exactly one run button, also when the picture has nothing to play", () => {
     const page = (scene: ReactNode) => (
       <Workspace

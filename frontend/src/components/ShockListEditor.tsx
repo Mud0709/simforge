@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef } from "react";
+
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { persistenceFor, shockFields } from "@/lib/economy/costPush";
 import { removeRow } from "@/lib/workspace/keepFocus";
@@ -29,6 +31,8 @@ export function ShockListEditor({
   maxShocks: number;
   showErrors: boolean;
 }) {
+  /** By shock: a persistence that was too high for its new kind, and what it became. */
+  const lowered = useRef(new Map<number, [string, string]>());
   const edit = (i: number, patch: Partial<ShockValues>) =>
     onChange(shocks.map((s, j) => (j === i ? { ...s, ...patch } : s)));
   return (
@@ -44,7 +48,13 @@ export function ShockListEditor({
               value={s.kind}
               onChange={(e) => {
                 const kind = e.target.value;
-                edit(i, { kind, persistence: persistenceFor(kind, s.persistence) });
+                const persistence = persistenceFor(kind, s.persistence);
+                if (persistence !== s.persistence)
+                  lowered.current.set(i, [s.persistence, persistence]);
+                // Going back to another kind brings back the value that was too high for this one.
+                const [was, became] = lowered.current.get(i) ?? [];
+                const back = kind !== "cost_push" && was !== undefined && s.persistence === became;
+                edit(i, { kind, persistence: back ? was : persistence });
               }}
             >
               {kinds.map(([id, text]) => (
@@ -71,7 +81,10 @@ export function ShockListEditor({
             type="button"
             className="secondary"
             onClick={(e) =>
-              removeRow(e.currentTarget, () => onChange(shocks.filter((_, j) => j !== i)))
+              removeRow(e.currentTarget, () => {
+                lowered.current.clear();
+                onChange(shocks.filter((_, j) => j !== i));
+              })
             }
           >
             {`Remove shock ${i + 1}`}

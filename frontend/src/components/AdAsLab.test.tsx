@@ -557,6 +557,10 @@ describe("AdAsLab: the shock editor on this page (slice check 2)", () => {
     expect(persistence()).toHaveValue("1");
     await userEvent.selectOptions(within(shockGroup(1)).getByLabelText("Kind"), "cost_push");
     expect(persistence()).toHaveValue("0.5");
+    // Changing one's mind puts the shock back as it was.
+    await userEvent.selectOptions(within(shockGroup(1)).getByLabelText("Kind"), "demand");
+    expect(persistence()).toHaveValue("1");
+    await userEvent.selectOptions(within(shockGroup(1)).getByLabelText("Kind"), "cost_push");
     await clickRun();
     await screen.findByTestId("summary-convergence");
     expect(JSON.parse(fetchMock.mock.calls[0]![1].body).shocks[0]).toEqual({

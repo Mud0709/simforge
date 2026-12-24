@@ -152,6 +152,29 @@ describe("readings and the sentence about the last change", () => {
     expect(said(shocks(["fiscal", 4, 1], ["monetary", 3, 1]), two)).toContain("things at once");
   });
 
+  it("talks about the throw through air once there is air", () => {
+    const thrown = (drag_coefficient: number, drag_range: number | null) =>
+      ({
+        ...run(45, 34),
+        model: { id: "physics.foundations.kinematics" },
+        setup: { kind: "projectile", drag_coefficient },
+        line: null,
+        projectile: { range: 40.8, drag_range, drag_time_of_flight: 2, drag_max_height: 6 },
+      }) as unknown as ProjectileResponse;
+    const drag = field({
+      name: "drag_coefficient",
+      label: "Drag b, 0 = off (beyond IB)",
+      unit: "kg/s",
+    });
+    expect(changeSentence(thrown(0, null), thrown(0.3, 17.8), [drag])).toBe(
+      "You changed drag b from 0 kg/s to 0.3 kg/s. Range went down from 40.8 m to 17.8 m.",
+    );
+    expect(readings(thrown(0.3, 17.8))!.items.at(-1)).toMatchObject({
+      label: "Range with no air",
+      value: 40.8,
+    });
+  });
+
   it("names a setting whose label is an instruction", () => {
     const at = (supply_shift: number) =>
       ({ ...run(45, 34), parameters: { supply_shift } }) as unknown as ProjectileResponse;

@@ -75,7 +75,7 @@ ASSUMPTIONS: list[Assumption] = [
         id="exact_reference",
         statement="The reference at every step is the exact orbit from Kepler's equation "
         "(4.3), never an integrator's output. Its own rounding grows with time, about 10⁻¹¹ "
-        "relative over 200 orbits (plan R3), far below the integrators' errors here.",
+        "relative over 200 orbits, far below the integrators' errors here.",
     ),
     Assumption(
         id="fixed_steps",
@@ -180,7 +180,7 @@ def _ic2(r: study.LongRun) -> ValidationCheck:
         threshold=threshold,
         passed=value <= threshold,
         kind="exact_identity",
-        note="Proved (plan R1): this method keeps L = x v_y − y v_x exactly in real arithmetic, "
+        note="Proved: this method keeps L = x v_y − y v_x exactly in real arithmetic, "
         "since the force is central. Value: max |L_n − L_0|/|L_0|; the threshold 100 ε √n "
         "is an empirical allowance for rounding as a random walk, not a bound." + stopped,
     )
@@ -202,7 +202,7 @@ def _ic3(el: Elements, y0: list[float], runs: list[study.LongRun]) -> Validation
             threshold=None,
             passed=None,
             kind="informational",
-            note=f"Not applicable: {why} (plan R2: a circular orbit, Euler requested).",
+            note=f"Not applicable: {why} (it needs a circular orbit and Euler).",
         )
     r0sq = y0[0] ** 2 + y0[1] ** 2
     value = 0.0
@@ -217,7 +217,7 @@ def _ic3(el: Elements, y0: list[float], runs: list[study.LongRun]) -> Validation
         threshold=IC3_TOL,
         passed=value <= IC3_TOL,
         kind="exact_identity",
-        note="Proved (plan R2): with q ⊥ v and |v| = n|q|, one Euler step gives "
+        note="Proved: with q ⊥ v and |v| = n|q|, one Euler step gives "
         "|q₁|² = |q₀|²(1 + θ²), θ = n h. Value: the largest residual over the Euler runs; the "
         "threshold covers rounding. A first-step identity only: the orbit is no longer circular "
         "after it.",
@@ -266,7 +266,7 @@ def _ic5(el: Elements, y0: list[float], orbits: int) -> ValidationCheck:
         note="Observed self-consistency of the reference, not an independent check: the "
         "exact orbit is periodic, so its state at t = orbits × T equals the start. Value: "
         "relative position and velocity mismatch; the threshold 10⁻⁹ per orbit allows the "
-        "rounding of the mean anomaly M₀ + n t, which grows with t (plan R3).",
+        "rounding of the mean anomaly M₀ + n t, which grows with t.",
     )
 
 

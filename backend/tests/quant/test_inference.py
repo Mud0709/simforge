@@ -136,10 +136,14 @@ def test_a_comma_between_digits_is_explained_not_converted() -> None:
     # The same help when the reader has already said that the column is numeric.
     forced = type_column(["1,5", "2,25", "3"], frozenset(), "numeric")
     assert forced.invalid == 2
-    assert any("Write decimals with a point" in n for n in forced.notes)
+    # Someone who chose text meant it.
+    assert type_column(["1,5"], frozenset(), "categorical").notes == []
+    assert any("write decimals with a point" in n for n in forced.notes)
 
 
-@pytest.mark.parametrize("cell", ["1,234.5", "1,234,567", "-0,5"])
+@pytest.mark.parametrize(
+    "cell", ["1,234.5", "1,234,567", "-0,5", "1,00,000", "12,34,567", "1.234,56"]
+)
 def test_grouped_thousands_and_signs_are_recognised(cell: str) -> None:
     assert "comma between digits" in type_column([cell], frozenset(), None).notes[0]
 

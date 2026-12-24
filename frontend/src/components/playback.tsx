@@ -60,7 +60,7 @@ function createBarCount() {
     },
     subscribe: (cb: () => void) => {
       listeners.add(cb);
-      return () => listeners.delete(cb);
+      return () => void listeners.delete(cb);
     },
   };
 }
@@ -115,14 +115,20 @@ export function RunBar({ children }: { children?: ReactNode }) {
   return <Bar lab={lab}>{children}</Bar>;
 }
 
-const yes = () => true;
-
 /**
  * The run button for a picture that draws a still, and so has no player to carry it: without this
  * the page could not be run again. Shows nothing while the picture has a bar of its own.
  */
 export function RunBarIfMissing() {
   const lab = useLab();
-  const there = useSyncExternalStore(lab?.bars.subscribe ?? nothing, lab?.bars.any ?? yes, yes);
-  return there ? null : <Bar lab={lab} />;
+  const bars = lab?.bars;
+  const [missing, setMissing] = useState(false);
+  // Asked only after the picture is in the page: a first guess of "none" would show two for a moment.
+  useLayoutEffect(() => {
+    if (!bars) return;
+    const check = () => setMissing(!bars.any());
+    check();
+    return bars.subscribe(check);
+  }, [bars]);
+  return missing ? <Bar lab={lab} /> : null;
 }

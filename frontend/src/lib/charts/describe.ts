@@ -53,7 +53,7 @@ function describeTrace(trace: Trace, index: number): string | null {
   if (numeric.length === 0) return `${name}: ${points.length} points.`;
   const low = numeric.reduce((a, b) => (b[1] < a[1] ? b : a));
   const high = numeric.reduce((a, b) => (b[1] > a[1] ? b : a));
-  if (low[1] === high[1])
+  if (low[1] === high[1] || onlyRounding(low[1], high[1]))
     return `${name}: level at ${say(low[1])}, from ${say(first[0])} to ${say(last[0])}.`;
   const range = `lowest ${say(low[1])} at ${say(low[0])}, highest ${say(high[1])} at ${say(high[0])}`;
   if (trace.mode && !trace.mode.includes("lines"))
@@ -63,6 +63,10 @@ function describeTrace(trace: Trace, index: number): string | null {
     (points.length > 2 ? `; ${range}.` : ".")
   );
 }
+
+/** Whether the spread is so small beside the values that it is the rounding of the arithmetic. */
+export const onlyRounding = (low: number, high: number) =>
+  high > low && high - low <= 1e-9 * Math.max(Math.abs(low), Math.abs(high));
 
 export function describeChart(data: Data[], layout: Partial<Layout>): string {
   const axes = [

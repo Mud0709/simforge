@@ -3,7 +3,7 @@
 import type { Config, Data, Layout } from "plotly.js";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { describeChart } from "@/lib/charts/describe";
+import { describeChart, onlyRounding } from "@/lib/charts/describe";
 import { INK } from "@/lib/charts/ink";
 import { type Line, SLIDE_MS, slideFrame, slidesOf } from "@/lib/charts/slide";
 import { useAnswerPoints } from "./AnswerPoints";
@@ -57,9 +57,6 @@ export function hiddenOnLogAxes(data: Data[], layout: Partial<Layout>): number {
   return hidden;
 }
 
-/** A spread this small beside the value itself is the rounding of the arithmetic, not a change. */
-const ROUNDING = 1e-9;
-
 /**
  * The y range for lines that are level apart from rounding: 5% either side of their value. Left to
  * itself the axis would zoom in until the last digits of 300 K looked like a jumpy temperature.
@@ -77,8 +74,8 @@ export function levelRange(
       if (typeof v === "number" && Number.isFinite(v))
         [low, high] = [Math.min(low, v), Math.max(high, v)];
   }
+  if (!onlyRounding(low, high)) return null;
   const size = Math.max(Math.abs(low), Math.abs(high));
-  if (!(high > low) || high - low > ROUNDING * size) return null;
   const middle = (low + high) / 2;
   return [middle - 0.05 * size, middle + 0.05 * size];
 }

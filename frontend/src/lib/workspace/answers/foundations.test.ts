@@ -358,7 +358,7 @@ describe("market", () => {
         if (d === 0 && s === 0) continue;
         const text = make(d, s);
         // The direction of P* is the sign of d − s, and of Q* the sign of 2d + s.
-        if (d === s) expect(text).toContain("didn't move");
+        if (d === s) expect(text).toContain("ends where it started");
         else
           expect(text).toMatch(
             d > s

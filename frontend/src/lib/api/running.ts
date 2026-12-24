@@ -37,8 +37,14 @@ export function startRun(): { signal: AbortSignal; done: () => void } {
       setTimeout(() => {
         if (typeof document === "undefined") return; // the page has closed meanwhile
         const lost = document.activeElement === document.body || !document.activeElement;
-        if (lost && run.from instanceof HTMLElement && run.from.isConnected)
-          run.from.focus({ preventScroll: true });
+        if (!lost || !(run.from instanceof HTMLElement)) return;
+        // A new picture can bring a new run button with it: the focus goes to that one.
+        const back = run.from.isConnected
+          ? run.from
+          : run.from.matches('button[type="submit"]')
+            ? document.querySelector<HTMLElement>('.run-bar button[type="submit"]')
+            : null;
+        back?.focus({ preventScroll: true });
       }, 50); // once the page has switched the button on again
     },
   };
