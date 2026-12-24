@@ -94,6 +94,45 @@ export const CHARGED = {
   speed_curve: { speed: [0, 2000], radius: [0, 2e-3], period: [6.283e-6, 6.283e-6] },
 };
 
+/** Four moments of a quarter-loop each, on an eight one au across the middle. */
+export const EIGHT = {
+  ...shared("physics.three_body.figure_eight"),
+  star_mass: 1,
+  size: 1,
+  nudge: 0,
+  mass_ratio: 1,
+  loops: 1,
+  units: { time: "years", distance: "au", speed: "km/s", energy: "|E|", turn: "°", misfit: "%" },
+  motion: {
+    period: 1.0068,
+    followed: 1.0068,
+    loops_followed: 1,
+    ending: "completed",
+    loops_on_the_eight: 1,
+    kept_the_eight: true,
+    turned: 0,
+    closest: 0.75,
+    top_speed: 38,
+  },
+  curves: {
+    t: [0, 0.2517, 0.5034, 0.7551, 1.0068],
+    x1: [1, 0, -1, 0, 1],
+    y1: [-0.25, 0, 0.25, 0, -0.25],
+    x2: [-1, 0.5, 1, -0.5, -1],
+    y2: [0.25, 0.3, -0.25, -0.3, 0.25],
+    x3: [0, -0.5, 0, 0.5, 0],
+    y3: [0, -0.3, 0, 0.3, 0],
+    closest: [1.03, 0.58, 1.03, 0.58, 1.03],
+    kinetic: [1, 1.2, 1, 1.2, 1],
+    potential: [-2, -2.2, -2, -2.2, -2],
+    eight_x: [1, 0, -1, 0, 1],
+    eight_y: [-0.25, 0, 0.25, 0, -0.25],
+    loop: [1],
+    turn: [0],
+    misfit: [0],
+  },
+};
+
 /** Two equal blocks swap speeds: block, wall, block, so 3 collisions and the big one leaves. */
 export const PI = {
   ...shared("physics.collisions.pi"),

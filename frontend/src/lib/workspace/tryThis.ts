@@ -9,12 +9,14 @@ export const TRY_THIS = {
     "With no drag, does a heavier ball land sooner? Test it, then turn the drag back on.",
     "Watch the horizontal arrow with no drag, then with drag. What changes, and why?",
     "Throw the same ball on Earth and on the Moon with no drag. How many times further does it go?",
+    "Add a wind. Does it change how long the ball is in the air? Then set the drag to 0: does the wind still matter?",
   ],
   quadraticDrag: [
     "The dashed path has no air. How much of the range does air take at 20 m/s? And at 40 m/s?",
     "Is 45° still the best angle with air resistance? Run the angle sweep to find out.",
     "Double the mass and leave the drag constant alone. Does the ball get closer to the dashed path?",
     "Raise the drag constant. Does the path stay symmetrical?",
+    "Can a strong enough headwind bring the ball back past the cannon? Try a steep throw.",
   ],
   bestAngle: [
     "Throw at every angle with drag on. Is 45° still the best? Guess first.",
@@ -76,6 +78,12 @@ export const TRY_THIS = {
     "Make the charge negative. What changes on the picture?",
     "How could you make the circle half as big without touching the particle?",
     "Does the magnetic force ever speed the particle up? Watch the length of the green arrow.",
+  ],
+  figureEight: [
+    "Start star 1 just 1% too far out and follow 15 loops. What happens to the eight?",
+    "Now start it 5% too far out. How many loops does the eight last?",
+    "Make star 1 a little heavier than the others. How big a difference can the eight take?",
+    "Make the eight four times as big. How many times longer does one loop take?",
   ],
   dragComparison: [
     "Set the drag at launch to 0.05. Can you still tell the three balls apart?",

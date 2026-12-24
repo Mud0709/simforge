@@ -10,6 +10,7 @@ import { explain } from "@/lib/workspace/explain";
 import { changeSentence, readings } from "@/lib/workspace/readings";
 import {
   CHARGED_FIELDS,
+  FIGURE_EIGHT_FIELDS,
   COMPARISON_FIELDS,
   PENDULUM_FIELDS,
   PI_FIELDS,
@@ -18,8 +19,9 @@ import { ChargedLab } from "./ChargedLab";
 import { DragComparisonLab } from "./DragComparisonLab";
 import { PendulumLab } from "./PendulumLab";
 import { PiLab } from "./PiLab";
+import { ThreeBodyLab } from "./ThreeBodyLab";
 import { STALE_INPUTS_NOTE } from "./Workspace";
-import { CHARGED, DRAG, PENDULUM, PI } from "./settingsLabs.fixture";
+import { CHARGED, DRAG, EIGHT, PENDULUM, PI } from "./settingsLabs.fixture";
 
 vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
 vi.mock("./PlotlyChart", () => ({
@@ -56,6 +58,7 @@ afterEach(() => vi.unstubAllGlobals());
 const PAGES: [string, ComponentType, object, Record<string, number>, string[]][] = [
   ["pendulum", PendulumLab, PENDULUM, { theta0_deg: 120, length: 1, g: 9.81, mass: 0.2 }, ["Angle against time", "Time for one swing against release angle", "Energy against time"]], // prettier-ignore
   ["charged particle", ChargedLab, CHARGED, { charge: 1, mass: 1.007276, speed: 1e6, field: 0.5 }, ["Radius against speed", "Time for one circle against speed"]], // prettier-ignore
+  ["three stars", ThreeBodyLab, EIGHT, { star_mass: 1, size: 1, nudge: 0, mass_ratio: 1, loops: 5 }, ["Distance from a figure eight in each loop", "How far the figure eight has turned", "Distance between the closest two stars against time", "Energy against time"]], // prettier-ignore
   ["π collisions", PiLab, PI, { digits: 3, speed: 1 }, ["Collisions so far against time", "Both speeds after each collision, on one circle"]], // prettier-ignore
   ["drag comparison", DragComparisonLab, DRAG, { initial_speed: 30, launch_angle_deg: 45, launch_height: 0, drag_share: 1, gravity: 9.81 }, ["Range against launch angle", "Drag against speed", "Speed against time"]], // prettier-ignore
 ];
@@ -141,6 +144,17 @@ describe("the scenes follow the run's own numbers", () => {
     expect(screen.getByTestId("readout")).toHaveTextContent("1.57 μs");
   });
 
+  it("three stars: each at its own place, and the time and distance in words", async () => {
+    await open(ThreeBodyLab, EIGHT);
+    step();
+    expect(screen.getByTestId("star-1")).toHaveAttribute("data-x", "0");
+    expect(screen.getByTestId("star-2")).toHaveAttribute("data-y", "0.3");
+    expect(screen.getByTestId("star-3")).toHaveAttribute("data-x", "-0.5");
+    expect(screen.getByTestId("scene-caption")).toHaveTextContent(
+      "After 0.25 years, or 0.25 loops, the closest two stars are 0.58 au apart.",
+    );
+  });
+
   it("π collisions: the count so far beside the blocks", async () => {
     await open(PiLab, PI);
     expect(screen.getByTestId("count")).toHaveTextContent("0");
@@ -185,6 +199,24 @@ describe("the answers", () => {
     expect(say(CHARGED)).toContain("radius 1 mm in 6.28 μs");
   });
 
+  it("three stars: kept, turned or lost, and why", () => {
+    const eight = (change: object, motion: object) =>
+      say(EIGHT, { ...change, motion: { ...EIGHT.motion, ...motion } });
+    expect(say(EIGHT)).toMatch(/can chase each other round a figure eight.*for 1 loop, at 1\.01/);
+    const kept = eight({ nudge: -1 }, { loops_on_the_eight: 15, turned: -70.9 });
+    expect(kept).toMatch(/for all 15 loops.*star 1 started 1% too close in.*turned 71° clockwise/);
+    expect(eight({ nudge: 0.1 }, { turned: 0.4 })).toContain("hardly turned");
+    const lost = { kept_the_eight: false, loops_on_the_eight: 7, ending: "flew_apart" };
+    expect(eight({ nudge: 5 }, lost)).toMatch(
+      /for 7 loops, then left it.*one star is five sizes from the middle/,
+    );
+    const heavy = { kept_the_eight: false, loops_on_the_eight: 0, turned: null };
+    for (const ending of ["completed", "flew_apart", "too_close", "unpredictable"])
+      expect(eight({ mass_ratio: 2, nudge: 3 }, { ...heavy, ending })).toMatch(
+        /did not finish one loop.*started 3% too far out and has 2 times the mass/,
+      );
+  });
+
   it("π: the count and the digits, and silence if they ever disagree", () => {
     expect(say(PI)).toMatch(/^These blocks collide 3 times, and π starts with 3\./);
     // Digits of π cut short, never rounded: 3.1415, not 3.1416.
@@ -220,6 +252,10 @@ describe("what a changed setting did", () => {
     expect(changeSentence(as(CHARGED), as(faster), CHARGED_FIELDS)).toBe(
       "You changed speed from 1000 m/s to 2000 m/s. Radius of the circle went up from 1 mm to 2 mm.",
     );
+    const big = { ...EIGHT, size: 4, motion: { ...EIGHT.motion, period: 8.05 } };
+    expect(changeSentence(as(EIGHT), as(big), FIGURE_EIGHT_FIELDS)).toBe(
+      "You changed size of the eight from 1 au to 4 au. Time for one loop went up from 1.01 years to 8.05 years.",
+    );
     const more = { ...PI, digits: 2, collisions: 31 };
     expect(changeSentence(as(PI), as(more), PI_FIELDS)).toMatch(
       /^You changed the number of digits from 1 to 2\. Number of collisions .*3.*31/,
@@ -236,6 +272,7 @@ describe("the log and the files", () => {
     ["pendulum", PENDULUM, 4, 9, ["swing", "period"]],
     ["charged", CHARGED, 4, 8, ["path", "speeds"]],
     ["pi", PI, 2, 6, ["blocks"]],
+    ["eight", EIGHT, 5, 9, ["stars", "loops", "perfect_eight"]],
     ["drag", DRAG, 5, 15, ["path_none", "path_linear", "path_quadratic", "range_by_angle", "drag"]],
   ])("%s: every input and headline value is compared and exported", (_, r, inputs, sums, files) => {
     // The counts are the fields of each request and of each stored summary in the backend.

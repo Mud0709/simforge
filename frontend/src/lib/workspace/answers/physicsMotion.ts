@@ -19,6 +19,7 @@ export const physicsMotion: Answers = {
   "physics.orbits.integrators": orbitStory,
   "physics.pendulum": pendulumStory,
   "physics.charged_particle": circleStory,
+  "physics.three_body.figure_eight": eightStory,
   "physics.collisions.pi": piStory,
   "physics.projectile.drag_comparison": kindsOfAir,
 };
@@ -52,6 +53,42 @@ function circleStory(r: ResponseOf["physics.charged_particle"]): string {
     `the charge and the mass. This particle goes round a circle of radius ${quantity(radius, "m")} ` +
     `in ${quantity(period, "s")}. At twice the speed the circle is twice as big, so it takes just as long.`
   );
+}
+
+function eightStory(r: ResponseOf["physics.three_body.figure_eight"]): string {
+  const { loops_on_the_eight: kept, kept_the_eight: stayed, turned, ending, period } = r.motion;
+  const loops = count(kept, "loop");
+  if (r.nudge === 0 && r.mass_ratio === 1)
+    return (
+      "Three equal stars can chase each other round a figure eight, if they start exactly right. " +
+      `These did it for ${loops}, at ${num(period)} years a loop. Each star is always a third of a ` +
+      "loop behind the one it follows."
+    );
+  const off = [
+    ...(r.nudge !== 0
+      ? [`started ${num(Math.abs(r.nudge!))}% too ${r.nudge! > 0 ? "far out" : "close in"}`]
+      : []),
+    ...(r.mass_ratio !== 1 ? [`has ${num(r.mass_ratio!, 6)} times the mass of the others`] : []),
+  ].join(" and ");
+  if (stayed) {
+    const way = turned! > 0 ? "anticlockwise" : "clockwise";
+    const turn =
+      Math.abs(turned!) < 1
+        ? "The eight hardly turned."
+        : `The eight itself turned ${num(Math.abs(turned!), 2)}° ${way}.`;
+    return `These three stars kept chasing each other round a figure eight for all ${loops}, although star 1 ${off}. ${turn}`;
+  }
+  const lasted =
+    kept === 0
+      ? "did not finish one loop of the figure eight"
+      : `chased each other round the figure eight for ${loops}, then left it`;
+  const end = {
+    completed: "They were still near each other when the run ended.",
+    flew_apart: "The run ends when one star is five sizes from the middle.",
+    too_close: "The run stops where two of them nearly hit each other.",
+    unpredictable: "The run stops where two calculations of the paths no longer agree.",
+  }[ending];
+  return `These three stars ${lasted}, because star 1 ${off}. ${end}`;
 }
 
 function piStory(r: ResponseOf["physics.collisions.pi"]): string | null {
@@ -89,6 +126,17 @@ function kindsOfAir(r: ResponseOf["physics.projectile.drag_comparison"]): string
 function airStory(r: ResponseOf["physics.projectile.quadratic_drag"]): string | null {
   const { launch_angle_deg: angle, launch_height: height, drag_constant: drag } = r.parameters;
   const [air, none] = [r.numerical, r.vacuum];
+  const wind = r.parameters.wind_speed ?? 0;
+  if (wind !== 0 && drag! > 0) {
+    const rule =
+      "The push of the air depends on the ball's speed through the air, not over the ground.";
+    const straight = angle === 90;
+    if (air.range < 0)
+      return `The wind blew this throw back: it landed ${num(-air.range)} m behind the cannon${straight ? "" : ` instead of ${num(none.range)} m in front`}. ${rule}`;
+    if (straight)
+      return `Thrown straight up, the ball drifted with the wind: it landed ${num(air.range)} m away. ${rule}`;
+    return `With the wind ${wind > 0 ? "behind" : "against"} this throw, it landed ${num(air.range)} m away instead of ${num(none.range)} m with no air. ${rule}`;
+  }
   if (angle === 90) {
     const [top, free] = [num(air.max_height), num(none.max_height)];
     if (drag === 0)

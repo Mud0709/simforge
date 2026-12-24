@@ -14,7 +14,8 @@
     "initial_speed": 20.0,
     "launch_angle_deg": 30.0,
     "launch_height": 0.0,
-    "mass": 1.0
+    "mass": 1.0,
+    "wind_speed": 0.0
    },
    "solver": {
     "atol": 1e-10,
@@ -24,7 +25,7 @@
   },
   "model_id": "physics.projectile",
   "model_version": "1.1.0",
-  "output_digest": "b088d6346c3d5134c0ee2b47e47b0f881a8f3d6a5ae63553badbba0c01f72fc1",
+  "output_digest": "fd50a31d4b02c15e400de7645c87f9006c596f4b227f2962b8316bc934fff241",
   "summary": {
    "analytical": {
     "apex_time": 0.8896794676211058,
@@ -266,7 +267,8 @@
     "initial_speed": 20.0,
     "launch_angle_deg": 30.0,
     "launch_height": 0.0,
-    "mass": 1.0
+    "mass": 1.0,
+    "wind_speed": 0.0
    },
    "solver": {
     "atol": 1e-10,
@@ -276,7 +278,7 @@
   },
   "model_id": "physics.projectile.quadratic_drag",
   "model_version": "1.0.1",
-  "output_digest": "38af592a953de6c2f5ac6e50126137d37cb35e49f7f213e1ed49c038590a1690",
+  "output_digest": "4ace92410d1e126a71458913ad14093e7c0962a5311c6b303877f31ae3f0a50d",
   "summary": {
    "diagnostics": {
     "drag_time_bound": 0.7367202302308717,
@@ -2843,6 +2845,35 @@
    "sample_mean": 7.102599179206567,
    "sample_standard_deviation": 2.1885490641603984,
    "share": 0.7496580027359782
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "loops": 6,
+   "mass_ratio": 1.002,
+   "nudge": 1.5,
+   "size": 2.3,
+   "star_mass": 1.7
+  },
+  "model_id": "physics.three_body.figure_eight",
+  "model_version": "1.0.0",
+  "output_digest": "24d47a63345ff2281f1b12f21fbd2827b047d5fa8365908dbe78daf62167a20f",
+  "summary": {
+   "closest": 1.3587504550794673,
+   "ending": "completed",
+   "followed": 16.161071808250657,
+   "kept_the_eight": true,
+   "loops_followed": 6.0,
+   "loops_on_the_eight": 6,
+   "period": 2.693511968041776,
+   "top_speed": 33.85318903190087,
+   "turned": -44.710109634976725
   }
  }
 ]

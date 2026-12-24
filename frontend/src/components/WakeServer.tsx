@@ -5,7 +5,7 @@ import { useEffect } from "react";
 
 import { wakeServer } from "@/lib/api/waking";
 
-const HAS_MODELS = /^\/(physics|economy|quant)(\/|$)/;
+const HAS_MODELS = /^\/(physics|economy|quant|foundations)(\/|$)/;
 
 /**
  * Has the server ready before Run is pressed: when a page with models opens, and again when

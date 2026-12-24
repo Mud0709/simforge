@@ -671,3 +671,34 @@ def test_a_pair_already_in_contact_and_approaching_is_queued_for_now() -> None:
         queued = scheduled_pairs(eng, k)
         assert queued == pairs_by_42(eng, k, None)
         assert [q[0] for q in queued] == [eng.t]
+
+
+def test_the_written_out_formula_keeps_42s_rounding_rules() -> None:
+    """Random pairs almost never reach the rounding branches, so these are built to: grazing
+    passes (the discriminant near 0), centres at or a hair inside contact, and closing speeds
+    near the rounding floor that decides "approaching". Same comparison, still exact."""
+    rng = random.Random(9)
+    outcomes = {"queued": 0, "queued now": 0, "not queued": 0}
+    for case in range(6000):
+        eng = make_engine([1.0, 1.0], 0.5, [(4.0, 4.0), (6.0, 4.0)], [(0.0, 0.0)] * 2, (9, 9))
+        ulps = rng.randint(-20, 20) * EPS
+        drift = rng.uniform(-1.0, 1.0)  # shared by both discs: it sets the rounding floor
+        if case % 3 == 0:  # grazing: the paths pass one diameter apart, give or take rounding
+            eng.y[1] = 4.0 + 1.0 + ulps
+            v0, v1 = (1.0 + drift, 0.0), (drift, 0.0)
+        elif case % 3 == 1:  # touching, or overlapping by rounding, at any closing speed
+            eng.x[1] = 5.0 + ulps
+            across = rng.choice([0.0, 1.0])  # 1: sliding past each other while in contact
+            v0, v1 = (drift + 10.0 ** rng.uniform(-17, 0), across), (drift, 0.0)
+        else:  # apart, hardly closing
+            v0, v1 = (drift + rng.randint(-20, 20) * EPS, 0.0), (drift, 0.0)
+        for k, (vx, vy) in enumerate((v0, v1)):
+            eng.vx[k], eng.vy[k], eng.speed[k] = vx, vy, abs(vx) + abs(vy)
+        for k in (0, 1):
+            eng._heap.clear()
+            eng._schedule(k)
+            queued = scheduled_pairs(eng, k)
+            assert queued == pairs_by_42(eng, k, None)
+        now = bool(queued) and queued[0][0] == eng.t
+        outcomes["queued now" if now else "queued" if queued else "not queued"] += 1
+    assert min(outcomes.values()) > 300, outcomes  # every branch was reached

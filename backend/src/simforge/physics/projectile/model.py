@@ -42,6 +42,7 @@ UNITS: dict[str, str] = {
     "mass": "kg",
     "drag_coefficient": "kg/s",
     "gravity": "m/s^2",
+    "wind_speed": "m/s (positive away from the launcher)",
     "t": "s",
     "x": "m",
     "y": "m",
@@ -84,6 +85,15 @@ ASSUMPTIONS: list[Assumption] = [
     ),
 ]
 
+STEADY_WIND = Assumption(
+    id="steady_wind",
+    statement="The wind is horizontal, with one steady speed at every height (0 means still "
+    "air). A real wind is slower near the ground and comes in gusts. Buoyancy is neglected.",
+)
+WIND_ASSUMPTIONS: list[Assumption] = [
+    STEADY_WIND if a.id == "still_air" else a for a in ASSUMPTIONS
+]
+
 ANALYTICAL_NOTE = (
     "Trajectory from the exact closed-form solution, evaluated in float64 with "
     "cancellation-free formulas. Landing time is the root of the exact y(t), located by "
@@ -116,7 +126,7 @@ class ProjectileComputation:
     elapsed_ms: float
 
 
-def to_setup(p: ProjectileParameters) -> ProjectileSetup:
+def to_setup(p: ProjectileParameters, wind_speed: float = 0.0) -> ProjectileSetup:
     return ProjectileSetup(
         initial_speed=p.initial_speed,
         launch_angle_rad=math.radians(p.launch_angle_deg),
@@ -124,6 +134,7 @@ def to_setup(p: ProjectileParameters) -> ProjectileSetup:
         mass=p.mass,
         drag_coefficient=p.drag_coefficient,
         gravity=p.gravity,
+        wind_speed=wind_speed,
     )
 
 
@@ -177,11 +188,12 @@ UNINFORMATIVE_NOTE = (
 
 
 def _checks(
-    exact: AnalyticalResult, comparison: Comparison, rtol: float, atol: float
+    exact: AnalyticalResult, comparison: Comparison, rtol: float, atol: float, reach: float
 ) -> list[ValidationCheck]:
     # atol is absolute in every state unit; the trajectory's size max(R, H) (> 0: a run with
-    # no flight is refused) is the scale it is measured against (SV, "Per-run checks").
-    size = max(exact.range, exact.max_height)
+    # no flight is refused) is the scale it is measured against (SV, "Per-run checks"). R is
+    # the largest |x|, which exceeds the range only when a headwind turned the ball round.
+    size = max(reach, exact.max_height)
     limit = PROJECTILE_ERROR_F * (rtol + atol / size) + PROJECTILE_ERROR_FLOOR
     informative = limit <= 1.0
     formula = (
@@ -199,7 +211,7 @@ def _checks(
             "range_error",
             "Range vs the exact solution",
             comparison.range.absolute / size,
-            "|R_num - R_exact| / max(R_exact, H_exact): relative to the trajectory's size, "
+            "|R_num - R_exact| / max(R, H), R the largest |x|: relative to the trajectory's size, "
             "since R_exact = 0 for a vertical launch.",
         ),
         (
@@ -212,7 +224,8 @@ def _checks(
             "energy_balance",
             "Energy balance KE + PE + W = E0",
             comparison.max_energy_balance_residual,
-            "max |KE + PE + W - E0| / E0 over the step nodes, with W integrated from b|v|^2. "
+            "max |KE + PE + W - E0| / E0 over the step nodes, with W integrated from b|v|^2 (in a "
+            "wind w from b (v - w).v, and divided by the largest KE + PE). "
             "Exactly 0 for the true motion.",
         ),
     ]
@@ -232,7 +245,7 @@ def _checks(
 
 def run(request: ProjectileRequest) -> ProjectileComputation:
     start = time.perf_counter()
-    setup = to_setup(request.parameters)
+    setup = to_setup(request.parameters, request.parameters.wind_speed)
     solver = request.solver
 
     exact = _exact_metrics(setup)
@@ -262,7 +275,9 @@ def run(request: ProjectileRequest) -> ProjectileComputation:
     max_position_error = float(np.max(np.hypot(sol.x - x_ex, sol.y - y_ex)))
     ke, pe = _energies(setup, sol.y, sol.vx, sol.vy)
     e0 = ke[0] + pe[0]  # > 0: initial_speed >= 1e-3 m/s and mass >= 1e-6 kg (schema limits)
-    max_energy_residual = float(np.max(np.abs(ke + pe + sol.drag_work - e0)) / e0)
+    # A wind can add energy, so there the largest energy of the flight is the scale.
+    scale = e0 if setup.wind_speed == 0 else np.max(ke + pe)
+    max_energy_residual = float(np.max(np.abs(ke + pe + sol.drag_work - e0)) / scale)
 
     comparison = Comparison(
         flight_time=_error(numerical.flight_time, exact.flight_time),
@@ -290,7 +305,13 @@ def run(request: ProjectileRequest) -> ProjectileComputation:
         drag_work=ws.tolist(),
     )
 
-    checks = _checks(exact, comparison, solver.rtol, solver.atol)
+    checks = _checks(
+        exact,
+        comparison,
+        solver.rtol,
+        solver.atol,
+        analytical.horizontal_reach(setup, exact.flight_time),
+    )
     elapsed_ms = (time.perf_counter() - start) * 1e3
     return ProjectileComputation(exact, numerical, comparison, series, checks, elapsed_ms)
 

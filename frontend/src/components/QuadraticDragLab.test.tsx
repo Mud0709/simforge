@@ -285,6 +285,7 @@ describe("QuadraticDragLab", () => {
       mass: 1,
       drag_constant: 0.02,
       gravity: 9.80665,
+      wind_speed: 0,
     });
     expect(sent.solver).toEqual({ method: "Radau", rtol: 1e-10, atol: 1e-10 });
 
@@ -369,7 +370,7 @@ describe("QuadraticDragLab", () => {
     );
     // No exact vertical comparison for a 2-D launch, and it says why.
     expect(validation.queryByText("Exact vertical flight vs numerical")).not.toBeInTheDocument();
-    expect(validation.getByText(/only for a launch at exactly 90°/)).toBeInTheDocument();
+    expect(validation.getByText(/a launch at exactly 90° in still air/)).toBeInTheDocument();
   });
 
   it("shows a vertical launch in a vacuum: the exact vertical flight, no v_t, no invariant", async () => {

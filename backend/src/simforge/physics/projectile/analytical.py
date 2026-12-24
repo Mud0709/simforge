@@ -31,6 +31,19 @@ limit ``b = 0`` is recovered *exactly* (``u = 0`` gives ``psi = 1``, ``phi = 1/2
 ``phi`` is evaluated with a Taylor series for small ``u`` where the direct formula
 would cancel. One code path therefore covers vacuum and drag without a special case.
 
+Wind
+----
+A steady horizontal wind ``w`` changes the drag force to ``F = -b (v - w)``, because drag
+depends on the velocity *through the air*. Only the x equation changes, to
+``dvx/dt = -k (vx - w)``, whose exact solution adds one term to each of x and vx::
+
+    x(t)  = vx0 * t * psi(u) + w * k * t**2 * phi(u)
+    vx(t) = vx0 * exp(-u)    + w * k * t * psi(u)
+
+(from ``x = w t + (vx0 - w) t psi`` and ``1 - psi(u) = u phi(u)``, which does not cancel for
+weak drag). The y equation has no ``w`` in it: with linear drag a horizontal wind changes
+neither the height nor the flight time. With ``k = 0`` or ``w = 0`` both terms are exactly 0.
+
 Flight time
 -----------
 The landing time solves ``y(T) = 0``. For ``b > 0`` it has a closed form in terms of the
@@ -74,6 +87,7 @@ class ProjectileSetup:
     mass: float  # kg
     drag_coefficient: float  # kg/s  (b in F = -b v)
     gravity: float  # m/s^2
+    wind_speed: float = 0.0  # m/s along +x; negative blows back towards the launcher
 
     @property
     def vx0(self) -> float:
@@ -129,10 +143,14 @@ def state(
     u = setup.k * t
     ps = psi(u)
     decay = np.exp(-u)
+    ph = phi(u)
     x = setup.vx0 * t * ps
-    y = setup.launch_height + setup.vy0 * t * ps - setup.gravity * t**2 * phi(u)
+    y = setup.launch_height + setup.vy0 * t * ps - setup.gravity * t**2 * ph
     vx = setup.vx0 * decay
     vy = setup.vy0 * decay - setup.gravity * t * ps
+    if setup.wind_speed != 0:
+        x = x + setup.wind_speed * setup.k * t**2 * ph
+        vx = vx + setup.wind_speed * setup.k * t * ps
     return x, y, vx, vy
 
 
@@ -146,6 +164,16 @@ def apex_time(setup: ProjectileSetup) -> float:
         return setup.vy0 / setup.gravity
     # vy = 0  =>  e^{-kt} (vy0 + v_t) = v_t  =>  t = ln(1 + vy0 / v_t) / k
     return math.log1p(setup.vy0 / setup.terminal_speed) / setup.k
+
+
+def horizontal_reach(setup: ProjectileSetup, t_end: float) -> float:
+    """Largest |x| up to ``t_end``, in m. In a headwind the projectile can turn round, at
+    vx = 0: e^{-kt} (vx0 - w) = -w, so t = ln(1 - vx0 / w) / k for w < 0 < vx0."""
+    times = [t_end]
+    w = setup.wind_speed
+    if w < 0 and setup.k > 0 and setup.vx0 > 0:
+        times.append(min(t_end, math.log1p(-setup.vx0 / w) / setup.k))
+    return float(np.max(np.abs(state(setup, np.array(times))[0])))
 
 
 def flight_time_vacuum(setup: ProjectileSetup) -> float:

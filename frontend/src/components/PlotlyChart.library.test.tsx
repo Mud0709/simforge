@@ -11,11 +11,22 @@ vi.mock("plotly.js-dist-min", () => ({ default: whole }));
 
 import { PlotlyChart } from "./PlotlyChart";
 
-const points = (type: "scatter" | "scattergl"): Data[] => [{ type, x: [0, 1], y: [0, 1] }];
+const points = (type: "scatter" | "scattergl" | "splom"): Data[] => [
+  { type, x: [0, 1], y: [0, 1] },
+];
 const layout = {};
 
 describe("the chart library", () => {
+  it.each(["scattergl", "splom"] as const)("is the whole one for %s", async (type) => {
+    whole.react.mockClear();
+    render(<PlotlyChart data={points(type)} layout={layout} title="Points" />);
+    await waitFor(() => expect(whole.react).toHaveBeenCalled());
+    expect(flat.react).not.toHaveBeenCalled();
+  });
+
   it("is the small one, until a chart needs WebGL, and only one ever owns a graph", async () => {
+    whole.react.mockClear();
+    whole.purge.mockClear();
     const { rerender, unmount } = render(
       <PlotlyChart data={points("scatter")} layout={layout} title="Points" />,
     );
