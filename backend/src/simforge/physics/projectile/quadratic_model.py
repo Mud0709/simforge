@@ -40,7 +40,7 @@ from __future__ import annotations
 
 import math
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -48,7 +48,7 @@ from simforge.core.errors import ModelDomainError
 from simforge.core.schemas import Assumption, ModelInfo, ValidationCheck
 from simforge.physics.projectile import quadratic_reference as qr
 from simforge.physics.projectile.model import ASSUMPTIONS as LINEAR_ASSUMPTIONS
-from simforge.physics.projectile.model import EXPLICIT_STIFFNESS_LIMIT
+from simforge.physics.projectile.model import EXPLICIT_STIFFNESS_LIMIT, STEADY_WIND
 from simforge.physics.projectile.numerical import FloatArray, NumericalSolution
 from simforge.physics.projectile.quadratic_numerical import QuadraticSetup, integrate
 from simforge.physics.projectile.schemas import ErrorMetric, NumericalResult, SolverSettings
@@ -70,6 +70,7 @@ UNITS: dict[str, str] = {
     "mass": "kg",
     "drag_constant": "kg/m",
     "gravity": "m/s^2",
+    "wind_speed": "m/s (positive away from the launcher)",
     "t": "s",
     "x": "m",
     "y": "m",
@@ -93,8 +94,11 @@ ASSUMPTIONS: list[Assumption] = [
         id="quadratic_drag",
         statement="Drag is quadratic in speed, F = -c|v|v, with constant c = rho C_d A / 2 "
         "(kg/m). This is close to the drag on a ball in air at everyday speeds, as long as "
-        "C_d stays constant; spin, lift and wind are ignored.",
+        "C_d stays constant; spin and lift are ignored.",
     ),
+]
+WIND_ASSUMPTIONS: list[Assumption] = [
+    STEADY_WIND if a.id == "still_air" else a for a in ASSUMPTIONS
 ]
 
 NUMERICAL_NOTE = "numerical: adaptive Runge-Kutta solve (SciPy solve_ivp)"
@@ -102,6 +106,11 @@ VACUUM_NOTE = "exact: the same launch with no drag, from the textbook closed for
 VERTICAL_NOTE = (
     "exact: the vertical flight with quadratic drag, rising with tan and falling with tanh "
     "(R1-R3); only for an exactly vertical launch, where the motion is one-dimensional"
+)
+
+VERTICAL_WIND_NOTE = (
+    "exact: the wind equals the ball's horizontal speed, so through the air the flight is "
+    "vertical (R1-R3: rising with tan, falling with tanh) while it drifts with the wind"
 )
 
 # Check thresholds: GLOBAL_ERROR_FACTOR x (rtol + atol/v0) + ACCURACY_FLOOR. The global error
@@ -198,8 +207,8 @@ def _inverse_terminal_speed(setup: QuadraticSetup) -> float:
 
 def _flight_time_bound(setup: QuadraticSetup) -> float:
     return qr.flight_time_bound(
-        setup.initial_speed,
-        setup.launch_angle_rad,
+        setup.air_speed0,
+        setup.air_angle_rad,
         setup.launch_height,
         setup.terminal_speed,
         setup.gravity,
@@ -223,12 +232,13 @@ def drag_time_bound(setup: QuadraticSetup) -> float:
       climb plus h once: kappa Y = 2 kappa H + kappa h <= ln(1 + vy0^2/v_t^2) + kappa h.
     For a vertical launch every step is an equality. Since S >= kappa h, the bound exceeds S
     by at most the two logarithms (at most a few tens within the input limits). In vacuum
-    kappa = 0 and 1/v_t = 0 exactly, so the bound is exactly 0, with no 0 * inf.
+    kappa = 0 and 1/v_t = 0 exactly, so the bound is exactly 0, with no 0 * inf. In a wind,
+    v is the velocity through the air, which obeys the same equations.
     """
     kappa, q = setup.kappa, _inverse_terminal_speed(setup)
     if kappa == 0:
         return 0.0
-    horizontal = math.log1p(kappa * setup.vx0 * _flight_time_bound(setup))
+    horizontal = math.log1p(kappa * setup.air_vx0 * _flight_time_bound(setup))
     rise = math.log1p((setup.vy0 * q) ** 2)
     return horizontal + rise + kappa * setup.launch_height
 
@@ -268,18 +278,20 @@ def _vacuum(setup: QuadraticSetup) -> VacuumFlight:
 
 
 def _vertical(setup: QuadraticSetup, sol: NumericalSolution) -> VerticalReference | None:
-    if not setup.is_vertical:
+    if not setup.is_vertical_in_air:
         return None
     exact = qr.vertical_flight(
-        setup.initial_speed, setup.launch_height, setup.terminal_speed, setup.gravity
+        setup.air_speed0, setup.launch_height, setup.terminal_speed, setup.gravity
     )
+    if setup.wind_speed != 0:  # over the ground the ball also drifts with the wind
+        exact = replace(exact, impact_speed=math.hypot(exact.impact_speed, setup.wind_speed))
     return VerticalReference(
         exact=exact,
         flight_time=_error(sol.flight_time, exact.flight_time),
         apex_time=_error(sol.apex_time, exact.apex_time),
         max_height=_error(sol.max_height, exact.max_height),
         impact_speed=_error(math.hypot(sol.vx[-1], sol.vy[-1]), exact.impact_speed),
-        method_note=VERTICAL_NOTE,
+        method_note=VERTICAL_NOTE if setup.wind_speed == 0 else VERTICAL_WIND_NOTE,
     )
 
 
@@ -297,7 +309,18 @@ def _energies(
 def _energy_residual(setup: QuadraticSetup, sol: NumericalSolution) -> float:
     ke, pe = _energies(setup, sol.y, sol.vx, sol.vy)
     e0 = float(ke[0] + pe[0])  # > 0: speed >= 1e-3 m/s and mass >= 1e-6 kg (planned limits)
-    return float(np.max(np.abs(ke + pe + sol.drag_work - e0)) / e0)
+    # A wind can add energy, so there the largest energy of the flight is the scale.
+    scale = e0 if setup.wind_speed == 0 else float(np.max(ke + pe))
+    return float(np.max(np.abs(ke + pe + sol.drag_work - e0)) / scale)
+
+
+def _air_vx(setup: QuadraticSetup, sol: NumericalSolution) -> FloatArray:
+    """The horizontal velocity through the air at the step nodes, taken as positive at launch
+    (a mirror image changes nothing in the invariant)."""
+    if setup.wind_speed == 0:
+        return sol.vx
+    ax: FloatArray = sol.vx - setup.wind_speed
+    return ax if setup.vx0 > setup.wind_speed else -ax
 
 
 def _invariant_residual(setup: QuadraticSetup, sol: NumericalSolution) -> tuple[float | None, str]:
@@ -309,9 +332,15 @@ def _invariant_residual(setup: QuadraticSetup, sol: NumericalSolution) -> tuple[
     accurate. Dividing by the largest 1/vx^2 makes the residual a relative error of the
     state. Its weakness: errors early in the flight, where 1/vx^2 is small, are diluted.
     """
-    if setup.is_vertical:
-        return None, "Undefined for a vertical launch: vx = 0 exactly, and I divides by vx."
-    vx_min = float(np.min(sol.vx))
+    if setup.is_vertical_in_air:
+        if setup.wind_speed == 0:
+            return None, "Undefined for a vertical launch: vx = 0 exactly, and I divides by vx."
+        return None, (
+            "Undefined when the wind equals the ball's horizontal speed: through the air the "
+            "flight is vertical, and I divides by the horizontal speed through the air."
+        )
+    vx = _air_vx(setup, sol)
+    vx_min = float(np.min(vx))
     undefined = (
         f"Undefined in this run: vx fell to {vx_min:.3g} m/s, where I (which divides by "
         "vx^2) is not defined or overflows. The true vx stays positive but decays like "
@@ -323,10 +352,10 @@ def _invariant_residual(setup: QuadraticSetup, sol: NumericalSolution) -> tuple[
     v_t = setup.terminal_speed
     # A tiny positive vx can overflow 1/vx^2 or v vy / vx^2 (JSON has no infinity).
     with np.errstate(divide="ignore", over="ignore", invalid="ignore"):
-        scale = float(np.max(1.0 / sol.vx**2))
-        inv = qr.hodograph_invariant(sol.vx, sol.vy, v_t, setup.gravity)
+        scale = float(np.max(1.0 / vx**2))
+        inv = qr.hodograph_invariant(vx, sol.vy, v_t, setup.gravity)
         i0 = qr.hodograph_invariant(
-            np.array([setup.vx0]), np.array([setup.vy0]), v_t, setup.gravity
+            np.array([setup.air_vx0]), np.array([setup.vy0]), v_t, setup.gravity
         )[0]
         residual = float(np.max(np.abs(inv - i0)) / scale)
     if not (math.isfinite(scale) and math.isfinite(residual)):
@@ -343,14 +372,23 @@ def _accuracy(setup: QuadraticSetup, solver: SolverSettings) -> float:
     return solver.rtol + solver.atol / setup.initial_speed
 
 
-def _invariant_accuracy(setup: QuadraticSetup, solver: SolverSettings) -> float:
+def _invariant_accuracy(
+    setup: QuadraticSetup, solver: SolverSettings, sol: NumericalSolution
+) -> float:
     """The requested relative accuracy of the velocities that I depends on.
 
     I tests vx relative to itself (vx0 is small for a nearly vertical launch) and, late in a
     long fall, vy against -v_t; atol bounds each component absolutely, so the relative
     accuracy asked of them is rtol + atol / min(vx0, v_t), not rtol + atol / v0. Only called
     when I is defined, so vx0 > 0; v_t is infinite in vacuum, leaving vx0.
+
+    In a wind the solver controls the velocity over the ground, not the smaller velocity
+    through the air that I depends on, so the error is measured against the smallest vx - w.
     """
+    if setup.wind_speed != 0:
+        smallest = min(float(np.min(_air_vx(setup, sol))), setup.terminal_speed)
+        fastest = setup.initial_speed + abs(setup.wind_speed)
+        return (solver.rtol * fastest + solver.atol) / smallest
     return solver.rtol + solver.atol / min(setup.vx0, setup.terminal_speed)
 
 
@@ -418,7 +456,12 @@ def _checks(
             )
         )
     else:
-        invariant_tol = _threshold(_invariant_accuracy(setup, solver))
+        invariant_formula = (
+            "rtol + atol/min(vx0, v_t)"
+            if setup.wind_speed == 0
+            else "(rtol (v0 + |wind|) + atol) / min(smallest |vx - wind|, v_t)"
+        )
+        invariant_tol = _threshold(_invariant_accuracy(setup, solver, sol))
         checks.append(
             _diagnostic(
                 "hodograph_invariant",
@@ -427,22 +470,38 @@ def _checks(
                 invariant_tol,
                 "max |I - I0| / max(1/vx^2) over the step nodes, I = 1/vx^2 + (kappa/g)"
                 "[v vy/vx^2 + asinh(vy/vx)]: the one check here that tests the coupling of x "
-                "and y through |v|. Constant for the true motion. Threshold: "
-                f"{GLOBAL_ERROR_FACTOR:g} x (rtol + atol/min(vx0, v_t)) + {ACCURACY_FLOOR:g}.",
+                "and y through |v|. Constant for the true motion"
+                + (". " if setup.wind_speed == 0 else ", with v measured through the air. ")
+                + f"Threshold: {GLOBAL_ERROR_FACTOR:g} x ({invariant_formula}) + "
+                f"{ACCURACY_FLOOR:g}.",
                 allowance=invariant_tol,
             )
         )
     if setup.drag_constant > 0:
-        bound = qr.speed_bound(setup.initial_speed, setup.terminal_speed)
+        still = setup.wind_speed == 0
+        bound = qr.speed_bound(setup.air_speed0, setup.terminal_speed)
+        speed_tol = tol
+        if not still:
+            fastest = setup.initial_speed + abs(setup.wind_speed)
+            speed_tol = _threshold((solver.rtol * fastest + solver.atol) / bound)
         checks.append(
             _diagnostic(
                 "speed_bound",
-                "Speed <= max(v0, v_t) (proved)",
-                float(np.max(np.hypot(sol.vx, sol.vy))) / bound,
-                1.0 + tol,
-                "Largest speed on the step nodes divided by max(v0, v_t); proved <= 1 for the "
-                "true motion (R7 i). Threshold: 1 + " + factor + ".",
-                allowance=tol,
+                "Speed <= max(v0, v_t) (proved)"
+                if still
+                else "Speed through the air <= max(its launch value, v_t) (proved)",
+                float(np.max(np.hypot(sol.vx - setup.wind_speed, sol.vy))) / bound,
+                1.0 + speed_tol,
+                (
+                    "Largest speed on the step nodes divided by max(v0, v_t); proved <= 1 for "
+                    f"the true motion (R7 i). Threshold: 1 + {factor}."
+                )
+                if still
+                else "Largest speed through the air on the step nodes, divided by the larger of "
+                "its launch value and v_t; proved <= 1 for the true motion (R7 i). Threshold: "
+                f"1 + {GLOBAL_ERROR_FACTOR:g} x (rtol (v0 + |wind|) + atol) / that bound + "
+                f"{ACCURACY_FLOOR:g}.",
+                allowance=speed_tol,
             )
         )
     checks.append(

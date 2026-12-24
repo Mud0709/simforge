@@ -14,12 +14,14 @@ export interface Throw {
   /** Linear drag coefficient b; 0 means no air. */
   drag: number;
   gravity: number;
+  /** Along the ground, m/s: positive away from the launcher. */
+  wind: number;
   range: number;
   time: number;
   peak: number;
 }
 
-export type Setting = "speed" | "angle" | "height" | "mass" | "drag" | "gravity";
+export type Setting = "speed" | "angle" | "height" | "mass" | "drag" | "gravity" | "wind";
 
 /** Equal up to the rounding of the calculation. */
 const equal = (a: number, b: number) =>
@@ -32,6 +34,10 @@ const plain = (v: number) => String(Number(v.toPrecision(3)));
 export function whyProjectile(was: Throw, now: Throw, changed: Setting): string {
   if (was.time === 0 && now.time === 0)
     return "At 0° from the ground, the ball never gets off the ground.";
+  if (changed === "wind") return windReason(was, now);
+  // Without air a wind has nothing to push with, so only drag and a wind together count.
+  const blown = [was, now].some((t) => t.wind !== 0 && t.drag > 0);
+  if (blown) return reasonInWind(was, now, changed);
   const vertical = was.angle === 90 && now.angle === 90;
   // Nothing ever moves forward here, so the height is the only thing left to talk about.
   if (vertical && !equal(was.peak, now.peak))
@@ -68,6 +74,31 @@ export function whyProjectile(was: Throw, now: Throw, changed: Setting): string 
     gravity: () => gravityReason(was, now, { longer, sooner, further, shorter, simple }),
   }[changed]();
   return reason ?? facts(was, now, longer, sooner);
+}
+
+function windReason(was: Throw, now: Throw): string {
+  if (now.drag === 0)
+    return "Wind can only push the ball through air resistance. With the drag at 0 there is no air, so the wind makes no difference.";
+  const sameTime = equal(was.time, now.time)
+    ? " It is in the air for just as long, because this wind blows only sideways."
+    : "";
+  if (now.angle === 90 && now.wind !== 0)
+    return `Thrown straight up, the ball has no speed of its own along the ground, so it drifts the way the wind blows.${sameTime}`;
+  if (now.range < 0 && down(was.range, now.range))
+    return `The headwind stopped the ball in the air and then blew it back, so it landed behind the cannon.${sameTime}`;
+  if (now.wind > was.wind && up(was.range, now.range))
+    return `${now.wind > 0 ? "With the wind behind it, the ball is held back less by the air" : "The headwind is weaker, so it holds the ball back less"} the whole way.${sameTime}`;
+  if (now.wind < was.wind && down(was.range, now.range))
+    return `${now.wind < 0 ? "Against the wind, the ball is held back more by the air" : "With less wind behind it, the ball is held back more by the air"} the whole way.${sameTime}`;
+  return facts(was, now, up(was.time, now.time), down(was.time, now.time));
+}
+
+/** With a wind the ball can speed up along the ground, so only what still holds is said. */
+function reasonInWind(was: Throw, now: Throw, changed: Setting): string {
+  const [longer, sooner] = [up(was.time, now.time), down(was.time, now.time)];
+  if (changed === "drag" && was.wind > 0 && now.drag > was.drag && up(was.range, now.range))
+    return "Drag is also how the wind gets hold of the ball. With more of it, this wind carries the ball further than the air holds it back.";
+  return facts(was, now, longer, sooner);
 }
 
 interface Moves {

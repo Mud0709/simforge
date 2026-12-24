@@ -29,6 +29,7 @@ from simforge.physics.projectile.quadratic_schemas import (
     QuadraticVacuumFlight,
     QuadraticVerticalFlight,
     QuadraticVerticalReference,
+    WindQuadraticDragParameters,
 )
 from simforge.physics.projectile.schemas import (
     AngleSweepRequest,
@@ -51,7 +52,7 @@ def _projectile_response(
         parameters=request.parameters,
         solver=request.solver,
         units=projectile.UNITS,
-        assumptions=projectile.ASSUMPTIONS,
+        assumptions=projectile.WIND_ASSUMPTIONS,
         analytical=result.analytical,
         numerical=result.numerical,
         comparison=result.comparison,
@@ -66,6 +67,12 @@ _ROUNDING = (
     "Closed-form expressions (the flight time from Brent's method, converged to about "
     "1e-15). Another machine changes them by a few rounding errors of about 1e-16 each; "
     "1e-12 relative leaves a wide margin."
+)
+
+
+_WIND_RANGE = (
+    " In a headwind the range is a difference of the distances out and back, so its rounding is "
+    "measured against (v0 + |wind|) T."
 )
 
 
@@ -104,6 +111,14 @@ def _projectile_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> d
             "10*(rtol + atol/S), S = the largest of range, height, speed and time (at least 1).",
         ),
     }
+    wind = inputs["parameters"].get("wind_speed", 0.0)
+    if wind != 0:
+        # In a headwind the range is a difference of two longer distances (out and back), so
+        # its rounding follows those, not the range: both are at most (v0 + |wind|) T.
+        travel = (inputs["parameters"]["initial_speed"] + abs(wind)) * exact["flight_time"]
+        rules["analytical.range"] = Tolerance(
+            relative=1e-12, absolute=1e-12 * travel, reason=_ROUNDING + _WIND_RANGE
+        )
     for q in _QUANTITIES:
         size = max(abs(exact[q]), atol)
         rules[f"numerical.{q}"] = Tolerance(relative=10 * rtol, absolute=10 * atol, reason=solver)
@@ -120,7 +135,22 @@ def _projectile_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> d
             reason="The same error estimate divided by |x|: absolute tolerance "
             "10*(rtol + atol/|x|).",
         )
+    if wind != 0:
+        move = 10 * (rtol * travel + atol)
+        for field in ("numerical.range", "comparison.range.absolute"):
+            rules[field] = Tolerance(relative=0.0, absolute=move, reason=solver + _WIND_RANGE)
+        rules["comparison.range.relative"] = Tolerance(
+            relative=0.0,
+            absolute=move / max(abs(exact["range"]), atol),
+            reason="The same error estimate divided by |range|." + _WIND_RANGE,
+        )
     return rules
+
+
+def _landed(range_m: float) -> str:
+    if range_m < 0:
+        return f"Blown back to land {fmt.words(-range_m)} m behind the launcher"
+    return f"Landed {fmt.words(range_m)} m away"
 
 
 def _best_angle_headline(s: dict[str, Any]) -> str:
@@ -144,7 +174,7 @@ PROJECTILE = ModelEntry(
         {**inputs, "save_experiment": False}
     ),
     tolerances=_projectile_tolerances,
-    headline=lambda s: f"Landed {fmt.words(s['analytical']['range'])} m away",
+    headline=lambda s: _landed(s["analytical"]["range"]),
 )
 
 
@@ -333,7 +363,7 @@ async def projectile_angle_sweep(
 # --- Quadratic drag (roadmap 2.1) -----------------------------------------------------------
 
 
-def _quadratic_setup(p: QuadraticDragParameters) -> QuadraticSetup:
+def _quadratic_setup(p: QuadraticDragParameters, wind_speed: float = 0.0) -> QuadraticSetup:
     return QuadraticSetup(
         initial_speed=p.initial_speed,
         launch_angle_rad=math.radians(p.launch_angle_deg),  # 90 -> pi/2 exactly
@@ -341,11 +371,12 @@ def _quadratic_setup(p: QuadraticDragParameters) -> QuadraticSetup:
         mass=p.mass,
         drag_constant=p.drag_constant,
         gravity=p.gravity,
+        wind_speed=wind_speed,
     )
 
 
 def _quadratic_run(request: QuadraticDragRequest) -> quadratic.QuadraticComputation:
-    setup = _quadratic_setup(request.parameters)
+    setup = _quadratic_setup(request.parameters, request.parameters.wind_speed)
     return quadratic.run(setup, request.solver, n_samples=request.n_samples)
 
 
@@ -380,7 +411,7 @@ def _quadratic_response(
         parameters=request.parameters,
         solver=request.solver,
         units=quadratic.UNITS,
-        assumptions=quadratic.ASSUMPTIONS,
+        assumptions=quadratic.WIND_ASSUMPTIONS,
         numerical=r.numerical,
         numerical_note=quadratic.NUMERICAL_NOTE,
         terminal_speed=r.terminal_speed,
@@ -455,7 +486,8 @@ _REPLAY_RTOL_FLOOR = 1e-10
 def _quadratic_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
     rtol = max(inputs["solver"]["rtol"], _REPLAY_RTOL_FLOOR)
     atol = inputs["solver"]["atol"]
-    setup = _quadratic_setup(QuadraticDragParameters.model_validate(inputs["parameters"]))
+    p = WindQuadraticDragParameters.model_validate(inputs["parameters"])
+    setup = _quadratic_setup(p, p.wind_speed)
     solver = (
         "The adaptive solver controls its error to about rtol*|x| + atol. Rounding on another "
         "machine can change one accept/reject decision and so move a result by up to that "
@@ -463,7 +495,20 @@ def _quadratic_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> di
         "rounding, not rtol, sets the accuracy, so rtol is taken as at least 1e-10 here "
         "(measured: up to 1e-10 relative at rtol = 1e-13 with last-bit differences)."
     )
-    if setup.vx0 > 0:
+    if p.wind_speed != 0 and not setup.is_vertical_in_air:
+        # Through the air vx decays exactly as e^(-S), S the drag time, so its smallest value is
+        # at least the launch value times e^(-bound); the model's check divides by it.
+        smallest = setup.air_vx0 * math.exp(-summary["diagnostics"]["drag_time_bound"])
+        fastest = p.initial_speed + abs(p.wind_speed)
+        scale = (rtol * fastest + atol) / max(min(smallest, setup.terminal_speed), 1e-300)
+        invariant = Tolerance(
+            relative=0.0,
+            absolute=min(1.0, 10 * scale),
+            reason="A relative error of the velocities through the air, near the solver's error "
+            "control: 10*(rtol (v0 + |wind|) + atol) over the smallest horizontal speed through "
+            "the air (from the drag-time bound), at most 1.",
+        )
+    elif p.wind_speed == 0 and setup.vx0 > 0:
         # The velocities I depends on are vx (relative to itself, and vx0 is small for a
         # nearly vertical launch) and, late in a long fall, vy against -v_t, so the model's
         # check uses rtol + atol / min(vx0, v_t) as their requested accuracy.
@@ -524,11 +569,16 @@ def _quadratic_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> di
     }
     for q in _VACUUM_FIELDS:
         rules[f"numerical.{q}"] = Tolerance(relative=10 * rtol, absolute=10 * atol, reason=solver)
+    if p.wind_speed != 0:
+        travel = (p.initial_speed + abs(p.wind_speed)) * summary["numerical"]["flight_time"]
+        rules["numerical.range"] = Tolerance(
+            relative=0.0, absolute=10 * (rtol * travel + atol), reason=solver + _WIND_RANGE
+        )
     return rules
 
 
 def _quadratic_headline(s: dict[str, Any]) -> str:
-    return f"Landed {fmt.words(s['numerical']['range'])} m away"
+    return _landed(s["numerical"]["range"])
 
 
 QUADRATIC_DRAG = ModelEntry(

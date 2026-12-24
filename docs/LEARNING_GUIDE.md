@@ -20,7 +20,8 @@ motion. Part 24 covers collisions on a line: an event-driven engine, restitution
 the momentum and energy bookkeeping, Galperin's π and inelastic collapse. Part 25 covers
 discs in a box: the contact quadratic and its stable root, the 90° rule and chaos. Part 26 covers
 two-body orbits: the reduction to one body, ellipses, Kepler's equation and Newton's method with a
-bracket, and losing digits on long ellipses. Part 27 covers long-run integrators on an orbit: Euler, RK4 and the two symplectic methods against the exact orbit, and what a fixed step cannot do. Every line number points at the code as it is
+bracket, and losing digits on long ellipses. Part 27 covers long-run integrators on an orbit: Euler, RK4 and the two symplectic methods against the exact orbit, and what a fixed step cannot do. Part 30 covers
+a steady wind on a thrown ball and three equal stars on one figure-eight path. Every line number points at the code as it is
 on the branch that contains this version of the guide, and a script checks every quoted
 code excerpt against the real files. Every number in the worked examples was computed by
 running the code or a short script; none is from memory.
@@ -84,6 +85,8 @@ Don't read straight through in one sitting. Each stage depends on the one before
     Physics D.1 and A.2; 26.4 is Newton's method as an idea; 26.5 is Beyond IB.
 20. **Long-run integrators on an orbit:** Part 27. It needs Part 21 and Part 26. 27.1-27.2 are
     IB-level ideas; 27.3-27.6 are Beyond IB, as ideas.
+21. **Wind and three stars:** Part 30. 30.1-30.3 need Parts 3 and 18; 30.4-30.7 need Part 26 and are
+    Beyond IB, as ideas.
 - **IB Foundations (any time):** Part F1, momentum and collisions, needs only Part 1. It is a
   gentler way into Parts 24 and 25. Part F2, gravitational fields and circular orbits, needs
   Part 1 and circular motion; it is a gentler way into Part 26. Part F3, simple harmonic
@@ -123,6 +126,9 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part 25 — Discs in a box: collisions in two dimensions](#part-25--discs-in-a-box-collisions-in-two-dimensions)
 - [Part 26 — Two-body orbits: Kepler's equation instead of time steps](#part-26--two-body-orbits-keplers-equation-instead-of-time-steps)
 - [Part 27 — Long-run integrators on an orbit: what a fixed step cannot do](#part-27--long-run-integrators-on-an-orbit-what-a-fixed-step-cannot-do)
+- [Part 28 — A gas of hard discs: pressure, temperature and the spread of speeds](#part-28--a-gas-of-hard-discs-pressure-temperature-and-the-spread-of-speeds)
+- [Part 29 — Four moving pictures: a pendulum, a circle, π, and two kinds of air](#part-29--four-moving-pictures-a-pendulum-a-circle-π-and-two-kinds-of-air)
+- [Part 30 — A wind on the ball, and three stars on one path](#part-30--a-wind-on-the-ball-and-three-stars-on-one-path)
 - [Part F1 — IB Foundations: momentum, impulse and collisions](#part-f1--ib-foundations-momentum-impulse-and-collisions)
 - [Part F2 — IB Foundations: gravitational fields and circular orbits](#part-f2--ib-foundations-gravitational-fields-and-circular-orbits)
 - [Part F3 — IB Foundations: simple harmonic motion](#part-f3--ib-foundations-simple-harmonic-motion)
@@ -465,7 +471,7 @@ object. The model's assumptions are returned with every result
 | Point mass | spin, lift (Magnus effect), tumbling |
 | Uniform gravity | changes of `g` with height; valid when heights ≪ Earth's radius |
 | Linear drag with constant `b` | quadratic drag; changes in air density |
-| Still air, no buoyancy | wind; the upward push of displaced air |
+| Still air, no buoyancy (a steady wind is an option: Part 30) | gusts; the upward push of displaced air |
 | Flat ground at `y = 0` | hills, landing on a slope |
 
 **Check yourself.** Why does a larger sphere have a larger `b` in Stokes' law, but still
@@ -700,7 +706,7 @@ never cancels. For `u < 0.1` the code goes further and uses the Taylor series di
 
 #### `ProjectileSetup`: the inputs, in SI units
 
-<!-- src: backend/src/simforge/physics/projectile/analytical.py:66-97 -->
+<!-- src: backend/src/simforge/physics/projectile/analytical.py:79-111 -->
 ```python
 @dataclass(frozen=True, slots=True)
 class ProjectileSetup:
@@ -713,6 +719,7 @@ class ProjectileSetup:
     mass: float  # kg
     drag_coefficient: float  # kg/s  (b in F = -b v)
     gravity: float  # m/s^2
+    wind_speed: float = 0.0  # m/s along +x; negative blows back towards the launcher
 
     @property
     def vx0(self) -> float:
@@ -738,16 +745,16 @@ class ProjectileSetup:
 
 | Line(s) | Meaning |
 |---|---|
-| 66 | `@dataclass` is a **decorator**: it rewrites the class to auto-generate a constructor from the listed fields. `frozen=True` makes instances **immutable** (you can't change `mass` after creation), so a setup can't be modified halfway through a calculation. `slots=True` is a memory and speed optimisation. |
-| 68-69 | The docstring states a **division of responsibility**: this class *trusts* its inputs, because validation (no NaN, positive mass, …) already happened in the API layer (Part 8). The physics stays simple, and validation happens once, at the boundary. |
-| 71-76 | Six fields, with SI units in comments. Note `launch_angle_rad`: the API accepts **degrees** (friendlier), and `model.to_setup` converts with `math.radians`. Python's `cos`/`sin` require radians, so mixing up units here would be a silent bug. |
-| 78-87 | `@property` makes a method behave like a stored value: you write `setup.vx0`, not `setup.vx0()`. These are the components from 1.2. Lines 80-82 special-case 90°: `math.radians(90)` is the double closest to π/2, and `cos` of it is 6.1 × 10⁻¹⁷, not 0, which would give a vertical launch a small fake range. |
-| 89-92 | `k = b/m`, the drag rate. |
-| 94-97 | `v_t = g/k`, with a guard: in vacuum `k = 0`, so return infinity instead of crashing with a division by zero. |
+| 79 | `@dataclass` is a **decorator**: it rewrites the class to auto-generate a constructor from the listed fields. `frozen=True` makes instances **immutable** (you can't change `mass` after creation), so a setup can't be modified halfway through a calculation. `slots=True` is a memory and speed optimisation. |
+| 81-82 | The docstring states a **division of responsibility**: this class *trusts* its inputs, because validation (no NaN, positive mass, …) already happened in the API layer (Part 8). The physics stays simple, and validation happens once, at the boundary. |
+| 84-90 | Seven fields, with SI units in comments. Note `launch_angle_rad`: the API accepts **degrees** (friendlier), and `model.to_setup` converts with `math.radians`. Python's `cos`/`sin` require radians, so mixing up units here would be a silent bug. |
+| 92-101 | `@property` makes a method behave like a stored value: you write `setup.vx0`, not `setup.vx0()`. These are the components from 1.2. Lines 94-96 special-case 90°: `math.radians(90)` is the double closest to π/2, and `cos` of it is 6.1 × 10⁻¹⁷, not 0, which would give a vertical launch a small fake range. |
+| 103-106 | `k = b/m`, the drag rate. |
+| 108-111 | `v_t = g/k`, with a guard: in vacuum `k = 0`, so return infinity instead of crashing with a division by zero. |
 
 #### `_series`: evaluating a polynomial with Horner's rule
 
-<!-- src: backend/src/simforge/physics/projectile/analytical.py:100-105 -->
+<!-- src: backend/src/simforge/physics/projectile/analytical.py:114-119 -->
 ```python
 def _series(u: FloatArray, coefficients: FloatArray) -> FloatArray:
     # Horner's rule, highest power first.
@@ -779,7 +786,7 @@ The true `ψ(0.1) = 0.951626`. Three terms are close but not exact. The code use
 
 #### `psi` and `phi`: choosing the safe formula for each `u`
 
-<!-- src: backend/src/simforge/physics/projectile/analytical.py:108-121 -->
+<!-- src: backend/src/simforge/physics/projectile/analytical.py:122-135 -->
 ```python
 def psi(u: FloatArray) -> FloatArray:
     """(1 - exp(-u)) / u, accurate for all u >= 0 (including u = 0)."""
@@ -800,10 +807,10 @@ def phi(u: FloatArray) -> FloatArray:
 | Line | Meaning |
 |---|---|
 | 107 | Converts the input to a float64 NumPy array, so the function works on one number or on thousands of times at once. |
-| 108 | `small` is an array of `True`/`False`: which entries are below the threshold `0.1` (`analytical.py:59`). |
-| 109 | `np.where(cond, A, B)` picks `A` where `cond` is true and `B` elsewhere. **But NumPy computes both `A` and `B` for every entry first.** So the "direct formula" branch would still divide by `u = 0` at the entries that will be thrown away, producing warnings (and in this project, warnings fail the tests). `safe_u` swaps those entries for a harmless `1.0`. They are discarded anyway. |
-| 110 | Series for small `u`, `expm1` formula for the rest. `-np.expm1(-safe_u)` is `1 − e^(−u)` computed without cancellation. |
-| 118 | Same pattern for `φ`. Its direct formula `(expm1(−u) + u)/u²` still subtracts nearly equal numbers when `u` is small, which is exactly why the series takes over below `0.1`. |
+| 122 | `small` is an array of `True`/`False`: which entries are below the threshold `0.1` (`analytical.py:72`). |
+| 123 | `np.where(cond, A, B)` picks `A` where `cond` is true and `B` elsewhere. **But NumPy computes both `A` and `B` for every entry first.** So the "direct formula" branch would still divide by `u = 0` at the entries that will be thrown away, producing warnings (and in this project, warnings fail the tests). `safe_u` swaps those entries for a harmless `1.0`. They are discarded anyway. |
+| 124 | Series for small `u`, `expm1` formula for the rest. `-np.expm1(-safe_u)` is `1 − e^(−u)` computed without cancellation. |
+| 132 | Same pattern for `φ`. Its direct formula `(expm1(−u) + u)/u²` still subtracts nearly equal numbers when `u` is small, which is exactly why the series takes over below `0.1`. |
 
 **A note on the source comment at `analytical.py:57-58`.** It calls `0.1` a conservative
 switch-over and says the direct formula's relative error grows roughly like `eps/u`. Measured
@@ -815,7 +822,7 @@ which overstated it by about a factor of ten.)
 
 #### `state`: the exact solution at any times
 
-<!-- src: backend/src/simforge/physics/projectile/analytical.py:124-136 -->
+<!-- src: backend/src/simforge/physics/projectile/analytical.py:138-154 -->
 ```python
 def state(
     setup: ProjectileSetup, t: FloatArray
@@ -825,24 +832,29 @@ def state(
     u = setup.k * t
     ps = psi(u)
     decay = np.exp(-u)
+    ph = phi(u)
     x = setup.vx0 * t * ps
-    y = setup.launch_height + setup.vy0 * t * ps - setup.gravity * t**2 * phi(u)
+    y = setup.launch_height + setup.vy0 * t * ps - setup.gravity * t**2 * ph
     vx = setup.vx0 * decay
     vy = setup.vy0 * decay - setup.gravity * t * ps
+    if setup.wind_speed != 0:
+        x = x + setup.wind_speed * setup.k * t**2 * ph
+        vx = vx + setup.wind_speed * setup.k * t * ps
     return x, y, vx, vy
 ```
 
 | Line | Meaning | Maths it implements |
 |---|---|---|
-| 121-123 | Takes the setup and an **array of times**. Returns four arrays: `x`, `y`, `vx`, `vy` at each time. | — |
-| 125 | Turns `t` into a float array. If you pass 1,001 times, every following line computes all 1,001 values at once ("vectorised"). | — |
-| 126 | `u = k t` | dimensionless time |
-| 127 | Computes `ψ(u)` once and reuses it in three places. | `ψ(u)` |
-| 128 | `e^(−u)` | decay factor |
-| 129 | `x = vx0 · t · ψ(u)` (launch at `x = 0`) | 3.4 |
-| 130 | `y = h₀ + vy0 · t · ψ(u) − g t² φ(u)`. Here `launch_height` is `h₀`, not the time step. | 3.4 |
-| 131 | `vx = vx0 · e^(−u)` | 3.1 |
-| 132 | `vy = vy0 · e^(−u) − g t ψ(u)` | 3.4 |
+| 138-141 | Takes the setup and an **array of times**. Returns four arrays: `x`, `y`, `vx`, `vy` at each time. | — |
+| 142 | Turns `t` into a float array. If you pass 1,001 times, every following line computes all 1,001 values at once ("vectorised"). | — |
+| 143 | `u = k t` | dimensionless time |
+| 144 | Computes `ψ(u)` once and reuses it in three places. | `ψ(u)` |
+| 145 | `e^(−u)` | decay factor |
+| 147 | `x = vx0 · t · ψ(u)` (launch at `x = 0`) | 3.4 |
+| 148 | `y = h₀ + vy0 · t · ψ(u) − g t² φ(u)`. Here `launch_height` is `h₀`, not the time step. | 3.4 |
+| 149 | `vx = vx0 · e^(−u)` | 3.1 |
+| 150 | `vy = vy0 · e^(−u) − g t ψ(u)` | 3.4 |
+| 151-153 | The wind terms, added only when there is a wind (Part 30.2), so a throw in still air gives the same numbers as before to the last bit. | 30.2 |
 
 **Worked numbers** (default: `vx0 = vy0 = 14.142 m/s`, `k = 1 s⁻¹`):
 
@@ -876,7 +888,7 @@ ordinary algebra (`t` appears both inside and outside an exponential). Two optio
   cross-check in the tests.
 - **Root-finding** (`flight_time`, `analytical.py:175-189`), which is what the results use:
 
-<!-- src: backend/src/simforge/physics/projectile/analytical.py:184-192 -->
+<!-- src: backend/src/simforge/physics/projectile/analytical.py:212-220 -->
 ```python
     t_lo = apex_time(setup)
     if _y(setup, t_lo) <= 0.0:  # launched horizontally from ground level: no flight
@@ -893,9 +905,9 @@ ordinary algebra (`t` appears both inside and outside an exponential). Two optio
 |---|---|
 | 181 | The search starts at the apex. After the apex `vy < 0` forever, so `y` only decreases and there is **exactly one** landing time later on. |
 | 182-183 | Edge case: launched horizontally from the ground, there is no flight at all. |
-| 185 | An initial **upper bracket** `t_hi`: a time we hope is after landing. |
-| 186-187 | Keep doubling `t_hi` until `y(t_hi) < 0`. Then the ball is above ground at `t_lo` and below ground at `t_hi`, so the landing lies between them. Don't assume drag shortens the flight: with `b = 5 kg/s` and `h₀ = 3 m`, the flight is *longer* than in vacuum (3.17 s against 3.08 s). |
-| 188 | **Brent's method** [Beyond IB] shrinks the bracket until it pins the root. Picture bisection: test the midpoint, keep whichever half still contains the sign change, and repeat. Brent's method does this, plus faster interpolation steps. `rtol = 4ε` asks for accuracy close to the full 16 digits. |
+| 213 | An initial **upper bracket** `t_hi`: a time we hope is after landing. |
+| 214-215 | Keep doubling `t_hi` until `y(t_hi) < 0`. Then the ball is above ground at `t_lo` and below ground at `t_hi`, so the landing lies between them. Don't assume drag shortens the flight: with `b = 5 kg/s` and `h₀ = 3 m`, the flight is *longer* than in vacuum (3.17 s against 3.08 s). |
+| 216 | **Brent's method** [Beyond IB] shrinks the bracket until it pins the root. Picture bisection: test the midpoint, keep whichever half still contains the sign change, and repeat. Brent's method does this, plus faster interpolation steps. `rtol = 4ε` asks for accuracy close to the full 16 digits. |
 
 So the honest label for `T` is "**an exact equation, solved numerically to ~1e-15**", not
 "a closed-form formula".
@@ -2071,7 +2083,7 @@ what's allowed.
 
 ### [2] Sending it: `frontend/src/lib/api/client.ts:338-372`
 
-<!-- src: frontend/src/lib/api/client.ts:338-349 -->
+<!-- src: frontend/src/lib/api/client.ts:342-353 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (init?.method !== "POST") return send(path, init);
@@ -2092,7 +2104,7 @@ flag the browser watches: raise it and the request is dropped. `finally` runs ei
 as over. `request<T>` has a *type parameter*: `T` is "whatever type the caller expects back". The sending
 itself is the next function:
 
-<!-- src: frontend/src/lib/api/client.ts:351-372 -->
+<!-- src: frontend/src/lib/api/client.ts:355-376 -->
 ```ts
 async function send<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -2162,7 +2174,7 @@ Next.js from editing a notes file.
 
 ### [4] The endpoint: `backend/src/simforge/api/routes/physics.py:248-252`
 
-<!-- src: backend/src/simforge/api/routes/physics.py:248-252 -->
+<!-- src: backend/src/simforge/api/routes/physics.py:278-282 -->
 ```python
 @router.post("/projectile/integrators")
 async def integrator_study(
@@ -2175,8 +2187,8 @@ async def integrator_study(
 |---|---|
 | 245 | A **decorator** that registers this function for `POST` requests to `/projectile/integrators`. The router adds `/physics` (line 37), and `main.py` adds `/api/v1`. |
 | 247 | **This type hint does real work.** Because `request` is declared as `IntegratorStudyRequest`, FastAPI parses the JSON body *into* that class and validates it (step [5]) before this function runs. Invalid input never reaches the science. `repo: Repository` is a *dependency*: FastAPI supplies the experiment-log database object (`api/dependencies.py`). |
-| 248 | The return type tells FastAPI how to turn the result back into JSON, and documents the API. |
-| 249 | Hands the request to the shared run path with this model's **registry entry** (`INTEGRATOR_STUDY`, defined just above in the same file): which function computes it, which inputs are hashed, what is stored, how the response is built. Every model endpoint is this one line. |
+| 278 | The return type tells FastAPI how to turn the result back into JSON, and documents the API. |
+| 279 | Hands the request to the shared run path with this model's **registry entry** (`INTEGRATOR_STUDY`, defined just above in the same file): which function computes it, which inputs are hashed, what is stored, how the response is built. Every model endpoint is this one line. |
 
 The endpoint's `execute` hands over to the shared path, `execute_run`
 (`backend/src/simforge/api/runs.py:111-146`). It is the same for all six models, and replay
@@ -2709,7 +2721,7 @@ explain the physics.)
 `np.linspace(0.0, 90.0, n_angles)` and calls `sweep`. The request schema
 (`backend/src/simforge/physics/projectile/schemas.py:171-181`) allows `n_angles` from 10 to 361.
 
-<!-- src: backend/src/simforge/api/routes/physics.py:298-307 -->
+<!-- src: backend/src/simforge/api/routes/physics.py:328-337 -->
 ```python
 ANGLE_SWEEP = ModelEntry(
     info=projectile.ANGLE_SWEEP_INFO,
@@ -2881,6 +2893,11 @@ and gives that height to the picture. The picture then picks its scale, in pixel
 highest point stays below the text. Both axes still share that one scale, so 45° still looks like
 45°. The small drawings in the menus use real formulas too (the dying swing is a cosine inside
 e^(−γt)), but with settings picked to look clear, so they are pictures and not results.
+
+**Light and dark.** Every colour on the site has a name, such as `--bg` for the background, and a
+dark theme only gives those names new values. One label on the page says which theme is on, so the
+button in the top bar has just that label to change (`lib/theme.ts`). A small script sets it before
+anything is drawn, or a dark page would flash white each time it opened.
 
 ### 12.4 A run you can stop, and a page everyone can use
 **Stopping a run.** Think of ordering food and then leaving. If nobody tells the kitchen, it keeps
@@ -3259,7 +3276,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:271-283 -->
+<!-- src: backend/src/simforge/api/outputs.py:273-285 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -3397,7 +3414,7 @@ For each summary value, with reference value `a` and new value `b`, the table sh
 - the **change** `b − a`, in the value's own units;
 - the **relative change** `(b − a) / |a|`, as a percentage.
 
-<!-- src: frontend/src/lib/reference/compare.ts:1126-1144 -->
+<!-- src: frontend/src/lib/reference/compare.ts:1136-1154 -->
 ```ts
 export function summaryDiff(reference: ModelResponse, current: ModelResponse): SummaryRow[] {
   const [a, b] = [summaryFields(reference), summaryFields(current)];
@@ -3870,17 +3887,17 @@ The invariant itself (the input checks above these lines are omitted):
 
 and the residual the model reports:
 
-<!-- src: backend/src/simforge/physics/projectile/quadratic_model.py:321-335 -->
+<!-- src: backend/src/simforge/physics/projectile/quadratic_model.py:350-364 -->
 ```python
     if vx_min <= 0:
         return None, undefined
     v_t = setup.terminal_speed
     # A tiny positive vx can overflow 1/vx^2 or v vy / vx^2 (JSON has no infinity).
     with np.errstate(divide="ignore", over="ignore", invalid="ignore"):
-        scale = float(np.max(1.0 / sol.vx**2))
-        inv = qr.hodograph_invariant(sol.vx, sol.vy, v_t, setup.gravity)
+        scale = float(np.max(1.0 / vx**2))
+        inv = qr.hodograph_invariant(vx, sol.vy, v_t, setup.gravity)
         i0 = qr.hodograph_invariant(
-            np.array([setup.vx0]), np.array([setup.vy0]), v_t, setup.gravity
+            np.array([setup.air_vx0]), np.array([setup.vy0]), v_t, setup.gravity
         )[0]
         residual = float(np.max(np.abs(inv - i0)) / scale)
     if not (math.isfinite(scale) and math.isfinite(residual)):
@@ -3892,9 +3909,9 @@ and the residual the model reports:
 | Line | Meaning |
 |---|---|
 | 301 (reference) | `I` term by term: `1/vx²`, then `(1/v_t²)` (which is `κ/g`) times the bracket. `np.hypot` computes `v = √(vx² + vy²)` without overflow. |
-| 321-322 | If the solver's `vx` has reached 0 or below, `I` is undefined. The *true* `vx` never does, but late in a very long fall it is far below `atol`, where the solver does not control its sign. The result is `null` with a reason, not a crash. |
-| 325-331 | `1/vx²` for a tiny positive `vx` can overflow to infinity; `errstate` silences the warning, and line 332 turns an infinite result into `null` too, because JSON has no infinity. |
-| 331 | The normalisation described above: `max |I − I₀|` divided by `max 1/vx²`. |
+| 350-351 | If the solver's `vx` has reached 0 or below, `I` is undefined. The *true* `vx` never does, but late in a very long fall it is far below `atol`, where the solver does not control its sign. The result is `null` with a reason, not a crash. |
+| 354-360 | `1/vx²` for a tiny positive `vx` can overflow to infinity; `errstate` silences the warning, and line 361 turns an infinite result into `null` too, because JSON has no infinity. |
+| 360 | The normalisation described above: `max |I − I₀|` divided by `max 1/vx²`. |
 
 The per-run check compares this residual with a threshold built from the accuracy the solver
 was asked for in the velocities, `rtol + atol/min(vx₀, v_t)`. (A first version used
@@ -3918,7 +3935,7 @@ The flight-time bound gives the **integration cap**. It is exact in a vacuum, so
 *twice* the bound: a cap equal to the landing time could put the landing at the very end of the
 interval, where rounding can hide the moment `y` changes sign.
 
-<!-- src: backend/src/simforge/physics/projectile/quadratic_model.py:531-537 -->
+<!-- src: backend/src/simforge/physics/projectile/quadratic_model.py:590-596 -->
 ```python
     t_bound = _flight_time_bound(setup)
     # Twice the proved bound: the bound is exact in vacuum, and a cap equal to the landing
@@ -3985,12 +4002,12 @@ Because `S ≥ κh₀` (the ball must at least fall `h₀`), the bound exceeds t
 the two logarithms: measured, at most 27 on that grid. For a vertical throw every step is an
 equality, so the bound is exact (a test checks this).
 
-<!-- src: backend/src/simforge/physics/projectile/quadratic_model.py:228-246 -->
+<!-- src: backend/src/simforge/physics/projectile/quadratic_model.py:238-256 -->
 ```python
     kappa, q = setup.kappa, _inverse_terminal_speed(setup)
     if kappa == 0:
         return 0.0
-    horizontal = math.log1p(kappa * setup.vx0 * _flight_time_bound(setup))
+    horizontal = math.log1p(kappa * setup.air_vx0 * _flight_time_bound(setup))
     rise = math.log1p((setup.vy0 * q) ** 2)
     return horizontal + rise + kappa * setup.launch_height
 
@@ -4010,12 +4027,12 @@ def _guard(setup: QuadraticSetup, method: str) -> float:
 
 | Line | Meaning |
 |---|---|
-| 228-230 | `q = 1/v_t`. In a vacuum `κ = 0`, so the drag time is exactly 0: no `0 × ∞` from `v_t = ∞`. |
-| 231 | The horizontal term. `log1p` keeps it accurate when `κ·vx₀·T_bound` is small (weak drag). |
-| 232 | The vertical climb term, `ln(1 + vy₀²/v_t²)`, again with `log1p`. |
-| 233 | Plus `κh₀`, the fall from the launch height. |
-| 238 | Only explicit methods are limited. Radau is *implicit* and L-stable: its step is not limited by the drag rate, so it gets no drag-time limit (on the grid, every run the plan's Radau limit would have refused finished in under 0.5 s). |
-| 239-245 | The refusal is a `ModelDomainError`, which the API turns into a 422 whose message says what was compared ("up to", because it is a bound), with which limit, and what to do instead (use Radau). |
+| 238-240 | `q = 1/v_t`. In a vacuum `κ = 0`, so the drag time is exactly 0: no `0 × ∞` from `v_t = ∞`. |
+| 241 | The horizontal term. `log1p` keeps it accurate when `κ·vx₀·T_bound` is small (weak drag). |
+| 242 | The vertical climb term, `ln(1 + vy₀²/v_t²)`, again with `log1p`. |
+| 243 | Plus `κh₀`, the fall from the launch height. |
+| 248 | Only explicit methods are limited. Radau is *implicit* and L-stable: its step is not limited by the drag rate, so it gets no drag-time limit (on the grid, every run the plan's Radau limit would have refused finished in under 0.5 s). |
+| 249-255 | The refusal is a `ModelDomainError`, which the API turns into a 422 whose message says what was compared ("up to", because it is a bound), with which limit, and what to do instead (use Radau). |
 
 Result on the same grid: the new rule refused 130 runs, and **none** of them finished within
 250 000 evaluations, so it refuses the runs that really are too slow. This was a design change
@@ -4126,7 +4143,7 @@ above. Three more pieces complete the picture.
 
 **The input field and the drag-rate rule** (`quadratic_schemas.py`):
 
-<!-- src: backend/src/simforge/physics/projectile/quadratic_schemas.py:65-90 -->
+<!-- src: backend/src/simforge/physics/projectile/quadratic_schemas.py:66-91 -->
 ```python
     drag_constant: float = Field(
         default=0.01,
@@ -4158,15 +4175,15 @@ above. Three more pieces complete the picture.
 
 | Line | Meaning |
 |---|---|
-| 64-71 | `drag_constant` is `c` in kg/m, from 0 (vacuum) to 10⁶. The description names the two things it is *not* (the name clash of 18.1), because the API documentation and the form show it. |
-| 79 | A Pydantic **model validator** runs after every single field has passed its own bounds, so it can check a *combination*. |
-| 81-82 | The largest drag rate in the flight is `κ·max(v₀, v_t)` (by the speed bound, 18.9). Since `κ·v_t = √(κg)`, it is computed as `max(κv₀, √(κg))`, which is 0 in a vacuum instead of `0 × ∞`. |
-| 83-88 | Above 10⁴ s⁻¹ (drag acting in under 0.1 ms, the linear model's limit) the request is refused with a 422 that says what to change. |
+| 64-72 | `drag_constant` is `c` in kg/m, from 0 (vacuum) to 10⁶. The description names the two things it is *not* (the name clash of 18.1), because the API documentation and the form show it. |
+| 80 | A Pydantic **model validator** runs after every single field has passed its own bounds, so it can check a *combination*. |
+| 82-83 | The largest drag rate in the flight is `κ·max(v₀, v_t)` (by the speed bound, 18.9). Since `κ·v_t = √(κg)`, it is computed as `max(κv₀, √(κg))`, which is 0 in a vacuum instead of `0 × ∞`. |
+| 84-89 | Above 10⁴ s⁻¹ (drag acting in under 0.1 ms, the linear model's limit) the request is refused with a 422 that says what to change. |
 
 **The right-hand side** (`quadratic_numerical.py`), the five rates for the state
 `[x, y, vx, vy, W]`:
 
-<!-- src: backend/src/simforge/physics/projectile/quadratic_numerical.py:90-96 -->
+<!-- src: backend/src/simforge/physics/projectile/quadratic_numerical.py:118-124 -->
 ```python
     def rhs(_t: float, s: FloatArray) -> FloatArray:
         vx, vy = float(s[2]), float(s[3])
@@ -4179,9 +4196,9 @@ above. Three more pieces complete the picture.
 
 | Line | Meaning |
 |---|---|
-| 93 | The drag acceleration `−κ|v|v`, from the separate function `drag_acceleration`. It is looked up when called, so a test can swap in the wrong law (18.11). |
-| 95 | `dW/dt = c|v|³`, computed from the velocity directly and **not** from line 93's force (18.7): a wrong force would not make `W` agree with it. |
-| 96 | `dx/dt = vx`, `dy/dt = vy`, the two accelerations (gravity added to the vertical one) and the power. |
+| 121 | The drag acceleration `−κ|v|v`, from the separate function `drag_acceleration`. It is looked up when called, so a test can swap in the wrong law (18.11). |
+| 123 | `dW/dt = c|v|³`, computed from the velocity directly and **not** from line 121's force (18.7): a wrong force would not make `W` agree with it. |
+| 124 | `dx/dt = vx`, `dy/dt = vy`, the two accelerations (gravity added to the vertical one) and the power. |
 
 **The landing and apex events**, one copy shared with the linear solver since roadmap 2.4
 (`landing.py`; both solvers hand their right-hand side to `landing.solve_to_landing`, which
@@ -4219,8 +4236,8 @@ Each one checks a *consequence* the true solution must have. Together they make 
 answer very hard to hide, but a passing suite still does not prove the 2-D trajectory is
 right to the last digit: it shows the solver solves the stated equations, as consistently as
 these properties can detect. And, as always (SCIENTIFIC_VALIDATION, principle 5), none of it
-shows that `F = −c|v|v` with a constant `C_d` describes a real ball: spin, wind and a `C_d`
-that changes with speed are all left out.
+shows that `F = −c|v|v` with a constant `C_d` describes a real ball: spin and a `C_d`
+that changes with speed are left out (a steady wind is an option, Part 30).
 
 **What was measured** (observed on one machine, 2026-10-27, not a guarantee; details and
 versions in the quadratic-drag section of `SCIENTIFIC_VALIDATION.md`): at the default
@@ -4589,7 +4606,7 @@ Two cheaper checks run **before** any solve: the 2.1 stiffness guard (18.10) at 
 angle, which refuses an explicit method at once and names the worst angle; and the 2.1 input
 rules, checked once at the sweep's **smallest flown angle**:
 
-<!-- src: backend/src/simforge/physics/projectile/quadratic_schemas.py:269-274 -->
+<!-- src: backend/src/simforge/physics/projectile/quadratic_schemas.py:303-308 -->
 ```python
     def smallest_flown_angle(self) -> float:
         """0 degrees from a height; from the ground (where 0 degrees is no flight) the first
@@ -4614,7 +4631,7 @@ refuse every one of them. A quadratic sweep also needs inputs the linear one doe
 a new model, `physics.projectile.quadratic_angle_sweep` v1.0.0, with its own endpoint
 (`POST /api/v1/physics/projectile/quadratic-drag/angle-sweep`) and registry entry:
 
-<!-- src: backend/src/simforge/api/routes/physics.py:705-715 -->
+<!-- src: backend/src/simforge/api/routes/physics.py:755-765 -->
 ```python
 QUADRATIC_ANGLE_SWEEP = ModelEntry(
     info=qas.MODEL_INFO,
@@ -4631,8 +4648,8 @@ QUADRATIC_ANGLE_SWEEP = ModelEntry(
 
 | Line | Meaning |
 |---|---|
-| 706-708 | The model's identity, its request type and the function that computes it. |
-| 709-715 | The **hashed inputs**: the parameters without the launch angle (a sweep tries every angle, so the field is unused, as in 11.5), the solver settings, and the number of angles. Change any of these and it is a different question. |
+| 756-758 | The model's identity, its request type and the function that computes it. |
+| 759-765 | The **hashed inputs**: the parameters without the launch angle (a sweep tries every angle, so the field is unused, as in 11.5), the solver settings, and the number of angles. Change any of these and it is a different question. |
 
 On screen, both pages share one panel. `AngleSweepPanel.tsx` became a generic `SweepPanel`
 with a small **adapter** per model: how to run it, how the note under the graph says the curve
@@ -6866,6 +6883,133 @@ on the pendulum page a bigger swing takes longer?
 - **E29.5** Find a throw for which both kinds of drag give the same range within 1 %. Is it one where
   drag hardly matters, or one where the two effects cancel?
 
+## Part 30 — A wind on the ball, and three stars on one path
+
+Two additions with one idea each. A wind shows that **drag cares about the air, not the ground**. The
+figure eight shows that **a motion can be exactly right and still fall apart when you touch it**.
+
+### 30.1 Wind: the force depends on the speed through the air
+**Intuition.** Cycle at 20 km/h with a 20 km/h wind behind you and you feel no air at all. The road
+says you are moving; the air says you are not. Drag listens to the air.
+
+So the drag law keeps its shape and only its velocity changes, from `v` to `v − w`, where `w` is the
+wind:
+
+- linear drag: `F = −b(v − w)`
+- quadratic drag: `F = −c|v − w|(v − w)`
+
+On the page a positive wind blows from behind the ball and a negative one against it. It is steady,
+level and the same at every height. A real wind is weaker near the ground and comes in gusts.
+
+**With no drag, wind does nothing.** Set `b` or `c` to 0 and `w` disappears from both laws. Wind has
+no force of its own; drag is the only grip it has on the ball.
+
+### 30.2 Linear drag: the wind moves the landing and nothing else
+Write Newton's second law for each direction, with `k = b/m`:
+
+`dvx/dt = −k(vx − w)` and `dvy/dt = −g − k vy`.
+
+There is no `w` in the second one. So **height and flight time stay exactly the same**, whatever the
+wind. The default throw (20 m/s at 45°, 1 kg, `b = 0.1 kg/s`) always lands after 2.76 s:
+
+| Wind | Lands at | Flight time |
+|---|---|---|
+| none | 34.1 m | 2.76 s |
+| 10 m/s from behind | 37.6 m | 2.76 s |
+| 10 m/s against | 30.6 m | 2.76 s |
+
+The exact solution of Part 3 gains one term in `x` and one in `vx`:
+
+`x = vx₀ t ψ(kt) + w k t² φ(kt)` and `vx = vx₀ e^(−kt) + w k t ψ(kt)`.
+
+You can check them without solving anything. At `t = 0` both extra terms are 0, so the start is right.
+After a long time `vx` tends to `w`: the ball ends up drifting with the air.
+
+**A ball can come back.** In a strong headwind the ball stops and then moves backwards, because the air
+is still passing it. Throw at 75° into 60 m/s and it lands 20.6 m *behind* the cannon.
+
+### 30.3 Quadratic drag: the directions are tied together
+Now the speed `|v − w|` appears in both equations. A headwind raises it, so the air also resists the
+climb more. The ball goes less high and lands sooner (default page: 2.59 s into 10 m/s, 2.67 s in still
+air, 2.74 s with it behind). That is a real difference between the two laws, not a bug in one of them.
+
+**How it is checked.** There is no exact path. But someone drifting along in a balloon at the wind's
+speed feels still air, and Newton's laws are the same for them. So every check of Part 18 is made with
+the velocity the balloonist sees. One case even becomes exact: if the wind equals the ball's horizontal
+speed, the balloonist sees a ball go straight up and down, and that flight has formulas.
+
+**Energy.** Still air can only take energy from the ball. A wind can also give some, so on these runs
+the work done against drag can be negative. The bookkeeping, kinetic + potential + work against drag,
+still has to stay constant.
+
+The best-angle pages, the integrator study and the drag comparison still use still air.
+
+### 30.4 Three stars: why there is usually no formula **[beyond IB]**
+Two stars go round each other on ellipses for ever, and Part 26 has the formula. Add a third and there
+is no general formula. Each star feels two pulls, both changing all the time. Usually two of them end
+up close together and throw the third one out.
+
+There are special exceptions. Cristopher Moore found one with a computer in 1993, and Alain Chenciner
+and Richard Montgomery proved in 2000 that it exists: **three equal stars chase each other along one
+figure of eight, each a third of a loop behind the next.**
+
+**Why it can work.** Look at the start: stars 1 and 2 are at opposite ends and star 3 is exactly
+half-way between them. Their pulls on star 3 cancel. Star 3 pulls both ends inwards, and they pull each
+other. A sixth of a loop later the three are in line again,
+with a different star in the middle.
+
+### 30.5 One solution, every size
+The page is solved once in "natural" units (`G = 1`, mass 1, size 1), where a loop takes 6.3259 units
+of time. Newton's law then fixes the real time. Gravity is `Gm/a²`, so a distance `a` is covered in a
+time that grows like `√(a³/(Gm))`:
+
+`T² ∝ a³/m`, **Kepler's third law [IB SL]**, for an orbit that Kepler never saw.
+
+For stars like the Sun and a size of 1 au, `T = 1.007` years. Four times the size: `√(4³) = 8` times
+as long.
+
+### 30.6 Kept, turned or lost
+| Change | What happens in the run |
+|---|---|
+| none | the same eight for all 20 loops |
+| star 1 starts 1 % too far out | still an eight after 15 loops, but it has turned by 71° |
+| star 1 starts 5 % too far out | 7 loops on the eight; after 18 a star is five sizes from the middle |
+| star 1 twice as heavy | not one loop |
+
+These are **observed** in the numerical runs, not proved.
+
+How does the program decide that three stars are "on an eight"? For each loop it turns the perfect
+eight until it fits best, then measures how far the worst star is from it. More than a quarter of the
+eight's size, and the stars have left. The quarter is our choice, and the first graph shows the
+distance so you can judge it yourself.
+
+### 30.7 When to stop believing a calculation
+When two stars nearly hit, a tiny difference before becomes a big one after. This is **chaos**: the
+law is exact, but a small error grows until the answer is worthless. A smooth picture would hide that.
+
+So each run is solved twice, once 100 times more accurately than the other. While both agree to 0.1 %
+of the size, the picture goes on. When they don't, it stops and says why. Agreement is evidence, not
+proof, but it is honest about how far the evidence reaches. A run also stops when two stars come within
+a ten-thousandth of the size, where the energy sum loses too many digits to test anything. The other checks are laws: total energy,
+momentum and spin must stay the same, and the perfect eight must come back to its start.
+
+The code: `backend/src/simforge/physics/three_body/model.py` (`accelerations` is Newton's law, star by
+star) and `frontend/src/components/animation/FigureEightScene.tsx`.
+
+### Checkpoint and exercises (no solutions)
+**Checkpoint.** With linear drag a headwind leaves the flight time alone, but with quadratic drag it
+shortens it. Which part of the second force law makes the difference?
+
+- **E30.1** With linear drag, find a wind for which a 45° throw at 20 m/s lands at the same place as it
+  would with no air at all. Predict first whether it must be faster or slower than the ball.
+- **E30.2** Show from `dvx/dt = −k(vx − w)` that a ball thrown with `vx₀ = w` keeps its horizontal
+  speed. What does the balloonist see?
+- **E30.3** Can a wind from behind make a ball go *further* than with no air? Find a run that does, and
+  say where the extra energy comes from.
+- **E30.4** Predict the time for one loop at 2 au with stars of 2 solar masses. Then run it.
+- **E30.5** Start star 1 1 % too close in instead of too far out. Which way does the eight turn now?
+- **E30.6** Find the heaviest star 1 for which the eight still lasts all of 5 loops.
+
 ## Part F1 — IB Foundations: momentum, impulse and collisions
 
 *IB Physics A.2 (momentum, impulse, collisions and explosions: 1-D SL, 2-D HL) with energy from
@@ -7727,7 +7871,11 @@ under the picture are not: they come from the formulas.
 
 ## Changes from the previous version of this guide
 
-**This version (moving pictures):**
+**This version (wind and three stars):**
+- **Added Part 30:** a wind on the two projectile pages, and three equal stars on one figure-eight path;
+  exercises E30.1-E30.6. The excerpts and line numbers of Parts 3 and 18 follow the changed code.
+
+**Added with the moving pictures (2026-12-23):**
 - **Added Part 29:** the pendulum at any swing, the circle of a charge in a magnetic field, the
   collisions that count π, two kinds of drag, and rules for honest animation; exercises
   E29.1-E29.5.

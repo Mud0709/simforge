@@ -36,6 +36,17 @@ def integrate(
         _, _, vx, vy, _ = s
         return np.array([vx, vy, -k * vx, -g - k * vy, b * (vx * vx + vy * vy)])
 
+    wind = setup.wind_speed
+
+    def rhs_in_wind(_t: float, s: FloatArray) -> FloatArray:
+        _, _, vx, vy, _ = s
+        # Drag acts on the velocity through the air, a = v - wind; W is the work done against
+        # it over the ground, b a . v, and is negative while the wind pushes the ball along.
+        ax = vx - wind
+        return np.array([vx, vy, -k * ax, -g - k * vy, b * (ax * vx + vy * vy)])
+
     y0 = np.array([0.0, setup.launch_height, setup.vx0, setup.vy0, 0.0])
     # Looked up at call time, so a test can spy on the shared landing logic.
-    return landing.solve_to_landing(rhs, y0, method=method, rtol=rtol, atol=atol, t_max=t_max)
+    return landing.solve_to_landing(
+        rhs if wind == 0 else rhs_in_wind, y0, method=method, rtol=rtol, atol=atol, t_max=t_max
+    )

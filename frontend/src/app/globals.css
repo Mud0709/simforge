@@ -20,24 +20,22 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1115;
-    --surface: #171a21;
-    --fg: #e6e8ec;
-    --muted: #9aa3b2;
-    --border: #2a2f3a;
-    --field: #12151b;
-    --more: rgb(0 0 0 / 60%);
-    --chosen: #1f2d4d;
-    --chosen-fg: #c3d6ff;
-    --grid: #2a2f3a;
-    --accent: #6b9cff;
-    --accent-fg: #0f1115;
-    --danger: #ff8a80;
-    --danger-bg: #2a1614;
-    color-scheme: dark;
-  }
+:root[data-theme="dark"] {
+  --bg: #0f1115;
+  --surface: #171a21;
+  --fg: #e6e8ec;
+  --muted: #9aa3b2;
+  --border: #2a2f3a;
+  --field: #12151b;
+  --more: rgb(0 0 0 / 60%);
+  --chosen: #1f2d4d;
+  --chosen-fg: #c3d6ff;
+  --grid: #2a2f3a;
+  --accent: #6b9cff;
+  --accent-fg: #0f1115;
+  --danger: #ff8a80;
+  --danger-bg: #2a1614;
+  color-scheme: dark;
 }
 
 *,
@@ -135,7 +133,6 @@ main:focus {
 /* The log of your own runs stands apart from the labs. */
 .nav-link {
   margin-left: auto;
-  margin-right: -12px;
 }
 
 .nav-menu > summary::-webkit-details-marker {
@@ -171,6 +168,41 @@ main:focus {
 .nav-menu[open] > summary {
   background: var(--chosen);
   color: var(--chosen-fg);
+}
+
+.theme-switch {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 -12px 0 -20px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.theme-switch:hover {
+  background: var(--bg);
+}
+
+.theme-switch svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The icon and the pictures of the app each come in two versions; one shows. */
+:root[data-theme="dark"] :is(.icon-moon, .theme-image .in-light),
+:root:not([data-theme="dark"]) :is(.icon-sun, .theme-image .in-dark) {
+  display: none;
 }
 
 /* Placed against the whole bar, so a menu is as wide as the screen and never runs off it. */
@@ -391,24 +423,22 @@ main:has(> .home-hero) {
   background: var(--scene-high);
 }
 
-@media (prefers-color-scheme: dark) {
-  .home-scene {
-    --scene-sky: #2b4068;
-    --scene-high: #10182b;
-    --scene-far: #22334f;
-    --scene-near: #1f3540;
-    --scene-ground: #2a4234;
-    --scene-edge: #4d7257;
-    --scene-grid: rgb(190 210 255 / 9%);
-    --scene-ink: #f0f3f9;
-    --scene-soft: #b3c0d8;
-    --scene-tick: #d3e2d6;
-    --scene-path: #8ab2ff;
-    --scene-up: #5fd08a;
-    --scene-old: rgb(215 225 245 / 45%);
-    --scene-steel: #aab4c6;
-    --scene-wheel: #a87546;
-  }
+:root[data-theme="dark"] .home-scene {
+  --scene-sky: #2b4068;
+  --scene-high: #10182b;
+  --scene-far: #22334f;
+  --scene-near: #1f3540;
+  --scene-ground: #2a4234;
+  --scene-edge: #4d7257;
+  --scene-grid: rgb(190 210 255 / 9%);
+  --scene-ink: #f0f3f9;
+  --scene-soft: #b3c0d8;
+  --scene-tick: #d3e2d6;
+  --scene-path: #8ab2ff;
+  --scene-up: #5fd08a;
+  --scene-old: rgb(215 225 245 / 45%);
+  --scene-steel: #aab4c6;
+  --scene-wheel: #a87546;
 }
 
 /* The heading lies over the sky but lets a drag through to the picture. */
@@ -2014,10 +2044,8 @@ td.num {
   color: #b91c1c;
 }
 
-@media (prefers-color-scheme: dark) {
-  .intervals-missed {
-    color: #f87171;
-  }
+:root[data-theme="dark"] .intervals-missed {
+  color: #f87171;
 }
 
 /* The names beside the integrators' planets, each with how far it has strayed. */
@@ -2268,10 +2296,8 @@ button.link {
   color: var(--danger);
 }
 
-@media (prefers-color-scheme: dark) {
-  .check-status.pass {
-    color: #4ade80;
-  }
+:root[data-theme="dark"] .check-status.pass {
+  color: #4ade80;
 }
 
 .check-label {
@@ -2960,6 +2986,19 @@ section:has(> .bench) > h2 {
 }
 
 @media (max-width: 1000px) {
+  .site-header {
+    gap: 16px;
+  }
+
+  .site-nav {
+    gap: 0;
+  }
+
+  .nav-menu > summary,
+  .nav-link {
+    padding: 0 8px;
+  }
+
   .nav-inner {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
@@ -2977,8 +3016,8 @@ section:has(> .bench) > h2 {
   }
 }
 
-/* A phone: the menus get a row of their own under the name. */
-@media (max-width: 720px) {
+/* A phone or small tablet: the menus get a row of their own under the name. */
+@media (max-width: 860px) {
   .site-header {
     --gutter: 12px;
     flex-wrap: wrap;
@@ -3013,8 +3052,15 @@ section:has(> .bench) > h2 {
   .nav-link {
     position: absolute;
     top: 4px;
-    right: 12px;
+    right: 52px;
     font-size: 0.9rem;
+  }
+
+  .theme-switch {
+    position: absolute;
+    top: 4px;
+    right: 0;
+    margin: 0;
   }
 
   .nav-panel {

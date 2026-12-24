@@ -1,4 +1,5 @@
-"""The pendulum, the charged particle, the drag comparison and the π collisions over HTTP."""
+"""The pendulum, the charged particle, the drag comparison, the π collisions and the
+three stars on a figure eight over HTTP."""
 
 from __future__ import annotations
 
@@ -23,6 +24,9 @@ from simforge.physics.projectile.comparison_schemas import (
     DragComparisonRequest,
     DragComparisonResponse,
 )
+from simforge.physics.three_body import model as three_body
+from simforge.physics.three_body import schemas as three_body_schemas
+from simforge.physics.three_body.schemas import FigureEightRequest, FigureEightResponse
 
 router = APIRouter(prefix="/physics", tags=["physics"])
 
@@ -301,3 +305,98 @@ async def simulate_comparison(
     request: DragComparisonRequest, repo: Repository
 ) -> DragComparisonResponse:
     return await execute(COMPARISON, request, repo, save=request.save_experiment)
+
+
+# --- Three stars on a figure eight ----------------------------------------------------------
+
+
+def _eight_response(
+    r: FigureEightRequest, c: three_body.FigureEightComputation, metadata: RunMetadata
+) -> FigureEightResponse:
+    return FigureEightResponse(
+        **_inputs(r, None),
+        model=three_body.MODEL_INFO,
+        units=three_body.UNITS,
+        assumptions=three_body.ASSUMPTIONS,
+        motion=c.motion,
+        curves=c.curves,
+        checks=c.checks,
+        metadata=metadata,
+    )
+
+
+def _eight_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    exact = "A count or a word: another one is a different motion."
+    sample = 1.0 / three_body.SAMPLES_PER_LOOP
+    where = (
+        "Two solutions 100 times apart in accuracy agree to 0.1% of the size over the whole run, "
+        "far more than rounding on another machine moves one of them. "
+    )
+    return {
+        "period": _formula(),
+        "ending": Tolerance.exact(exact),
+        "kept_the_eight": Tolerance.exact(exact),
+        "loops_on_the_eight": Tolerance.exact(exact),
+        "turned": Tolerance(
+            relative=0.0,
+            absolute=0.2,
+            reason=where + "0.1% of the size is under 0.1 degrees; "
+            "0.2 degrees leaves room for the fit.",
+        ),
+        **{
+            f: Tolerance(
+                relative=0.0,
+                absolute=1.5 * sample * scale,
+                reason="A run that ends early may end one sample sooner or later.",
+            )
+            for f, scale in (("followed", summary["period"]), ("loops_followed", 1.0))
+        },
+        **{
+            f: Tolerance(
+                relative=0.02,
+                absolute=0.0,
+                reason=where + "Read at the solver's own steps, which may fall elsewhere: 2% is "
+                "an engineering allowance.",
+            )
+            for f in ("closest", "top_speed")
+        },
+    }
+
+
+def _eight_headline(s: dict[str, Any]) -> str:
+    if s["kept_the_eight"]:
+        return f"Kept to the figure eight for {fmt.count(s['loops_on_the_eight'], 'loop')}"
+    if s["loops_on_the_eight"] == 0:
+        return "Left the figure eight within the first loop"
+    return f"Left the figure eight after {fmt.count(s['loops_on_the_eight'], 'loop')}"
+
+
+FIGURE_EIGHT = ModelEntry(
+    info=three_body.MODEL_INFO,
+    request_type=FigureEightRequest,
+    compute=three_body.run,
+    inputs=_inputs,
+    summary=lambda c: c.summary,
+    respond=_eight_response,
+    elapsed_ms=lambda c: c.elapsed_ms,
+    rebuild=_rebuild(FigureEightRequest),
+    tolerances=_eight_tolerances,
+    headline=_eight_headline,
+)
+
+
+@router.get("/three-body/figure-eight/info")
+def figure_eight_info() -> ModelInfo:
+    return three_body.MODEL_INFO
+
+
+@router.get("/three-body/figure-eight/presets")
+def figure_eight_presets() -> list[dict[str, Any]]:
+    return _presets(three_body_schemas)
+
+
+@router.post("/three-body/figure-eight/simulate")
+async def simulate_figure_eight(
+    request: FigureEightRequest, repo: Repository
+) -> FigureEightResponse:
+    return await execute(FIGURE_EIGHT, request, repo, save=request.save_experiment)

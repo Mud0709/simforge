@@ -381,6 +381,20 @@ const RULES: { [K in ModelId]?: readonly Rule[] } = {
       at: first,
     },
   ],
+  "physics.three_body.figure_eight": [
+    {
+      chart: "Distance from a figure eight",
+      phrase: /for (\d+) loops?, then left it/,
+      trace: "Furthest star",
+      at: said,
+    },
+    {
+      chart: "How far the figure eight has turned",
+      phrase: /turned [\d.]+° \w+/,
+      trace: "Turn of the eight",
+      at: last,
+    },
+  ],
   "physics.collisions.pi": [
     { chart: "Collisions so far", phrase: /collide [\d,]+ times/, trace: "Collisions", at: last },
   ],

@@ -48,6 +48,7 @@ import type {
   OrbitIntegratorResponse,
   PendulumResponse,
   ChargedResponse,
+  FigureEightResponse,
   PiResponse,
   DragComparisonResponse,
   TwoBodyResponse,
@@ -70,6 +71,7 @@ export interface ResponseOf extends KitResponses {
   "physics.orbits.integrators": OrbitIntegratorResponse;
   "physics.pendulum": PendulumResponse;
   "physics.charged_particle": ChargedResponse;
+  "physics.three_body.figure_eight": FigureEightResponse;
   "physics.collisions.pi": PiResponse;
   "physics.projectile.drag_comparison": DragComparisonResponse;
   "physics.foundations.collisions": FoundationsCollisionsResponse;
