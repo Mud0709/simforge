@@ -3,20 +3,28 @@
  * one series has the same number of decimals, and its widest text is known before it starts.
  */
 import { compact } from "@/lib/foundations/kit/build";
+import { TIMES, unitFor } from "@/lib/units";
 
-const seconds = (tau: number, tEnd: number) =>
-  tEnd >= 1e5 || tEnd < 0.01
-    ? `${tau.toExponential(2).replace("+", "")} s`
-    : `${tau.toFixed(tEnd >= 1000 ? 0 : tEnd >= 100 ? 1 : tEnd >= 1 ? 2 : 3)} s`;
+/** Units shorter than a second, each with the shortest run it is used for. */
+const SHORT = [
+  { label: "ms", per: 1e-3, from: 1e-4 },
+  { label: "µs", per: 1e-6, from: 1e-7 },
+  { label: "ns", per: 1e-9, from: 1e-10 },
+];
 
 /** The time in a run that ends at tEnd, as the clock on the bar and the captions both say it. */
-export const clockText = (tau: number, tEnd: number) =>
-  // A run of a few milliseconds would read 0.00 s from start to end.
-  tEnd < 0.1 && tEnd >= 1e-5
-    ? tEnd < 1e-4
-      ? `${(tau * 1e6).toFixed(1)} µs`
-      : `${(tau * 1e3).toFixed(tEnd < 1e-2 ? 2 : 1)} ms`
-    : seconds(tau, tEnd);
+export const clockText = (tau: number, tEnd: number) => {
+  // An orbit counts in days and a gas in nanoseconds: nobody reads 3.16e7 s or 0.00 s.
+  const unit =
+    tEnd < 0.1
+      ? (SHORT.find((u) => tEnd >= u.from) ?? null)
+      : tEnd >= 3600
+        ? unitFor(TIMES, tEnd)
+        : { label: "s", per: 1 };
+  if (!unit) return `${tau.toExponential(2)} s`;
+  const end = tEnd / unit.per;
+  return `${(tau / unit.per).toFixed(end >= 1000 ? 0 : end >= 100 ? 1 : end >= 1 ? 2 : 3)} ${unit.label}`;
+};
 
 /** The longest of some texts. Digits are all drawn equally wide, so the longest is the widest. */
 export const widestOf = (texts: readonly string[]) =>

@@ -9,8 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge in this order once CI is green: the pull requests of `fix/second-review-faults` (#88),
-`fix/steady-scene-captions` (#89, contains it) and `feature/pages-explain-themselves` (contains both).
+Merge in this order once CI is green: #89 (`fix/steady-scene-captions`, contains #88), #90
+(`feature/site-header`), then #92 (`feature/pages-explain-themselves`, contains both).
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
@@ -30,7 +30,8 @@ Merge in this order once CI is green: the pull requests of `fix/second-review-fa
 ## Last task: pages that explain themselves (2026-12-24)
 - **IB pages:** the formula with this run's numbers, and a practice question with working (58 questions,
   each checked against the model). A new IB page needs both (ARCHITECTURE decision 41).
-- **Units:** orbits and gas can be typed in Sun masses, AU, km/s, days and u; requests stay SI.
+- **Units:** orbits and gas can be typed in Sun masses, AU, km/s, days and u; requests stay SI. The playback
+  clock counts a long run in days or years.
 - **New Keynesian:** opens on one event and one "how tough is the bank" slider; the rest is folded. The
   zigzag and every symbol are explained.
 - **Playing through time:** New Keynesian, Multiplier and Solow, besides AD-AS (decision 39).
@@ -39,6 +40,9 @@ Merge in this order once CI is green: the pull requests of `fix/second-review-fa
 
 ## Before that (2026-12-24)
 - Faults of the second whole-site review fixed (#88); captions stay readable during playback (#89).
+
+- **Top of the site (#90):** full-width menus with a drawing per topic, and the launcher as the home
+  page's opening scene. A new topic in `lib/nav/menus.ts` needs a drawing in `LabFigure.tsx`.
 
 ## Learning handoff
 - **What it is:** explanations that are checked against the model instead of being typed beside it.
