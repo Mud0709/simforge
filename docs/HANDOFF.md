@@ -34,7 +34,7 @@ and #95 are separate and merge on their own.
 - **Now:** a page with models wakes the server when it opens; the server loads 1,411 modules, not 2,003; a run
   shows a moving line, the seconds and the reason for a wait; the gas engine is about twice as fast with
   identical numbers; pages load a 1.4 MB build of Plotly instead of 4.6 MB (ARCHITECTURE decisions 7, 37).
-- **Not yet known:** the live times after these changes.
+- **Measured on the preview, once:** first run after a cold start 4.0 to 4.5 s, gas 5.6 s.
 
 ## Earlier: wind on the projectiles and the figure-eight orbit (2026-12-24)
 - **Wind:** a steady, level wind on both projectile pages. With none, every number is as before, so versions
