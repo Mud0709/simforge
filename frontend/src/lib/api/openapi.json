@@ -783,6 +783,317 @@
         "title": "Autocorrelation",
         "type": "object"
       },
+      "BackgroundInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "background_rate": {
+            "default": 40.0,
+            "description": "Background: counts a minute with no source.",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Background Rate",
+            "type": "number"
+          },
+          "daughter_half_life": {
+            "default": 10.0,
+            "description": "Chain: half-life of the daughter, in minutes.",
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Daughter Half Life",
+            "type": "number"
+          },
+          "half_life": {
+            "default": 5.0,
+            "description": "Half-life of the source, in minutes.",
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Half Life",
+            "type": "number"
+          },
+          "kind": {
+            "default": "background",
+            "description": "A detector that also counts background radiation, or a nucleus whose daughter decays too.",
+            "enum": [
+              "background",
+              "chain"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "nuclei": {
+            "default": 1000.0,
+            "description": "Chain: parent nuclei at the start.",
+            "maximum": 1e+30,
+            "minimum": 1.0,
+            "title": "Nuclei",
+            "type": "number"
+          },
+          "source_rate": {
+            "default": 400.0,
+            "description": "Background: counts a minute from the source alone, at the start.",
+            "maximum": 1000000000.0,
+            "minimum": 1.0,
+            "title": "Source Rate",
+            "type": "number"
+          },
+          "time": {
+            "default": 10.0,
+            "description": "The moment to look at, in minutes.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Time",
+            "type": "number"
+          }
+        },
+        "title": "BackgroundInputs",
+        "type": "object"
+      },
+      "BackgroundRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "background_rate": {
+            "default": 40.0,
+            "description": "Background: counts a minute with no source.",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Background Rate",
+            "type": "number"
+          },
+          "daughter_half_life": {
+            "default": 10.0,
+            "description": "Chain: half-life of the daughter, in minutes.",
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Daughter Half Life",
+            "type": "number"
+          },
+          "half_life": {
+            "default": 5.0,
+            "description": "Half-life of the source, in minutes.",
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Half Life",
+            "type": "number"
+          },
+          "kind": {
+            "default": "background",
+            "description": "A detector that also counts background radiation, or a nucleus whose daughter decays too.",
+            "enum": [
+              "background",
+              "chain"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "nuclei": {
+            "default": 1000.0,
+            "description": "Chain: parent nuclei at the start.",
+            "maximum": 1e+30,
+            "minimum": 1.0,
+            "title": "Nuclei",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "source_rate": {
+            "default": 400.0,
+            "description": "Background: counts a minute from the source alone, at the start.",
+            "maximum": 1000000000.0,
+            "minimum": 1.0,
+            "title": "Source Rate",
+            "type": "number"
+          },
+          "time": {
+            "default": 10.0,
+            "description": "The moment to look at, in minutes.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Time",
+            "type": "number"
+          }
+        },
+        "title": "BackgroundRequest",
+        "type": "object"
+      },
+      "BackgroundResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/BackgroundInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/BackgroundResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/BackgroundSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "BackgroundResponse",
+        "type": "object"
+      },
+      "BackgroundResult": {
+        "additionalProperties": false,
+        "properties": {
+          "chain": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Chain"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "counting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Counting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "counting",
+          "chain"
+        ],
+        "title": "BackgroundResult",
+        "type": "object"
+      },
+      "BackgroundSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "daughter_peak": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daughter Peak"
+          },
+          "daughter_peak_time": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daughter Peak Time"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "measured": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measured"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "required": [
+          "kind",
+          "measured",
+          "source",
+          "daughter_peak_time",
+          "daughter_peak"
+        ],
+        "title": "BackgroundSummary",
+        "type": "object"
+      },
       "BacktestMetrics": {
         "additionalProperties": false,
         "properties": {
@@ -1630,6 +1941,47 @@
         "title": "BootstrapIntervals",
         "type": "object"
       },
+      "Branch": {
+        "additionalProperties": false,
+        "description": "A, not A, or one of the sources.",
+        "properties": {
+          "after": {
+            "description": "Given B: with_clue / P(B).",
+            "title": "After",
+            "type": "number"
+          },
+          "chance": {
+            "description": "Before the clue.",
+            "title": "Chance",
+            "type": "number"
+          },
+          "clue_chance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Chance of B given this branch; null when the branch never happens.",
+            "title": "Clue Chance"
+          },
+          "with_clue": {
+            "description": "Chance of this branch and B together.",
+            "title": "With Clue",
+            "type": "number"
+          }
+        },
+        "required": [
+          "chance",
+          "clue_chance",
+          "with_clue",
+          "after"
+        ],
+        "title": "Branch",
+        "type": "object"
+      },
       "BuyAndHoldSpec": {
         "additionalProperties": false,
         "properties": {
@@ -1726,6 +2078,56 @@
           "count"
         ],
         "title": "CategoryCount",
+        "type": "object"
+      },
+      "Chain": {
+        "additionalProperties": false,
+        "properties": {
+          "daughter": {
+            "title": "Daughter",
+            "type": "number"
+          },
+          "daughter_activity": {
+            "description": "Decays a minute.",
+            "title": "Daughter Activity",
+            "type": "number"
+          },
+          "parent": {
+            "description": "Mean number of parent nuclei at the chosen time.",
+            "title": "Parent",
+            "type": "number"
+          },
+          "parent_activity": {
+            "description": "Decays a minute.",
+            "title": "Parent Activity",
+            "type": "number"
+          },
+          "peak": {
+            "description": "How many there are then.",
+            "title": "Peak",
+            "type": "number"
+          },
+          "peak_time": {
+            "description": "When there are most daughters, in minutes.",
+            "title": "Peak Time",
+            "type": "number"
+          },
+          "stable": {
+            "description": "Nuclei that have decayed twice.",
+            "title": "Stable",
+            "type": "number"
+          }
+        },
+        "required": [
+          "parent",
+          "daughter",
+          "stable",
+          "parent_activity",
+          "daughter_activity",
+          "peak_time",
+          "peak"
+        ],
+        "title": "Chain",
         "type": "object"
       },
       "ChargedCurves": {
@@ -3072,6 +3474,46 @@
           "metadata"
         ],
         "title": "CorrelationResponse",
+        "type": "object"
+      },
+      "Counting": {
+        "additionalProperties": false,
+        "properties": {
+          "measured": {
+            "description": "The same at the chosen time.",
+            "title": "Measured",
+            "type": "number"
+          },
+          "measured_start": {
+            "description": "Source and background together at the start.",
+            "title": "Measured Start",
+            "type": "number"
+          },
+          "naive_half_life": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the measured rate has halved, in minutes: the half-life someone would read who forgot the background. Null when it never halves.",
+            "title": "Naive Half Life"
+          },
+          "source": {
+            "description": "Measured less the background, at the chosen time.",
+            "title": "Source",
+            "type": "number"
+          }
+        },
+        "required": [
+          "measured_start",
+          "measured",
+          "source",
+          "naive_half_life"
+        ],
+        "title": "Counting",
         "type": "object"
       },
       "CoverageCount": {
@@ -8734,6 +9176,296 @@
         "title": "FloorLoss",
         "type": "object"
       },
+      "FluidInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "ball_density": {
+            "default": 7800.0,
+            "description": "Density of the ball, in kg/m\u00b3.",
+            "maximum": 30000.0,
+            "minimum": 0.01,
+            "title": "Ball Density",
+            "type": "number"
+          },
+          "fluid_density": {
+            "default": 1260.0,
+            "description": "Density of the fluid, in kg/m\u00b3.",
+            "maximum": 30000.0,
+            "minimum": 0.01,
+            "title": "Fluid Density",
+            "type": "number"
+          },
+          "gravity": {
+            "default": 9.81,
+            "description": "Gravitational field strength, in N/kg.",
+            "maximum": 300.0,
+            "minimum": 0.1,
+            "title": "Gravity",
+            "type": "number"
+          },
+          "radius": {
+            "default": 1.0,
+            "description": "Radius of the ball, in mm.",
+            "maximum": 1000.0,
+            "minimum": 0.0001,
+            "title": "Radius",
+            "type": "number"
+          },
+          "viscosity": {
+            "default": 1.4,
+            "description": "Viscosity \u03b7 of the fluid, in Pa s.",
+            "maximum": 1000000.0,
+            "minimum": 1e-06,
+            "title": "Viscosity",
+            "type": "number"
+          }
+        },
+        "title": "FluidInputs",
+        "type": "object"
+      },
+      "FluidRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "ball_density": {
+            "default": 7800.0,
+            "description": "Density of the ball, in kg/m\u00b3.",
+            "maximum": 30000.0,
+            "minimum": 0.01,
+            "title": "Ball Density",
+            "type": "number"
+          },
+          "fluid_density": {
+            "default": 1260.0,
+            "description": "Density of the fluid, in kg/m\u00b3.",
+            "maximum": 30000.0,
+            "minimum": 0.01,
+            "title": "Fluid Density",
+            "type": "number"
+          },
+          "gravity": {
+            "default": 9.81,
+            "description": "Gravitational field strength, in N/kg.",
+            "maximum": 300.0,
+            "minimum": 0.1,
+            "title": "Gravity",
+            "type": "number"
+          },
+          "radius": {
+            "default": 1.0,
+            "description": "Radius of the ball, in mm.",
+            "maximum": 1000.0,
+            "minimum": 0.0001,
+            "title": "Radius",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "viscosity": {
+            "default": 1.4,
+            "description": "Viscosity \u03b7 of the fluid, in Pa s.",
+            "maximum": 1000000.0,
+            "minimum": 1e-06,
+            "title": "Viscosity",
+            "type": "number"
+          }
+        },
+        "title": "FluidRequest",
+        "type": "object"
+      },
+      "FluidResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/FluidInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/FluidResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/FluidSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "FluidResponse",
+        "type": "object"
+      },
+      "FluidResult": {
+        "additionalProperties": false,
+        "properties": {
+          "buoyancy": {
+            "description": "\u03c1Vg, the weight of the fluid pushed aside, in N.",
+            "title": "Buoyancy",
+            "type": "number"
+          },
+          "direction": {
+            "description": "Floats: the two densities are equal, so it stays where it is put.",
+            "enum": [
+              "sinks",
+              "rises",
+              "floats"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "drag": {
+            "description": "6\u03c0\u03b7rv at the terminal speed, in N.",
+            "title": "Drag",
+            "type": "number"
+          },
+          "net_force": {
+            "description": "Weight minus buoyancy, before it moves, in N.",
+            "title": "Net Force",
+            "type": "number"
+          },
+          "reynolds": {
+            "description": "2r\u03c1v/\u03b7 at the terminal speed: Stokes' law needs it well below 1.",
+            "title": "Reynolds",
+            "type": "number"
+          },
+          "settling_time": {
+            "description": "Time to reach 99% of it, in s.",
+            "title": "Settling Time",
+            "type": "number"
+          },
+          "stokes_fits": {
+            "description": "Whether the Reynolds number is below 1.",
+            "title": "Stokes Fits",
+            "type": "boolean"
+          },
+          "terminal_speed": {
+            "description": "Where drag balances the rest, in m/s.",
+            "title": "Terminal Speed",
+            "type": "number"
+          },
+          "time_constant": {
+            "description": "Time to reach 63% of the terminal speed, in s.",
+            "title": "Time Constant",
+            "type": "number"
+          },
+          "weight": {
+            "description": "In N.",
+            "title": "Weight",
+            "type": "number"
+          }
+        },
+        "required": [
+          "weight",
+          "buoyancy",
+          "net_force",
+          "direction",
+          "terminal_speed",
+          "drag",
+          "time_constant",
+          "settling_time",
+          "reynolds",
+          "stokes_fits"
+        ],
+        "title": "FluidResult",
+        "type": "object"
+      },
+      "FluidSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "buoyancy": {
+            "title": "Buoyancy",
+            "type": "number"
+          },
+          "direction": {
+            "title": "Direction",
+            "type": "string"
+          },
+          "settling_time": {
+            "title": "Settling Time",
+            "type": "number"
+          },
+          "stokes_fits": {
+            "title": "Stokes Fits",
+            "type": "boolean"
+          },
+          "terminal_speed": {
+            "title": "Terminal Speed",
+            "type": "number"
+          }
+        },
+        "required": [
+          "direction",
+          "buoyancy",
+          "terminal_speed",
+          "settling_time",
+          "stokes_fits"
+        ],
+        "title": "FluidSummary",
+        "type": "object"
+      },
       "FoldRow": {
         "additionalProperties": false,
         "properties": {
@@ -11352,6 +12084,48 @@
           "x2"
         ],
         "title": "Frames",
+        "type": "object"
+      },
+      "Fringe": {
+        "additionalProperties": false,
+        "properties": {
+          "formula_place": {
+            "description": "From s = \u03bbD/d, in m.",
+            "title": "Formula Place",
+            "type": "number"
+          },
+          "intensity": {
+            "title": "Intensity",
+            "type": "number"
+          },
+          "kind": {
+            "description": "Strong: the waves arrive in step. Weak: they cancel.",
+            "enum": [
+              "strong",
+              "weak"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "place": {
+            "description": "Exact distance from the middle, in m.",
+            "title": "Place",
+            "type": "number"
+          },
+          "waves_difference": {
+            "description": "Path difference in wavelengths: n or n + \u00bd.",
+            "title": "Waves Difference",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "waves_difference",
+          "place",
+          "formula_place",
+          "intensity"
+        ],
+        "title": "Fringe",
         "type": "object"
       },
       "GasBlocks": {
@@ -14637,6 +15411,398 @@
         "title": "IntegratorStudyResponse",
         "type": "object"
       },
+      "InterferenceInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "frequency": {
+            "default": 850.0,
+            "description": "Sound: frequency f, in Hz.",
+            "maximum": 20000.0,
+            "minimum": 20.0,
+            "title": "Frequency",
+            "type": "number"
+          },
+          "line_distance": {
+            "default": 4.0,
+            "description": "Sound: distance from the speakers to the line the listener walks along, in m.",
+            "maximum": 500.0,
+            "minimum": 0.1,
+            "title": "Line Distance",
+            "type": "number"
+          },
+          "listener": {
+            "default": 0.55,
+            "description": "Sound: where the listener stands, in m from the middle.",
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Listener",
+            "type": "number"
+          },
+          "screen": {
+            "default": 2.0,
+            "description": "Light: distance D to the screen, in m.",
+            "maximum": 20.0,
+            "minimum": 0.1,
+            "title": "Screen",
+            "type": "number"
+          },
+          "screen_place": {
+            "default": 5.0,
+            "description": "Light: where on the screen to look, in mm from the middle.",
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Screen Place",
+            "type": "number"
+          },
+          "slit_gap": {
+            "default": 0.25,
+            "description": "Light: distance d between the slits, in mm.",
+            "maximum": 5.0,
+            "minimum": 0.02,
+            "title": "Slit Gap",
+            "type": "number"
+          },
+          "slit_width": {
+            "default": 0.0,
+            "description": "Light: width b of each slit, in mm; 0 for slits too narrow to matter.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Slit Width",
+            "type": "number"
+          },
+          "sound_speed": {
+            "default": 340.0,
+            "description": "Sound: speed of the waves, in m/s.",
+            "maximum": 6000.0,
+            "minimum": 100.0,
+            "title": "Sound Speed",
+            "type": "number"
+          },
+          "speaker_gap": {
+            "default": 1.5,
+            "description": "Sound: distance between the speakers, in m.",
+            "maximum": 50.0,
+            "minimum": 0.05,
+            "title": "Speaker Gap",
+            "type": "number"
+          },
+          "wavelength": {
+            "default": 633.0,
+            "description": "Light: wavelength \u03bb, in nm.",
+            "maximum": 750.0,
+            "minimum": 380.0,
+            "title": "Wavelength",
+            "type": "number"
+          },
+          "waves": {
+            "default": "light",
+            "description": "Light through two slits, or sound from two speakers.",
+            "enum": [
+              "light",
+              "sound"
+            ],
+            "title": "Waves",
+            "type": "string"
+          }
+        },
+        "title": "InterferenceInputs",
+        "type": "object"
+      },
+      "InterferenceRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "frequency": {
+            "default": 850.0,
+            "description": "Sound: frequency f, in Hz.",
+            "maximum": 20000.0,
+            "minimum": 20.0,
+            "title": "Frequency",
+            "type": "number"
+          },
+          "line_distance": {
+            "default": 4.0,
+            "description": "Sound: distance from the speakers to the line the listener walks along, in m.",
+            "maximum": 500.0,
+            "minimum": 0.1,
+            "title": "Line Distance",
+            "type": "number"
+          },
+          "listener": {
+            "default": 0.55,
+            "description": "Sound: where the listener stands, in m from the middle.",
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Listener",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "screen": {
+            "default": 2.0,
+            "description": "Light: distance D to the screen, in m.",
+            "maximum": 20.0,
+            "minimum": 0.1,
+            "title": "Screen",
+            "type": "number"
+          },
+          "screen_place": {
+            "default": 5.0,
+            "description": "Light: where on the screen to look, in mm from the middle.",
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Screen Place",
+            "type": "number"
+          },
+          "slit_gap": {
+            "default": 0.25,
+            "description": "Light: distance d between the slits, in mm.",
+            "maximum": 5.0,
+            "minimum": 0.02,
+            "title": "Slit Gap",
+            "type": "number"
+          },
+          "slit_width": {
+            "default": 0.0,
+            "description": "Light: width b of each slit, in mm; 0 for slits too narrow to matter.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Slit Width",
+            "type": "number"
+          },
+          "sound_speed": {
+            "default": 340.0,
+            "description": "Sound: speed of the waves, in m/s.",
+            "maximum": 6000.0,
+            "minimum": 100.0,
+            "title": "Sound Speed",
+            "type": "number"
+          },
+          "speaker_gap": {
+            "default": 1.5,
+            "description": "Sound: distance between the speakers, in m.",
+            "maximum": 50.0,
+            "minimum": 0.05,
+            "title": "Speaker Gap",
+            "type": "number"
+          },
+          "wavelength": {
+            "default": 633.0,
+            "description": "Light: wavelength \u03bb, in nm.",
+            "maximum": 750.0,
+            "minimum": 380.0,
+            "title": "Wavelength",
+            "type": "number"
+          },
+          "waves": {
+            "default": "light",
+            "description": "Light through two slits, or sound from two speakers.",
+            "enum": [
+              "light",
+              "sound"
+            ],
+            "title": "Waves",
+            "type": "string"
+          }
+        },
+        "title": "InterferenceRequest",
+        "type": "object"
+      },
+      "InterferenceResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/InterferenceInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/InterferenceResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/InterferenceSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "InterferenceResponse",
+        "type": "object"
+      },
+      "InterferenceResult": {
+        "additionalProperties": false,
+        "properties": {
+          "fringes": {
+            "description": "The nearest strong and weak places on one side.",
+            "items": {
+              "$ref": "#/components/schemas/Fringe"
+            },
+            "title": "Fringes",
+            "type": "array"
+          },
+          "intensity": {
+            "description": "As a fraction of the middle's, where it is largest.",
+            "title": "Intensity",
+            "type": "number"
+          },
+          "meeting": {
+            "description": "In step or opposite: within 1/20 of a wavelength of it.",
+            "enum": [
+              "in_step",
+              "between",
+              "opposite"
+            ],
+            "title": "Meeting",
+            "type": "string"
+          },
+          "path_difference": {
+            "description": "How much further one wave travels to the chosen place, in m.",
+            "title": "Path Difference",
+            "type": "number"
+          },
+          "phase_difference": {
+            "description": "Between the two waves there, in degrees, from 0 (in step) to 180 (opposite).",
+            "title": "Phase Difference",
+            "type": "number"
+          },
+          "spacing": {
+            "description": "Fringe spacing s = \u03bbD/d, in m: a small-angle formula.",
+            "title": "Spacing",
+            "type": "number"
+          },
+          "strong_places": {
+            "description": "How many strong places there are on each side of the middle.",
+            "title": "Strong Places",
+            "type": "integer"
+          },
+          "wavelength": {
+            "description": "In m.",
+            "title": "Wavelength",
+            "type": "number"
+          },
+          "waves_difference": {
+            "description": "The same in wavelengths.",
+            "title": "Waves Difference",
+            "type": "number"
+          }
+        },
+        "required": [
+          "wavelength",
+          "path_difference",
+          "waves_difference",
+          "phase_difference",
+          "meeting",
+          "intensity",
+          "spacing",
+          "strong_places",
+          "fringes"
+        ],
+        "title": "InterferenceResult",
+        "type": "object"
+      },
+      "InterferenceSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "intensity": {
+            "title": "Intensity",
+            "type": "number"
+          },
+          "meeting": {
+            "title": "Meeting",
+            "type": "string"
+          },
+          "path_difference": {
+            "title": "Path Difference",
+            "type": "number"
+          },
+          "spacing": {
+            "title": "Spacing",
+            "type": "number"
+          },
+          "waves": {
+            "title": "Waves",
+            "type": "string"
+          },
+          "waves_difference": {
+            "title": "Waves Difference",
+            "type": "number"
+          }
+        },
+        "required": [
+          "waves",
+          "path_difference",
+          "waves_difference",
+          "meeting",
+          "intensity",
+          "spacing"
+        ],
+        "title": "InterferenceSummary",
+        "type": "object"
+      },
       "InterpolatedConventions": {
         "additionalProperties": false,
         "description": "What the Quant lab's profiler, NumPy's default percentile and Excel's QUARTILE.INC and\nSTDEV.S report.",
@@ -17081,6 +18247,504 @@
           "lookback"
         ],
         "title": "MomentumSpec",
+        "type": "object"
+      },
+      "MonetaryPolicyInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "ad_slope": {
+            "default": 5.0,
+            "description": "How much less is bought per index point on the price level, in $ billion.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Ad Slope",
+            "type": "number"
+          },
+          "confidence": {
+            "default": 100.0,
+            "description": "How much of the usual reaction happens, in %: low when households and firms are too worried to borrow.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "consumption_response": {
+            "default": 20.0,
+            "description": "Consumption gained for each percentage point off the rate, in $ billion.",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Consumption Response",
+            "type": "number"
+          },
+          "expected_inflation": {
+            "default": 2.0,
+            "description": "Inflation people expect, in % a year. It only sets the real interest rate.",
+            "maximum": 100.0,
+            "minimum": -20.0,
+            "title": "Expected Inflation",
+            "type": "number"
+          },
+          "investment_response": {
+            "default": 30.0,
+            "description": "Investment gained for each percentage point off the rate, in $ billion.",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Investment Response",
+            "type": "number"
+          },
+          "money_change": {
+            "default": 20.0,
+            "description": "Change in the supply of money, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": -100000.0,
+            "title": "Money Change",
+            "type": "number"
+          },
+          "money_response": {
+            "default": 20.0,
+            "description": "Extra money people want to hold for each percentage point off the rate, in $ billion.",
+            "maximum": 10000.0,
+            "minimum": 0.1,
+            "title": "Money Response",
+            "type": "number"
+          },
+          "money_supply": {
+            "default": 400.0,
+            "description": "Money before the change, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Money Supply",
+            "type": "number"
+          },
+          "policy": {
+            "default": "rate",
+            "description": "Set the interest rate, or change the supply of money and let the money market find the rate (HL).",
+            "enum": [
+              "rate",
+              "money"
+            ],
+            "title": "Policy",
+            "type": "string"
+          },
+          "potential_output": {
+            "default": 1000.0,
+            "description": "Output at full employment, $ billion.",
+            "maximum": 100000.0,
+            "minimum": 200.0,
+            "title": "Potential Output",
+            "type": "number"
+          },
+          "rate_change": {
+            "default": -1.0,
+            "description": "Change in the interest rate, in percentage points.",
+            "maximum": 30.0,
+            "minimum": -30.0,
+            "title": "Rate Change",
+            "type": "number"
+          },
+          "spending": {
+            "default": 870.0,
+            "description": "Total spending before the change at a price level of 100, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Spending",
+            "type": "number"
+          },
+          "sras_slope": {
+            "default": 10.0,
+            "description": "Neoclassical only: how much more firms make in the short run per index point on the price level, in $ billion.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Sras Slope",
+            "type": "number"
+          },
+          "starting_rate": {
+            "default": 5.0,
+            "description": "Interest rate before the change, in % a year.",
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Starting Rate",
+            "type": "number"
+          },
+          "supply_model": {
+            "default": "keynesian",
+            "description": "Which aggregate supply curve to use.",
+            "enum": [
+              "keynesian",
+              "neoclassical"
+            ],
+            "title": "Supply Model",
+            "type": "string"
+          }
+        },
+        "title": "MonetaryPolicyInputs",
+        "type": "object"
+      },
+      "MonetaryPolicyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "ad_slope": {
+            "default": 5.0,
+            "description": "How much less is bought per index point on the price level, in $ billion.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Ad Slope",
+            "type": "number"
+          },
+          "confidence": {
+            "default": 100.0,
+            "description": "How much of the usual reaction happens, in %: low when households and firms are too worried to borrow.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "consumption_response": {
+            "default": 20.0,
+            "description": "Consumption gained for each percentage point off the rate, in $ billion.",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Consumption Response",
+            "type": "number"
+          },
+          "expected_inflation": {
+            "default": 2.0,
+            "description": "Inflation people expect, in % a year. It only sets the real interest rate.",
+            "maximum": 100.0,
+            "minimum": -20.0,
+            "title": "Expected Inflation",
+            "type": "number"
+          },
+          "investment_response": {
+            "default": 30.0,
+            "description": "Investment gained for each percentage point off the rate, in $ billion.",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Investment Response",
+            "type": "number"
+          },
+          "money_change": {
+            "default": 20.0,
+            "description": "Change in the supply of money, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": -100000.0,
+            "title": "Money Change",
+            "type": "number"
+          },
+          "money_response": {
+            "default": 20.0,
+            "description": "Extra money people want to hold for each percentage point off the rate, in $ billion.",
+            "maximum": 10000.0,
+            "minimum": 0.1,
+            "title": "Money Response",
+            "type": "number"
+          },
+          "money_supply": {
+            "default": 400.0,
+            "description": "Money before the change, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Money Supply",
+            "type": "number"
+          },
+          "policy": {
+            "default": "rate",
+            "description": "Set the interest rate, or change the supply of money and let the money market find the rate (HL).",
+            "enum": [
+              "rate",
+              "money"
+            ],
+            "title": "Policy",
+            "type": "string"
+          },
+          "potential_output": {
+            "default": 1000.0,
+            "description": "Output at full employment, $ billion.",
+            "maximum": 100000.0,
+            "minimum": 200.0,
+            "title": "Potential Output",
+            "type": "number"
+          },
+          "rate_change": {
+            "default": -1.0,
+            "description": "Change in the interest rate, in percentage points.",
+            "maximum": 30.0,
+            "minimum": -30.0,
+            "title": "Rate Change",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "spending": {
+            "default": 870.0,
+            "description": "Total spending before the change at a price level of 100, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Spending",
+            "type": "number"
+          },
+          "sras_slope": {
+            "default": 10.0,
+            "description": "Neoclassical only: how much more firms make in the short run per index point on the price level, in $ billion.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Sras Slope",
+            "type": "number"
+          },
+          "starting_rate": {
+            "default": 5.0,
+            "description": "Interest rate before the change, in % a year.",
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Starting Rate",
+            "type": "number"
+          },
+          "supply_model": {
+            "default": "keynesian",
+            "description": "Which aggregate supply curve to use.",
+            "enum": [
+              "keynesian",
+              "neoclassical"
+            ],
+            "title": "Supply Model",
+            "type": "string"
+          }
+        },
+        "title": "MonetaryPolicyRequest",
+        "type": "object"
+      },
+      "MonetaryPolicyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/MonetaryPolicyInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/MonetaryPolicyResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/MonetaryPolicySummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "MonetaryPolicyResponse",
+        "type": "object"
+      },
+      "MonetaryPolicyResult": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/Economy"
+          },
+          "at_floor": {
+            "description": "The policy aimed below 0, and the rate stopped there: it can't go lower.",
+            "title": "At Floor",
+            "type": "boolean"
+          },
+          "before": {
+            "$ref": "#/components/schemas/Economy"
+          },
+          "closing_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The interest rate at which output would equal potential output; below 0 when cuts alone can't do it, null when spending doesn't react at all.",
+            "title": "Closing Rate"
+          },
+          "consumption_change": {
+            "title": "Consumption Change",
+            "type": "number"
+          },
+          "inflation": {
+            "description": "Change in the price level as a fraction of its start.",
+            "title": "Inflation",
+            "type": "number"
+          },
+          "investment_change": {
+            "title": "Investment Change",
+            "type": "number"
+          },
+          "money_after": {
+            "$ref": "#/components/schemas/MoneyMarket"
+          },
+          "money_before": {
+            "$ref": "#/components/schemas/MoneyMarket"
+          },
+          "output_change": {
+            "title": "Output Change",
+            "type": "number"
+          }
+        },
+        "required": [
+          "money_before",
+          "money_after",
+          "at_floor",
+          "consumption_change",
+          "investment_change",
+          "before",
+          "after",
+          "output_change",
+          "inflation",
+          "closing_rate"
+        ],
+        "title": "MonetaryPolicyResult",
+        "type": "object"
+      },
+      "MonetaryPolicySummary": {
+        "additionalProperties": false,
+        "properties": {
+          "closing_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closing Rate"
+          },
+          "interest_rate_after": {
+            "title": "Interest Rate After",
+            "type": "number"
+          },
+          "interest_rate_before": {
+            "title": "Interest Rate Before",
+            "type": "number"
+          },
+          "output_after": {
+            "title": "Output After",
+            "type": "number"
+          },
+          "output_before": {
+            "title": "Output Before",
+            "type": "number"
+          },
+          "policy": {
+            "title": "Policy",
+            "type": "string"
+          },
+          "price_level_after": {
+            "title": "Price Level After",
+            "type": "number"
+          },
+          "price_level_before": {
+            "title": "Price Level Before",
+            "type": "number"
+          }
+        },
+        "required": [
+          "policy",
+          "interest_rate_before",
+          "interest_rate_after",
+          "output_before",
+          "output_after",
+          "price_level_before",
+          "price_level_after",
+          "closing_rate"
+        ],
+        "title": "MonetaryPolicySummary",
+        "type": "object"
+      },
+      "MoneyMarket": {
+        "additionalProperties": false,
+        "properties": {
+          "interest_rate": {
+            "description": "Nominal, in % a year.",
+            "title": "Interest Rate",
+            "type": "number"
+          },
+          "money": {
+            "description": "Supply of money, in $ billion.",
+            "title": "Money",
+            "type": "number"
+          },
+          "real_rate": {
+            "description": "Nominal rate minus expected inflation.",
+            "title": "Real Rate",
+            "type": "number"
+          }
+        },
+        "required": [
+          "interest_rate",
+          "real_rate",
+          "money"
+        ],
+        "title": "MoneyMarket",
         "type": "object"
       },
       "MonteCarloRequest": {
@@ -22320,6 +23984,443 @@
         "title": "PriceState",
         "type": "object"
       },
+      "ProbabilityInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "base": {
+            "default": 0.01,
+            "description": "P(A): the share of people who are ill.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Base",
+            "type": "number"
+          },
+          "both": {
+            "default": 18,
+            "description": "People in A and in B.",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Both",
+            "type": "integer"
+          },
+          "chance_1": {
+            "default": 0.01,
+            "description": "Chance that an item from source 1 is faulty.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Chance 1",
+            "type": "number"
+          },
+          "chance_2": {
+            "default": 0.02,
+            "description": "Chance that an item from source 2 is faulty.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Chance 2",
+            "type": "number"
+          },
+          "chance_3": {
+            "default": 0.05,
+            "description": "Chance that an item from source 3 is faulty.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Chance 3",
+            "type": "number"
+          },
+          "false_alarm": {
+            "default": 0.09,
+            "description": "P(B|A'): the chance that a healthy person tests positive.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "False Alarm",
+            "type": "number"
+          },
+          "hit": {
+            "default": 0.9,
+            "description": "P(B|A): the chance that an ill person tests positive.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Hit",
+            "type": "number"
+          },
+          "kind": {
+            "default": "test",
+            "description": "A test for an illness, a group counted twice, or three possible sources (HL).",
+            "enum": [
+              "test",
+              "table",
+              "three"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "neither": {
+            "default": 28,
+            "description": "People in neither.",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Neither",
+            "type": "integer"
+          },
+          "only_a": {
+            "default": 12,
+            "description": "People in A but not in B.",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Only A",
+            "type": "integer"
+          },
+          "only_b": {
+            "default": 22,
+            "description": "People in B but not in A.",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Only B",
+            "type": "integer"
+          },
+          "share_1": {
+            "default": 0.5,
+            "description": "Share of all items that come from source 1.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Share 1",
+            "type": "number"
+          },
+          "share_2": {
+            "default": 0.3,
+            "description": "Share from source 2. Source 3 makes the rest.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Share 2",
+            "type": "number"
+          }
+        },
+        "title": "ProbabilityInputs",
+        "type": "object"
+      },
+      "ProbabilityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "base": {
+            "default": 0.01,
+            "description": "P(A): the share of people who are ill.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Base",
+            "type": "number"
+          },
+          "both": {
+            "default": 18,
+            "description": "People in A and in B.",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Both",
+            "type": "integer"
+          },
+          "chance_1": {
+            "default": 0.01,
+            "description": "Chance that an item from source 1 is faulty.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Chance 1",
+            "type": "number"
+          },
+          "chance_2": {
+            "default": 0.02,
+            "description": "Chance that an item from source 2 is faulty.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Chance 2",
+            "type": "number"
+          },
+          "chance_3": {
+            "default": 0.05,
+            "description": "Chance that an item from source 3 is faulty.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Chance 3",
+            "type": "number"
+          },
+          "false_alarm": {
+            "default": 0.09,
+            "description": "P(B|A'): the chance that a healthy person tests positive.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "False Alarm",
+            "type": "number"
+          },
+          "hit": {
+            "default": 0.9,
+            "description": "P(B|A): the chance that an ill person tests positive.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Hit",
+            "type": "number"
+          },
+          "kind": {
+            "default": "test",
+            "description": "A test for an illness, a group counted twice, or three possible sources (HL).",
+            "enum": [
+              "test",
+              "table",
+              "three"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "neither": {
+            "default": 28,
+            "description": "People in neither.",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Neither",
+            "type": "integer"
+          },
+          "only_a": {
+            "default": 12,
+            "description": "People in A but not in B.",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Only A",
+            "type": "integer"
+          },
+          "only_b": {
+            "default": 22,
+            "description": "People in B but not in A.",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Only B",
+            "type": "integer"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "share_1": {
+            "default": 0.5,
+            "description": "Share of all items that come from source 1.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Share 1",
+            "type": "number"
+          },
+          "share_2": {
+            "default": 0.3,
+            "description": "Share from source 2. Source 3 makes the rest.",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Share 2",
+            "type": "number"
+          }
+        },
+        "title": "ProbabilityRequest",
+        "type": "object"
+      },
+      "ProbabilityResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/ProbabilityInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ProbabilityResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ProbabilitySummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "ProbabilityResponse",
+        "type": "object"
+      },
+      "ProbabilityResult": {
+        "additionalProperties": false,
+        "properties": {
+          "a_given_b": {
+            "title": "A Given B",
+            "type": "number"
+          },
+          "branches": {
+            "description": "A and not A; or sources 1 to 3.",
+            "items": {
+              "$ref": "#/components/schemas/Branch"
+            },
+            "title": "Branches",
+            "type": "array"
+          },
+          "crowd": {
+            "description": "How many people the crowd has.",
+            "title": "Crowd",
+            "type": "integer"
+          },
+          "independent": {
+            "description": "Decided with exact fractions, not rounded numbers.",
+            "title": "Independent",
+            "type": "boolean"
+          },
+          "p_a": {
+            "description": "P(A), or the chance of source 1.",
+            "title": "P A",
+            "type": "number"
+          },
+          "p_b": {
+            "title": "P B",
+            "type": "number"
+          },
+          "p_both": {
+            "description": "P(A and B).",
+            "title": "P Both",
+            "type": "number"
+          },
+          "p_either": {
+            "description": "P(A or B).",
+            "title": "P Either",
+            "type": "number"
+          },
+          "people": {
+            "description": "A crowd split like the chances: with B and without B, for each branch.",
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "product": {
+            "description": "P(A) x P(B): equal to P(A and B) when independent.",
+            "title": "Product",
+            "type": "number"
+          },
+          "rounded": {
+            "description": "The split had to be rounded to whole people.",
+            "title": "Rounded",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "branches",
+          "p_a",
+          "p_b",
+          "p_both",
+          "p_either",
+          "a_given_b",
+          "product",
+          "independent",
+          "people",
+          "crowd",
+          "rounded"
+        ],
+        "title": "ProbabilityResult",
+        "type": "object"
+      },
+      "ProbabilitySummary": {
+        "additionalProperties": false,
+        "properties": {
+          "a_given_b": {
+            "title": "A Given B",
+            "type": "number"
+          },
+          "independent": {
+            "title": "Independent",
+            "type": "boolean"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "p_a": {
+            "title": "P A",
+            "type": "number"
+          },
+          "p_b": {
+            "title": "P B",
+            "type": "number"
+          },
+          "p_both": {
+            "title": "P Both",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "p_a",
+          "p_b",
+          "p_both",
+          "a_given_b",
+          "independent"
+        ],
+        "title": "ProbabilitySummary",
+        "type": "object"
+      },
       "ProfileRequest": {
         "additionalProperties": false,
         "properties": {
@@ -23971,6 +26072,30 @@
               },
               {
                 "$ref": "#/components/schemas/DistributionsResponse"
+              },
+              {
+                "$ref": "#/components/schemas/WavesResponse"
+              },
+              {
+                "$ref": "#/components/schemas/BackgroundResponse"
+              },
+              {
+                "$ref": "#/components/schemas/ResistanceResponse"
+              },
+              {
+                "$ref": "#/components/schemas/FluidResponse"
+              },
+              {
+                "$ref": "#/components/schemas/SpringsResponse"
+              },
+              {
+                "$ref": "#/components/schemas/InterferenceResponse"
+              },
+              {
+                "$ref": "#/components/schemas/MonetaryPolicyResponse"
+              },
+              {
+                "$ref": "#/components/schemas/ProbabilityResponse"
               }
             ],
             "title": "Response"
@@ -24256,6 +26381,439 @@
           "y"
         ],
         "title": "ResidualPlot",
+        "type": "object"
+      },
+      "ResistanceInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "brightness": {
+            "default": 100.0,
+            "description": "LDR: brightness of the light, in lux.",
+            "maximum": 100000.0,
+            "minimum": 0.1,
+            "title": "Brightness",
+            "type": "number"
+          },
+          "diameter": {
+            "default": 0.4,
+            "description": "Wire: diameter, in mm.",
+            "maximum": 100.0,
+            "minimum": 0.001,
+            "title": "Diameter",
+            "type": "number"
+          },
+          "fixed_resistance": {
+            "default": 1000.0,
+            "description": "Divider: the fixed resistor, in \u03a9.",
+            "maximum": 1000000000.0,
+            "minimum": 0.1,
+            "title": "Fixed Resistance",
+            "type": "number"
+          },
+          "kind": {
+            "default": "wire",
+            "description": "A wire on its own, or a thermistor or light-dependent resistor in a potential divider.",
+            "enum": [
+              "wire",
+              "thermistor",
+              "light"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "ldr_at_10": {
+            "default": 10000.0,
+            "description": "LDR: its resistance at 10 lux, in \u03a9.",
+            "maximum": 100000000.0,
+            "minimum": 1.0,
+            "title": "Ldr At 10",
+            "type": "number"
+          },
+          "ldr_gamma": {
+            "default": 0.7,
+            "description": "LDR: how strongly it reacts to light.",
+            "maximum": 2.0,
+            "minimum": 0.1,
+            "title": "Ldr Gamma",
+            "type": "number"
+          },
+          "length": {
+            "default": 1.0,
+            "description": "Wire: length L, in m.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Length",
+            "type": "number"
+          },
+          "measure": {
+            "default": "fixed",
+            "description": "Divider: which resistor the voltmeter is across.",
+            "enum": [
+              "sensor",
+              "fixed"
+            ],
+            "title": "Measure",
+            "type": "string"
+          },
+          "resistivity": {
+            "default": 1.1e-06,
+            "description": "Wire: resistivity \u03c1, in \u03a9 m.",
+            "maximum": 1000000.0,
+            "minimum": 1e-09,
+            "title": "Resistivity",
+            "type": "number"
+          },
+          "temperature": {
+            "default": 40.0,
+            "description": "Thermistor: its temperature, in \u00b0C.",
+            "maximum": 150.0,
+            "minimum": -50.0,
+            "title": "Temperature",
+            "type": "number"
+          },
+          "thermistor_at_25": {
+            "default": 1000.0,
+            "description": "Thermistor: its resistance at 25 \u00b0C, in \u03a9.",
+            "maximum": 100000000.0,
+            "minimum": 1.0,
+            "title": "Thermistor At 25",
+            "type": "number"
+          },
+          "thermistor_b": {
+            "default": 3950.0,
+            "description": "Thermistor: how strongly it reacts to temperature (its B value), in K.",
+            "maximum": 8000.0,
+            "minimum": 500.0,
+            "title": "Thermistor B",
+            "type": "number"
+          },
+          "voltage": {
+            "default": 6.0,
+            "description": "Voltage of the supply, in V.",
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Voltage",
+            "type": "number"
+          }
+        },
+        "title": "ResistanceInputs",
+        "type": "object"
+      },
+      "ResistanceRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "brightness": {
+            "default": 100.0,
+            "description": "LDR: brightness of the light, in lux.",
+            "maximum": 100000.0,
+            "minimum": 0.1,
+            "title": "Brightness",
+            "type": "number"
+          },
+          "diameter": {
+            "default": 0.4,
+            "description": "Wire: diameter, in mm.",
+            "maximum": 100.0,
+            "minimum": 0.001,
+            "title": "Diameter",
+            "type": "number"
+          },
+          "fixed_resistance": {
+            "default": 1000.0,
+            "description": "Divider: the fixed resistor, in \u03a9.",
+            "maximum": 1000000000.0,
+            "minimum": 0.1,
+            "title": "Fixed Resistance",
+            "type": "number"
+          },
+          "kind": {
+            "default": "wire",
+            "description": "A wire on its own, or a thermistor or light-dependent resistor in a potential divider.",
+            "enum": [
+              "wire",
+              "thermistor",
+              "light"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "ldr_at_10": {
+            "default": 10000.0,
+            "description": "LDR: its resistance at 10 lux, in \u03a9.",
+            "maximum": 100000000.0,
+            "minimum": 1.0,
+            "title": "Ldr At 10",
+            "type": "number"
+          },
+          "ldr_gamma": {
+            "default": 0.7,
+            "description": "LDR: how strongly it reacts to light.",
+            "maximum": 2.0,
+            "minimum": 0.1,
+            "title": "Ldr Gamma",
+            "type": "number"
+          },
+          "length": {
+            "default": 1.0,
+            "description": "Wire: length L, in m.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Length",
+            "type": "number"
+          },
+          "measure": {
+            "default": "fixed",
+            "description": "Divider: which resistor the voltmeter is across.",
+            "enum": [
+              "sensor",
+              "fixed"
+            ],
+            "title": "Measure",
+            "type": "string"
+          },
+          "resistivity": {
+            "default": 1.1e-06,
+            "description": "Wire: resistivity \u03c1, in \u03a9 m.",
+            "maximum": 1000000.0,
+            "minimum": 1e-09,
+            "title": "Resistivity",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "temperature": {
+            "default": 40.0,
+            "description": "Thermistor: its temperature, in \u00b0C.",
+            "maximum": 150.0,
+            "minimum": -50.0,
+            "title": "Temperature",
+            "type": "number"
+          },
+          "thermistor_at_25": {
+            "default": 1000.0,
+            "description": "Thermistor: its resistance at 25 \u00b0C, in \u03a9.",
+            "maximum": 100000000.0,
+            "minimum": 1.0,
+            "title": "Thermistor At 25",
+            "type": "number"
+          },
+          "thermistor_b": {
+            "default": 3950.0,
+            "description": "Thermistor: how strongly it reacts to temperature (its B value), in K.",
+            "maximum": 8000.0,
+            "minimum": 500.0,
+            "title": "Thermistor B",
+            "type": "number"
+          },
+          "voltage": {
+            "default": 6.0,
+            "description": "Voltage of the supply, in V.",
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Voltage",
+            "type": "number"
+          }
+        },
+        "title": "ResistanceRequest",
+        "type": "object"
+      },
+      "ResistanceResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/ResistanceInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ResistanceResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ResistanceSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "ResistanceResponse",
+        "type": "object"
+      },
+      "ResistanceResult": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Wire: cross-section, in m\u00b2.",
+            "title": "Area"
+          },
+          "current": {
+            "description": "In A.",
+            "title": "Current",
+            "type": "number"
+          },
+          "fixed_voltage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixed Voltage"
+          },
+          "output_voltage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Divider: what the voltmeter reads, in V.",
+            "title": "Output Voltage"
+          },
+          "power": {
+            "description": "Turned into heat in the wire or in the sensor, in W.",
+            "title": "Power",
+            "type": "number"
+          },
+          "resistance": {
+            "description": "Of the wire or the sensor, in \u03a9.",
+            "title": "Resistance",
+            "type": "number"
+          },
+          "sensor_voltage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sensor Voltage"
+          }
+        },
+        "required": [
+          "resistance",
+          "area",
+          "current",
+          "power",
+          "output_voltage",
+          "sensor_voltage",
+          "fixed_voltage"
+        ],
+        "title": "ResistanceResult",
+        "type": "object"
+      },
+      "ResistanceSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "current": {
+            "title": "Current",
+            "type": "number"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "output_voltage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Voltage"
+          },
+          "resistance": {
+            "title": "Resistance",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "resistance",
+          "current",
+          "output_voltage"
+        ],
+        "title": "ResistanceSummary",
         "type": "object"
       },
       "Resistor": {
@@ -28101,6 +30659,318 @@
         "title": "SpringSHM",
         "type": "object"
       },
+      "SpringsInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "gravity": {
+            "default": 9.81,
+            "description": "Hang only: gravitational field strength, N/kg.",
+            "maximum": 300.0,
+            "minimum": 0.1,
+            "title": "Gravity",
+            "type": "number"
+          },
+          "mass": {
+            "default": 0.5,
+            "description": "Mass of the load or the trolley, in kg.",
+            "maximum": 10000.0,
+            "minimum": 0.001,
+            "title": "Mass",
+            "type": "number"
+          },
+          "situation": {
+            "default": "hang",
+            "description": "Hang a load on the spring, or let the squeezed spring push a trolley away.",
+            "enum": [
+              "hang",
+              "launch"
+            ],
+            "title": "Situation",
+            "type": "string"
+          },
+          "spring_constant": {
+            "default": 50.0,
+            "description": "Spring constant k, in N/m.",
+            "maximum": 1000000.0,
+            "minimum": 0.1,
+            "title": "Spring Constant",
+            "type": "number"
+          },
+          "squeeze": {
+            "default": 10.0,
+            "description": "Launch only: how far the spring is squeezed first, in cm.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Squeeze",
+            "type": "number"
+          }
+        },
+        "title": "SpringsInputs",
+        "type": "object"
+      },
+      "SpringsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "gravity": {
+            "default": 9.81,
+            "description": "Hang only: gravitational field strength, N/kg.",
+            "maximum": 300.0,
+            "minimum": 0.1,
+            "title": "Gravity",
+            "type": "number"
+          },
+          "mass": {
+            "default": 0.5,
+            "description": "Mass of the load or the trolley, in kg.",
+            "maximum": 10000.0,
+            "minimum": 0.001,
+            "title": "Mass",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "situation": {
+            "default": "hang",
+            "description": "Hang a load on the spring, or let the squeezed spring push a trolley away.",
+            "enum": [
+              "hang",
+              "launch"
+            ],
+            "title": "Situation",
+            "type": "string"
+          },
+          "spring_constant": {
+            "default": 50.0,
+            "description": "Spring constant k, in N/m.",
+            "maximum": 1000000.0,
+            "minimum": 0.1,
+            "title": "Spring Constant",
+            "type": "number"
+          },
+          "squeeze": {
+            "default": 10.0,
+            "description": "Launch only: how far the spring is squeezed first, in cm.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Squeeze",
+            "type": "number"
+          }
+        },
+        "title": "SpringsRequest",
+        "type": "object"
+      },
+      "SpringsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/SpringsInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/SpringsResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/SpringsSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "SpringsResponse",
+        "type": "object"
+      },
+      "SpringsResult": {
+        "additionalProperties": false,
+        "properties": {
+          "extension": {
+            "description": "Stretch of the hung spring, or the squeeze, in m.",
+            "title": "Extension",
+            "type": "number"
+          },
+          "force": {
+            "description": "Size of the spring's force at that extension, in N.",
+            "title": "Force",
+            "type": "number"
+          },
+          "launch_speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Launch only: when the spring lets go, m/s.",
+            "title": "Launch Speed"
+          },
+          "launch_time": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Launch only: from letting go of the trolley until it leaves the spring, in s.",
+            "title": "Launch Time"
+          },
+          "lost_height_energy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Hang only: mgx, the gravitational energy lost on the way down, in J.",
+            "title": "Lost Height Energy"
+          },
+          "stored_energy": {
+            "description": "\u00bdkx\u00b2, in J.",
+            "title": "Stored Energy",
+            "type": "number"
+          },
+          "strips_energy": {
+            "description": "The work done, added up in 1000 thin strips under the force line, in J.",
+            "title": "Strips Energy",
+            "type": "number"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Hang only: mg, in N.",
+            "title": "Weight"
+          }
+        },
+        "required": [
+          "extension",
+          "force",
+          "stored_energy",
+          "weight",
+          "lost_height_energy",
+          "launch_speed",
+          "launch_time",
+          "strips_energy"
+        ],
+        "title": "SpringsResult",
+        "type": "object"
+      },
+      "SpringsSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "extension": {
+            "title": "Extension",
+            "type": "number"
+          },
+          "force": {
+            "title": "Force",
+            "type": "number"
+          },
+          "launch_speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Launch Speed"
+          },
+          "situation": {
+            "title": "Situation",
+            "type": "string"
+          },
+          "stored_energy": {
+            "title": "Stored Energy",
+            "type": "number"
+          }
+        },
+        "required": [
+          "situation",
+          "extension",
+          "force",
+          "stored_energy",
+          "launch_speed"
+        ],
+        "title": "SpringsSummary",
+        "type": "object"
+      },
       "Stage": {
         "additionalProperties": false,
         "properties": {
@@ -30772,6 +33642,271 @@
         "title": "WalkForwardSplit",
         "type": "object"
       },
+      "WavesInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "amplitude": {
+            "default": 5.0,
+            "description": "Amplitude A, in cm.",
+            "maximum": 100.0,
+            "minimum": 0.01,
+            "title": "Amplitude",
+            "type": "number"
+          },
+          "frequency": {
+            "default": 2.0,
+            "description": "Frequency f, in Hz.",
+            "maximum": 100000.0,
+            "minimum": 0.01,
+            "title": "Frequency",
+            "type": "number"
+          },
+          "kind": {
+            "default": "transverse",
+            "description": "Whether the medium swings across the wave's direction or along it.",
+            "enum": [
+              "transverse",
+              "longitudinal"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "place": {
+            "default": 0.75,
+            "description": "How far from the source the watched point is, in m.",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Place",
+            "type": "number"
+          },
+          "wave_speed": {
+            "default": 1.0,
+            "description": "Wave speed v, in m/s.",
+            "maximum": 100000.0,
+            "minimum": 0.01,
+            "title": "Wave Speed",
+            "type": "number"
+          }
+        },
+        "title": "WavesInputs",
+        "type": "object"
+      },
+      "WavesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "amplitude": {
+            "default": 5.0,
+            "description": "Amplitude A, in cm.",
+            "maximum": 100.0,
+            "minimum": 0.01,
+            "title": "Amplitude",
+            "type": "number"
+          },
+          "frequency": {
+            "default": 2.0,
+            "description": "Frequency f, in Hz.",
+            "maximum": 100000.0,
+            "minimum": 0.01,
+            "title": "Frequency",
+            "type": "number"
+          },
+          "kind": {
+            "default": "transverse",
+            "description": "Whether the medium swings across the wave's direction or along it.",
+            "enum": [
+              "transverse",
+              "longitudinal"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "place": {
+            "default": 0.75,
+            "description": "How far from the source the watched point is, in m.",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Place",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "wave_speed": {
+            "default": 1.0,
+            "description": "Wave speed v, in m/s.",
+            "maximum": 100000.0,
+            "minimum": 0.01,
+            "title": "Wave Speed",
+            "type": "number"
+          }
+        },
+        "title": "WavesRequest",
+        "type": "object"
+      },
+      "WavesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/WavesInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/WavesResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/WavesSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "WavesResponse",
+        "type": "object"
+      },
+      "WavesResult": {
+        "additionalProperties": false,
+        "properties": {
+          "delay": {
+            "description": "How long the wave takes to reach the point, in s.",
+            "title": "Delay",
+            "type": "number"
+          },
+          "period": {
+            "description": "T = 1/f, in s.",
+            "title": "Period",
+            "type": "number"
+          },
+          "phase_difference": {
+            "description": "Between the source and the point, in degrees, from 0 (in step) to 180.",
+            "title": "Phase Difference",
+            "type": "number"
+          },
+          "top_speed": {
+            "description": "Fastest the medium moves, 2\u03c0fA, in m/s.",
+            "title": "Top Speed",
+            "type": "number"
+          },
+          "wavelength": {
+            "description": "\u03bb = v/f, in m.",
+            "title": "Wavelength",
+            "type": "number"
+          },
+          "waves_between": {
+            "description": "Wavelengths between the source and the point.",
+            "title": "Waves Between",
+            "type": "number"
+          }
+        },
+        "required": [
+          "wavelength",
+          "period",
+          "delay",
+          "waves_between",
+          "phase_difference",
+          "top_speed"
+        ],
+        "title": "WavesResult",
+        "type": "object"
+      },
+      "WavesSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "period": {
+            "title": "Period",
+            "type": "number"
+          },
+          "phase_difference": {
+            "title": "Phase Difference",
+            "type": "number"
+          },
+          "top_speed": {
+            "title": "Top Speed",
+            "type": "number"
+          },
+          "wavelength": {
+            "title": "Wavelength",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "wavelength",
+          "period",
+          "phase_difference",
+          "top_speed"
+        ],
+        "title": "WavesSummary",
+        "type": "object"
+      },
       "WindProjectileParameters": {
         "additionalProperties": false,
         "description": "A single flight's settings. The studies that share ``ProjectileParameters`` (the angle\nsweep, the integrators) are for still air: their references have no wind in them.",
@@ -32779,6 +35914,68 @@
         ]
       }
     },
+    "/api/v1/foundations/economy/monetary-policy/info": {
+      "get": {
+        "operationId": "monetary_policy_info_api_v1_foundations_economy_monetary_policy_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Monetary Policy Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/monetary-policy/simulate": {
+      "post": {
+        "operationId": "simulate_monetary_policy_api_v1_foundations_economy_monetary_policy_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonetaryPolicyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonetaryPolicyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Monetary Policy",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
     "/api/v1/foundations/economy/trade/info": {
       "get": {
         "operationId": "trade_info_api_v1_foundations_economy_trade_info_get",
@@ -32836,6 +36033,68 @@
           }
         },
         "summary": "Simulate Trade",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/background/info": {
+      "get": {
+        "operationId": "background_info_api_v1_foundations_physics_background_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Background Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/background/simulate": {
+      "post": {
+        "operationId": "simulate_background_api_v1_foundations_physics_background_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BackgroundRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackgroundResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Background",
         "tags": [
           "foundations"
         ]
@@ -33203,6 +36462,68 @@
         ]
       }
     },
+    "/api/v1/foundations/physics/fluid/info": {
+      "get": {
+        "operationId": "fluid_info_api_v1_foundations_physics_fluid_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Fluid Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/fluid/simulate": {
+      "post": {
+        "operationId": "simulate_fluid_api_v1_foundations_physics_fluid_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FluidRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FluidResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Fluid",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
     "/api/v1/foundations/physics/gas-laws/info": {
       "get": {
         "operationId": "gas_laws_info_api_v1_foundations_physics_gas_laws_info_get",
@@ -33503,6 +36824,68 @@
         ]
       }
     },
+    "/api/v1/foundations/physics/interference/info": {
+      "get": {
+        "operationId": "interference_info_api_v1_foundations_physics_interference_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Interference Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/interference/simulate": {
+      "post": {
+        "operationId": "simulate_interference_api_v1_foundations_physics_interference_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterferenceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterferenceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Interference",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
     "/api/v1/foundations/physics/kinematics/info": {
       "get": {
         "operationId": "foundations_kinematics_info_api_v1_foundations_physics_kinematics_info_get",
@@ -33586,6 +36969,68 @@
           }
         },
         "summary": "Simulate Foundations Kinematics",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/resistance/info": {
+      "get": {
+        "operationId": "resistance_info_api_v1_foundations_physics_resistance_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Resistance Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/resistance/simulate": {
+      "post": {
+        "operationId": "simulate_resistance_api_v1_foundations_physics_resistance_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResistanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResistanceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Resistance",
         "tags": [
           "foundations"
         ]
@@ -33741,6 +37186,68 @@
         ]
       }
     },
+    "/api/v1/foundations/physics/springs/info": {
+      "get": {
+        "operationId": "springs_info_api_v1_foundations_physics_springs_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Springs Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/springs/simulate": {
+      "post": {
+        "operationId": "simulate_springs_api_v1_foundations_physics_springs_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpringsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpringsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Springs",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
     "/api/v1/foundations/physics/standing-waves/info": {
       "get": {
         "operationId": "standing_waves_info_api_v1_foundations_physics_standing_waves_info_get",
@@ -33886,6 +37393,68 @@
           }
         },
         "summary": "Simulate Foundations Uncertainty",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/waves/info": {
+      "get": {
+        "operationId": "waves_info_api_v1_foundations_physics_waves_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Waves Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/waves/simulate": {
+      "post": {
+        "operationId": "simulate_waves_api_v1_foundations_physics_waves_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WavesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WavesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Waves",
         "tags": [
           "foundations"
         ]
@@ -34072,6 +37641,68 @@
           }
         },
         "summary": "Simulate Distributions",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/quant/probability/info": {
+      "get": {
+        "operationId": "probability_info_api_v1_foundations_quant_probability_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Probability Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/quant/probability/simulate": {
+      "post": {
+        "operationId": "simulate_probability_api_v1_foundations_quant_probability_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProbabilityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProbabilityResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Probability",
         "tags": [
           "foundations"
         ]

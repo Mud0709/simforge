@@ -57,6 +57,7 @@ give feedback.
 - [Part 24 — IB Foundations: trade and protection](#part-24--ib-foundations-trade-and-protection)
 - [Part 25 — IB Foundations: measuring GDP and inflation](#part-25--ib-foundations-measuring-gdp-and-inflation)
 - [Part 26 — IB Foundations: percentage taxes, a minimum wage and tax bands](#part-26--ib-foundations-percentage-taxes-a-minimum-wage-and-tax-bands)
+- [Part 27 — IB Foundations: monetary policy](#part-27--ib-foundations-monetary-policy)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ---
@@ -2560,6 +2561,47 @@ same $1 is a large percentage of a low price and a small one of a high price.
    income?
 
 ---
+
+## Part 27 — IB Foundations: monetary policy
+
+`/foundations/economy/monetary-policy`, model `economy.foundations.monetary_policy` v1.0.0.
+
+### 27.1 One price that moves the others **[IB 3.5]**
+The interest rate is the price of borrowing. When the central bank cuts it, loans get cheaper and saving
+pays less. Households buy more on credit (C) and firms build more (I). Both are part of aggregate demand,
+so AD shifts right. The page starts with a **recessionary gap**: output of $935 billion where the economy
+could make $1000 billion. A cut from 5% to 4% adds $20 billion of consumption and $30 billion of
+investment.
+
+### 27.2 Why output rises by less **[IB 3.2, 3.5]**
+AD moves $50 billion to the right, but output rises by only $25 billion. On the sloping part of the
+Keynesian curve some firms are already short of workers, so part of the extra spending goes into prices:
+87 to 92. On the flat part all of it would become output; on the vertical part, none.
+
+- A rate cut is **expansionary**; it closes a recessionary gap at 2.4% here.
+- A rate rise is **contractionary**; it fights inflation when output is above its potential.
+
+### 27.3 The real interest rate **[IB 3.5]**
+If a loan costs 4% and prices rise by 2%, the money you pay back is worth 2% less. The loan really costs
+about 2%: `real rate = nominal rate − expected inflation`. This is itself an approximation. The exact form
+is `(1.04/1.02) − 1 = 1.96%`.
+
+### 27.4 Where it runs out **[IB 3.5]**
+Set the rate to 0 and try to cut again: nothing happens. Or set "How much people react" to 0: loans are
+cheap and nobody wants one. These are the two limits to name in an evaluation. In both cases many
+economists turn to fiscal policy (the Multiplier page).
+
+### 27.5 The money market **[IB 3.5, HL]**
+A central bank can also change the supply of money and let the rate follow. People hold more money when the
+rate is low, because holding it costs less interest. So money demand slopes down, supply is a vertical line,
+and the rate is where they meet. $20 billion of extra money gives the same cut as before.
+
+**Checkpoint:** which of the two graphs shows the cause and which the effect?
+
+### 27.6 Exercises (no solutions)
+- **E27.1** Halve the reaction. What rate would close the gap now?
+- **E27.2** Start with spending of $1100 billion and the neoclassical curve. What should the bank do?
+- **E27.3** Name one effect of a rate cut that this page leaves out. (Hint: Part 23.)
 
 ## Appendix — Symbol table
 

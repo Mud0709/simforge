@@ -284,3 +284,75 @@ export const gdp: Plan<"economy.foundations.gdp"> = {
     },
   ],
 };
+
+export const monetaryPolicy: Plan<"economy.foundations.monetary_policy"> = {
+  offer: "See how a central bank steers a whole country with one number, in 5 short steps.",
+  steps: [
+    {
+      title: "Cheaper loans",
+      settings: { rate_change: "0" },
+      say:
+        "The central bank sets the interest rate, now 5%. That is the price of a loan. The " +
+        "country makes $935 billion a year.",
+      ask: "Cut the rate by 1 point: set {Δi} to −1.",
+      change: "rate_change",
+      to: "-1",
+      reply: (r) =>
+        "Loans get cheaper, so households and firms borrow and spend " +
+        `$${num(r.result.consumption_change + r.result.investment_change)} billion more. Demand ` +
+        `moves right and output rises to $${num(r.result.after.output)} billion.`,
+    },
+    {
+      title: "Closing the gap",
+      settings: {},
+      say:
+        "This country could make $1000 billion with everyone at work. It makes $960 billion. The " +
+        "$40 billion between them is a recessionary gap: people are out of work.",
+      ask: "Cut the rate further, until the gap is closed.",
+      change: "rate_change",
+      to: "-2.6",
+      meets: (_, r) => Math.abs(r.result.after.output_gap) < 0.5,
+      reply: (r) =>
+        `At ${num(r.result.money_after.interest_rate)}% output reaches $1000 billion. Prices rose ` +
+        `by ${percent(r.result.inflation)} on the way. Cutting further would only push prices up.`,
+    },
+    {
+      title: "Too much spending",
+      settings: { spending: "1100", rate_change: "0" },
+      say:
+        "Now people want to spend more than the country can make. Output can’t grow, so prices " +
+        "rise instead. This is an inflationary gap.",
+      ask: "Which way should the rate go? Change {Δi} until the gap is closed.",
+      change: "rate_change",
+      to: "2",
+      meets: (_, r) => Math.abs(r.result.after.output_gap) < 0.5,
+      reply: (r) =>
+        `Up, to ${num(r.result.money_after.interest_rate)}%. Dearer loans mean less spending, and ` +
+        `the price level comes down by ${percent(-r.result.inflation)}.`,
+    },
+    {
+      title: "No lower than zero",
+      settings: { spending: "700", rate_change: "-5" },
+      say:
+        "In this deeper recession the bank has already cut the rate from 5% to 0%. Output is still " +
+        "$25 billion short of what the country can make.",
+      ask: "Try anyway: cut by 8 points instead of 5.",
+      change: "rate_change",
+      to: "-8",
+      reply:
+        "Nothing more happens. In this model the rate stops at 0%, so the bank has run out of " +
+        "room. The government would have to help, by spending more or taxing less.",
+    },
+    {
+      title: "When nobody borrows",
+      settings: {},
+      say: "The policy only works if people react. Here the cut of 1 point adds $50 billion.",
+      ask: "Suppose everyone is too worried to borrow: set how much people react to 0.",
+      change: "confidence",
+      to: "0",
+      reply: (r) =>
+        `Output stays at $${num(r.result.after.output)} billion. Loans are cheaper, but nobody ` +
+        "takes one.",
+    },
+  ],
+};

@@ -132,11 +132,15 @@ test("a saved run brings its own data, also when other data was in use", async (
     const nav = page.getByRole("navigation", { name: "Main" });
     await nav.locator("summary", { hasText: "Quant" }).click();
     await nav.getByRole("link", { name, exact: true }).click();
+    // Both pages have a "Data" list, so wait until the old page has gone.
+    await expect(page).toHaveURL(new RegExp(`/${name.toLowerCase()}$`));
   };
 
   await page.goto(`/quant/explore?run=${run}`);
   await expect(page.getByText(/identical to the saved one/)).toBeVisible();
   await quant("Forecast");
+  // Both pages have a Data list, so choose only once the new page is there.
+  await expect(page.getByTestId("forecast-dataset")).toBeVisible();
   await data.selectOption("brent_oil");
   await expect(page.getByTestId("forecast-dataset")).toContainText("Brent");
   await page.goBack();

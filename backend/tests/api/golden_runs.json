@@ -2344,6 +2344,115 @@
  },
  {
   "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "gravity": 9.81,
+   "mass": 0.37,
+   "situation": "launch",
+   "spring_constant": 73.1,
+   "squeeze": 7.7
+  },
+  "model_id": "physics.foundations.springs",
+  "model_version": "1.0.0",
+  "output_digest": "d78aad23731325bdb5f18b4fb2ad480762af4dd341b012b5bed617d72422845b",
+  "summary": {
+   "extension": 0.077,
+   "force": 5.628699999999999,
+   "launch_speed": 1.082302225863048,
+   "situation": "launch",
+   "stored_energy": 0.21670494999999998
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "ball_density": 920.0,
+   "fluid_density": 1030.0,
+   "gravity": 9.81,
+   "radius": 0.7,
+   "viscosity": 0.31
+  },
+  "model_id": "physics.foundations.fluid",
+  "model_version": "1.0.0",
+  "output_digest": "9a3e63404ad1128f998a2834fcc10a429fc762604657e7afe5f941c70e404d20",
+  "summary": {
+   "buoyancy": 1.4517403953114531e-05,
+   "direction": "rises",
+   "settling_time": 0.0014881797274863306,
+   "stokes_fits": true,
+   "terminal_speed": 0.0003790387096774193
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "brightness": 100.0,
+   "diameter": 0.4,
+   "fixed_resistance": 1000.0,
+   "kind": "thermistor",
+   "ldr_at_10": 10000.0,
+   "ldr_gamma": 0.7,
+   "length": 1.0,
+   "measure": "sensor",
+   "resistivity": 1.1e-06,
+   "temperature": 61.3,
+   "thermistor_at_25": 1000.0,
+   "thermistor_b": 3950.0,
+   "voltage": 4.7
+  },
+  "model_id": "physics.foundations.resistance",
+  "model_version": "1.0.0",
+  "output_digest": "096f2f9cc851cb82b330e47771289f955de5bdceb3b380884dfeb0f7858e08ce",
+  "summary": {
+   "current": 0.003798229216801929,
+   "kind": "thermistor",
+   "output_voltage": 0.9017707831980716,
+   "resistance": 237.41873692324276
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "background_rate": 40.0,
+   "daughter_half_life": 8.9,
+   "half_life": 3.1,
+   "kind": "chain",
+   "nuclei": 5300.0,
+   "source_rate": 400.0,
+   "time": 7.3
+  },
+  "model_id": "physics.foundations.background",
+  "model_version": "1.0.0",
+  "output_digest": "676638763a1249566d5f65174c265223ab5caa6b68215885961bd24386f4cac6",
+  "summary": {
+   "daughter_peak": 3016.252073318936,
+   "daughter_peak_time": 7.2377946822050045,
+   "kind": "chain",
+   "measured": null,
+   "source": null
+  }
+ },
+ {
+  "environment": {
    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
    "numpy_version": "2.5.4",
    "platform": "linux-x86_64",
@@ -2845,6 +2954,135 @@
    "sample_mean": 7.102599179206567,
    "sample_standard_deviation": 2.1885490641603984,
    "share": 0.7496580027359782
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "amplitude": 2.3,
+   "frequency": 7.1,
+   "kind": "longitudinal",
+   "place": 1.9,
+   "wave_speed": 3.9
+  },
+  "model_id": "physics.foundations.waves",
+  "model_version": "1.0.0",
+  "output_digest": "9da7129382af5f7c4b609780e1c94ee457d942979b15d3bfc61e568a5e24c8e5",
+  "summary": {
+   "kind": "longitudinal",
+   "period": 0.14084507042253522,
+   "phase_difference": 165.2307692307691,
+   "top_speed": 1.0260441606624262,
+   "wavelength": 0.5492957746478874
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "frequency": 850.0,
+   "line_distance": 4.0,
+   "listener": 0.55,
+   "screen": 1.7,
+   "screen_place": -7.9,
+   "slit_gap": 0.31,
+   "slit_width": 0.07,
+   "sound_speed": 340.0,
+   "speaker_gap": 1.5,
+   "wavelength": 589.0,
+   "waves": "light"
+  },
+  "model_id": "physics.foundations.interference",
+  "model_version": "1.0.0",
+  "output_digest": "90885b49b8de245951b45fe7083ddbc6272b76435dfa95d1da85690d67425df6",
+  "summary": {
+   "intensity": 0.009285669013742854,
+   "meeting": "between",
+   "path_difference": 1.4405726746948296e-06,
+   "spacing": 0.0032300000000000002,
+   "waves": "light",
+   "waves_difference": 2.44579401476202
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "ad_slope": 5.0,
+   "confidence": 100.0,
+   "consumption_response": 20.0,
+   "expected_inflation": 2.0,
+   "investment_response": 30.0,
+   "money_change": -17.0,
+   "money_response": 20.0,
+   "money_supply": 400.0,
+   "policy": "money",
+   "potential_output": 1000.0,
+   "rate_change": -1.0,
+   "spending": 870.0,
+   "sras_slope": 10.0,
+   "starting_rate": 3.7,
+   "supply_model": "neoclassical"
+  },
+  "model_id": "economy.foundations.monetary_policy",
+  "model_version": "1.0.0",
+  "output_digest": "d3d394eea7647fad74f904a07046ffa5a98edc1018b115464b5055ca64099093",
+  "summary": {
+   "closing_rate": 1.1,
+   "interest_rate_after": 4.55,
+   "interest_rate_before": 3.7,
+   "output_after": 885.0,
+   "output_before": 913.3333333333334,
+   "policy": "money",
+   "price_level_after": 88.5,
+   "price_level_before": 91.33333333333333
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "base": 0.01,
+   "both": 18,
+   "chance_1": 0.01,
+   "chance_2": 0.02,
+   "chance_3": 0.013,
+   "false_alarm": 0.09,
+   "hit": 0.9,
+   "kind": "three",
+   "neither": 28,
+   "only_a": 12,
+   "only_b": 22,
+   "share_1": 0.37,
+   "share_2": 0.21
+  },
+  "model_id": "quant.foundations.probability",
+  "model_version": "1.0.0",
+  "output_digest": "ba0f30af6ec1c6d9b4d6b8de9a7caf73b3c5ca3b42b111a0d8d38382db79914a",
+  "summary": {
+   "a_given_b": 0.27694610778443113,
+   "independent": false,
+   "kind": "three",
+   "p_a": 0.37,
+   "p_b": 0.01336,
+   "p_both": 0.0037
   }
  },
  {

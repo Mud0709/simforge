@@ -8,9 +8,16 @@ import { DistributionScene } from "./DistributionScene";
 import { EnergyScene } from "./EnergyScene";
 import { GasBoxScene } from "./GasBoxScene";
 import { HeatingScene } from "./HeatingScene";
+import { InterferenceScene } from "./InterferenceScene";
 import { LeastSquaresScene } from "./LeastSquaresScene";
+import { PeopleScene } from "./PeopleScene";
 import { SlopeScene } from "./SlopeScene";
 import { StandingWaveScene } from "./StandingWaveScene";
+import { SpringScene } from "./SpringScene";
+import { FluidScene } from "./FluidScene";
+import { ResistanceScene } from "./ResistanceScene";
+import { NucleiScene } from "./NucleiScene";
+import { WaveScene } from "./WaveScene";
 
 type Scenes = { [K in KitId]?: (run: KitResponses[K]) => ReactNode };
 
@@ -31,4 +38,15 @@ export const SCENES: Scenes = {
   "quant.foundations.distributions": (run) => (
     <DistributionScene key={run.metadata.run_id} run={run} />
   ),
+  "physics.foundations.springs": (run) => <SpringScene key={run.metadata.run_id} run={run} />,
+  "physics.foundations.fluid": (run) => <FluidScene key={run.metadata.run_id} run={run} />,
+  "physics.foundations.resistance": (run) => (
+    <ResistanceScene key={run.metadata.run_id} run={run} />
+  ),
+  "physics.foundations.background": (run) => <NucleiScene key={run.metadata.run_id} run={run} />,
+  "physics.foundations.waves": (run) => <WaveScene key={run.metadata.run_id} run={run} />,
+  "physics.foundations.interference": (run) => (
+    <InterferenceScene key={run.metadata.run_id} run={run} />
+  ),
+  "quant.foundations.probability": (run) => <PeopleScene key={run.metadata.run_id} run={run} />,
 };

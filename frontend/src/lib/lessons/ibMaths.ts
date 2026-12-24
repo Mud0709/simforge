@@ -103,3 +103,59 @@ export const distributions: Plan<"quant.foundations.distributions"> = {
     },
   ],
 };
+
+export const probability: Plan<"quant.foundations.probability"> = {
+  offer: "Find out what a positive test really means, in 4 short steps.",
+  steps: [
+    {
+      title: "Positive, but ill?",
+      settings: {},
+      say:
+        "The test finds 90% of ill people, but only 1 person in 100 is ill. Of 1,000 people, 9 ill " +
+        "ones test positive, and so do 89 healthy ones. So a positive test means a 9.17% chance.",
+      ask: "Make the illness common: set {P(A)} to 0.5.",
+      change: "base",
+      to: "0.5",
+      reply: (r) =>
+        `The same test now means ${num(100 * r.result.a_given_b)}%. What a clue tells you depends ` +
+        "on how common the thing was before.",
+    },
+    {
+      title: "A test that misses nobody",
+      settings: {},
+      say:
+        "{P(B|A)} is the chance of a positive test if you are ill. {P(A|B)} is the chance that you " +
+        "are ill if the test is positive. They are easy to mix up: 90% and 9.17%.",
+      ask: "Make the test find every ill person: set {P(B|A)} to 1.",
+      change: "hit",
+      to: "1",
+      reply: (r) =>
+        `Now {P(A|B)} is ${num(100 * r.result.a_given_b)}%, hardly better. The 89 healthy people ` +
+        "with a positive test are still there.",
+    },
+    {
+      title: "Fewer false alarms",
+      settings: {},
+      say: "Those false alarms are the problem: 9% of a very large healthy group.",
+      ask: "Cut them: set {P(B|A′)} to 0.01.",
+      change: "false_alarm",
+      to: "0.01",
+      reply: (r) =>
+        `That helps: ${num(100 * r.result.a_given_b)}%. For a rare illness, being right about ` +
+        "healthy people matters most.",
+    },
+    {
+      title: "A clue worth nothing",
+      settings: { kind: "table" },
+      say:
+        "Here 37.5% of all people are in A, but 45% of those in B are. So knowing that someone is " +
+        "in B changes the chance: A and B are not independent.",
+      ask: "Set only in B to 42. What does being in B tell you now?",
+      change: "only_b",
+      to: "42",
+      reply: (r) =>
+        `Nothing. ${num(100 * r.result.p_a)}% of all people are in A, and ` +
+        `${num(100 * r.result.a_given_b)}% of those in B. That is what independent means.`,
+    },
+  ],
+};

@@ -1,15 +1,17 @@
 /** IB Foundations E5: the AD-AS diagram (Econ 3.2). */
 import { INK } from "@/lib/charts/ink";
 import { spec } from "@/lib/fields";
+import type { Rule } from "@/lib/workspace/points";
 import { percent } from "@/lib/workspace/answers/words";
 import { apart, choice, COLOURS, near, traces, whole, hasLine } from "./build";
-import type { KitModule, KitResponses } from "./types";
+import type { ChartSpec, KitModule, KitResponse, KitResponses } from "./types";
 
 type R = KitResponses["economy.foundations.ad_as"];
 const S = "FoundationsAdAsRequest";
 const change = { slider: { min: -200, max: 200, step: 10 } };
 
-const billion = (v: number, sig = 3) => `${v < 0 ? "−" : ""}$${whole(Math.abs(v), sig)} billion`;
+export const billion = (v: number, sig = 3) =>
+  `${v < 0 ? "−" : ""}$${whole(Math.abs(v), sig)} billion`;
 
 function answer({ parameters: p, result: r }: R): string {
   const { before: b, after: a } = r;
@@ -84,12 +86,88 @@ function answer({ parameters: p, result: r }: R): string {
   );
 }
 
+type Lines = KitResponse["lines"];
+
 /** The outputs on the graph, with room on both sides so an upright supply line isn't the edge. */
-function outputs(r: R): [number, number] {
-  const x = r.lines.flatMap((l) => l.x);
+function outputs(lines: Lines): [number, number] {
+  const x = lines.flatMap((l) => l.x);
   const [low, high] = [Math.min(...x), Math.max(...x)];
   return [low - 0.05 * (high - low), high + 0.05 * (high - low)];
 }
+
+/** The AD-AS diagram, also drawn by the monetary policy page. */
+export const diagram = (lines: Lines): ChartSpec => ({
+  tab: "Diagram",
+  title: "Demand and supply in the whole economy",
+  data: traces(lines, {
+    ad: {
+      kind: "line",
+      colour: COLOURS.blue,
+      dash: hasLine(lines, "ad_after") ? "dash" : undefined,
+    },
+    ad_after: { kind: "line", colour: COLOURS.blue },
+    as: {
+      kind: "line",
+      colour: COLOURS.orange,
+      dash: hasLine(lines, "as_after") ? "dash" : undefined,
+    },
+    as_after: { kind: "line", colour: COLOURS.orange },
+    lras: {
+      kind: "line",
+      colour: COLOURS.grey,
+      dash: hasLine(lines, "lras_after") ? "dash" : undefined,
+    },
+    lras_after: { kind: "line", colour: COLOURS.grey },
+    points: { kind: "dots", colour: INK },
+    long_run: { kind: "dots", colour: COLOURS.green },
+  }),
+  layout: {
+    xaxis: { title: { text: "Real output ($ billion)" }, range: outputs(lines) },
+    yaxis: { title: { text: "Price level (index)" } },
+  },
+  names: {
+    "Demand before": hasLine(lines, "ad_after") ? "AD₁" : "AD",
+    "Demand after": "AD₂",
+    Supply: "AS",
+    "Supply before": "AS₁",
+    "Supply after": "AS₂",
+    "Short-run supply": "SRAS",
+    "Short-run supply before": "SRAS₁",
+    "Short-run supply after": "SRAS₂",
+    "Long-run supply": "LRAS",
+    "Long-run supply before": "LRAS₁",
+    "Long-run supply after": "LRAS₂",
+  },
+});
+/** Where an answer's "from ... to ..." is on that diagram. */
+export const diagramMarks: readonly Rule[] = [
+  { chart: "Demand and supply", phrase: /from \$[\d.,]+ billion/, trace: "Equil", at: () => 0 },
+  {
+    chart: "Demand and supply",
+    phrase: /from \$[\d.,]+ billion to \$[\d.,]+ billion/,
+    trace: "Equil",
+    at: () => 1,
+  },
+  {
+    chart: "Demand and supply",
+    phrase: /price level ends at [\d.,]*\d/,
+    trace: "In the long run",
+    at: () => 1,
+  },
+  // When output doesn't move, the letters go with the price level.
+  {
+    chart: "Demand and supply",
+    phrase: /: the price level goes \w+ from [\d.,]*\d/,
+    trace: "Equil",
+    at: () => 0,
+  },
+  {
+    chart: "Demand and supply",
+    phrase: /: the price level goes \w+ from [\d.,]+ to [\d.,]*\d/,
+    trace: "Equil",
+    at: () => 1,
+  },
+];
 
 export const adAs: KitModule<R> = {
   groups: [
@@ -171,79 +249,8 @@ export const adAs: KitModule<R> = {
     how: "From exact formulas for made-up curves",
   }),
   answer,
-  marks: [
-    { chart: "Demand and supply", phrase: /from \$[\d.,]+ billion/, trace: "Equil", at: () => 0 },
-    {
-      chart: "Demand and supply",
-      phrase: /from \$[\d.,]+ billion to \$[\d.,]+ billion/,
-      trace: "Equil",
-      at: () => 1,
-    },
-    {
-      chart: "Demand and supply",
-      phrase: /price level ends at [\d.,]*\d/,
-      trace: "In the long run",
-      at: () => 1,
-    },
-    // When output doesn't move, the letters go with the price level.
-    {
-      chart: "Demand and supply",
-      phrase: /: the price level goes \w+ from [\d.,]*\d/,
-      trace: "Equil",
-      at: () => 0,
-    },
-    {
-      chart: "Demand and supply",
-      phrase: /: the price level goes \w+ from [\d.,]+ to [\d.,]*\d/,
-      trace: "Equil",
-      at: () => 1,
-    },
-  ],
-  charts: (r) => [
-    {
-      tab: "Diagram",
-      title: "Demand and supply in the whole economy",
-      data: traces(r.lines, {
-        ad: {
-          kind: "line",
-          colour: COLOURS.blue,
-          dash: hasLine(r.lines, "ad_after") ? "dash" : undefined,
-        },
-        ad_after: { kind: "line", colour: COLOURS.blue },
-        as: {
-          kind: "line",
-          colour: COLOURS.orange,
-          dash: hasLine(r.lines, "as_after") ? "dash" : undefined,
-        },
-        as_after: { kind: "line", colour: COLOURS.orange },
-        lras: {
-          kind: "line",
-          colour: COLOURS.grey,
-          dash: hasLine(r.lines, "lras_after") ? "dash" : undefined,
-        },
-        lras_after: { kind: "line", colour: COLOURS.grey },
-        points: { kind: "dots", colour: INK },
-        long_run: { kind: "dots", colour: COLOURS.green },
-      }),
-      layout: {
-        xaxis: { title: { text: "Real output ($ billion)" }, range: outputs(r) },
-        yaxis: { title: { text: "Price level (index)" } },
-      },
-      names: {
-        "Demand before": hasLine(r.lines, "ad_after") ? "AD₁" : "AD",
-        "Demand after": "AD₂",
-        Supply: "AS",
-        "Supply before": "AS₁",
-        "Supply after": "AS₂",
-        "Short-run supply": "SRAS",
-        "Short-run supply before": "SRAS₁",
-        "Short-run supply after": "SRAS₂",
-        "Long-run supply": "LRAS",
-        "Long-run supply before": "LRAS₁",
-        "Long-run supply after": "LRAS₂",
-      },
-    },
-  ],
+  marks: diagramMarks,
+  charts: (r) => [diagram(r.lines)],
   tables: ({ result: { before: b, after: a, inflation, output_change } }) => [
     {
       title: "Before and after",

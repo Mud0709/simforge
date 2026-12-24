@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageTransition } from "@/components/PageTransition";
 import { QuestionList } from "@/components/QuestionList";
 import { ECONOMICS, MATHS, PHYSICS } from "@/lib/nav/foundations";
 
@@ -18,7 +19,7 @@ const SUBJECTS = [
  */
 export default function FoundationsPage() {
   return (
-    <>
+    <PageTransition>
       <header className="page-header">
         <h1>Simulations for the IB syllabus</h1>
         <p>
@@ -38,6 +39,6 @@ export default function FoundationsPage() {
           </section>
         ))}
       </div>
-    </>
+    </PageTransition>
   );
 }

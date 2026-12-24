@@ -130,6 +130,46 @@ export const quant: Formulas = {
       },
     ];
   },
+
+  "quant.foundations.probability": ({ parameters: p, result: r }) => {
+    if (p.kind === "table")
+      return [
+        {
+          finds: "Chance of A for someone in B",
+          formula: "P(A|B) = P(A ∩ B) ÷ P(B)",
+          numbers: (n) => `${n(p.both!)} ÷ (${n(p.both!)} + ${n(p.only_b!)})`,
+          value: r.a_given_b,
+          where: "The group's size cancels, so you can divide the numbers of people.",
+        },
+        {
+          finds: "P(A) × P(B)",
+          formula: "equal to P(A ∩ B) only when A and B are independent",
+          numbers: (n) => `${n(r.p_a)} × ${n(r.p_b)}`,
+          value: r.product,
+        },
+      ];
+    const test = p.kind === "test";
+    const branches = r.branches.filter((b) => b.clue_chance != null);
+    return [
+      {
+        finds: test ? "Chance of a positive test" : "Chance that an item is faulty",
+        formula: test
+          ? "P(B) = P(A) × P(B|A) + P(A′) × P(B|A′)"
+          : "P(B) = P(A₁) × P(B|A₁) + P(A₂) × P(B|A₂) + P(A₃) × P(B|A₃)",
+        numbers: (n) => branches.map((b) => `${n(b.chance)} × ${n(b.clue_chance!)}`).join(" + "),
+        value: r.p_b,
+        where: test ? "A is being ill and B is testing positive." : "B is being faulty.",
+      },
+      {
+        finds: test
+          ? "Chance of being ill after a positive test"
+          : "Chance that it came from source 1",
+        formula: test ? "P(A|B) = P(A) × P(B|A) ÷ P(B)" : "P(A₁|B) = P(A₁) × P(B|A₁) ÷ P(B)",
+        numbers: (n) => `${n(r.p_both)} ÷ ${n(r.p_b)}`,
+        value: r.a_given_b,
+      },
+    ];
+  },
 };
 
 function choose(n: number, k: number): number {
