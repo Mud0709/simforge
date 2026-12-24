@@ -350,7 +350,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       // stores nothing, because one with its own log may already have saved this run.
       if (!(err instanceof ConnectionLost) || !RUNS_IN_BROWSER || signal.aborted) throw err;
       resent();
-      await new Promise((resolve) => setTimeout(resolve, RESEND_AFTER));
+      await new Promise((resolve) => {
+        setTimeout(resolve, RESEND_AFTER);
+        signal.addEventListener("abort", resolve); // cancelled: no need to wait
+      });
+      if (signal.aborted) throw err;
       return run();
     });
   } catch (err) {
@@ -391,7 +395,9 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (res.status === 204) return undefined as T; // nothing to read
   const body: unknown = await res.json().catch((err: unknown) => {
-    throw err instanceof TypeError ? new ConnectionLost() : err; // cut off part-way
+    // A SyntaxError is a whole answer that isn't JSON. Anything else was cut off part-way, and
+    // browsers name that differently (Firefox can call it an AbortError).
+    throw err instanceof SyntaxError ? err : new ConnectionLost();
   });
   return keepSavedRun(body as T);
 }

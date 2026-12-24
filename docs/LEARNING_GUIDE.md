@@ -2087,9 +2087,9 @@ It splits on commas and spaces, then rejects non-numbers, non-positive values, v
 (`steps.ts:7-13` reads `openapi.json`), so the frontend and backend can't disagree about
 what's allowed.
 
-### [2] Sending it: `frontend/src/lib/api/client.ts:343-397`
+### [2] Sending it: `frontend/src/lib/api/client.ts:343-403`
 
-<!-- src: frontend/src/lib/api/client.ts:343-362 -->
+<!-- src: frontend/src/lib/api/client.ts:343-366 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (init?.method !== "POST") return send(path, init);
@@ -2101,7 +2101,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       // stores nothing, because one with its own log may already have saved this run.
       if (!(err instanceof ConnectionLost) || !RUNS_IN_BROWSER || signal.aborted) throw err;
       resent();
-      await new Promise((resolve) => setTimeout(resolve, RESEND_AFTER));
+      await new Promise((resolve) => {
+        setTimeout(resolve, RESEND_AFTER);
+        signal.addEventListener("abort", resolve); // cancelled: no need to wait
+      });
+      if (signal.aborted) throw err;
       return run();
     });
   } catch (err) {
@@ -2119,7 +2123,7 @@ as over. On the public site a run whose connection drops is sent once more; one 
 not, because it would only be refused again. `request<T>` has a *type parameter*: `T` is "whatever type the
 caller expects back". The sending itself is the next function:
 
-<!-- src: frontend/src/lib/api/client.ts:377-397 -->
+<!-- src: frontend/src/lib/api/client.ts:381-403 -->
 ```ts
 async function send<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -2138,7 +2142,9 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (res.status === 204) return undefined as T; // nothing to read
   const body: unknown = await res.json().catch((err: unknown) => {
-    throw err instanceof TypeError ? new ConnectionLost() : err; // cut off part-way
+    // A SyntaxError is a whole answer that isn't JSON. Anything else was cut off part-way, and
+    // browsers name that differently (Firefox can call it an AbortError).
+    throw err instanceof SyntaxError ? err : new ConnectionLost();
   });
   return keepSavedRun(body as T);
 }

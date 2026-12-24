@@ -40,7 +40,7 @@ function Waiting() {
       <div className="run-wait">
         <span className="run-wait-line" aria-hidden="true" />
         {/* Only the sentence is read out, not every second. */}
-        <span role="status">{resent ? RESENT : reason(seconds, asleep)}</span>
+        <span role="status">{reason(seconds, asleep, resent)}</span>
         <span aria-hidden="true">{seconds}&nbsp;s</span>
       </div>
     </>
@@ -50,9 +50,10 @@ function Waiting() {
 const RESENT =
   "The connection dropped, so your run was sent again. You don't need to press anything.";
 
-function reason(seconds: number, asleep: boolean): string {
+function reason(seconds: number, asleep: boolean, resent: boolean): string {
   if (seconds >= SLOW_AFTER)
     return "This is taking longer than it should. You can keep waiting, or cancel and run it again.";
+  if (resent) return RESENT;
   if (seconds < EXPLAIN_AFTER) return "Working it out.";
   if (asleep) return "The server was asleep and is starting up. The next run won't wait for this.";
   return "Still working. The answer appears here when it's ready.";
