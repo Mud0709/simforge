@@ -34,9 +34,21 @@ describe("the clock", () => {
     ]);
   });
 
-  it("reserves room for the longest text, also when the start has the longer power", () => {
+  it.each([
+    [365.257 * 86400, 100 * 86400, "100.0 days"], // the Earth's year
+    [75.3 * 365.25 * 86400, 0, "0.00 years"], // Halley's comet
+    [5560, 2780, "0.77 hours"], // a low satellite: 2780 ÷ 3600
+    [1.2e-7, 6e-8, "0.060 µs"],
+    [5e-8, 2.22e-8, "22.20 ns"],
+    [2.5e-4, 1e-4, "0.100 ms"],
+    [3000, 1500, "1500 s"],
+  ])("counts a run of %d s in a unit people read", (end, now, text) => {
+    expect(clockText(now, end)).toBe(text);
+  });
+
+  it("reserves room for the longest text", () => {
     expect(widestClock([0, 10, 20])).toBe("20.00 s");
-    expect(widestClock([0, 5e-11, 5e-9])).toBe("5.00e-11 s");
+    expect(widestClock([0, 5e-13, 5e-11])).toBe("5.00e-11 s");
     expect(widestOf(["a", "abc", "de"])).toBe("abc");
   });
 });

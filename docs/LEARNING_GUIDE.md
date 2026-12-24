@@ -2875,6 +2875,13 @@ home page, the guide and the experiment log all read one list (`lib/nav/menus.ts
 `lib/nav/foundations.ts`), and a test opens each page's file to check that the question listed is
 the one the page asks.
 
+**Text over a moving picture.** The home page's heading sits in the sky of the cannon scene, and a
+steep throw could fly straight through it. The page measures how tall the heading is on this screen
+and gives that height to the picture. The picture then picks its scale, in pixels per metre, so the
+highest point stays below the text. Both axes still share that one scale, so 45° still looks like
+45°. The small drawings in the menus use real formulas too (the dying swing is a cosine inside
+e^(−γt)), but with settings picked to look clear, so they are pictures and not results.
+
 ### 12.4 A run you can stop, and a page everyone can use
 **Stopping a run.** Think of ordering food and then leaving. If nobody tells the kitchen, it keeps
 cooking. SimForge used to be that kitchen: leave the page and the server kept computing for up to
