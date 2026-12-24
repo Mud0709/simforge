@@ -89,7 +89,7 @@ test("tabbing out of an open menu closes it", async ({ page }) => {
   await expect(nav.locator("details[open]")).toHaveCount(0);
 });
 
-for (const width of [360, 900]) {
+for (const width of [360, 768, 900]) {
   test(`every menu fits on a ${width}px screen`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");

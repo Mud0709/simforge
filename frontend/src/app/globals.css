@@ -2986,6 +2986,19 @@ section:has(> .bench) > h2 {
 }
 
 @media (max-width: 1000px) {
+  .site-header {
+    gap: 16px;
+  }
+
+  .site-nav {
+    gap: 0;
+  }
+
+  .nav-menu > summary,
+  .nav-link {
+    padding: 0 8px;
+  }
+
   .nav-inner {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
@@ -3003,8 +3016,8 @@ section:has(> .bench) > h2 {
   }
 }
 
-/* A phone: the menus get a row of their own under the name. */
-@media (max-width: 720px) {
+/* A phone or small tablet: the menus get a row of their own under the name. */
+@media (max-width: 860px) {
   .site-header {
     --gutter: 12px;
     flex-wrap: wrap;
