@@ -8,6 +8,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { LabProvider } from "../playback";
 import { AnimationPlayer, type Clock } from "./AnimationPlayer";
 
 /** A clock the test advances by hand; `advance(dt)` runs the frame callbacks queued so far once. */
@@ -284,6 +285,48 @@ describe("AnimationPlayer", () => {
       view.unmount();
       setup({ tracks: [{ t }] });
       expect(screen.queryByText(/under-resolved/i)).toBeNull();
+    });
+  });
+
+  describe("speed from one run to the next", () => {
+    // As the pages do it: one workspace, and a new player for each run. The numbers are the
+    // hand-worked cases of `startingRate` in timeline.test.ts.
+    const page = (run: number, end: number) => (
+      <LabProvider runButton={null}>
+        <AnimationPlayer
+          key={run}
+          tracks={[{ t: [0, end / 2, end] }]}
+          clock={fakeClock().clock}
+          matchMedia={fakeMedia(false).matchMedia}
+        >
+          {() => null}
+        </AnimationPlayer>
+      </LabProvider>
+    );
+    const speed = () => screen.getByLabelText("Playback rate");
+    const note = () => screen.queryByTestId("speed-note");
+
+    it("keeps it, and says so when a run needs another one", () => {
+      const view = render(page(1, 10));
+      expect(speed()).toHaveValue("1");
+      view.rerender(page(2, 1.5));
+      expect(speed()).toHaveValue("1");
+      expect(note()).toBeNull();
+      view.rerender(page(3, 0.8));
+      expect(speed()).toHaveValue("0.1");
+      expect(note()).toHaveTextContent(/\(Real time\) .* 0\.8 s .* too short .* now 0\.1×/);
+    });
+
+    it("keeps a speed that was picked, also for a run it plays in under a second", async () => {
+      const user = userEvent.setup();
+      const view = render(page(1, 0.8));
+      expect(speed()).toHaveValue("0.1");
+      await user.selectOptions(speed(), "1");
+      view.rerender(page(2, 0.8));
+      expect(speed()).toHaveValue("1");
+      expect(note()).toBeNull();
+      view.rerender(page(3, 0.9));
+      expect(speed()).toHaveValue("1");
     });
   });
 

@@ -26,6 +26,12 @@ Merge #97 (`feature/page-transitions`), then #96 (`feature/teach-suvat-page`), w
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
+## In review: the playback speed stays from run to run (2026-12-24)
+- Branch `fix/playback-speed-settings`. A new run keeps the page's speed; it changes by itself only when
+  the run would play in under 1 s or over 30 s, and the page then says so (ARCHITECTURE decision 23).
+- Open: a report that picking a speed also put the settings back to their defaults. Not reproduced in
+  Chromium or WebKitGTK; a reload of the page would look the same, since settings aren't kept over one.
+
 ## In review: a lesson on the kinematics page (2026-12-24)
 - Branch `feature/teach-suvat-page`, in review. Settings show their letter and a plain line; a
   short lesson runs on the simulator (ARCHITECTURE decision 45). Approved on

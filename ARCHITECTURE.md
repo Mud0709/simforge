@@ -826,6 +826,9 @@ already returns.
   is pressed, because pressing Run is the request. Under reduced motion it does not move and shows
   the finished run. The scene owns the clock; graphs read the moment from a small store
   (`playback.tsx`), so a frame redraws only the marker and never the page.
+- **The speed belongs to the page, not to the run (2026-12-24).** Each run mounts a new player, so
+  the workspace holds the speed between them (`playback.tsx`, `startingRate`). It changes by itself
+  only when a run would play in under 1 s or over 30 s, and the page says so; a picked speed stays.
 
 ### 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
 (23 is taken by 2.6 Animation, PR #31 on another branch.) Plan and decisions D1-D10:

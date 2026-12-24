@@ -1,5 +1,6 @@
 "use client";
 
+import type { PageSpeed } from "@/lib/animation/timeline";
 import { CancelRun } from "./CancelRun";
 import {
   createContext,
@@ -44,6 +45,17 @@ export function createPlaybackStore(): PlaybackStore {
   };
 }
 
+/** The speed the page plays at, kept from one run's player to the next. */
+function createSpeedStore() {
+  let speed: PageSpeed | null = null;
+  return {
+    get: () => speed,
+    set: (next: PageSpeed) => {
+      speed = next;
+    },
+  };
+}
+
 /** How many run bars are on the page, so the workspace knows when the picture brought none. */
 function createBarCount() {
   let bars = 0;
@@ -68,6 +80,7 @@ function createBarCount() {
 interface LabContext {
   playback: PlaybackStore;
   bars: ReturnType<typeof createBarCount>;
+  speed: ReturnType<typeof createSpeedStore>;
   /** The page's run button, placed at the start of the bar under the picture. */
   runButton: ReactNode;
 }
@@ -83,7 +96,10 @@ export function LabProvider({
 }) {
   const [playback] = useState(createPlaybackStore);
   const [bars] = useState(createBarCount);
-  return <Context.Provider value={{ playback, bars, runButton }}>{children}</Context.Provider>;
+  const [speed] = useState(createSpeedStore);
+  return (
+    <Context.Provider value={{ playback, bars, speed, runButton }}>{children}</Context.Provider>
+  );
 }
 
 /** The workspace around this component, or null when it is used on its own. */

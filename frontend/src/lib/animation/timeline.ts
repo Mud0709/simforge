@@ -76,6 +76,34 @@ export function defaultRate(duration: number): { rate: number; label: string | n
   return { rate, label: `${which} available rate: plays in ${seconds} s` };
 }
 
+/** The speed a page plays at, and whether a person picked it. */
+export interface PageSpeed {
+  rate: number;
+  picked: boolean;
+}
+
+/** A run that plays in this many seconds can be followed without anyone waiting for it. */
+const WATCHABLE_S: readonly [number, number] = [1, 30];
+
+/**
+ * The speed a new run starts at. The page keeps the one it had, so changing a setting does not
+ * change the speed as well. Only a run that would flash by or drag on at that speed gets its own
+ * default instead, and `replaced` then holds the old speed so the page can say so. A speed someone
+ * picked is kept even then, unless it is no longer in the list for a run this long.
+ */
+export function startingRate(
+  duration: number,
+  page: PageSpeed | null,
+): PageSpeed & { replaced: number | null } {
+  const { rate } = defaultRate(duration);
+  if (!page || page.rate === rate) return { rate, picked: page?.picked ?? false, replaced: null };
+  const plays = duration / page.rate;
+  const keep = page.picked
+    ? ratesNear(rate).includes(page.rate)
+    : plays >= WATCHABLE_S[0] && plays <= WATCHABLE_S[1];
+  return keep ? { ...page, replaced: null } : { rate, picked: false, replaced: page.rate };
+}
+
 /**
  * Master timeline (D11). The master is the track with the largest t_end (a tie takes the first
  * listed); the slider runs over its samples. placeAt(tau) places every track by its own grid
