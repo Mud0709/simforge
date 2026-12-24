@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, second review's faults fixed on `fix/second-review-faults`
+Last updated: 2026-12-24, first new IB topics from the second review built on `feature/ib-interference-monetary-probability`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -11,8 +11,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 ## Next action
 Merge the pull request of `fix/second-review-faults` into `main` once its CI is green. Then merge
 the one of `fix/steady-scene-captions`, which contains it. PR #82 (which
-held #79, #81, #83 and #84) and PR #87 are merged. After that, choose which new features and IB
-topics from the second review to build.
+held #79, #81, #83 and #84) and PR #87 are merged. Then `feature/pages-explain-themselves`, and then
+`feature/ib-interference-monetary-probability`, which contains all three.
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
@@ -28,6 +28,12 @@ topics from the second review to build.
   without required checks is unchanged; the gas page's default run takes 10 s or more on purpose.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
+
+## Also built: four IB pages (2026-12-24)
+Travelling waves (C.2), two-source interference (C.3), monetary policy (Econ 3.5) and conditional
+probability (AA 4.6, 4.11, 4.13), each with a picture or diagram, a worked formula, practice questions and
+a guide chapter. Next from the same list: springs, drag, Sankey diagrams, resistivity, decay chains; common
+pool resources, Phillips curve, expected value, sampling; electric fields.
 
 ## Also built: readable words during playback (2026-12-24)
 - Captions, labels and the clock change at most four times a second while a run plays, and nothing
