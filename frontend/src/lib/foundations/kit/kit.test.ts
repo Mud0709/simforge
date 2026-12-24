@@ -454,6 +454,8 @@ describe("waves, monetary policy and conditional probability", () => {
     expect(say("interference: middle")).toMatch(/both paths are equal/);
     // Three waves out, at the zero of slits a third as wide as their gap.
     expect(say("interference: missing")).toMatch(/3 wavelengths.*slits this wide send almost no/);
+    // β = π x 0.08 x 10.1/(2000 x 633e-6) = 2.005, so sin²β/β² = 0.205 of the light.
+    expect(say("interference: dim")).toMatch(/almost in step, but slits this wide send less light/);
     // λ = 0.4 m: the hyperbola 0.1 √(1 + 16/(0.75² − 0.1²)) = 0.547 m.
     expect(say("interference: speakers")).toMatch(/first 0\.547 m.*quiet/);
     // Speakers 0.1 m apart never make a path 0.2 m longer.
@@ -477,6 +479,9 @@ describe("waves, monetary policy and conditional probability", () => {
     expect(say("monetary-policy: floor")).toMatch(/can't go below 0%/);
     expect(say("monetary-policy: trap")).toMatch(/already 0%.*nobody spends more/);
     expect(say("monetary-policy: worried")).toMatch(/nobody reacts/);
+    expect(say("monetary-policy: unmoved")).toMatch(
+      /dearer, but nobody reacts.*only works through/,
+    );
     expect(say("monetary-policy: shy")).toMatch(/\$20 billion more.*Even a rate of 0%/);
     expect(say("monetary-policy: too hot")).toMatch(/dearer.*7% to close the inflationary gap/);
     const r = run("monetary-policy: money");
@@ -491,7 +496,19 @@ describe("waves, monetary policy and conditional probability", () => {
     // 18 of the 40 in B, against 30 of all 80.
     expect(say("probability: table")).toMatch(/37\.5% to 45%.*40 people.*18/);
     // 0.005 / (0.005 + 0.006 + 0.01) = 23.8%, and 0.01 / 0.021 = 47.6%.
-    expect(say("probability: three")).toMatch(/50% to 23\.8%.*source is 3.*20%.*47\.6%/);
+    expect(say("probability: three")).toMatch(/50% to 23\.8%.*source is now 3.*20%.*47\.6%/);
+    // 0.1 x 0.9 = 0.9 x 0.1.
+    expect(say("probability: even")).toMatch(/90 of those.*as many false alarms as real/);
+    // In 100,000 people: 10 ill, 9 of them found, and 10 false alarms.
+    expect(say("probability: rare")).toMatch(/Of 100,000 people, about 19 .*and 9 of those/);
+    // Only 10% are healthy, so they aren't "so common".
+    expect(say("probability: bad")).toMatch(/\. The false alarms outnumber the real cases/);
+    // The counts typed in, not those of the picture's 1,000.
+    expect(say("probability: many")).toMatch(/4,000 people.*1,800 of them/);
+    // 0.01/0.02 = 50% again, though sources 2 and 3 move.
+    expect(say("probability: one unmoved")).toMatch(/source 1 at 50%.*is still 1/);
+    // 0.3 x 0.02 = 0.2 x 0.03, each 0.006 of 0.017.
+    expect(say("probability: shared")).toMatch(/Sources 2 and 3 are.*35\.3% each/);
   });
 });
 

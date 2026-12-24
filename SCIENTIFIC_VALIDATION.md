@@ -4011,9 +4011,9 @@ monetary policy are made up: they show directions, not any real economy.
 ### Per-run checks
 | Module | Checks |
 |---|---|
-| Waves | `copy` (the point repeats the source later), `moves_on` |
+| Waves | `copy` (the point repeats the source later), `moves_on` (by speed × time) |
 | Interference | `paths`, `arrows` (two waves added as arrows), `fringe_…` (each place put back into the path lengths) |
-| Monetary policy | `money_market`, `closes_gap` |
+| Monetary policy | the AD-AS checks; `closes_gap`; `money_market` when the bank changes the supply of money |
 | Probability | `all_branches`, `after_clue`, `odds` (Bayes by odds) |
 
 ### Known limitations

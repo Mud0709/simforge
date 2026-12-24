@@ -207,6 +207,12 @@ def test_a_fringe_is_missing_where_one_slit_sends_no_light() -> None:
     assert strong[0].intensity == close(0.75 / (math.pi / 3) ** 2, 1e-4)
 
 
+def test_a_path_difference_as_long_as_the_gap_is_never_reached() -> None:
+    # λ = 340/2700 m, so 3.4 m is exactly 27 wavelengths: the 27th place would be infinitely far.
+    assert sound(speaker_gap=3.4, frequency=2700).strong_places == 26
+    assert sound(speaker_gap=3.41, frequency=2700).strong_places == 27
+
+
 def test_both_sides_are_alike() -> None:
     left, right = light(screen_place=-3.7), light(screen_place=3.7)
     assert left == right

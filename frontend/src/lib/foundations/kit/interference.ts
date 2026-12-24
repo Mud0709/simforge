@@ -1,7 +1,7 @@
 /** IB Foundations P6: two-source interference (Physics C.3). */
 import { spec } from "@/lib/fields";
 import { num } from "@/lib/workspace/answers/words";
-import { choice, COLOURS, traces, whole } from "./build";
+import { choice, COLOURS, traces, wavelengths, whole } from "./build";
 import type { FormValues, KitModule, KitResponses } from "./types";
 
 type R = KitResponses["physics.foundations.interference"];
@@ -20,6 +20,17 @@ const words = (r: R) =>
     ? { thing: "light", strong: "bright", weak: "dark" }
     : { thing: "sound", strong: "loud", weak: "quiet" };
 
+/**
+ * What the width of the slits leaves of the intensity at the chosen place, from 0 to 1. Only for
+ * words and the picture: the run's own intensity already contains it.
+ */
+export function throughSlits({ parameters: p, result: s }: R): number {
+  if (p.waves !== "light" || !p.slit_width || !p.screen_place) return 1;
+  const sine = (p.screen_place * 1e-3) / Math.hypot(p.screen_place * 1e-3, p.screen!);
+  const beta = (Math.PI * p.slit_width * 1e-3 * sine) / s.wavelength;
+  return (Math.sin(beta) / beta) ** 2;
+}
+
 function answer(r: R): string {
   const { result: s } = r;
   const { thing, strong, weak } = words(r);
@@ -34,15 +45,20 @@ function answer(r: R): string {
     return `${start}You are in the middle, where both paths are equal, so the waves arrive in step and it is ${strong}.`;
   const off = Math.abs(s.waves_difference - Math.round(s.waves_difference));
   const nearly = Math.min(off, 0.5 - off) > 0.005 ? "almost " : "";
+  const left = throughSlits(r);
+  const dim = left < 0.05 ? "almost no light" : left < 0.5 ? "less light" : "";
   const how =
-    s.meeting === "between"
-      ? `so they partly ${s.waves_difference % 1 > 0.25 && s.waves_difference % 1 < 0.75 ? "cancel" : "add up"}`
-      : s.meeting === "opposite"
-        ? `so they arrive ${nearly}opposite and it is ${weak}`
-        : s.intensity < 0.05
-          ? "so they arrive in step, but slits this wide send almost no light that way"
-          : `so they arrive ${nearly}in step and the ${thing} is ${strong}`;
-  return `${start}At your place, ${whole(Math.abs(place))} ${unit} out, the difference is ${num(s.waves_difference)} wavelengths, ${how}.`;
+    s.meeting === "opposite"
+      ? `so they arrive ${nearly}opposite and it is ${weak}`
+      : (s.meeting === "in_step"
+          ? `so they arrive ${nearly}in step`
+          : `so they partly ${off > 0.25 ? "cancel" : "add up"}`) +
+        (dim
+          ? `, but slits this wide send ${dim} that way`
+          : s.meeting === "in_step"
+            ? ` and the ${thing} is ${strong}`
+            : "");
+  return `${start}At your place, ${whole(Math.abs(place))} ${unit} out, the difference is ${wavelengths(s.waves_difference)}, ${how}.`;
 }
 
 export const interference: KitModule<R> = {
@@ -139,7 +155,7 @@ export const interference: KitModule<R> = {
           "Change red light to blue. What happens to the bright fringes?",
           "Move the slits closer together. Do the fringes move closer too?",
           "Find the first dark place on the screen. How much longer is one path there?",
-          "HL: make each slit 0.05 mm wide. Which bright fringe disappears?",
+          "HL: set the slits 0.3 mm apart and make each 0.1 mm wide. Which bright fringe disappears?",
         ],
   before: "Choose your two sources and run. The pattern they make appears here.",
   readings: (r) => {

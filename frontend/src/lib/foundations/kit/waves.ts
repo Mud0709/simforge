@@ -2,7 +2,7 @@
 import { INK } from "@/lib/charts/ink";
 import { spec } from "@/lib/fields";
 import { num } from "@/lib/workspace/answers/words";
-import { choice, COLOURS, traces, whole } from "./build";
+import { choice, COLOURS, traces, wavelengths, whole } from "./build";
 import type { KitModule, KitResponses } from "./types";
 
 type R = KitResponses["physics.foundations.waves"];
@@ -21,7 +21,7 @@ function answer({ parameters: p, result: r }: R): string {
       : off > 179.5
         ? "so the two move opposite ways at every moment"
         : `which leaves the two ${num(off)}° out of step`;
-  return `${start}The point ${whole(p.place!)} m from the source is ${num(r.waves_between)} wavelengths away, ${how}.`;
+  return `${start}The point ${whole(p.place!)} m from the source is ${wavelengths(r.waves_between)} away, ${how}.`;
 }
 
 export const waves: KitModule<R> = {
@@ -88,7 +88,10 @@ export const waves: KitModule<R> = {
         xaxis: { title: { text: "Distance from the source (m)" } },
         yaxis: { title: { text: "Displacement (cm)" } },
       },
-      note: "This is a photo of the wave, so the distance between two tops is the wavelength.",
+      note:
+        r.parameters.kind === "longitudinal"
+          ? "How far each slice has moved along the wave, not what it looks like. The distance between two tops is still the wavelength."
+          : "This is a photo of the wave, so the distance between two tops is the wavelength.",
     },
     {
       tab: "At one point",

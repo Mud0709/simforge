@@ -122,20 +122,21 @@ def run(r: MonetaryPolicyInputs) -> KitRun[MonetaryPolicyResult, MonetaryPolicyS
         inflation=diagram.result.inflation,
         closing_rate=closing,
     )
-    # At the floor people hold any extra money: the market clears with demand below supply.
-    held = demanded(rate)
-    checks = [
-        *diagram.checks,
-        check(
-            "money_market",
-            "People want to hold the money there is",
-            max(held, money) if floor else held,
-            money,
-            r.money_supply + r.money_response * (rate + r.starting_rate) + abs(money),
-            "Money demanded at the new rate against the supply. At a rate of 0 any extra is "
-            "simply held.",
-        ),
-    ]
+    checks = [*diagram.checks]
+    if r.policy == "money":  # when the rate is set, the money is read off the same demand line
+        # At the floor people hold any extra money: the market clears with demand below supply.
+        held = demanded(rate)
+        checks.append(
+            check(
+                "money_market",
+                "People want to hold the money there is",
+                max(held, money) if floor else held,
+                money,
+                r.money_supply + r.money_response * (rate + r.starting_rate) + abs(money),
+                "Money demanded at the new rate against the supply. At a rate of 0 any extra is "
+                "simply held.",
+            )
+        )
     if closing is not None:
         total = r.spending - per_point * (closing - r.starting_rate)
         output = (

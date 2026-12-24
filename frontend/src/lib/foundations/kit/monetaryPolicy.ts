@@ -41,7 +41,7 @@ function answer(run: R): string {
   const floor = r.at_floor ? " The rate can't go below 0%, so it stops there." : "";
   const spent = Math.abs(r.consumption_change + r.investment_change);
   if (spent === 0)
-    return `${cause}, but nobody reacts, so output stays at ${billion(a.output)}.${floor} ${p.confidence === 0 ? "When people are too worried to borrow, a cheap loan changes nothing." : "In this economy spending doesn't depend on the interest rate."}`;
+    return `${cause}, but nobody reacts, so output stays at ${billion(a.output)}.${floor} ${p.confidence === 0 ? (cut ? "When people are too worried to borrow, a cheap loan changes nothing." : "The interest rate only works through how much people react.") : "In this economy spending doesn't depend on the interest rate."}`;
   const [y0, y1] = apart(b.output, a.output, billion);
   const [p0, p1] = apart(b.price_level, a.price_level);
   const way = (x: number, y: number) => (y > x ? "up" : "down");
@@ -52,7 +52,7 @@ function answer(run: R): string {
     ? `the price level stays at ${p1}`
     : `the price level goes ${way(b.price_level, a.price_level)} from ${p0} to ${p1}`;
   return (
-    `${cause}, so households and firms spend ${billion(spent)} ${cut ? "more" : "less"}. ` +
+    `${cause}, so households and firms want to spend ${billion(spent)} ${cut ? "more" : "less"}. ` +
     `${output}, and ${prices}.${floor || gap(run)}`
   );
 }

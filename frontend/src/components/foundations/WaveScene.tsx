@@ -46,7 +46,10 @@ export function WaveScene({ run }: { run: R }) {
               return along ? [px(toX(x) + s * throwX), mid] : [toX(x), px(mid - s * tall)];
             };
             const [markX, markY] = at(p.place!) as [number, number];
-            const crest = toX((tau / (CYCLES * r.period)) * Math.min(reach, CYCLES * r.wavelength));
+            // Rides on one crest, and starts again on a later one once it has left the picture.
+            const lap = Math.ceil(reach / r.wavelength);
+            const ridden = (((tau / r.period - 0.25) % lap) + lap) % lap;
+            const crest = toX(ridden * r.wavelength);
             const top = mid - tall - 26;
             return (
               <>
@@ -83,11 +86,13 @@ export function WaveScene({ run }: { run: R }) {
                   />
                 )}
                 <circle cx={markX} cy={markY} r={9} fill={COLOURS.orange} data-testid="point" />
-                <path
-                  d={`M${px(crest - 9)} ${top - 6}l12 6l-12 6z`}
-                  fill={INK}
-                  data-testid="front"
-                />
+                {ridden * r.wavelength <= reach && (
+                  <path
+                    d={`M${px(crest - 9)} ${top - 6}l12 6l-12 6z`}
+                    fill={INK}
+                    data-testid="front"
+                  />
+                )}
                 <Label x={left} y={H - 14} anchor="start">
                   Source
                 </Label>

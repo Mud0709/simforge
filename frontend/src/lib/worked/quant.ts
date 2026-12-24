@@ -161,7 +161,9 @@ export const quant: Formulas = {
         where: test ? "A is being ill and B is testing positive." : "B is being faulty.",
       },
       {
-        finds: test ? "Chance of being ill after a positive test" : "Chance that it came from 1",
+        finds: test
+          ? "Chance of being ill after a positive test"
+          : "Chance that it came from source 1",
         formula: test ? "P(A|B) = P(A) × P(B|A) ÷ P(B)" : "P(A₁|B) = P(A₁) × P(B|A₁) ÷ P(B)",
         numbers: (n) => `${n(r.p_both)} ÷ ${n(r.p_b)}`,
         value: r.a_given_b,

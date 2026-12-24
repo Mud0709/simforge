@@ -73,8 +73,9 @@ def run(r: WavesInputs) -> KitRun[WavesResult, WavesSummary]:
     places = [far * i / POINTS for i in range(POINTS + 1)]
     times = [3 * period * i / POINTS for i in range(POINTS + 1)]
     late = max(abs(height(r.place, t) - height(0.0, t - result.delay)) for t in times)
-    # A quarter of a period later the whole shape must sit a quarter of a wavelength further on.
-    ahead = max(abs(height(x + wavelength / 4, period / 4) - height(x, 0.0)) for x in places)
+    # A quarter of a period later the whole shape must be as far on as the wave speed takes it.
+    step = r.wave_speed * period / 4
+    ahead = max(abs(height(x + step, period / 4) - height(x, 0.0)) for x in places)
     turns = 2 * math.pi * (4 + far / wavelength) * r.amplitude  # size of the angles, times A
     checks = [
         check(
@@ -87,7 +88,7 @@ def run(r: WavesInputs) -> KitRun[WavesResult, WavesSummary]:
         ),
         check(
             "moves_on",
-            "In a quarter of a period the wave moves a quarter of a wavelength",
+            "In a quarter of a period the whole shape moves on by speed × time",
             ahead,
             0.0,
             turns,

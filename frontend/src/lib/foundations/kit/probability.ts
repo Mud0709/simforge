@@ -44,26 +44,58 @@ function answer(run: R): string {
     table: "of A",
     three: "that the item came from source 1",
   }[p.kind!];
+  if (p.kind === "three") {
+    const start = r.independent
+      ? `${clue} leaves the chance ${what} at ${before}. `
+      : `${clue} moves the chance ${what} from ${before} to ${after}. `;
+    return start + mostLikely(run);
+  }
   if (r.independent)
     return `${clue} changes nothing: the chance ${what} is ${before} with or without the clue. That makes the two independent, and P(A and B) is exactly P(A) × P(B).`;
   const start = `${clue} moves the chance ${what} from ${before} to ${after}. `;
-  if (p.kind === "three") {
-    const top = r.branches.reduce(
-      (best, b, i) => (b.after > r.branches[best]!.after ? i : best),
-      0,
-    );
-    const b = r.branches[top]!;
-    return `${start}Now the most likely source is ${top + 1}: it makes ${share(b.chance, 3)} of all items and ${share(b.after, 3)} of the faulty ones.`;
+  if (p.kind === "table") {
+    const hits = p.both!;
+    return `${start}${count(hits + p.only_b!, "person is", "people are")} in B, and ${hits.toLocaleString("en")} of them ${hits === 1 ? "is" : "are"} also in A. The clue changed the chance, so A and B are not independent.`;
   }
-  const [hits, others] = r.people.map((pair) => pair[0]!) as [number, number];
-  const positives = hits + others;
-  if (p.kind === "table")
-    return `${start}${count(positives, "person is", "people are")} in B, and ${hits} of them ${hits === 1 ? "is" : "are"} also in A. The clue changed the chance, so A and B are not independent.`;
-  const why =
-    r.branches[1]!.with_clue > r.branches[0]!.with_clue
-      ? "Healthy people are so common that their false alarms outnumber the real cases."
-      : "Real cases outnumber the false alarms.";
-  return `${start}Of ${r.crowd.toLocaleString("en")} people, about ${positives.toLocaleString("en")} test positive, and ${hits} of those ${hits === 1 ? "is" : "are"} ill. ${why}`;
+  const [ill, healthy] = r.branches as [Branch, Branch];
+  const why = same(ill.with_clue, healthy.with_clue)
+    ? "There are as many false alarms as real cases."
+    : ill.with_clue > healthy.with_clue
+      ? "Real cases outnumber the false alarms."
+      : healthy.chance > ill.chance && ill.clue_chance! >= healthy.clue_chance!
+        ? "Healthy people are so common that their false alarms outnumber the real cases."
+        : "The false alarms outnumber the real cases.";
+  return `${start}${crowded(run)}${why}`;
+}
+
+type Branch = R["result"]["branches"][number];
+const same = (a: number, b: number) => Math.abs(a - b) <= 1e-12 * Math.max(a, b);
+
+/** The source a faulty item most likely came from, or the ones that share first place. */
+function mostLikely({ result: { branches } }: R): string {
+  const most = Math.max(...branches.map((b) => b.after));
+  const first = branches.flatMap((b, i) => (same(b.after, most) ? [i] : []));
+  if (first.length > 1) {
+    const names = first.map((i) => i + 1);
+    return `Sources ${names.slice(0, -1).join(", ")} and ${names.at(-1)} are the most likely, with ${share(most, 3)} each.`;
+  }
+  const b = branches[first[0]!]!;
+  const still = branches.every((other) => other.chance <= b.chance) ? "still " : "now ";
+  return `The most likely source is ${still}${first[0]! + 1}: it makes ${share(b.chance, 3)} of all items and ${share(b.after, 3)} of the faulty ones.`;
+}
+
+/** The test told as a crowd: the 1,000 of the picture, or more when almost nobody tests positive. */
+function crowded({ result: r }: R): string {
+  const ill = r.branches[0]!.with_clue;
+  let crowd = r.crowd;
+  while (crowd < 1e9 && (r.p_b * crowd < 10 || (ill > 0 && ill * crowd < 1))) crowd *= 10;
+  if (r.p_b * crowd < 10) return "";
+  const n = (v: number) => Math.round(v).toLocaleString("en");
+  const [positive, hits] =
+    crowd === r.crowd
+      ? [r.people[0]![0]! + r.people[1]![0]!, r.people[0]![0]!]
+      : [Math.round(r.p_b * crowd), Math.round(ill * crowd)];
+  return `Of ${n(crowd)} people, about ${n(positive)} test positive, and ${n(hits)} of those ${hits === 1 ? "is" : "are"} ill. `;
 }
 
 export const probability: KitModule<R> = {

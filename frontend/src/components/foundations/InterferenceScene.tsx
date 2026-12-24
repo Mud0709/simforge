@@ -2,7 +2,7 @@
 import { useMemo } from "react";
 
 import { COLOURS } from "@/lib/foundations/kit/build";
-import { chosen, isLight } from "@/lib/foundations/kit/interference";
+import { chosen, isLight, throughSlits } from "@/lib/foundations/kit/interference";
 import type { KitResponses } from "@/lib/foundations/kit/types";
 import { AnimationPlayer } from "../animation/AnimationPlayer";
 import { INK, SOFT, px } from "../animation/stage";
@@ -36,6 +36,8 @@ export function InterferenceScene({ run }: { run: R }) {
   const side = pattern.x.at(-1)!; // mm for light, m for sound
   const place = chosen(run);
   const colour = light ? lightColour(p.wavelength!) : COLOURS.purple;
+  const strength = Math.sqrt(throughSlits(run)); // of each arriving wave
+  const wave = (n: number) => strength * Math.cos(2 * Math.PI * n);
   // The wave from the nearer source is ahead by the path difference.
   const behind = place >= 0 ? [r.waves_difference, 0] : [0, r.waves_difference];
 
@@ -206,5 +208,3 @@ export function InterferenceScene({ run }: { run: R }) {
     };
   }
 }
-
-const wave = (n: number) => Math.cos(2 * Math.PI * n);

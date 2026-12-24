@@ -184,6 +184,7 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
         P + "interference",
         {"slit_gap": 0.3, "slit_width": 0.1, "screen_place": 12.66},
     ),
+    ("interference: dim", P + "interference", {"slit_width": 0.08, "screen_place": 10.1}),
     ("interference: speakers", P + "interference", {"waves": "sound"}),
     (
         "interference: one speaker",
@@ -202,6 +203,7 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
         {"starting_rate": 0, "expected_inflation": 1},
     ),
     ("monetary-policy: worried", E + "monetary-policy", {"confidence": 0}),
+    ("monetary-policy: unmoved", E + "monetary-policy", {"confidence": 0, "rate_change": 1}),
     ("monetary-policy: shy", E + "monetary-policy", {"confidence": 40}),
     (
         "monetary-policy: too hot",
@@ -223,6 +225,20 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("probability: less", Q + "probability", {"kind": "table", "both": 5}),
     ("probability: never", Q + "probability", {"kind": "table", "both": 0}),
     ("probability: three", Q + "probability", {"kind": "three"}),
+    ("probability: even", Q + "probability", {"base": 0.1, "false_alarm": 0.1}),
+    ("probability: rare", Q + "probability", {"base": 0.0001, "false_alarm": 0.0001}),
+    ("probability: bad", Q + "probability", {"base": 0.9, "hit": 0.05, "false_alarm": 0.9}),
+    (
+        "probability: many",
+        Q + "probability",
+        {"kind": "table", "both": 1800, "only_a": 1200, "only_b": 2200, "neither": 2800},
+    ),
+    (
+        "probability: one unmoved",
+        Q + "probability",
+        {"kind": "three", "share_2": 0.25, "chance_1": 0.02, "chance_2": 0.01, "chance_3": 0.03},
+    ),
+    ("probability: shared", Q + "probability", {"kind": "three", "chance_3": 0.03}),
 ]
 
 

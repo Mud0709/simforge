@@ -73,6 +73,14 @@ CLOSE = 0.05  # of a wavelength: near enough to in step, or to opposite
 LISTED = 4  # strong and weak places in the table
 
 
+def strong_places(s: core.Setting) -> int:
+    """How many whole n have nλ < d: a path difference of d itself is never reached."""
+    ratio = s.gap / s.wavelength
+    whole = round(ratio)
+    # Rounding can leave an exact multiple a hair above itself.
+    return max(0, whole - 1 if abs(ratio - whole) <= 1e-12 * ratio else math.floor(ratio))
+
+
 def run(r: InterferenceInputs) -> KitRun[InterferenceResult, InterferenceSummary]:
     start = clock()
     s = r.setting()
@@ -102,7 +110,7 @@ def run(r: InterferenceInputs) -> KitRun[InterferenceResult, InterferenceSummary
         meeting="in_step" if off <= CLOSE else "opposite" if off >= 0.5 - CLOSE else "between",
         intensity=core.intensity(s, s.place),
         spacing=spacing,
-        strong_places=max(0, math.ceil(s.gap / s.wavelength) - 1),
+        strong_places=strong_places(s),
         fringes=fringes,
     )
 

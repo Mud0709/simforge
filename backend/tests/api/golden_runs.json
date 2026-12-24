@@ -2861,7 +2861,7 @@
   },
   "model_id": "physics.foundations.waves",
   "model_version": "1.0.0",
-  "output_digest": "618f586818652534f0d1a7ede5cc82461157cacc46978f40ef4999017e58792b",
+  "output_digest": "9da7129382af5f7c4b609780e1c94ee457d942979b15d3bfc61e568a5e24c8e5",
   "summary": {
    "kind": "longitudinal",
    "period": 0.14084507042253522,
