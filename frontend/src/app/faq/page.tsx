@@ -39,7 +39,8 @@ const GROUPS: {
         q: "Can I use my own data on the Quant pages?",
         a: (
           <>
-            Yes. They open on a sample. To use your own CSV, load it on the{" "}
+            Yes. Press “Use my own CSV file” on any of them and check that it picked the right
+            columns. If the numbers look wrong, change how the file is read on the{" "}
             <Link href="/quant/datasets">Datasets page</Link>.
           </>
         ),
@@ -104,7 +105,7 @@ const GROUPS: {
       },
       {
         q: "Can I get the data out?",
-        a: "Yes. Open Full results, checks and assumptions for CSV files of the results. Experiments has a JSON file for every saved run.",
+        a: "Yes. Press One-page report under the answer to print a result or save it as a PDF. Open Full results, checks and assumptions for CSV files of the results. Experiments has a JSON file for every saved run.",
       },
       {
         q: "Can I delete a saved run?",

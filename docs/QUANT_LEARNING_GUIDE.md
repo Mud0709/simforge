@@ -586,6 +586,20 @@ typed, because a typed name can be wrong and a listed one can't. After a rerun t
 changed. It gives no cause when the *data* changed: two different tables are not a controlled
 comparison.
 
+**Changing the data on the page you are on.** Every Quant page has a list of datasets and a button for your
+own file. After a change the page has to know which column is the price. If your file has `Date`,
+`Close` and `Volume`, only one is named like a price, so it takes `Close` and tells you. If it has both `Close`
+and `Adj Close`, either could be meant, and they give different returns (the adjusted one allows for
+dividends and splits). A quiet guess would be wrong half the time and look right every time, so the page
+leaves the box empty and asks. That is a rule worth keeping in your own work: a program may guess when it
+says so, and must ask when the guess changes the answer.
+
+The old result stays on screen, marked as the previous data's, so you can see what you are about
+to compare. The two runs still aren't a controlled comparison, for the reason above.
+
+*Check yourself:* why does the page clear "periods per year" when the data changes, but keep the trading
+cost?
+
 It also numbers each request and ignores a reply that arrives after a newer request has
 started, so a slow old reply can never overwrite a newer result.
 
@@ -2396,6 +2410,8 @@ values themselves give 15, 19 and 23. In an exam, "use the graph to estimate" as
 ---
 
 ## Changelog
+- **2026-12-24:** Part 6.3 says how the data is changed on any Quant page, and when a program may guess a
+  column.
 - **2026-12-23:** Part 6.3 says how a page opens on a stored profile, why columns are picked from a list and
   why a change of data gets no cause.
 - **2026-12-23 (IB Foundations Q1, grouped data):** Part 21 added: classes, the mean from a table and its

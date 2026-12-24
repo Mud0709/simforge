@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, second review's faults fixed on `fix/second-review-faults`
+Last updated: 2026-12-24, saved runs, report and dataset picker on `feature/saved-runs-and-dataset-picker`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,10 +9,9 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge the pull request of `fix/second-review-faults` into `main` once its CI is green. Then merge
-the one of `fix/steady-scene-captions`, which contains it. PR #82 (which
-held #79, #81, #83 and #84) and PR #87 are merged. After that, choose which new features and IB
-topics from the second review to build.
+Merge the pull requests in order once their CI is green: `fix/second-review-faults`, then
+`fix/steady-scene-captions`, which contains it, then `feature/saved-runs-and-dataset-picker`, which contains
+both. The other topics from the second review are on branches of their own.
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
@@ -29,28 +28,21 @@ topics from the second review to build.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## Also built: readable words during playback (2026-12-24)
-- Captions, labels and the clock change at most four times a second while a run plays, and nothing
-  beside them moves (ARCHITECTURE decision 39). Kept at full speed: the big counter on the π page.
+## Last task: saved runs, a report and changing the data in place (2026-12-24)
+- **Saved runs** open on their result, worked out again and compared with the original's fingerprint, and
+  can be deleted from the log (ARCHITECTURE decision 41).
+- **One-page report:** any result prints on one A4 page or saves as a PDF, with no new dependency.
+- **Dataset picker** on all nine Quant pages that read a table: columns are filled in when one choice is
+  sensible and asked for when not; the old result stays until the next run (decision 42).
+- Not built: grouping saved runs.
 
-## Last task: faults found by the second whole-site review (2026-12-24)
-- **Run button:** pages whose picture stands still (slope, Doppler, gravity, energy) lost it after a
-  run; the workspace now adds one whenever the picture brings none.
-- **Wrong or clashing words:** AD-AS says whether wages rise or fall in the long run, and calls the gap
-  at full employment unmet demand; Kinematics reports the range with drag when drag is on.
-- **Refused choices:** a closed pipe and a cost-push shock now start from values the models accept;
-  server limits are said in plain words.
-- **Smaller:** a level temperature is drawn level, wrong addresses get a page, each lab has an index
-  page, captions sit under their own graph, and a comma between digits in a CSV is explained.
-- No model's numbers changed, only words, so versions stay the same.
-
-## Before that: moving pictures, real data and the rest of the IB track (2026-12-23)
-- Pendulum, π collisions, charged particle and drag comparison pages (ARCHITECTURE decision 39); 14
-  IB pages on one kit (decision 40); real CO₂, oil price and income data with sources.
-- `orbits.integrators` is version 1.1.0; its older runs are view-only.
+## Before that: faults from the second whole-site review, and readable playback (2026-12-24)
+- The run button is always there, wrong or clashing sentences are corrected and refused choices are
+  explained. Captions, labels and the clock change at most four times a second during playback.
+- No model's numbers changed in any of these, so versions stay the same.
 
 ## Learning handoff
-- **What it is:** one place that guarantees the run button, instead of trusting every picture to.
-- **Key concept:** a rule that each new part must remember will be forgotten; a rule the frame checks
-  can't be.
-- **Trade-off:** the frame has to count the bars after drawing, which is a little more machinery.
+- **What it is:** a page that reads your file has to decide which column is which.
+- **Key concept:** a program may guess when it says so, and must ask when a wrong guess would change the
+  answer without anyone noticing.
+- **Trade-off:** asking costs a click on files with several price columns; guessing would cost trust.
