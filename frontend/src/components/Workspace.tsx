@@ -243,23 +243,19 @@ export function Workspace({
             ) : (
               settings
             )}
-            {filled(scene) ? (
-              <section ref={view} className="card ws-view" aria-label="Animation">
-                {scene}
-                <RunBarIfMissing />
-                {happened}
-                {formula}
-                {name}
-              </section>
-            ) : (
-              <div ref={view} className="card ws-view">
-                {graphs}
-                <RunBar />
-                {happened}
-                {formula}
-                {name}
-              </div>
-            )}
+            {/* One element before and after the first result: the page is still moving in when that
+                arrives, and the browser ends the animation if the piece it moves is replaced. */}
+            <section
+              ref={view}
+              className="card ws-view"
+              aria-label={filled(scene) ? "Animation" : undefined}
+            >
+              {filled(scene) ? scene : graphs}
+              {filled(scene) ? <RunBarIfMissing /> : <RunBar />}
+              {happened}
+              {formula}
+              {name}
+            </section>
             {(filled(scene) || summary || caution || filled(notice)) && (
               <div className="ws-below">
                 {notice}
@@ -323,7 +319,8 @@ export function KeyNumbers({
         {numbers.items.map((item) => (
           <div key={item.label}>
             <dt>{item.label}</dt>
-            <dd>{readingText(item)}</dd>
+            {/* A new value is a new element, so it comes in with a small movement (motion.css). */}
+            <dd key={readingText(item)}>{readingText(item)}</dd>
           </div>
         ))}
       </dl>

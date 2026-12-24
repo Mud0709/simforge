@@ -3,10 +3,11 @@
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 import { G, type Throw, throwBall, whatHappened } from "@/lib/home/launch";
+import { stillPlease } from "@/lib/motion/journey";
 import { useSize } from "@/lib/workspace/useSize";
 import { LaunchStage } from "./animation/LaunchStage";
 
-/** The throw the page opens on, already landed. */
+/** The throw the page opens on: it flies once by itself, and the answer is there from the start. */
 const FIRST = throwBall(20, 30);
 
 /**
@@ -19,23 +20,19 @@ export function HomeLauncher({ children }: { children?: ReactNode }) {
   const [angle, setAngle] = useState(FIRST.angle);
   const [now, setNow] = useState<Throw>(FIRST);
   const [before, setBefore] = useState<Throw | null>(null);
-  const [sample, setSample] = useState(FIRST.t.length - 1);
+  const [sample, setSample] = useState(0);
+  const [opening, setOpening] = useState(true);
   const frame = useRef(0);
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   const last = now.t.length - 1;
   const landed = sample === last;
   const aiming = now.speed !== speed || now.angle !== angle;
 
-  function launch(e: FormEvent) {
-    e.preventDefault();
+  /** Play a throw from the cannon to where it lands. */
+  function fly(next: Throw) {
     cancelAnimationFrame(frame.current);
-    const next = throwBall(speed, angle);
     const end = next.t.length - 1;
-    // The same throw again is a replay, still compared with the one before it.
-    if (aiming) setBefore(now);
-    setNow(next);
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    if (stillPlease()) {
       setSample(end);
       return;
     }
@@ -43,15 +40,32 @@ export function HomeLauncher({ children }: { children?: ReactNode }) {
     const flight = next.t[end]!;
     const start = performance.now();
     const step = (at: number) => {
-      const done = Math.min((1.5 * (at - start)) / 1000 / flight, 1);
-      setSample(Math.max(0, Math.round(done * end)));
+      const done = Math.min(Math.max(0, (1.5 * (at - start)) / 1000 / flight), 1);
+      setSample(Math.round(done * end));
       if (done < 1) frame.current = requestAnimationFrame(step);
     };
     frame.current = requestAnimationFrame(step);
   }
 
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the first throw starts by itself
+    fly(FIRST);
+    return () => cancelAnimationFrame(frame.current);
+  }, []);
+
+  function launch(e: FormEvent) {
+    e.preventDefault();
+    setOpening(false);
+    const next = throwBall(speed, angle);
+    // The same throw again is a replay, still compared with the one before it.
+    if (aiming) setBefore(now);
+    setNow(next);
+    fly(next);
+  }
+
   const aim = (a: { speed: number; angle: number }) => {
     cancelAnimationFrame(frame.current);
+    setOpening(false);
     setSample(last);
     setSpeed(Math.min(30, Math.max(5, a.speed)));
     setAngle(Math.min(85, Math.max(5, a.angle)));
@@ -113,7 +127,7 @@ export function HomeLauncher({ children }: { children?: ReactNode }) {
           />
         </label>
         <p className="launcher-answer" role="status">
-          {landed && !aiming
+          {(landed || opening) && !aiming
             ? whatHappened(now, before)
             : "How far will the ball go? Guess, then press Launch."}
         </p>

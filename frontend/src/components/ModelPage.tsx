@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { WORDS, type Word } from "@/lib/words";
 import { AboutProvider } from "./AboutModel";
-import { PageQuestion, PageTransition } from "./PageTransition";
+import { PageTransition } from "./PageTransition";
 
 /**
  * A model page: its name, the question it answers and the simulator. The full description waits
@@ -45,7 +45,7 @@ export function ModelPage({
       <AboutProvider about={foldAbout ? null : text}>
         <header className="page-header lab-header">
           <h1>{title}</h1>
-          <PageQuestion>{lead}</PageQuestion>
+          <p>{lead}</p>
           {links && <p className="page-links">{links}</p>}
         </header>
         {children}

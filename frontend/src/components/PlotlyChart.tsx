@@ -8,6 +8,7 @@ import { describeChart, onlyRounding } from "@/lib/charts/describe";
 import { INK } from "@/lib/charts/ink";
 import { type Line, SLIDE_MS, slideFrame, slidesOf } from "@/lib/charts/slide";
 import { useAnswerPoints } from "./AnswerPoints";
+import { drawIn } from "@/lib/motion/drawIn";
 import { type Follow, Playhead } from "./Playhead";
 import { useOfferGraph, usePrinted } from "./ReportGraphs";
 
@@ -200,6 +201,7 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
   const motion = useRef<{ own: Data[]; before: Data[] | null; began: number } | null>(null);
   const [replays, setReplays] = useState(0);
   const drawnBy = useRef<PlotlyModule["default"] | null>(null);
+  const shown = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -255,6 +257,8 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
           );
         try {
           await draw(data);
+          if (!shown.current) drawIn(el);
+          shown.current = true;
           const still = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
           if (slide && !still) {
             if (motion.current?.own !== own)

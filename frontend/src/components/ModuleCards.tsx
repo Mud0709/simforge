@@ -1,7 +1,5 @@
 import Link from "next/link";
 
-import { CarriedQuestion, OPEN_QUESTION } from "./PageTransition";
-
 export interface ModuleCard {
   name: string;
   /** The part of the IB guide it follows. */
@@ -19,13 +17,9 @@ export function ModuleCards({ modules }: { modules: readonly ModuleCard[] }) {
       {modules.map((m) => (
         <li key={m.name} className="card module">
           <h2>
-            <Link href={m.href} transitionTypes={[OPEN_QUESTION]}>
-              {m.name}
-            </Link>
+            <Link href={m.href}>{m.name}</Link>
           </h2>
-          <CarriedQuestion href={m.href}>
-            <p className="module-question">{m.question}</p>
-          </CarriedQuestion>
+          <p className="module-question">{m.question}</p>
           <p>{m.description}</p>
           <span className="badge">IB {m.syllabus}</span>
         </li>
