@@ -333,7 +333,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 #### P1. Kinematics and motion graphs (cost S, high reuse)
 **Status: built (2026-12-05)** as `physics.foundations.kinematics`, page
 `/foundations/physics/kinematics` (validation in `SCIENTIFIC_VALIDATION.md`; brief
-`docs/briefs/A-P1.md`). The moving trolley and the shared time cursor were added 2026-12-23. Not
+`docs/briefs/A-P1.md`). The moving trolley and the shared time cursor were added 2026-12-23, and
+a short lesson for newcomers 2026-12-24 (`ARCHITECTURE.md`, decision 45). Not
 built from the plan below: the "acceleration" control for projectiles; the drag comparison uses the main lab's linear drag.
 Syllabus lines re-checked 2026-12-05 against the Physics guide (first assessment 2025).
 - **Syllabus:** Physics A.1 Kinematics (SL and HL; no additional HL content): the equations of

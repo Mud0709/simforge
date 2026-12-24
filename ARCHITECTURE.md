@@ -1355,6 +1355,21 @@ changes page at once, as before.
 **Rejected:** an animation library (a new dependency for the same effect), and sliding whole pages
 sideways, which suggests an order that the pages don't have.
 
+### 45. A lesson runs on the simulator, and a letter keeps one colour
+Built 2026-12-24 on the kinematics page first; the other pages follow.
+- **A step is data** (`lib/lessons/`): the settings it starts from, one idea, one change to make, a
+  test for that change and a reply from the run's numbers. `progress` answers only if the asked
+  setting is the only one that moved, so a reply can't describe another experiment.
+- **A lesson uses the real model.** Each step sends an ordinary request with `save_experiment: false`:
+  exercises don't fill the experiment log.
+- **While it runs the page shows less** (`learning` on `Workspace`): the lesson, the settings, the
+  picture and the graphs, and the formula only when the step is about it.
+- **Settings for a newcomer** (`letter` and `plain` on a field): the quantity's letter, large, and one
+  plain line. s, v (with u) and a have the same colour on the settings, the picture and the graphs. A
+  field without them looks as before, so other pages are unchanged.
+**Rejected:** a separate tutorial page (it takes the reader away from the simulator) and a tour that
+starts by itself (someone who knows the topic would have to close it every time).
+
 ## API endpoints
 
 | Method | Path | Purpose |

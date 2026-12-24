@@ -2967,6 +2967,21 @@ update at the start of the animation makes React do the jobs at once.
 Some people feel ill when things slide on a screen, and their computer can tell a website so
 (`prefers-reduced-motion`). For them the page simply changes.
 
+### 12.4c A lesson inside the simulator
+A page can be correct and still say nothing to someone who has never met "initial velocity". The
+kinematics page now offers a lesson of a few steps. Each step sets the sliders, runs the model, says one
+idea and asks for one change. The reply comes only if you changed that setting and no other. This is the
+control-variables rule again: if two things moved, the page can't say which one mattered.
+
+The best step is the turning point. With u = 4 m/s and a = −2 m/s², the velocity is 0 at 2 s, but the
+acceleration is still −2 m/s². "Not moving" and "not accelerating" are different statements, and mixing
+them up is one of the most common mistakes in A.1.
+
+Colour does part of the teaching. Displacement is orange, velocity blue and acceleration green, in the
+settings, on the arrows and on the graphs, so your eye can connect them before you know the words.
+
+**Checkpoint.** A ball is thrown straight up. What are v and a at the very top?
+
 ### 12.5 Checkpoint
 The physics integrators had a *discretisation* error that shrank with the step size. Why does
 the Solow model have none, even though it is also computed one step at a time? (Hint:

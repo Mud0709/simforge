@@ -17,6 +17,9 @@
   --danger-bg: #fef3f2;
   --radius: 8px;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --letter-s: #c2410c;
+  --letter-v: #2563eb;
+  --letter-a: #15803d;
   color-scheme: light;
 }
 
@@ -35,6 +38,9 @@
   --accent-fg: #0f1115;
   --danger: #ff8a80;
   --danger-bg: #2a1614;
+  --letter-s: #fb923c;
+  --letter-v: #7ba6ff;
+  --letter-a: #4ade80;
   color-scheme: dark;
 }
 
@@ -1665,6 +1671,174 @@ td.num {
   border: 0;
 }
 
+/* A quantity's letter keeps one colour on the settings, in sentences, in the picture and on the
+   graphs. */
+.letter {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 1.12em;
+  font-style: italic;
+  line-height: 1;
+}
+
+.letter[data-tone="s"] {
+  color: var(--letter-s);
+}
+
+.letter[data-tone="v"] {
+  color: var(--letter-v);
+}
+
+.letter[data-tone="a"] {
+  color: var(--letter-a);
+}
+
+/* A setting for someone who has not met the quantity: letter, name and value on one line, then
+   what it is, then the slider. */
+.field.number.lettered {
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  margin-bottom: 14px;
+}
+
+.lettered > .letter-big {
+  font-size: 1.9rem;
+  text-align: center;
+}
+
+.field.number.lettered > label {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.field.number.lettered > input[type="text"] {
+  border-color: var(--muted);
+  background: var(--surface);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.field.number.asked {
+  margin-inline: -8px;
+  padding: 6px 8px 2px;
+  border-radius: 6px;
+  background: var(--chosen);
+}
+
+.lettered > .plain {
+  grid-column: 2 / -1;
+  margin: 1px 0 2px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.field.number.lettered > input[type="range"],
+.field.number.lettered > .choices {
+  grid-column: 2 / -1;
+}
+
+.works-out {
+  margin: 0 0 16px;
+  font-size: 0.87rem;
+}
+
+.ws-section .examples-title {
+  margin: 0 0 6px;
+  font-size: 0.92rem;
+}
+
+.workspace:has(> .ws-side) {
+  grid-template-columns: 330px minmax(0, 1fr);
+}
+
+/* The lesson and the settings travel together, so the slider a step asks for is beside it. */
+.ws-side {
+  grid-area: settings;
+  position: sticky;
+  top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100vh - 28px);
+  overflow-y: auto;
+}
+
+.ws-side > .ws-parameters {
+  position: static;
+  max-height: none;
+  overflow: visible;
+}
+
+.lesson {
+  padding: 14px 18px 16px;
+  border-color: var(--accent);
+}
+
+.lesson h2 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+
+.lesson p {
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+}
+
+.lesson-offer {
+  background: var(--chosen);
+}
+
+.lesson .lesson-count {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.lesson-count .link {
+  padding: 0;
+  font-size: inherit;
+}
+
+.lesson .lesson-ask {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+/* Room is kept for the reply, so the settings under it stay where they are. */
+.lesson .lesson-reply {
+  min-height: 4.5em;
+  padding-left: 10px;
+  border-left: 3px solid var(--letter-a);
+}
+
+.lesson .lesson-reply:empty {
+  border-color: transparent;
+}
+
+.lesson-steps {
+  display: flex;
+  gap: 8px;
+}
+
+.lesson-steps button {
+  flex: 1;
+  padding: 7px 10px;
+}
+
+.lesson-steps .quiet {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+}
+
+.lesson-steps .quiet:disabled {
+  color: var(--muted);
+}
+
+.lesson-run {
+  width: 100%;
+}
+
 /* The simulator: settings on the left; the picture (or the main graph) with its run bar, then
    the graph and the key numbers on the right. Sized so a laptop screen holds all of it. */
 .workspace {
@@ -2432,6 +2606,23 @@ button.link {
   .ws-below > .ws-graph-card {
     flex: none;
     order: 3;
+  }
+
+  /* The lesson, the picture it is about, then the settings. */
+  .ws-side {
+    display: contents;
+  }
+
+  .lesson {
+    order: -1;
+  }
+
+  .ws-side > .ws-parameters {
+    order: 1;
+  }
+
+  .lesson-run {
+    display: none;
   }
 
   .ws-below > :is(.ws-readings, .ws-warnings, .note, .api-error) {
