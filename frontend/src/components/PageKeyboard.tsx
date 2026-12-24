@@ -1,9 +1,10 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 
 import { cancelRunsElsewhere } from "@/lib/api/running";
+import { forgetOtherPages } from "@/lib/runs/keptRun";
 import { replayEarly } from "@/lib/early";
 
 /** A wide table's own name: its caption, or else the nearest heading above it. */
@@ -63,6 +64,10 @@ export function PageKeyboard() {
   useEffect(() => {
     if (pathname) cancelRunsElsewhere(pathname);
   }, [pathname]);
+
+  // As the page changes, not after: React holds other effects until the page transition is over,
+  // and someone can press Back before that.
+  useLayoutEffect(forgetOtherPages, [pathname]);
 
   useEffect(replayEarly, []);
 

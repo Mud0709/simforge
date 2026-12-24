@@ -829,6 +829,10 @@ already returns.
   is pressed, because pressing Run is the request. Under reduced motion it does not move and shows
   the finished run. The scene owns the clock; graphs read the moment from a small store
   (`playback.tsx`), so a frame redraws only the marker and never the page.
+- **The speed belongs to the page, not to the run (2026-12-24).** Each run mounts a new player, so
+  the workspace holds the speed between them (`playback.tsx`, `startingRate`). It changes by itself
+  only when a run would play in under 1 s or over 30 s, for that run alone,
+  and the page says so; a picked speed stays.
 
 ### 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
 (23 is taken by 2.6 Animation, PR #31 on another branch.) Plan and decisions D1-D10:
@@ -1316,6 +1320,14 @@ result is identical to the saved one (`digest_match`), differs, or can't be work
 identical result keeps the saved run's id; any other is shown as an unsaved run. A run on an uploaded
 file can't be shown until the file is chosen again. Storing the curves was the alternative: it would show
 old results of changed models, but the log would grow by megabytes and v1 to v3 runs would have none.
+
+**After a reload (2026-12-24).** A phone may reload a page by itself, and settings lived only in memory.
+`lib/runs/keptRun.ts` keeps one small note per tab (`sessionStorage`): the page, its last saved run and its
+speed. On a reload the page opens that run exactly as above, says so, and offers "Start from the
+defaults". Going to another page empties the note, so a page opened from the menu starts on its defaults.
+Changes that were never run are lost, and the Quant Lab pages are left out, because
+most of them read a table that is not kept either. Storing every form's own text was the alternative: it would keep unrun
+changes too, but every page would need its own code for it.
 
 **Deleting.** `DELETE /experiments/{run_id}` removes one row, also an unreadable one. On the public site the
 server stores nothing, so the browser removes its own copy (`removeRun`). The log asks first,

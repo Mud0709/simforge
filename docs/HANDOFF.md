@@ -29,8 +29,16 @@ Merge #96 (`feature/teach-suvat-page`), #98 (`feature/faster-public-site`) and t
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
+## In review: speed and settings stay (2026-12-24)
+- Branch `fix/playback-speed-settings`. A new run keeps the page's speed; it changes by itself only when
+  the run would play in under 1 s or over 30 s, and the page then says so (ARCHITECTURE decision 23).
+- A reload brings the last saved run, its settings and the speed back, with a button for the defaults
+  (decision 42). Not for changes that were never run, nor for the Quant Lab pages.
+- Open: a report that picking a speed put the settings back to their defaults. Not reproduced in
+  Chromium or WebKitGTK; a reload would have looked the same.
+
 ## In review: six more IB pages (2026-12-24)
-- **This branch:** the electric field of two charges (D.2) and a charge between two plates (D.3), which links to the
+- **#105:** the electric field of two charges (D.2) and a charge between two plates (D.3), which links to the
   charged particle in a magnetic field.
 - **#99:** shared resources (Econ 2.8), the Phillips curve (3.3 HL), expected value (AA 4.7) and sampling
   (AA 4.1); the IB AD-AS page links to the Multiplier.
