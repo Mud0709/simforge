@@ -8,9 +8,10 @@ import { memo, useMemo } from "react";
 import { fitTransform } from "@/lib/animation/timeline";
 import type { OrbitPath } from "@/lib/orbits/path";
 import { useSize } from "@/lib/workspace/useSize";
-import { formatSig } from "@/lib/format";
+import { clockText, steady, widestClock } from "@/lib/animation/steady";
 import { px } from "./stage";
 import { AnimationPlayer, type Frame } from "./AnimationPlayer";
+import { Reading, SceneNote } from "./SceneNote";
 
 interface Props {
   t: readonly number[];
@@ -34,12 +35,20 @@ const STARS = Array.from({ length: 90 }, (_, i) => [
   i % 9 === 0 ? 1.4 : 0.8,
 ]);
 const DAY = 86400;
-/** A time in the unit people would use for it. */
-const people = (s: number) =>
-  s < 2 * DAY ? `${formatSig(s / 3600, 4)} hours` : `${formatSig(s / DAY, 6)} days`;
+/** The times of a run in the unit people would use for one that long. */
+const people = (t: readonly number[]) => {
+  const [size, unit] = (t.at(-1) as number) < 2 * DAY ? [3600, " hours"] : [DAY, " days"];
+  const { text, widest } = steady(
+    t.map((s) => s / size),
+    unit,
+    4,
+  );
+  return { text: (s: number) => text(s / size), widest };
+};
 
 function OrbitSceneView({ t, x1, y1, x2, y2, path, fewSamples }: Props) {
   const tracks = useMemo(() => [{ t }], [t]);
+  const inWords = useMemo(() => people(t), [t]);
   const [ref, { width: W, height: H }] = useSize<SVGSVGElement>({ width: 900, height: 400 });
   const scene = useMemo(() => {
     // One scale on both axes, around everything drawn and the barycentre (the origin).
@@ -75,10 +84,9 @@ function OrbitSceneView({ t, x1, y1, x2, y2, path, fewSamples }: Props) {
   }, [x1, y1, x2, y2, path, W, H]);
   const { toX, toY, bodies } = scene;
 
-  const draw = ({ places }: Frame) => {
-    const place = places[0] as Frame["places"][number];
-    const k = place.sample;
-    const now = t[k] as number;
+  const draw = ({ places, read }: Frame) => {
+    const k = places[0]!.sample;
+    const now = t[read.index] as number;
     const cx = toX(0);
     const cy = toY(0);
     const [p1, p2] = bodies.map((b) => [toX(b.x[k] as number), toY(b.y[k] as number)] as const);
@@ -147,12 +155,18 @@ function OrbitSceneView({ t, x1, y1, x2, y2, path, fewSamples }: Props) {
             </g>
           ))}
         </svg>
-        <p className="stage-note" data-testid="scene-caption">
-          t = {formatSig(now, 6)} s = {people(now)} (sample {k + 1} of {t.length}). Positions to
-          scale, from the exact solution; the bodies&apos; sizes are not.
+        <SceneNote
+          live={
+            <>
+              t = <Reading widest={widestClock(t)}>{clockText(now, t.at(-1) as number)}</Reading> ={" "}
+              <Reading widest={inWords.widest}>{inWords.text(now)}</Reading> (sample{" "}
+              <Reading widest={String(t.length)}>{String(read.index + 1)}</Reading> of {t.length}).
+            </>
+          }
+        >
+          Positions to scale, from the exact solution; the bodies&apos; sizes are not.
           {fewSamples ? " Few samples per period: the frames skip through the orbit." : ""}
-          {place.ended ? " Ended." : ""}
-        </p>
+        </SceneNote>
       </div>
     );
   };

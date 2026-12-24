@@ -26,7 +26,7 @@ describe("the trolley", () => {
     seek("60");
     expect(Number(screen.getByTestId("trolley").dataset.x)).toBeCloseTo(3, 12);
     expect(container.querySelector(".stage-note")!.textContent).toContain(
-      "After 3 s: displacement 3 m, velocity −2 m/s",
+      "After 3.00 s: displacement 3.00 m, velocity −2.00 m/s",
     );
     expect(container.innerHTML).not.toMatch(/NaN|undefined/);
   });

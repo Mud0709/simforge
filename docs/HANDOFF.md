@@ -9,7 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge the pull request of `fix/second-review-faults` into `main` once its CI is green, then the pull request of `feature/site-header`, which is built on it. PR #82 (which
+Merge the pull request of `fix/steady-scene-captions` into `main`, then the one of
+`feature/site-header`, which contains it, each once its CI is green. PR #88, PR #82 (which
 held #79, #81, #83 and #84) and PR #87 are merged. After that, choose which new features and IB
 topics from the second review to build.
 
@@ -34,6 +35,10 @@ topics from the second review to build.
 - **Home page:** the launcher is a full-width scene with the heading in its sky, opens on a landed
   throw, and turns to night in a dark theme.
 - A new topic in `lib/nav/menus.ts` needs a drawing in `LabFigure.tsx`. No model or number changed.
+
+## Also built: readable words during playback (2026-12-24)
+- Captions, labels and the clock change at most four times a second while a run plays, and nothing
+  beside them moves (ARCHITECTURE decision 39). Kept at full speed: the big counter on the π page.
 
 ## Before that: faults found by the second whole-site review (2026-12-24)
 - **Run button:** pages whose picture stands still (slope, Doppler, gravity, energy) lost it after a

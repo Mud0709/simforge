@@ -3,7 +3,9 @@ import { useMemo } from "react";
 
 import { COLOURS, whole } from "@/lib/foundations/kit/build";
 import type { KitResponses } from "@/lib/foundations/kit/types";
+import { clockText, steady, widestClock } from "@/lib/animation/steady";
 import { AnimationPlayer } from "../animation/AnimationPlayer";
+import { Reading } from "../animation/SceneNote";
 import { INK, SOFT, px } from "../animation/stage";
 import { Label, Stage, evenTimes } from "./Stage";
 
@@ -48,12 +50,32 @@ export function HeatingScene({ run }: { run: R }) {
   const tracks = useMemo(() => [{ t: evenTimes(p.time! > 0 ? p.time! : 1) }], [p.time]);
   const curve = run.lines.find((l) => l.id === "curve")!;
   const [low, high] = [Math.min(...curve.y), Math.max(...curve.y)];
-  const draw = (t: number) => {
+  const times = tracks[0]!.t;
+  const heat = useMemo(
+    () =>
+      steady(
+        times.map((s) => (p.power! * s) / 1000),
+        " kJ",
+      ),
+    [times, p.power],
+  );
+  const degrees = useMemo(() => steady(curve.y, " °C", 4), [curve]);
+  /** The picture at time t; its words at time `said`. */
+  const draw = (t: number, said: number) => {
     const { temperature, shares } = sampleAt(run, t);
+    const words = sampleAt(run, said);
     return (
       <Stage
         label="How much is solid, liquid and gas, and the temperature"
-        note={`After ${whole(t)} s: ${whole((p.power! * t) / 1000)} kJ supplied. Areas show the share of the mass, not the volume.`}
+        live={
+          <>
+            After{" "}
+            <Reading widest={widestClock(times)}>{clockText(said, times.at(-1) as number)}</Reading>
+            : <Reading widest={heat.widest}>{heat.text((p.power! * said) / 1000)}</Reading>{" "}
+            supplied.
+          </>
+        }
+        note="Areas show the share of the mass, not the volume."
       >
         {(W, H) => {
           const [top, tall] = [30, H - 74];
@@ -80,7 +102,7 @@ export function HeatingScene({ run }: { run: R }) {
                           fontWeight={600}
                           fill={part.name === "Liquid" ? "#fff" : "#0f172a"}
                         >
-                          {part.name} {whole(shares[i]! * 100)}%
+                          {part.name} {Math.round(words.shares[i]! * 100)}%
                         </text>
                       )}
                     </g>
@@ -125,7 +147,7 @@ export function HeatingScene({ run }: { run: R }) {
               />
               <circle cx={tx} cy={top + tall + 6} r={11} fill="#dc2626" />
               <Label x={tx} y={top - 10}>
-                {whole(temperature)} °C
+                {degrees.text(words.temperature)}
               </Label>
             </>
           );
@@ -134,8 +156,8 @@ export function HeatingScene({ run }: { run: R }) {
     );
   };
   return p.time! > 0 ? (
-    <AnimationPlayer tracks={tracks}>{({ tau }) => draw(tau)}</AnimationPlayer>
+    <AnimationPlayer tracks={tracks}>{({ tau, read }) => draw(tau, read.tau)}</AnimationPlayer>
   ) : (
-    draw(0)
+    draw(0, 0)
   );
 }

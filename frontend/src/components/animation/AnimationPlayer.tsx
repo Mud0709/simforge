@@ -18,7 +18,9 @@ import {
   sampleIndexAt,
   type ClockAnchor,
 } from "@/lib/animation/timeline";
+import { clockText, widestClock, widestOf } from "@/lib/animation/steady";
 import { RunBar, useLab } from "../playback";
+import { Reading } from "./SceneNote";
 
 /** The injected time source: wall seconds and frame requests (a test drives it by hand). */
 export interface Clock {
@@ -33,11 +35,20 @@ const browserClock: Clock = {
   cancelFrame: (id) => cancelAnimationFrame(id),
 };
 
-/** What the scene is handed: the master sample, its time and each track's placed sample. */
-export interface Frame {
+/** One moment: the master sample, its time and each track's placed sample. */
+export interface Moment {
   index: number;
   tau: number;
   places: { sample: number; ended: boolean }[];
+}
+
+/**
+ * What the scene is handed: the moment to draw, and the moment to put in words. While the picture
+ * plays, `read` stays on one drawn moment for READ_EVERY; paused, stepped or ended, it is the
+ * moment on screen. A caption takes every number from `read`, so its numbers belong together.
+ */
+export interface Frame extends Moment {
+  read: Moment;
 }
 
 type MatchMedia = (
@@ -74,18 +85,8 @@ const KEY_STEP: Record<string, number> = {
   ArrowDown: -1,
 };
 const fmt = (x: number) => String(Number(x.toPrecision(6)));
-/** The clock on the bar: a steady number of digits for this run's length, so it does not jump. */
-const fmtClock = (tau: number, tEnd: number) =>
-  // A run of a few milliseconds would read 0.00 s from start to end.
-  tEnd < 0.1 && tEnd >= 1e-5
-    ? tEnd < 1e-4
-      ? `${(tau * 1e6).toFixed(1)} µs`
-      : `${(tau * 1e3).toFixed(tEnd < 1e-2 ? 2 : 1)} ms`
-    : fmtSeconds(tau, tEnd);
-const fmtSeconds = (tau: number, tEnd: number) =>
-  tEnd >= 1e5 || tEnd < 0.01
-    ? `${tau.toExponential(2)} s`
-    : `${tau.toFixed(tEnd >= 1000 ? 0 : tEnd >= 100 ? 1 : 2)} s`;
+/** The words beside a playing picture change this often, in seconds: slow enough to read. */
+const READ_EVERY = 0.25;
 
 export function AnimationPlayer({
   tracks,
@@ -107,6 +108,9 @@ export function AnimationPlayer({
   // motion gets the finished picture instead, with every sample still reachable.
   const lab = useLab();
   const [index, setIndex] = useState(() => (lab && matchMedia(REDUCED)?.matches ? n - 1 : 0));
+  // The sample the words describe while it plays, and the wall time they last changed.
+  const [readIndex, setReadIndex] = useState(index);
+  const readAt = useRef(-Infinity);
   const [playing, setPlaying] = useState(
     () => lab !== null && !(matchMedia(REDUCED)?.matches ?? false),
   );
@@ -147,8 +151,14 @@ export function AnimationPlayer({
     if (!playing) return;
     let handle = 0;
     const tick = () => {
-      const tau = clockAt(anchor.current, clock.now());
-      setIndex(sampleIndexAt(masterT, tau));
+      const now = clock.now();
+      const tau = clockAt(anchor.current, now);
+      const next = sampleIndexAt(masterT, tau);
+      setIndex(next);
+      if (now - readAt.current >= READ_EVERY) {
+        readAt.current = now;
+        setReadIndex(next);
+      }
       if (tau >= tEnd) setPlaying(false);
       else handle = clock.requestFrame(tick);
     };
@@ -160,6 +170,7 @@ export function AnimationPlayer({
   const goTo = (i: number) => {
     const next = Math.min(n - 1, Math.max(0, i));
     setIndex(next);
+    setReadIndex(next);
     if (playing)
       anchor.current = { ...anchor.current, wall0: clock.now(), tau0: masterT[next] as number };
   };
@@ -170,6 +181,7 @@ export function AnimationPlayer({
   const play = () => {
     const from = index === n - 1 ? 0 : index;
     setIndex(from);
+    setReadIndex(from);
     anchor.current = { wall0: clock.now(), tau0: masterT[from] as number, rate, tEnd };
     setPlaying(true);
   };
@@ -204,11 +216,17 @@ export function AnimationPlayer({
   };
 
   const tau = masterT[index] as number;
-  const text = say
-    ? say(index)
-    : unit
-      ? `${unit} ${fmt(tau)}`
-      : `t = ${fmt(tau)} s, sample ${index + 1} of ${n}`;
+  const named = useMemo(
+    () => say ?? (unit ? (i: number) => `${unit} ${fmt(masterT[i] as number)}` : null),
+    [say, unit, masterT],
+  );
+  const widest = useMemo(
+    () => (named ? widestOf(masterT.map((_, i) => named(i))) : widestClock(masterT)),
+    [named, masterT],
+  );
+  const text = named?.(index) ?? `t = ${fmt(tau)} s, sample ${index + 1} of ${n}`;
+  const read = playing ? readIndex : index;
+  const readTau = masterT[read] as number;
   const resolution =
     cycles === undefined
       ? null
@@ -223,11 +241,16 @@ export function AnimationPlayer({
 
   return (
     <div className="player">
-      {children({ index, tau, places: placeAt(tau) })}
+      {children({
+        index,
+        tau,
+        places: placeAt(tau),
+        read: { index: read, tau: readTau, places: placeAt(readTau) },
+      })}
       <RunBar>
         <button
           type="button"
-          className="secondary"
+          className="secondary play"
           disabled={reduced}
           onClick={playing ? () => setPlaying(false) : play}
         >
@@ -263,7 +286,7 @@ export function AnimationPlayer({
           onBlur={() => setSliderFocused(false)}
         />
         <span className="clock" aria-hidden="true">
-          {say || unit ? text : fmtClock(tau, tEnd)}
+          <Reading widest={widest}>{named?.(read) ?? clockText(readTau, tEnd)}</Reading>
         </span>
         <select
           aria-label="Playback rate"

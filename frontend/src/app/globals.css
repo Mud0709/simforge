@@ -1787,6 +1787,28 @@ td.num {
 .run-bar .clock {
   min-width: 4.5em;
   text-align: right;
+}
+
+/* As wide for "Play" as for "Pause", so the slider keeps its length. */
+.run-bar .play {
+  min-width: 5em;
+}
+
+/* A changing reading as wide as its widest text: the hidden copy holds the space. */
+.steady {
+  display: inline-grid;
+  justify-items: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.steady::after {
+  content: attr(data-widest);
+  height: 0;
+  visibility: hidden;
+}
+
+.stage text {
   font-variant-numeric: tabular-nums;
 }
 
@@ -1911,6 +1933,11 @@ td.num {
   height: 0.7rem;
   margin-right: 0.35rem;
   border-radius: 50%;
+}
+
+/* The readings that change during playback, on a line of their own above the fixed words. */
+.stage-live {
+  display: block;
 }
 
 .stage-note {
