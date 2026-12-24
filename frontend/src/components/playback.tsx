@@ -1,7 +1,14 @@
 "use client";
 
 import { CancelRun } from "./CancelRun";
-import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 
 /** Where the animation is: the model time shown, and whether it has reached the end. */
 export interface Playhead {
@@ -37,8 +44,30 @@ export function createPlaybackStore(): PlaybackStore {
   };
 }
 
+/** How many run bars are on the page, so the workspace knows when the picture brought none. */
+function createBarCount() {
+  let bars = 0;
+  const listeners = new Set<() => void>();
+  const change = (by: number) => {
+    bars += by;
+    listeners.forEach((l) => l());
+  };
+  return {
+    any: () => bars > 0,
+    add: () => {
+      change(1);
+      return () => change(-1);
+    },
+    subscribe: (cb: () => void) => {
+      listeners.add(cb);
+      return () => void listeners.delete(cb);
+    },
+  };
+}
+
 interface LabContext {
   playback: PlaybackStore;
+  bars: ReturnType<typeof createBarCount>;
   /** The page's run button, placed at the start of the bar under the picture. */
   runButton: ReactNode;
 }
@@ -53,7 +82,8 @@ export function LabProvider({
   children: ReactNode;
 }) {
   const [playback] = useState(createPlaybackStore);
-  return <Context.Provider value={{ playback, runButton }}>{children}</Context.Provider>;
+  const [bars] = useState(createBarCount);
+  return <Context.Provider value={{ playback, bars, runButton }}>{children}</Context.Provider>;
 }
 
 /** The workspace around this component, or null when it is used on its own. */
@@ -68,15 +98,37 @@ export function usePlayhead(): Playhead | null {
   return useSyncExternalStore(lab?.playback.subscribe ?? nothing, lab?.playback.get ?? none, none);
 }
 
+const Bar = ({ lab, children }: { lab: LabContext | null; children?: ReactNode }) => (
+  <div className="run-bar">
+    {lab?.runButton}
+    {lab && <CancelRun />}
+    {children}
+  </div>
+);
+
 /** The bar under the picture: the run button first, then any playback controls. */
 export function RunBar({ children }: { children?: ReactNode }) {
   const lab = useLab();
+  const add = lab?.bars.add;
+  useLayoutEffect(() => add?.(), [add]);
   if (!lab && !children) return null;
-  return (
-    <div className="run-bar">
-      {lab?.runButton}
-      {lab && <CancelRun />}
-      {children}
-    </div>
-  );
+  return <Bar lab={lab}>{children}</Bar>;
+}
+
+/**
+ * The run button for a picture that draws a still, and so has no player to carry it: without this
+ * the page could not be run again. Shows nothing while the picture has a bar of its own.
+ */
+export function RunBarIfMissing() {
+  const lab = useLab();
+  const bars = lab?.bars;
+  const [missing, setMissing] = useState(false);
+  // Asked only after the picture is in the page: a first guess of "none" would show two for a moment.
+  useLayoutEffect(() => {
+    if (!bars) return;
+    const check = () => setMissing(!bars.any());
+    check();
+    return bars.subscribe(check);
+  }, [bars]);
+  return missing ? <Bar lab={lab} /> : null;
 }

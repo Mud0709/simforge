@@ -2069,9 +2069,9 @@ It splits on commas and spaces, then rejects non-numbers, non-positive values, v
 (`steps.ts:7-13` reads `openapi.json`), so the frontend and backend can't disagree about
 what's allowed.
 
-### [2] Sending it: `frontend/src/lib/api/client.ts:314-317`
+### [2] Sending it: `frontend/src/lib/api/client.ts:337-317`
 
-<!-- src: frontend/src/lib/api/client.ts:314-325 -->
+<!-- src: frontend/src/lib/api/client.ts:337-348 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (init?.method !== "POST") return send(path, init);
@@ -2092,7 +2092,7 @@ flag the browser watches: raise it and the request is dropped. `finally` runs ei
 as over. `request<T>` has a *type parameter*: `T` is "whatever type the caller expects back". The sending
 itself is the next function:
 
-<!-- src: frontend/src/lib/api/client.ts:327-347 -->
+<!-- src: frontend/src/lib/api/client.ts:350-370 -->
 ```ts
 async function send<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -2810,10 +2810,11 @@ you, and the notebook with every measurement is in the drawer. A SimForge page c
 
 **What the last change did.** After two runs the page writes one sentence, such as "You
 changed launch angle from 45° to 60°. Range went down from 34.1 m to 28.5 m." The code compares the
-two results field by field. If you changed *two* settings, it says it cannot tell which one
-mattered. That is the control-variables rule from any IA: change one thing,
+two results field by field. If you changed *two* settings, it names
+both and gives no reason, and with more it says it cannot tell which one mattered. That is the control-variables rule from any IA: change one thing,
 or you cannot say what did it. A preset button moves several settings in one click, so there the
-page names the preset ("You loaded “Equal shares”.") and doesn't count them. The number it reports is
+page names the preset ("You loaded “Equal shares”, a different experiment from the last one.") and
+compares nothing. The number it reports is
 the one your setting is about: longer contact time is about the force, not the energy.
 
 **A page is never blank.** A new visitor used to see a form and an empty space. Now every page opens

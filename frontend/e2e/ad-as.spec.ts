@@ -227,16 +227,22 @@ test("the shock editor offers four kinds, takes four shocks, refuses a fifth and
   await expect(page.getByRole("status").filter({ hasText: "Showing run" })).toHaveCount(0);
 });
 
-test("the server's 422 for a permanent cost-push shock appears beside the form", async ({
-  page,
-}) => {
+test("switching a permanent shock to cost-push runs, and says what changed", async ({ page }) => {
   await page.goto("/economy/ad-as");
-  await page.getByRole("group", { name: "Shock 1" }).getByLabel("Kind").selectOption("cost_push");
-  // Persistence stays 1 (permanent): the server caps cost-push persistence at 0.9 (plan D4).
+  const shock = page.getByRole("group", { name: "Shock 1" });
+  await shock.getByLabel("Kind").selectOption("cost_push");
+  await expect(shock.getByLabel(/^Persistence/).first()).toHaveValue("0.5");
   await page.getByRole("button", { name: "Run model" }).click();
-  const alert = region(page, "Parameters").getByRole("alert");
-  await expect(alert).toContainText("cost-push persistence");
-  await expect(alert).toContainText("above the cap 0.9");
+  await expect(page.getByTestId("change-sentence")).toContainText(
+    "You changed the shock: its kind to cost-push and its persistence to 0.5.",
+  );
+  // The model has no permanent cost-push shock (plan D4): the field says so.
+  await shock
+    .getByLabel(/^Persistence/)
+    .first()
+    .fill("1");
+  await page.getByRole("button", { name: "Run model" }).click();
+  await expect(shock.getByText("Must be ≤ 0.9")).toBeVisible();
 });
 
 // Save -> reopen from ?run= -> pin as the reference run -> change one input and run again ->

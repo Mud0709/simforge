@@ -219,7 +219,7 @@ Python's `float()`? Because it is *too* generous: `float("inf")`, `float("nan")`
 `float("1_000")` all succeed. And `[0-9]` rather than `\d`, because `\d` also matches
 Arabic-Indic digits like `١٢`.
 
-<!-- src: backend/src/simforge/quant/profiling/inference.py:57-69 -->
+<!-- src: backend/src/simforge/quant/profiling/inference.py:63-75 -->
 ```python
 def classify(cell: str, missing_markers: frozenset[str]) -> Kind:
     value = cell.strip()

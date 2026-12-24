@@ -56,10 +56,9 @@ class AdAsShock(StrictModel):
         rho = self.profile.persistence
         if self.kind == "cost_push" and rho > MAX_COST_PUSH_PERSISTENCE:
             raise ValueError(
-                f"cost-push persistence {rho!r} is above the cap {MAX_COST_PUSH_PERSISTENCE}: "
-                "each period of a cost-push shock adds to inflation, so output would take too "
-                f"long (forever at 1) to return to potential; use at most "
-                f"{MAX_COST_PUSH_PERSISTENCE}"
+                f"a cost-push shock needs a persistence of {MAX_COST_PUSH_PERSISTENCE} or less, "
+                f"not {rho!r}: it adds to inflation in every period it lasts, so output would "
+                "take too long to return to potential (forever at 1)"
             )
         return self
 

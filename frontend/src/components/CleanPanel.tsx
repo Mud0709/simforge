@@ -9,7 +9,7 @@ import { startingRun } from "@/lib/starting/starting";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Bench, BenchDetails } from "./Bench";
 import { QuantCharts, QuantSummary, QuantValidation } from "./QuantResults";
-import { RecipeEditor } from "./RecipeEditor";
+import { RecipeEditor, opLabel } from "./RecipeEditor";
 import { NeedsData } from "./NeedsData";
 import { SaveRun } from "./RunName";
 import { useStartingSample } from "./useStartingSample";
@@ -148,7 +148,7 @@ export function CleanPanel() {
                     {result.recipe_log.map((s) => (
                       <tr key={s.step}>
                         <td>{s.step}</td>
-                        <td>{s.op}</td>
+                        <td>{opLabel(s.op)}</td>
                         <td>{s.rows_before}</td>
                         <td>{s.rows_after}</td>
                         <td>{s.cells_changed}</td>

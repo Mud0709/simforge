@@ -50,7 +50,7 @@ ASSUMPTIONS: list[Assumption] = [
         id="independent_rows",
         statement="Every p-value and interval assumes the rows are independent. Rows in time "
         "order usually are not (each value resembles the last), which makes p-values too small "
-        "and intervals too narrow; the time-series tools of step 5.5 handle such data.",
+        "and intervals too narrow; the Series page handles such data.",
     ),
     Assumption(
         id="pairwise_complete",

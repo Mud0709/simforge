@@ -341,7 +341,7 @@ describe("market", () => {
     expect(make(150, -150)).toContain("both moved the price up, from $8 to $10");
     expect(make(300, 150)).toContain("demand won");
     expect(make(150, 300)).toContain("supply won");
-    expect(make(300, 300)).toContain("The price didn't move");
+    expect(make(300, 300)).toContain("the price ends where it started, at $8");
     expect(make(300, 300)).toContain("from 600 to 900 units");
     expect(make(0, 0)).toContain("it stays at $8");
     expect(make(200, -300)).toContain("from $8 to $11.33"); // 1700/150
@@ -358,7 +358,7 @@ describe("market", () => {
         if (d === 0 && s === 0) continue;
         const text = make(d, s);
         // The direction of P* is the sign of d − s, and of Q* the sign of 2d + s.
-        if (d === s) expect(text).toContain("didn't move");
+        if (d === s) expect(text).toContain("ends where it started");
         else
           expect(text).toMatch(
             d > s

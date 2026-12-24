@@ -11,7 +11,28 @@ vi.mock("plotly.js-dist-min", () => {
 });
 
 import { INK } from "@/lib/charts/ink";
-import { hiddenOnLogAxes, inkTraces, PlotlyChart, wrapName } from "./PlotlyChart";
+import { hiddenOnLogAxes, inkTraces, levelRange, PlotlyChart, wrapName } from "./PlotlyChart";
+
+describe("levelRange", () => {
+  const line = (...y: number[]) => [{ y }] as Data[];
+  it("shows a value that only rounding moves as a level line", () => {
+    // The last digits of a temperature held at 300 K.
+    const [low, high] = levelRange(line(300, 299.99999999999949, 300.00000000000006))!;
+    expect(low).toBeCloseTo(285, 6);
+    expect(high).toBeCloseTo(315, 6);
+    expect(levelRange(line(-2, -2 - 1e-15))![0]).toBeCloseTo(-2.1, 9);
+  });
+  it("leaves every real change, and an axis with its own range, alone", () => {
+    expect(levelRange(line(300, 300.001))).toBeNull();
+    expect(levelRange(line(1e-16, -1e-16))).toBeNull(); // an error near 0 is what is measured
+    expect(levelRange(line(300, 300))).toBeNull(); // Plotly already does this well
+    expect(levelRange([])).toBeNull();
+    const wobble = line(300, 299.99999999999949);
+    expect(levelRange(wobble, { range: [0, 1] })).toBeNull();
+    expect(levelRange(wobble, { type: "log" })).toBeNull();
+    expect(levelRange([{ ...wobble[0], type: "bar" } as Data])).toBeNull();
+  });
+});
 
 describe("PlotlyChart", () => {
   it("says so when the chart library cannot be loaded, instead of an empty box", async () => {

@@ -73,8 +73,8 @@ ASSUMPTIONS: list[Assumption] = [
     ),
     Assumption(
         id="energy_laws",
-        statement="On this equation each method's energy follows a closed form, proved in "
-        "the 2.4 plan: Euler multiplies E by exactly 1 + (wh)^2 per step (grows), RK4 by "
+        statement="On this equation each method's energy follows a closed form: "
+        "Euler multiplies E by exactly 1 + (wh)^2 per step (grows), RK4 by "
         "exactly 1 - (wh)^6/72 + (wh)^8/576 (decays); symplectic Euler and velocity Verlet "
         "conserve a modified energy H~ exactly, so their energy error stays within a proved "
         "bound for wh < 2, with no secular drift. Float runs add rounding of about N eps.",
@@ -227,7 +227,7 @@ def _energy_checks(e: study.EnergyRun, amplitude: float) -> list[ValidationCheck
             threshold = ENERGY_IDENTITY_C * n * EPS
             note = (
                 f"Value: |(E_N/E_0) / {law} - 1| over N = {n} steps at wh = {e.theta:.4g}. "
-                "An exact identity of the method on this equation (plan R1, R2), whatever its "
+                "An exact identity of the method on this equation, whatever its "
                 f"stability; the threshold {ENERGY_IDENTITY_C:g} N eps is measured rounding."
             )
         return [
@@ -262,7 +262,7 @@ def _energy_checks(e: study.EnergyRun, amplitude: float) -> list[ValidationCheck
         mod_threshold, mod_passed = scaled, residual <= scaled
         mod_note = (
             f"Value: max |H~_n - H~_0| / |H~_0| over N = {n} steps. H~ is conserved exactly by "
-            f"the step map (plan R3, R4); the threshold {MODIFIED_ENERGY_C:g} N eps kappa is "
+            f"the step map; the threshold {MODIFIED_ENERGY_C:g} N eps kappa is "
             f"measured rounding, kappa = {_conditioning(m, e.theta):.4g} the conditioning of H~ "
             "(how much smaller than the energy it can be)."
         )
@@ -278,7 +278,7 @@ def _energy_checks(e: study.EnergyRun, amplitude: float) -> list[ValidationCheck
         bound_threshold = e.energy_bound + rounding
         bound_note = (
             f"Value: max |E_n - E_0|/E_0 over N = {n} steps; threshold the proved bound "
-            f"{e.energy_bound:.4g} (plan R5, exact arithmetic) plus {MODIFIED_ENERGY_C:g} N eps "
+            f"{e.energy_bound:.4g} (exact arithmetic) plus {MODIFIED_ENERGY_C:g} N eps "
             "for rounding. Bounded for every N: no secular drift."
         )
     return [

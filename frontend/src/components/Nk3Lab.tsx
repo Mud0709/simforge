@@ -16,6 +16,7 @@ import {
   NK3_SHOCK_FIELDS,
   NK3_SHOCK_KINDS,
 } from "@/lib/economy/nk3Fields";
+import { shockFields } from "@/lib/economy/costPush";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
@@ -103,7 +104,9 @@ export function Nk3Lab() {
   const hasErrors =
     Object.values(errors).some((e) => e !== null) ||
     shocks.some((s) =>
-      NK3_SHOCK_FIELDS.some((f) => validateField(f, s[f.name as keyof ShockValues]) !== null),
+      shockFields(NK3_SHOCK_FIELDS, s.kind).some(
+        (f) => validateField(f, s[f.name as keyof ShockValues]) !== null,
+      ),
     );
 
   async function onSubmit(e: FormEvent) {

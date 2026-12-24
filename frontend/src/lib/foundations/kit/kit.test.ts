@@ -157,10 +157,18 @@ describe("the AD-AS diagram", () => {
     expect(say("ad-as: default")).toMatch(/^More spending means more output.*\$830.*\$880.*at 80/);
     expect(say("ad-as: bottleneck")).toMatch(/^More spending changes both/);
     expect(say("ad-as: less")).toMatch(/^Less spending means less output.*\$830.*\$780/);
-    expect(say("ad-as: long run")).toMatch(/\$820.*\$853.*82 to 85\.3.*ends at 56 instead of 46/);
+    expect(say("ad-as: long run")).toMatch(
+      /\$820.*\$853.*82 to 85\.3.*wages fall until.*\$1000.*ends at 56.*instead of 46/,
+    );
+    expect(say("ad-as: long run, above")).toMatch(
+      /more than the economy can keep making.*wages rise/,
+    );
+    expect(say("ad-as: long run, level")).toMatch(/just what the economy can keep making/);
     expect(say("ad-as: costs")).toMatch(/^Spending didn't change here.*Higher costs/);
     expect(say("ad-as: nothing")).toMatch(/^Spending didn't change, so output stays/);
-    expect(say("ad-as: to full")).toMatch(/from 80 to 126.*now at full employment/);
+    expect(say("ad-as: to full")).toMatch(
+      /from 80 to 126.*now at full employment. People want \$130 billion more/,
+    );
     expect(say("ad-as: from full")).toMatch(/idle workers and machines again/);
     expect(say("ad-as: full")).toMatch(/only means higher prices here.*from 110 to 120/);
     expect(say("ad-as: costs at full")).toMatch(/change in costs does nothing/);
@@ -180,6 +188,19 @@ describe("the AD-AS diagram", () => {
     [820, 82, 1000 - 2200 / 15, 100 - 220 / 15, 1000, 56].forEach((v, i) =>
       expect(p[i]).toBeCloseTo(v, 9),
     );
+  });
+});
+
+describe("a pipe closed at one end", () => {
+  it("moves an even harmonic to the odd one below when it is chosen, and nothing else", () => {
+    const adjust = KIT["physics.foundations.standing_waves"].adjust!;
+    const closed = (harmonic: string, changed = "medium") =>
+      adjust({ medium: "closed_pipe", harmonic }, changed);
+    expect(closed("2")).toEqual({ harmonic: "1" });
+    expect(closed("6")).toEqual({ harmonic: "5" });
+    expect(closed("3")).toEqual({});
+    expect(closed("2", "harmonic")).toEqual({}); // typed by hand: the server says why not
+    expect(adjust({ medium: "open_pipe", harmonic: "2" }, "medium")).toEqual({});
   });
 });
 

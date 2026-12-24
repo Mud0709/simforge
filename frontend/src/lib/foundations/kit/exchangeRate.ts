@@ -80,7 +80,7 @@ export const exchangeRate: KitModule<R> = {
   before: "Shift demand or supply and run. The market for pounds before and after appears here.",
   readings: ({ result: r }) => ({
     items: [
-      { label: "One pound costs", value: money(r.rate_after) },
+      { label: "Price of one pound", value: money(r.rate_after) },
       { label: "Rate before", value: money(r.rate_before) },
       { label: "British good in dollars", value: money(r.export_price_after) },
       { label: "American good in pounds", value: money(r.import_price_after).replace("$", "£") },

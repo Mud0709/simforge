@@ -340,8 +340,8 @@ function market({ parameters, before: b, after: a, at_price: at }: MarketRespons
   const more = a.equilibrium_quantity > b.equilibrium_quantity;
   if (demand === supply)
     return (
-      `The price didn't move, because demand and supply shifted ${demand > 0 ? "right" : "left"} ` +
-      `by the same amount. At ${money(p1)} buyers still want as much as sellers offer.` +
+      `Demand and supply shifted ${demand > 0 ? "right" : "left"} by the same amount, so the price ` +
+      `ends where it started, at ${money(p1)}. Buyers there still want as much as sellers offer.` +
       (quantity ? ` Only the quantity changed, from ${quantity[0]} to ${quantity[1]} units.` : "")
     );
   const up = demand > supply;

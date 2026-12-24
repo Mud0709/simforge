@@ -222,7 +222,7 @@ describe("what a changed setting did", () => {
     );
     const more = { ...PI, digits: 2, collisions: 31 };
     expect(changeSentence(as(PI), as(more), PI_FIELDS)).toMatch(
-      /^You changed digits of π to look for from 1 to 2\. Number of collisions .*3.*31/,
+      /^You changed the number of digits from 1 to 2\. Number of collisions .*3.*31/,
     );
     const thinner = { ...DRAG, drag_share: 0.1 };
     expect(changeSentence(as(DRAG), as(thinner), COMPARISON_FIELDS)).toMatch(

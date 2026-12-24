@@ -344,7 +344,7 @@ def _checks(result: QuadraticSweep, budget: int) -> list[ValidationCheck]:
             threshold=None,
             passed=None,
             kind="informational",
-            note=f"{_runs(len(result.runs))} of the 2.1 model ({n_grid} at grid angles, "
+            note=f"{_runs(len(result.runs))} of the Quadratic drag model ({n_grid} at grid angles, "
             f"{len(result.runs) - n_grid} in the refinement) used "
             f"{result.n_rhs_evaluations:,} right-hand-side evaluations, against the "
             f"sweep's budget of {budget:,}.",

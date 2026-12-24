@@ -290,6 +290,29 @@ const plainNames = (text: string) =>
 /** Groups of the request that the reader never sees: only the setting inside has a name. */
 const GROUPS = new Set<string | number>(["body", "parameters", "setup", "solver", "options"]);
 
+/** Settings whose name in the request is a symbol or a statistician's word. */
+const SAID: Record<string, string> = {
+  rho: "correlation ρ",
+  n: "number of values n",
+  replications: "number of samples",
+};
+
+/** The checker's own wording ("Input should be less than or equal to 0.99") as a page says it. */
+const LIMITS: [RegExp, string][] = [
+  [/^Input should be less than or equal to /, "must be at most "],
+  [/^Input should be greater than or equal to /, "must be at least "],
+  [/^Input should be a valid integer.*/, "must be a whole number"],
+  [/^Input should be a (valid|finite) number.*/, "must be a number"],
+  [/^Input should be /, "must be "],
+];
+
+/** "mass must be greater than 0"; a message that is not about a limit keeps its colon. */
+function sentence(field: string, msg: string): string {
+  const limit = LIMITS.find(([pattern]) => pattern.test(msg));
+  if (!field) return msg;
+  return limit ? `${field} ${msg.replace(...limit)}` : `${field}: ${msg}`;
+}
+
 export function describeError(detail: FastApiDetail | undefined, status: number): string {
   if (typeof detail === "string") return plainNames(detail);
   if (Array.isArray(detail) && detail.length > 0) {
@@ -300,10 +323,10 @@ export function describeError(detail: FastApiDetail | undefined, status: number)
         // Keep the part of the field path the user recognises, counting from 1 as the page does.
         const field = (d.loc ?? [])
           .filter((p) => !GROUPS.has(p))
-          .map((p) => (typeof p === "number" ? p + 1 : plainNames(p)))
+          .map((p) => (typeof p === "number" ? p + 1 : (SAID[p] ?? plainNames(p))))
           .join(" ");
         const msg = plainNames((d.msg ?? "invalid value").replace(/^Value error, /, ""));
-        return field ? `${field}: ${msg}` : msg;
+        return sentence(field, msg);
       })
       .join("; ");
   }

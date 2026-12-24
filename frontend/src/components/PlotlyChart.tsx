@@ -3,7 +3,7 @@
 import type { Config, Data, Layout } from "plotly.js";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-import { describeChart } from "@/lib/charts/describe";
+import { describeChart, onlyRounding } from "@/lib/charts/describe";
 import { INK } from "@/lib/charts/ink";
 import { type Line, SLIDE_MS, slideFrame, slidesOf } from "@/lib/charts/slide";
 import { useAnswerPoints } from "./AnswerPoints";
@@ -55,6 +55,29 @@ export function hiddenOnLogAxes(data: Data[], layout: Partial<Layout>): number {
     if (layout.yaxis?.type === "log") hidden += count(trace.y);
   }
   return hidden;
+}
+
+/**
+ * The y range for lines that are level apart from rounding: 5% either side of their value. Left to
+ * itself the axis would zoom in until the last digits of 300 K looked like a jumpy temperature.
+ */
+export function levelRange(
+  data: Data[],
+  axis: Partial<Layout["yaxis"]> = {},
+): [number, number] | null {
+  if (axis.range || axis.type || axis.rangemode) return null;
+  let [low, high] = [Infinity, -Infinity];
+  for (const t of data as { type?: string; y?: unknown; yaxis?: string; error_y?: unknown }[]) {
+    if ((t.type && t.type !== "scatter") || t.yaxis || t.error_y || !Array.isArray(t.y))
+      return null;
+    for (const v of t.y)
+      if (typeof v === "number" && Number.isFinite(v))
+        [low, high] = [Math.min(low, v), Math.max(high, v)];
+  }
+  if (!onlyRounding(low, high)) return null;
+  const size = Math.max(Math.abs(low), Math.abs(high));
+  const middle = (low + high) / 2;
+  return [middle - 0.05 * size, middle + 0.05 * size];
 }
 
 /** Traces with INK replaced by the theme's own colour, in lines, markers and error bars. */
@@ -179,6 +202,7 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
         const fg = styles.getPropertyValue("--fg").trim() || "#1a1d24";
         const grid = styles.getPropertyValue("--grid").trim() || "#e3e6ec";
         const surface = styles.getPropertyValue("--surface").trim() || "#ffffff";
+        const level = levelRange(own, ownLayout.yaxis);
         const drawing = inkLabels(layout, fg, surface);
         const draw = (traces: Data[], axes: Record<string, unknown> = {}) =>
           Plotly.react(
@@ -206,7 +230,12 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
               },
               ...drawing,
               xaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.xaxis, ...fixed(axes.x) },
-              yaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.yaxis, ...fixed(axes.y) },
+              yaxis: {
+                gridcolor: grid,
+                zerolinecolor: grid,
+                ...layout.yaxis,
+                ...fixed(axes.y ?? level),
+              },
             },
             CONFIG,
           );

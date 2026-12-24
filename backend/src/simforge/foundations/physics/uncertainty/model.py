@@ -147,7 +147,7 @@ def z_check(check_id: str, label: str, z: float, what: str) -> ValidationCheck:
         note=f"Statistical check: the sample {what} against its value computed by Gauss "
         "quadrature, as a z-score (normal approximation for large M). A correct model fails "
         "it with probability about 6 × 10⁻⁷; the true rate is somewhat higher for skewed "
-        "results at small M (calibrated by simulation, plan D8).",
+        "results at small M (calibrated by simulation).",
     )
 
 

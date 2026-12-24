@@ -44,7 +44,9 @@ test("projectile: every setting gets a reason, and two changes at once get none"
     .first()
     .fill("9.8");
   await launch();
-  await expect(page.getByTestId("change-sentence")).toContainText("2 things at once");
+  await expect(page.getByTestId("change-sentence")).toContainText(
+    "You changed mass and gravity g together.",
+  );
   await expect(why(page)).toHaveCount(0);
   // An edited form no longer matches the run, so the old explanation goes.
   await page.getByLabel(/^Mass/).first().fill("2");

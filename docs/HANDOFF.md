@@ -1,4 +1,4 @@
-Last updated: 2026-12-23, moving pictures and real data built on `feature/moving-pictures`
+Last updated: 2026-12-24, second review's faults fixed on `fix/second-review-faults`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,10 +9,9 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge in this order, each once its CI is green: PR #87 (hosting fix), #79 (accessibility), #83 (discs resting rule), #81
-(starting runs), #84 (every IB page, holding #78, #80, #85 and #86), then #82
-(`feature/moving-pictures`), which holds all of them. Before merging one whose base is another
-branch, change its base to `main`.
+Merge the pull request of `fix/second-review-faults` into `main` once its CI is green. PR #82 (which
+held #79, #81, #83 and #84) and PR #87 are merged. After that, choose which new features and IB
+topics from the second review to build.
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
@@ -29,22 +28,24 @@ branch, change its base to `main`.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## Last task: moving pictures and real data (2026-12-23)
-- **Four new pages:** pendulum at any swing, π from block collisions, a charge in a magnetic field,
-  and two kinds of drag compared. All use one shared page, `SettingsLab` (ARCHITECTURE decision 39).
-- **Movement:** economics lines slide to their new place, intervals land one by one, every
-  integrator's planet moves with the true one, and the simple harmonic motion page draws a pendulum.
-- **Real data:** CO₂ since 1959 and oil prices in Quant, four countries' income shares in Economics,
-  each with its source and licence. The World Bank table could not be reopened from the build machine.
-- **Checked:** `SCIENTIFIC_VALIDATION.md`, "Four pages with moving pictures".
-- **Stored runs:** `orbits.integrators` is version 1.1.0; its older runs are view-only.
+## Last task: faults found by the second whole-site review (2026-12-24)
+- **Run button:** pages whose picture stands still (slope, Doppler, gravity, energy) lost it after a
+  run; the workspace now adds one whenever the picture brings none.
+- **Wrong or clashing words:** AD-AS says whether wages rise or fall in the long run, and calls the gap
+  at full employment unmet demand; Kinematics reports the range with drag when drag is on.
+- **Refused choices:** a closed pipe and a cost-push shock now start from values the models accept;
+  server limits are said in plain words.
+- **Smaller:** a level temperature is drawn level, wrong addresses get a page, each lab has an index
+  page, captions sit under their own graph, and a comma between digits in a CSV is explained.
+- No model's numbers changed, only words, so versions stay the same.
 
-## Also in this branch: the rest of the IB Foundations track (2026-12-23)
-- **New pages (14)** share one kit (ARCHITECTURE decision 40): five in economics, seven in physics, two in
-  maths. The first IB pages gained moving pictures, more graphs and grouped data.
-- Released numbers did not change, so versions stay at 1.0.0.
+## Before that: moving pictures, real data and the rest of the IB track (2026-12-23)
+- Pendulum, π collisions, charged particle and drag comparison pages (ARCHITECTURE decision 39); 14
+  IB pages on one kit (decision 40); real CO₂, oil price and income data with sources.
+- `orbits.integrators` is version 1.1.0; its older runs are view-only.
 
 ## Learning handoff
-- **What it is:** pages where the thing in the question moves, driven by the calculated run.
-- **Key concept:** a picture may only show what was worked out; where it fills a gap, it says so.
-- **Trade-off:** one shared page keeps new models cheap to add, but gives them the same layout.
+- **What it is:** one place that guarantees the run button, instead of trusting every picture to.
+- **Key concept:** a rule that each new part must remember will be forgotten; a rule the frame checks
+  can't be.
+- **Trade-off:** the frame has to count the bars after drawing, which is a little more machinery.

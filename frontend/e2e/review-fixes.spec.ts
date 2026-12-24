@@ -14,7 +14,7 @@ test("a preset is named, and an edit after it is not", async ({ page }) => {
   await expect(said).toContainText("Same settings as last time");
   await page.getByRole("button", { name: "equal shares" }).click();
   await run.click();
-  await expect(said).toContainText("You loaded “Equal shares”.");
+  await expect(said).toContainText("You loaded “Equal shares”");
   await page.getByLabel(/^Tax rate/).fill("0.5");
   await run.click();
   await expect(said).toContainText("You changed");

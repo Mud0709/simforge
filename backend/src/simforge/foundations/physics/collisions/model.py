@@ -190,10 +190,10 @@ def _engine_check(s: Collision1D, v1: float, v2: float) -> ValidationCheck:
         error = max(abs(w1 - v1), abs(w2 - v2))
     return _check(
         "FC-ENGINE",
-        "The Phase 4 collision engine gives the same velocities after",
+        "The main collisions page gives the same velocities after",
         error,
         C * EPS * scale,
-        "The roadmap 4.1 event-driven engine finds the contact from the gap and closing speed "
+        "The main collisions page's solver finds the contact from the gap and closing speed "
         "and applies its own collision rule; one collision, same v1 and v2.",
         kind="numerical_diagnostic",
     )

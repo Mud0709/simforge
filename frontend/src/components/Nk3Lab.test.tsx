@@ -589,22 +589,15 @@ describe("Nk3Lab: the server's refusal (slice check 3)", () => {
     expect(screen.queryByTestId("summary-spectral-radius")).toBeNull();
   });
 
-  it("shows the 422 for a permanent cost-push shock beside the form", async () => {
-    mockFetch(422, {
-      detail: [
-        {
-          loc: ["body", "shocks", 0],
-          msg: "Value error, cost-push persistence 1.0 is above the cap 0.9",
-        },
-      ],
-    });
+  it("marks a permanent cost-push shock on its own field and sends nothing", async () => {
+    const fetchMock = mockFetch(200, {});
     render(<Nk3Lab />);
     await userEvent.selectOptions(within(shockGroup(1)).getByLabelText("Kind"), "cost_push");
-    await set(/^Persistence/, "1", shockGroup(1)); // the client leaves the cap to the server
+    await set(/^Persistence/, "1", shockGroup(1));
     await clickRun();
-    const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent(/cost-push persistence 1\.0 is above the cap 0\.9/);
-    expect(region("Parameters")).toContainElement(alert);
+    expect(within(shockGroup(1)).getByLabelText(/^Persistence/)).toBeInvalid();
+    expect(within(shockGroup(1)).getByText("Must be ≤ 0.9")).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 

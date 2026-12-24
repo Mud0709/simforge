@@ -550,25 +550,32 @@ describe("AdAsLab: the shock editor on this page (slice check 2)", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("shows the server's 422 for a permanent cost-push shock beside the form, in its own words", async () => {
-    const fetchMock = mockFetch(422, {
-      detail: [
-        {
-          loc: ["body", "shocks", 0],
-          msg:
-            "Value error, cost-push persistence 1.0 is above the cap 0.9: each period of a " +
-            "cost-push shock adds to inflation, so output would take too long (forever at 1) " +
-            "to return to potential; use at most 0.9",
-        },
-      ],
-    });
+  it("gives a shock that becomes cost-push a persistence the model accepts", async () => {
+    const fetchMock = mockFetch(200, response());
     render(<AdAsLab />);
+    const persistence = () => within(shockGroup(1)).getByLabelText(/^Persistence/);
+    expect(persistence()).toHaveValue("1");
     await userEvent.selectOptions(within(shockGroup(1)).getByLabelText("Kind"), "cost_push");
-    await clickRun(); // persistence stays 1: the client leaves the cap to the server
-    const alert = await screen.findByRole("alert");
+    expect(persistence()).toHaveValue("0.5");
+    // Changing one's mind puts the shock back as it was.
+    await userEvent.selectOptions(within(shockGroup(1)).getByLabelText("Kind"), "demand");
+    expect(persistence()).toHaveValue("1");
+    await userEvent.selectOptions(within(shockGroup(1)).getByLabelText("Kind"), "cost_push");
+    await clickRun();
+    await screen.findByTestId("summary-convergence");
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body).shocks[0]).toEqual({
+      kind: "cost_push",
+      profile: { size: 5, start_period: 5, persistence: 0.5 },
+    });
+    // An allowed value is kept, and a permanent one is refused on its own field.
+    await set(/^Persistence/, "0.7", shockGroup(1));
+    await userEvent.selectOptions(within(shockGroup(1)).getByLabelText("Kind"), "demand");
+    await userEvent.selectOptions(within(shockGroup(1)).getByLabelText("Kind"), "cost_push");
+    expect(persistence()).toHaveValue("0.7");
+    await set(/^Persistence/, "1", shockGroup(1));
+    await clickRun();
+    expect(persistence()).toBeInvalid();
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(alert).toHaveTextContent(/cost-push persistence 1\.0 is above the cap 0\.9/);
-    expect(region("Parameters")).toContainElement(alert);
   });
 
   it("marks the results out of date when an input changes", async () => {

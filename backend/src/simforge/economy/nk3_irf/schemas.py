@@ -67,8 +67,7 @@ def check_persistence(preset: str, persistence: float | None) -> None:
         cap = library.MAX_COST_PUSH_PERSISTENCE
         if persistence > cap:
             raise ValueError(
-                f"cost-push persistence {persistence!r} is above the cap {cap}: use at "
-                f"most {cap} (3.3's cap)"
+                f"a cost-push shock needs a persistence of {cap} or less, not {persistence!r}"
             )
     elif persistence > library.MAX_PERSISTENCE:
         raise ValueError(

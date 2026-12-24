@@ -53,7 +53,7 @@ ASSUMPTIONS: list[Assumption] = [
 EQUATIONS = irf.EQUATIONS
 
 METHOD_NOTE = (
-    "Each set's responses are the 3.4 impulse-response study of the same unit shock with that "
+    "Each set's responses are the Impulse responses page's study of the same unit shock with that "
     "set's parameters (itself one economy.nk3 run), with its metrics and per-run checks. "
     "Comparisons between sets are measured in these runs. An ordering is proved only for the "
     "sacrifice ratio where it equals 1/κ (no cost-push acting after the inflation peak; "
