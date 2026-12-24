@@ -22,7 +22,6 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 from scipy.integrate import DOP853
-from scipy.optimize import minimize_scalar
 
 from simforge.core.cancellation import stop_if_cancelled
 from simforge.core.schemas import Assumption, ModelInfo, ValidationCheck
@@ -217,37 +216,39 @@ def perfect_path() -> FloatArray:
     return follow(start_state(0.0, 1.0), (1.0, 1.0, 1.0), t, FINE).states[:, :2]
 
 
-def misfit(points: FloatArray, turn: float) -> float:
-    """The furthest any of the points is from the figure eight turned by ``turn`` rad."""
-    c, s = math.cos(turn), math.sin(turn)
-    back = points @ np.array([[c, -s], [s, c]])  # the points turned back instead
+def misfits(points: FloatArray, turns: FloatArray) -> FloatArray:
+    """For each turn (rad), the furthest any of the points is from the figure eight turned by it.
+
+    All the turns are done in one go: with a call for each, another run on the same server could
+    take over between the calls, and a fit of 0.04 s took 4 s."""
+    c, s = np.cos(turns)[:, None], np.sin(turns)[:, None]
+    x, y = points[:, 0], points[:, 1]
+    # The points turned back instead, (turns, points, 1), against each piece of the path.
+    back_x, back_y = (c * x + s * y)[:, :, None], (c * y - s * x)[:, :, None]
     path = perfect_path()
-    a, step = path[:-1], np.diff(path, axis=0)
-    away = back[:, None, :] - a[None, :, :]
-    along = np.clip(np.sum(away * step, axis=2) / np.sum(step * step, axis=1), 0.0, 1.0)
-    gap = away - along[:, :, None] * step
-    return float(np.sqrt(np.max(np.min(np.sum(gap * gap, axis=2), axis=1))))
+    (ax, ay), (dx, dy) = path[:-1].T, np.diff(path, axis=0).T
+    away_x, away_y = back_x - ax, back_y - ay
+    along = np.clip((away_x * dx + away_y * dy) / (dx * dx + dy * dy), 0.0, 1.0)
+    gap = (away_x - along * dx) ** 2 + (away_y - along * dy) ** 2
+    return np.asarray(np.sqrt(gap.min(axis=2).max(axis=1)))
 
 
 def loop_fits(states: FloatArray) -> list[tuple[float, float]]:
     """For each whole loop, the turn (rad) of the figure eight that fits all three stars best,
     and how far the furthest star is from it. The eight looks the same after half a turn, so
-    each turn is taken as the one nearest to the loop before."""
+    each turn is taken as the one nearest to the loop before. Found by trying 61 turns across
+    that half turn, then 61 around the best, twice: to 3e-5 rad."""
     fits: list[tuple[float, float]] = []
-    before = 0.0
+    turn = off = 0.0
     for first in range(0, len(states) - SAMPLES_PER_LOOP, SAMPLES_PER_LOOP):
+        stop_if_cancelled()
         points = states[first : first + SAMPLES_PER_LOOP : 3, :6].reshape(-1, 2)
-
-        def off(turn: float, points: FloatArray = points) -> float:
-            return misfit(points, turn)
-
-        grid = before + np.linspace(-math.pi / 2, math.pi / 2, 61)
-        near = float(grid[int(np.argmin([off(g) for g in grid]))])
-        step = math.pi / 60
-        best = minimize_scalar(off, bounds=(near - step, near + step), method="bounded",
-                               options={"xatol": 1e-4})  # fmt: skip
-        before = float(best.x)
-        fits.append((before, float(best.fun)))
+        for reach in (math.pi / 2, math.pi / 60, math.pi / 1800):
+            turns = turn + np.linspace(-reach, reach, 61)
+            offs = misfits(points, turns)
+            best = int(np.argmin(offs))
+            turn, off = float(turns[best]), float(offs[best])
+        fits.append((turn, off))
     return fits
 
 
