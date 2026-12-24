@@ -14,7 +14,7 @@ export function ThemeImage({
   eager?: boolean;
 }) {
   const img = (file: string, theme: string) => (
-    // next/image can't choose by theme.
+    // eslint-disable-next-line @next/next/no-img-element -- next/image can't choose by theme
     <img
       className={theme}
       src={`/guide/${file}.webp`}
