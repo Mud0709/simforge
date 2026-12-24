@@ -51,7 +51,7 @@ export const TRY_THIS = {
     "Move one disc by a millimetre and run again. How long until the two runs look different?",
   ],
   orbits: [
-    "Lower the starting speed (relative velocity, y) to 20000 m/s. What shape is the orbit now?",
+    "Lower the starting speed (relative velocity, y) to 20 km/s. What shape is the orbit now?",
     "Raise the starting speed a little. Does the planet take more or less time to go round?",
     "Where in the orbit is the planet fastest? Check with the energy graph.",
     "Make body 2 as heavy as body 1. What does the first body do now?",

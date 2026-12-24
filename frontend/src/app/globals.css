@@ -958,6 +958,16 @@ legend {
   margin-bottom: 12px;
 }
 
+.field.number:has(> .unit-choice) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.field.number > .unit-choice {
+  width: auto;
+  padding: 3px 4px;
+  font-family: inherit;
+}
+
 .field.number > label {
   margin: 0;
   font-weight: 500;
