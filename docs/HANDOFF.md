@@ -9,9 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge the pull requests in this order once their CI is green: `feature/site-header` (#90),
-`feature/pages-explain-themselves` (#92), `feature/saved-runs-and-dataset-picker` (#94), then
-`feature/projectile-wind-and-figure-eight` (#93), which contains all three.
+Merge #92 (`feature/pages-explain-themselves`), then #94 (`feature/saved-runs-and-dataset-picker`), then
+#93 (`feature/projectile-wind-and-figure-eight`), which contains both, each once its CI is green.
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
@@ -46,6 +45,7 @@ Merge the pull requests in this order once their CI is green: `feature/site-head
 - **Pages that explain themselves (#92):** each IB page shows its formula with the run's numbers and a
   practice question checked against the model; a new IB page needs both (decision 41). Orbits and gas
   take everyday units, and the New Keynesian page opens on two plain settings.
+- **Light and dark:** a button in the header switches the theme; dark styles hang on `:root[data-theme="dark"]`.
 - **The top of the site (#90):** menus open as panels with a drawing per topic, and the home page opens on
   a full-width scene. A new topic in `lib/nav/menus.ts` needs a drawing in `LabFigure.tsx`.
 - Faults of the second whole-site review fixed (#88); captions stay readable during playback (#89).

@@ -114,3 +114,17 @@ test("pointing at a page in a menu shows the question it asks", async ({ page })
   await nav.getByRole("link", { name: "Pendulum", exact: true }).hover();
   await expect(nav.getByText("Does a bigger swing take longer?")).toBeVisible();
 });
+
+test("the dark mode button changes the page and is remembered", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const back = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const light = await back();
+  await page.getByRole("button", { name: "Dark mode" }).click();
+  const dark = await back();
+  expect(dark).not.toBe(light);
+  await page.goto("/guide");
+  expect(await back()).toBe(dark);
+  await expect(page.locator(".theme-image .in-light").first()).toBeHidden();
+  await expect(page.locator(".theme-image .in-dark").first()).toBeVisible();
+});

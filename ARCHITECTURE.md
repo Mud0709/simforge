@@ -330,6 +330,11 @@ The home page's launcher is the full-width scene behind the heading. `LaunchStag
 heading's measured height (`clear`), so the path never crosses the text, and takes its colours from
 `.home-scene` in `globals.css` (`night`), which turns to night in a dark theme.
 
+**Light and dark.** `lib/theme.ts` keeps `data-theme` on `<html>`, set by a small script before the
+first paint. It follows the device until a visitor picks the other theme with `ThemeSwitch`, kept in
+that browser. Dark styles hang on `:root[data-theme="dark"]`, never on `prefers-color-scheme`, and
+charts redraw when the attribute changes.
+
 **Pages about SimForge itself.** `/` (a small launcher computed in the browser from the exact no-air
 formula, then the questions), `/guide`, `/faq` and `/about` are static and linked from the footer
 (`SITE_LINKS`), so the menu bar holds simulators only. `lib/nav/menus.ts` and
