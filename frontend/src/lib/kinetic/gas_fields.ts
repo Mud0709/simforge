@@ -11,12 +11,29 @@ import { ATOM_MASSES, ATOM_SIZES } from "@/lib/units";
  * them), so they are built here from the schema's bounds, as the discs view's are.
  */
 export const GAS_FIELDS = [
-  spec("GasRequest", "radius", "Disc radius R", "m", { units: ATOM_SIZES }),
-  spec("GasRequest", "box_width", "Box width L_x", "m", { units: ATOM_SIZES }),
-  spec("GasRequest", "box_height", "Box height L_y", "m", { units: ATOM_SIZES }),
-  spec("GasRequest", "temperature", "Starting temperature T₀", "K"),
-  spec("GasRequest", "max_events", "Events", ""),
-  spec("GasRequest", "seed", "Random seed", ""),
+  spec("GasRequest", "radius", "Disc radius R", "m", {
+    units: ATOM_SIZES,
+    letter: "R",
+    plain: "How big each atom is.",
+  }),
+  spec("GasRequest", "box_width", "Box width L_x", "m", {
+    units: ATOM_SIZES,
+    plain: "How wide the box is.",
+  }),
+  spec("GasRequest", "box_height", "Box height L_y", "m", {
+    units: ATOM_SIZES,
+    plain: "How tall the box is.",
+  }),
+  spec("GasRequest", "temperature", "Starting temperature T₀", "K", {
+    letter: "T",
+    plain: "How hot the gas is. Hotter means the atoms move faster.",
+  }),
+  spec("GasRequest", "max_events", "Events", "", {
+    plain: "How many collisions to follow. Fewer runs faster.",
+  }),
+  spec("GasRequest", "seed", "Random seed", "", {
+    plain: "Another number gives another random start.",
+  }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 type Prop = { description?: string; minimum?: number; maximum?: number; type?: string };
@@ -32,6 +49,12 @@ const SPECIES_LABELS: Record<SpeciesKey, [string, string]> = {
   mass: ["Mass of one disc", "kg"],
 };
 
+/** What each one is, for someone new to it. */
+const SPECIES_WORDS: Record<SpeciesKey, Pick<NumericFieldSpec, "letter" | "plain">> = {
+  count: { letter: "N", plain: "How many atoms, each drawn as a disc." },
+  mass: { letter: "m", plain: "How heavy one atom is." },
+};
+
 /** The values worth sliding; the rest are typed. */
 const SLIDERS: Partial<Record<SpeciesKey, SliderRange>> = { count: { min: 2, max: 200, step: 1 } };
 
@@ -45,6 +68,7 @@ export const SPECIES_FIELDS: Record<SpeciesKey, NumericFieldSpec> = Object.fromE
         name: k,
         label,
         unit,
+        ...SPECIES_WORDS[k],
         slider: SLIDERS[k] ?? null,
         ...(k === "mass" ? { units: ATOM_MASSES } : {}),
         description: p.description ?? "",

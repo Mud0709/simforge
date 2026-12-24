@@ -122,7 +122,6 @@ export function InequalityLab() {
     <NumberField
       key={f.name}
       field={f}
-      asked={lesson.asked === f.name}
       value={values[f.name] ?? ""}
       error={touched ? (errors[f.name] ?? null) : null}
       onChange={(v) => edit(f.name, v)}

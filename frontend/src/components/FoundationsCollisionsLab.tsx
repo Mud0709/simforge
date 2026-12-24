@@ -127,7 +127,6 @@ export function FoundationsCollisionsLab() {
     <NumberField
       key={`${kind}-${f.name}`}
       field={f}
-      asked={lesson.asked === f.name}
       value={valueOf(f)}
       error={touched ? (errors[f.name] ?? null) : null}
       onChange={(v) => {

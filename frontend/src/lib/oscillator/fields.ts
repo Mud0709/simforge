@@ -3,18 +3,40 @@ import { type NumericFieldSpec, spec } from "@/lib/fields";
 
 /** The oscillator form's physical fields, with bounds and defaults from the contract. */
 export const OSCILLATOR_PARAMETER_FIELDS = [
-  spec("OscillatorParameters", "mass", "Mass", "kg"),
-  spec("OscillatorParameters", "spring_constant", "Spring constant", "N/m"),
-  spec("OscillatorParameters", "damping_coefficient", "Damping coefficient", "kg/s"),
+  spec("OscillatorParameters", "mass", "Mass", "kg", {
+    letter: "m",
+    plain: "How heavy the block on the spring is.",
+  }),
+  spec("OscillatorParameters", "spring_constant", "Spring constant", "N/m", {
+    letter: "k",
+    plain: "How stiff the spring is: the force it takes to stretch it by 1 m.",
+  }),
+  spec("OscillatorParameters", "damping_coefficient", "Damping coefficient", "kg/s", {
+    letter: "b",
+    plain: "How much friction there is. 0 means it swings for ever.",
+  }),
   spec("OscillatorParameters", "drive_amplitude", "Drive amplitude", "N", {
     slider: { min: 0, max: 5, step: 0.1 },
+    letter: "F",
+    plain: "How hard you push it back and forth. 0 means you leave it alone.",
   }),
-  spec("OscillatorParameters", "drive_angular_frequency", "Drive angular frequency", "rad/s"),
-  spec("OscillatorParameters", "initial_displacement", "Initial displacement", "m"),
+  spec("OscillatorParameters", "drive_angular_frequency", "Drive angular frequency", "rad/s", {
+    letter: "ω",
+    plain: "How quickly you push back and forth. 6.28 rad/s is once a second.",
+  }),
+  spec("OscillatorParameters", "initial_displacement", "Initial displacement", "m", {
+    letter: "x₀",
+    plain: "How far you pull it before letting go.",
+  }),
   spec("OscillatorParameters", "initial_velocity", "Initial velocity", "m/s", {
     slider: { min: -5, max: 5, step: 0.1 },
+    letter: "v₀",
+    plain: "How fast it is moving when you let go.",
   }),
-  spec("OscillatorParameters", "duration", "Duration", "s"),
+  spec("OscillatorParameters", "duration", "Duration", "s", {
+    letter: "t",
+    plain: "How long to watch.",
+  }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 type ParameterName = keyof OscillatorParameters & string;
@@ -64,13 +86,31 @@ export const PRESETS: Record<"Simple" | "Damped" | "Driven", Record<string, stri
 
 /** The resonance sweep page's own fields (roadmap 2.5). */
 export const RESONANCE_SWEEP_FIELDS = [
-  spec("ResonanceSweepParameters", "mass", "Mass", "kg"),
-  spec("ResonanceSweepParameters", "spring_constant", "Spring constant", "N/m"),
-  spec("ResonanceSweepParameters", "damping_coefficient", "Damping coefficient", "kg/s"),
-  spec("ResonanceSweepParameters", "drive_amplitude", "Drive amplitude", "N"),
-  spec("ResonanceSweepParameters", "omega_min", "Lowest drive frequency", "rad/s"),
-  spec("ResonanceSweepParameters", "omega_max", "Highest drive frequency", "rad/s"),
-  spec("ResonanceSweepRequest", "n_frequencies", "Number of frequencies", ""),
+  spec("ResonanceSweepParameters", "mass", "Mass", "kg", {
+    letter: "m",
+    plain: "How heavy the block on the spring is.",
+  }),
+  spec("ResonanceSweepParameters", "spring_constant", "Spring constant", "N/m", {
+    letter: "k",
+    plain: "How stiff the spring is: the force it takes to stretch it by 1 m.",
+  }),
+  spec("ResonanceSweepParameters", "damping_coefficient", "Damping coefficient", "kg/s", {
+    letter: "b",
+    plain: "How much friction there is. 0 means it swings for ever.",
+  }),
+  spec("ResonanceSweepParameters", "drive_amplitude", "Drive amplitude", "N", {
+    letter: "F",
+    plain: "How hard you push it back and forth. 0 means you leave it alone.",
+  }),
+  spec("ResonanceSweepParameters", "omega_min", "Lowest drive frequency", "rad/s", {
+    plain: "The slowest pushing to try.",
+  }),
+  spec("ResonanceSweepParameters", "omega_max", "Highest drive frequency", "rad/s", {
+    plain: "The quickest pushing to try.",
+  }),
+  spec("ResonanceSweepRequest", "n_frequencies", "Number of frequencies", "", {
+    plain: "How many rates to try between the two.",
+  }),
   spec("ResonanceSweepParameters", "settle_tolerance", "Settle tolerance", ""),
   spec("SolverSettings", "rtol", "Relative tolerance", ""),
   spec("SolverSettings", "atol", "Absolute tolerance", ""),

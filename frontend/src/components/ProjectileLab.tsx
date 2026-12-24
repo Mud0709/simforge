@@ -2,6 +2,8 @@
 
 import { type FormEvent, useState } from "react";
 
+import { PROJECTILE_LESSON } from "@/lib/lessons/labPhysics";
+import { pick } from "@/lib/lessons/rows";
 import {
   ApiError,
   type ProjectileResponse,
@@ -19,6 +21,7 @@ import {
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { LaunchStage, launchOf } from "./animation/LaunchStage";
 import { RunBar } from "./playback";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { ProjectileScene } from "./animation/ProjectileScene";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -86,6 +89,19 @@ export function ProjectileLab() {
   );
   const hasErrors = Object.values(errors).some((e) => e !== null);
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: PROJECTILE_LESSON,
+    defaults: { ...INITIAL_VALUES, method: "DOP853" },
+    values: { ...values, method: String(method) },
+    fill: (v) => {
+      setValues((prev) => pick(v, prev));
+      setMethod(v.method as SolverSettings["method"]);
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -99,6 +115,7 @@ export function ProjectileLab() {
         await simulateProjectile({
           parameters: toFlightParameters(values),
           solver: { method, rtol: num("rtol"), atol: num("atol") },
+          ...lesson.unsaved,
         }),
       );
       setResultKey(key);
@@ -163,7 +180,6 @@ export function ProjectileLab() {
     </form>
   );
 
-  const stale = result !== null && resultKey !== currentKey;
   const shown = result && flightOf(result);
   const aim = launchOf(toFlightParameters(values));
   const onAim = ({ speed, angle }: { speed: number; angle: number }) =>
@@ -175,6 +191,7 @@ export function ProjectileLab() {
 
   return (
     <Workspace
+      lesson={lesson}
       tryThis={TRY_THIS.projectile}
       fields={ALL_FIELDS}
       runButton={

@@ -3,16 +3,32 @@ import { GRAVITIES, type NumericFieldSpec, spec } from "@/lib/fields";
 
 /** The quadratic-drag form's physical fields, with bounds and defaults from the contract. */
 export const QUADRATIC_PARAMETER_FIELDS = [
-  spec("QuadraticDragParameters", "initial_speed", "Initial speed", "m/s"),
-  spec("QuadraticDragParameters", "launch_angle_deg", "Launch angle", "°"),
+  spec("QuadraticDragParameters", "initial_speed", "Initial speed", "m/s", {
+    letter: "v₀",
+    plain: "How fast you throw it.",
+  }),
+  spec("QuadraticDragParameters", "launch_angle_deg", "Launch angle", "°", {
+    letter: "θ",
+    plain: "How steeply you throw it. 0° is level, 90° is straight up.",
+  }),
   spec("QuadraticDragParameters", "launch_height", "Launch height", "m", {
     slider: { min: 0, max: 50, step: 0.5 },
+    letter: "h",
+    plain: "How far above the ground it starts.",
   }),
-  spec("QuadraticDragParameters", "mass", "Mass", "kg"),
-  spec("QuadraticDragParameters", "drag_constant", "Drag constant c", "kg/m"),
+  spec("QuadraticDragParameters", "mass", "Mass", "kg", {
+    letter: "m",
+    plain: "How heavy the ball is.",
+  }),
+  spec("QuadraticDragParameters", "drag_constant", "Drag constant c", "kg/m", {
+    letter: "c",
+    plain: "How much the air slows it. The push grows with the speed squared; 0 means no air.",
+  }),
   spec("QuadraticDragParameters", "gravity", "Gravity g", "m/s²", {
     slider: { min: 0.5, max: 25, step: 0.1 },
     choices: GRAVITIES,
+    letter: "g",
+    plain: "How hard gravity pulls: every second of falling adds this much speed.",
   }),
 ] as const satisfies readonly NumericFieldSpec[];
 

@@ -2,6 +2,8 @@
 
 import { type FormEvent, useEffect, useState } from "react";
 
+import { DISCS_LESSON } from "@/lib/lessons/labPhysics";
+import { flatRows, pick, takeRows } from "@/lib/lessons/rows";
 import {
   ApiError,
   type DiscsPreset,
@@ -24,6 +26,7 @@ import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { removeRow } from "@/lib/workspace/keepFocus";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { DiscsAssumptions, DiscsCharts, DiscsSummary, DiscsValidation } from "./DiscsResults";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -45,6 +48,12 @@ interface Props {
 }
 
 const SENTENCE_FIELDS = [...DISCS_FIELDS, ...Object.values(DISC_FIELDS)];
+
+const flat = (f: { values: Record<string, string>; discs: DiscRow[]; rest: boolean }) => ({
+  ...f.values,
+  ...flatRows("d", f.discs),
+  rest: String(f.rest),
+});
 
 /** Discs in a box (roadmap 4.2). A reopened run remounts the form with its inputs. */
 export function DiscsLab() {
@@ -107,6 +116,22 @@ function DiscsForm({ reopenedRun, reopened }: Props) {
     Object.values(fieldErrors).some((e) => e !== null) ||
     discErrors.some((row) => Object.values(row).some((e) => e !== null));
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: DISCS_LESSON,
+    defaults: flat(INITIAL),
+    values: flat({ values, discs, rest }),
+    fill: (v) => {
+      const [rows, others] = takeRows<DiscRow>("d", v);
+      setDiscs(rows);
+      setValues((prev) => pick(others, prev));
+      setRest(v.rest === "true");
+      setPresetNote(null);
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -115,7 +140,12 @@ function DiscsForm({ reopenedRun, reopened }: Props) {
     setStatus("running");
     setApiError(null);
     try {
-      setResult(await simulateCollisionsDiscs(toDiscsRequest(values, discs, rest)));
+      setResult(
+        await simulateCollisionsDiscs({
+          ...toDiscsRequest(values, discs, rest),
+          ...lesson.unsaved,
+        }),
+      );
       setResultKey(key);
     } catch (err) {
       // The server checks the box, the gaps and the work budget and says what to change.
@@ -170,16 +200,6 @@ function DiscsForm({ reopenedRun, reopened }: Props) {
           {reopened.error}
         </p>
       )}
-      <PresetButtons
-        presets={presets.map((p) => ({
-          name: presetName(p.id),
-          load: () => {
-            load(p.request);
-            setPresetNote(p.note);
-          },
-        }))}
-      />
-      {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>Discs (centres inside the box, not touching)</legend>
         {discs.map((d, row) => (
@@ -233,6 +253,17 @@ function DiscsForm({ reopenedRun, reopened }: Props) {
           Off: discs squeezed against a wall keep colliding until the event cap.
         </p>
       </fieldset>
+      <h3 className="examples-title">Or load an example</h3>
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            load(p.request);
+            setPresetNote(p.note);
+          },
+        }))}
+      />
+      {presetNote && <p className="note">{presetNote}</p>}
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -243,6 +274,7 @@ function DiscsForm({ reopenedRun, reopened }: Props) {
 
   return (
     <Workspace
+      lesson={lesson}
       tryThis={TRY_THIS.discs}
       fields={SENTENCE_FIELDS}
       runButton={
@@ -254,7 +286,7 @@ function DiscsForm({ reopenedRun, reopened }: Props) {
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (

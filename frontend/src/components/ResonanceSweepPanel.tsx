@@ -1,5 +1,8 @@
 "use client";
 
+import { RESONANCE_LESSON } from "@/lib/lessons/labPhysics";
+import { pick } from "@/lib/lessons/rows";
+import { useLesson } from "./Lesson";
 import type { Data } from "plotly.js";
 import { type FormEvent, useMemo, useState } from "react";
 
@@ -96,6 +99,18 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
     RESONANCE_SWEEP_FIELDS.map((f) => [f.name, validateField(f, values[f.name] ?? "")]),
   );
 
+  const lesson = useLesson({
+    plan: RESONANCE_LESSON,
+    defaults: { ...initialValues(), method: "DOP853" },
+    values: { ...values, method: String(method) },
+    fill: (v) => {
+      setValues((prev) => pick(v, prev));
+      setMethod(v.method as SolverSettings["method"]);
+    },
+    result: sweep,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -118,6 +133,7 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
           },
           solver: { method, rtol: num("rtol"), atol: num("atol") },
           n_frequencies: num("n_frequencies"),
+          ...lesson.unsaved,
         }),
       );
       setSweptKey(key);
@@ -206,6 +222,7 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
   return (
     <section aria-label="Simulated resonance curve">
       <Bench
+        lesson={lesson}
         tryThis={TRY_THIS.resonance}
         run={sweep}
         stale={stale}

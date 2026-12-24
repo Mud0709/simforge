@@ -6,16 +6,32 @@ import type {
 import { GRAVITIES, type NumericFieldSpec, spec } from "@/lib/fields";
 
 export const PARAMETER_FIELDS = [
-  spec("ProjectileParameters", "initial_speed", "Initial speed", "m/s"),
-  spec("ProjectileParameters", "launch_angle_deg", "Launch angle", "°"),
+  spec("ProjectileParameters", "initial_speed", "Initial speed", "m/s", {
+    letter: "v₀",
+    plain: "How fast you throw it.",
+  }),
+  spec("ProjectileParameters", "launch_angle_deg", "Launch angle", "°", {
+    letter: "θ",
+    plain: "How steeply you throw it. 0° is level, 90° is straight up.",
+  }),
   spec("ProjectileParameters", "launch_height", "Launch height", "m", {
     slider: { min: 0, max: 50, step: 0.5 },
+    letter: "h",
+    plain: "How far above the ground it starts.",
   }),
-  spec("ProjectileParameters", "mass", "Mass", "kg"),
-  spec("ProjectileParameters", "drag_coefficient", "Drag coefficient b", "kg/s"),
+  spec("ProjectileParameters", "mass", "Mass", "kg", {
+    letter: "m",
+    plain: "How heavy the ball is.",
+  }),
+  spec("ProjectileParameters", "drag_coefficient", "Drag coefficient b", "kg/s", {
+    letter: "b",
+    plain: "How much the air slows it. The push grows in step with the speed; 0 means no air.",
+  }),
   spec("ProjectileParameters", "gravity", "Gravity g", "m/s²", {
     slider: { min: 0.5, max: 25, step: 0.1 },
     choices: GRAVITIES,
+    letter: "g",
+    plain: "How hard gravity pulls: every second of falling adds this much speed.",
   }),
 ] as const satisfies readonly NumericFieldSpec[];
 

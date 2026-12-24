@@ -102,7 +102,6 @@ export function InterventionLab() {
     <NumberField
       key={f.name}
       field={f}
-      asked={lesson.asked === f.name}
       value={form.values[f.name] ?? ""}
       error={touched ? (errors[f.name] ?? null) : null}
       onChange={(v) => setForm((p) => ({ ...p, values: { ...p.values, [f.name]: v } }))}

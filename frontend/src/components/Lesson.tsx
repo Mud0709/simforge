@@ -25,8 +25,12 @@ export interface LessonOnPage {
   unsaved: { save_experiment?: false };
 }
 
-const submitForm = () =>
-  (document.getElementById("lab-form") as HTMLFormElement | null)?.requestSubmit();
+/** Presses Run: the button of the page's form, or the one a study page has above its result. */
+function pressRun() {
+  const form = document.getElementById("lab-form") as HTMLFormElement | null;
+  if (form) form.requestSubmit();
+  else document.querySelector<HTMLButtonElement>(".bench-run .run-bar > button")?.click();
+}
 
 /**
  * A page's lesson. Opening a step fills in the form (`fill`) and then presses Run, so a step is an
@@ -39,7 +43,6 @@ export function useLesson<R extends ModelResponse>({
   fill,
   result,
   stale,
-  submit = submitForm,
 }: {
   plan: LessonPlan<R> | undefined;
   /** The page's default settings and the ones in the form now, as text. */
@@ -49,7 +52,6 @@ export function useLesson<R extends ModelResponse>({
   result: R | null;
   /** The settings have moved on since `result`. */
   stale: boolean;
-  submit?: () => void;
 }): LessonOnPage {
   const [at, setAt] = useState<number | null>(null);
   const [opened, setOpened] = useState(0);
@@ -57,8 +59,7 @@ export function useLesson<R extends ModelResponse>({
   const card = useShowAnswer<HTMLElement>(step ? result : null);
   // Only after the filled-in form is on the page can it be sent.
   useEffect(() => {
-    if (opened > 0) submit();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opened step
+    if (opened > 0) pressRun();
   }, [opened]);
 
   const go = (to: number | null) => {
@@ -167,6 +168,6 @@ function LessonCard<R>({
 function showOnPage(what: "graphs" | "formula") {
   const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   document
-    .querySelector(what === "graphs" ? ".ws-graph" : ".worked")
+    .querySelector(what === "graphs" ? ".ws-graph, .bench-result .graph" : ".worked")
     ?.scrollIntoView?.({ block: "center", behavior: still ? "auto" : "smooth" });
 }

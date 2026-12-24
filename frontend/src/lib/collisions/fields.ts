@@ -9,11 +9,18 @@ import { type NumericFieldSpec, spec } from "@/lib/fields";
  * they are built here from the schema's bounds and the first default block.
  */
 export const LINE_FIELDS = [
-  spec("LineRequest", "restitution", "Restitution e (blocks)", ""),
-  spec("LineRequest", "wall_restitution", "Restitution e_w (walls)", ""),
-  spec("LineRequest", "duration", "Duration T", "s"),
-  spec("LineRequest", "max_events", "Event cap", ""),
-  spec("LineRequest", "n_samples", "Samples", ""),
+  spec("LineRequest", "restitution", "Restitution e (blocks)", "", {
+    letter: "e",
+    plain: "How bouncy they are: 1 bounces perfectly, 0 sticks together.",
+  }),
+  spec("LineRequest", "wall_restitution", "Restitution e_w (walls)", "", {
+    plain: "How bouncy the walls are: 1 bounces perfectly.",
+  }),
+  spec("LineRequest", "duration", "Duration T", "s", { letter: "T", plain: "How long to watch." }),
+  spec("LineRequest", "max_events", "Event cap", "", {
+    plain: "It stops after this many collisions.",
+  }),
+  spec("LineRequest", "n_samples", "Samples", "", { plain: "How many moments the graphs show." }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 type Prop = { description?: string; minimum?: number; maximum?: number };
@@ -29,6 +36,14 @@ const BLOCK_LABELS: Record<BlockKey, [string, string]> = {
   width: ["Width", "m"],
   x0: ["Left edge x₀", "m"],
   v0: ["Velocity v₀", "m/s"],
+};
+
+/** What each one is, for someone new to it. */
+const BLOCK_WORDS: Record<BlockKey, Pick<NumericFieldSpec, "letter" | "plain">> = {
+  mass: { letter: "m", plain: "How heavy the block is." },
+  width: { plain: "How long it is." },
+  x0: { letter: "x₀", plain: "Where its left side starts." },
+  v0: { letter: "v₀", plain: "How fast it starts. A minus sign means to the left." },
 };
 
 /** The values worth sliding; the rest are typed. */
@@ -47,6 +62,7 @@ export const BLOCK_FIELDS: Record<BlockKey, NumericFieldSpec> = Object.fromEntri
         name: k,
         label,
         unit,
+        ...BLOCK_WORDS[k],
         slider: SLIDERS[k] ?? null,
         description: p.description ?? "",
         default: 0,

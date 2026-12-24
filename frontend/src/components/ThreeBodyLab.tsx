@@ -9,6 +9,7 @@ import {
 } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { FIGURE_EIGHT_FIELDS } from "@/lib/physics/fields";
+import { FIGURE_EIGHT_LESSON } from "@/lib/lessons/labPhysics";
 import { noTinyTurn } from "@/lib/workspace/readings";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Graph, GraphTabs } from "./GraphTabs";
@@ -145,6 +146,7 @@ export function ThreeBodyLab() {
       legend="Three stars"
       simulate={simulateFigureEight}
       listPresets={listFigureEightPresets}
+      lesson={FIGURE_EIGHT_LESSON}
       tryThis={TRY_THIS.figureEight}
       scene={scene}
       charts={charts}

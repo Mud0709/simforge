@@ -1,5 +1,8 @@
 "use client";
 
+import { BEST_ANGLE_LESSON } from "@/lib/lessons/labPhysics";
+import type { LessonPlan } from "@/lib/lessons/types";
+import { useLesson } from "./Lesson";
 import type { Data } from "plotly.js";
 import { type Dispatch, type ReactNode, type SetStateAction, useMemo, useState } from "react";
 
@@ -38,11 +41,19 @@ export type SweepResponse = ResponseOf[SweepModelId];
  * its numbers are labelled. Everything else (the button, the chart, the stats layout, the
  * reference run and the CSV) is the same for every drag law.
  */
+/** A sweep's lesson, and the settings above it that a step fills in. */
+export interface SweepLesson<R> {
+  plan: LessonPlan<R>;
+  defaults: Record<string, string>;
+  values: Record<string, string>;
+  fill: (values: Record<string, string>) => void;
+}
+
 export interface SweepAdapter<R extends SweepResponse> {
   modelId: SweepModelId;
   tryThis: "bestAngle" | "bestAngleAir";
   /** Runs the sweep; `nAngles` is set only when the adapter has an `angles` field. */
-  run: (nAngles?: number) => Promise<R>;
+  run: (nAngles?: number, unsaved?: { save_experiment?: false }) => Promise<R>;
   /** The computed range curve's name in the legend. */
   curveName: (sweep: R) => string;
   bestAngleLabel: (sweep: R) => string;
@@ -75,6 +86,7 @@ export function SweepPanel<R extends SweepResponse>({
   referenceRun,
   initialAngles,
   details,
+  lesson: about,
 }: {
   adapter: SweepAdapter<R>;
   /** The fields that set everything but the angle. */
@@ -88,6 +100,8 @@ export function SweepPanel<R extends SweepResponse>({
   initialAngles?: string;
   /** The sweep's checks, assumptions and run record, folded under the result. */
   details?: (sweep: R) => ReactNode;
+  /** The page's lesson, with the settings it fills in. */
+  lesson?: SweepLesson<R>;
 }) {
   const [sweep, setSweep] = useState<R | null>(null);
   const [running, setRunning] = useState(false);
@@ -105,6 +119,17 @@ export function SweepPanel<R extends SweepResponse>({
     setSweptKey,
   );
   const stale = sweep !== null && sweptKey !== currentKey;
+  const lesson = useLesson({
+    plan: about?.plan,
+    defaults: { ...about?.defaults, n_angles: String(field?.default ?? "") },
+    values: { ...about?.values, n_angles: angles },
+    fill: (v) => {
+      about?.fill(v);
+      setAngles(v.n_angles ?? "");
+    },
+    result: sweep,
+    stale,
+  });
   const anglesError = field ? validateField(field, angles) : null;
 
   async function run() {
@@ -114,7 +139,7 @@ export function SweepPanel<R extends SweepResponse>({
     setRunning(true);
     setError(null);
     try {
-      const result = await adapter.run(field ? Number(angles) : undefined);
+      const result = await adapter.run(field ? Number(angles) : undefined, lesson.unsaved);
       setSweep(result);
       setSweptKey(key);
     } catch (err) {
@@ -172,6 +197,7 @@ export function SweepPanel<R extends SweepResponse>({
   return (
     <section aria-label="Range against launch angle">
       <Bench
+        lesson={lesson}
         tryThis={TRY_THIS[adapter.tryThis]}
         run={sweep}
         stale={stale}
@@ -272,6 +298,7 @@ export function AngleSweepLab() {
           </fieldset>
         }
         valid={form.valid}
+        lesson={{ plan: BEST_ANGLE_LESSON, ...form.asText }}
         referenceRun={referenceRun}
       />
       <SweepReferenceCard run={referenceRun} modelIds={MODELS} />
@@ -284,18 +311,21 @@ export function AngleSweepPanel({
   settings,
   valid,
   referenceRun,
+  lesson,
 }: {
   parameters: ProjectileParameters;
   settings?: ReactNode;
   valid?: boolean;
   referenceRun?: ReferenceRun;
+  lesson?: SweepLesson<AngleSweepResponse>;
 }) {
   const inputsKey = JSON.stringify(parameters);
   const adapter = useMemo<SweepAdapter<AngleSweepResponse>>(
     () => ({
       modelId: "physics.projectile.angle_sweep",
       tryThis: "bestAngle",
-      run: () => runAngleSweep({ parameters: JSON.parse(inputsKey) as ProjectileParameters }),
+      run: (_, unsaved) =>
+        runAngleSweep({ parameters: JSON.parse(inputsKey) as ProjectileParameters, ...unsaved }),
       curveName: (s) => ((s.parameters.drag_coefficient ?? 0) > 0 ? "With air" : "With no air"),
       bestAngleLabel: (s) =>
         `Best angle${(s.parameters.drag_coefficient ?? 0) > 0 ? " (with drag)" : ""}`,
@@ -311,6 +341,7 @@ export function AngleSweepPanel({
       inputsKey={inputsKey}
       valid={valid}
       referenceRun={referenceRun}
+      lesson={lesson}
       details={(s) => <ChecksTable checks={s.checks} />}
     />
   );

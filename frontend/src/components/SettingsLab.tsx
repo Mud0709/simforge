@@ -4,11 +4,13 @@ import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from "re
 
 import { ApiError, type ModelResponse, type SettingsPreset } from "@/lib/api/client";
 import type { ModelId } from "@/lib/api/models";
+import type { LessonPlan } from "@/lib/lessons/types";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { presetName } from "@/lib/presetName";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -39,6 +41,7 @@ export function SettingsLab<R extends Checked>({
   charts,
   rows,
   placeholder,
+  lesson: plan,
 }: {
   model: ModelId;
   fields: readonly NumericFieldSpec[];
@@ -51,6 +54,8 @@ export function SettingsLab<R extends Checked>({
   charts: (r: R) => ReactNode;
   rows: (r: R) => readonly ResultRow[];
   placeholder: string;
+  /** The page's lesson for a newcomer. */
+  lesson: LessonPlan<R>;
 }) {
   const models = useMemo(() => [model], [model]);
   const toValues = (r: Record<string, unknown>) =>
@@ -86,6 +91,19 @@ export function SettingsLab<R extends Checked>({
   );
   const hasErrors = Object.values(errors).some((e) => e !== null);
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan,
+    defaults: toValues({}),
+    values,
+    fill: (v) => {
+      setValues(v);
+      setPresetNote(null);
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -95,7 +113,7 @@ export function SettingsLab<R extends Checked>({
     setApiError(null);
     try {
       const body = Object.fromEntries(fields.map((f) => [f.name, Number(values[f.name])]));
-      setResult(await simulate(body as never));
+      setResult(await simulate({ ...body, ...lesson.unsaved } as never));
       setResultKey(key);
     } catch (err) {
       setApiError(err instanceof ApiError ? err.message : "Unexpected error");
@@ -112,16 +130,6 @@ export function SettingsLab<R extends Checked>({
           {reopened.error}
         </p>
       )}
-      <PresetButtons
-        presets={presets.map((p) => ({
-          name: presetName(p.id),
-          load: () => {
-            setValues(toValues(p.request));
-            setPresetNote(p.note);
-          },
-        }))}
-      />
-      {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>{legend}</legend>
         {fields.map((f) => (
@@ -137,6 +145,17 @@ export function SettingsLab<R extends Checked>({
           />
         ))}
       </fieldset>
+      <h3 className="examples-title">Or load an example</h3>
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            setValues(toValues(p.request));
+            setPresetNote(p.note);
+          },
+        }))}
+      />
+      {presetNote && <p className="note">{presetNote}</p>}
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -150,6 +169,7 @@ export function SettingsLab<R extends Checked>({
 
   return (
     <Workspace
+      lesson={lesson}
       tryThis={tryThis}
       fields={fields}
       runButton={
@@ -161,7 +181,7 @@ export function SettingsLab<R extends Checked>({
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={models} />}
       reference={
         (result || referenceRun.reference) && (

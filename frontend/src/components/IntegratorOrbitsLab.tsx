@@ -2,6 +2,8 @@
 
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 
+import { ORBIT_INTEGRATOR_LESSON } from "@/lib/lessons/labPhysics";
+import { pick } from "@/lib/lessons/rows";
 import {
   ApiError,
   type OrbitIntegratorMethod,
@@ -29,6 +31,8 @@ import {
   METHOD_LABELS,
 } from "./IntegratorOrbitsResults";
 import { OrbitRaceScene } from "./animation/OrbitRaceScene";
+import { useLesson } from "./Lesson";
+import { Setting } from "./Setting";
 import { NumberField } from "./NumberField";
 import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -81,6 +85,29 @@ export function IntegratorOrbitsLab() {
   const hasErrors =
     Object.values(errors).some((e) => e !== null) || !steps.ok || methodsError !== null;
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: ORBIT_INTEGRATOR_LESSON,
+    defaults: {
+      ...toIntegratorFormValues({}),
+      steps: DEFAULT_STEPS_TEXT,
+      methods: METHOD_ORDER.join(),
+    },
+    values: {
+      ...values,
+      steps: stepsText,
+      methods: METHOD_ORDER.filter((m) => methods.includes(m)).join(),
+    },
+    fill: (v) => {
+      setValues((prev) => pick(v, prev));
+      setStepsText(v.steps ?? "");
+      setMethods([...METHOD_ORDER]);
+      setPresetNote(null);
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -89,7 +116,12 @@ export function IntegratorOrbitsLab() {
     setRunning(true);
     setApiError(null);
     try {
-      setResult(await simulateOrbitIntegrators(toIntegratorRequest(values, steps.values, methods)));
+      setResult(
+        await simulateOrbitIntegrators({
+          ...toIntegratorRequest(values, steps.values, methods),
+          ...lesson.unsaved,
+        }),
+      );
       setResultKey(key);
     } catch (err) {
       setApiError(err instanceof ApiError ? err.message : "Unexpected error");
@@ -119,16 +151,6 @@ export function IntegratorOrbitsLab() {
           {reopened.error}
         </p>
       )}
-      <PresetButtons
-        presets={presets.map((p) => ({
-          name: presetName(p.id),
-          load: () => {
-            setValues(toIntegratorFormValues(p.request));
-            setPresetNote(p.note);
-          },
-        }))}
-      />
-      {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>The orbit (body 2 seen from body 1 at t = 0) and its length</legend>
         {INTEGRATOR_FIELDS.map(field)}
@@ -150,7 +172,10 @@ export function IntegratorOrbitsLab() {
           </label>
         ))}
         {touched && methodsError && <p className="field-error">{methodsError}</p>}
-        <div className="field">
+        <Setting
+          name="steps"
+          plain="How many steps the computer takes for one trip round. More steps are more accurate."
+        >
           <label htmlFor="field-steps">
             Steps per orbit{" "}
             <span className="unit">(whole numbers 8-20000, up to 4, comma-separated)</span>
@@ -168,8 +193,19 @@ export function IntegratorOrbitsLab() {
               {steps.error}
             </p>
           )}
-        </div>
+        </Setting>
       </fieldset>
+      <h3 className="examples-title">Or load an example</h3>
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            setValues(toIntegratorFormValues(p.request));
+            setPresetNote(p.note);
+          },
+        }))}
+      />
+      {presetNote && <p className="note">{presetNote}</p>}
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -186,6 +222,7 @@ export function IntegratorOrbitsLab() {
 
   return (
     <Workspace
+      lesson={lesson}
       tryThis={TRY_THIS.orbitIntegrators}
       fields={INTEGRATOR_FIELDS}
       runButton={
@@ -197,7 +234,7 @@ export function IntegratorOrbitsLab() {
       result={result}
       previous={previous}
       status={runStatus(running ? "running" : "idle", result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (

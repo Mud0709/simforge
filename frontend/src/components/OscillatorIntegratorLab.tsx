@@ -3,6 +3,8 @@
 import type { Data } from "plotly.js";
 import { type FormEvent, useMemo, useState } from "react";
 
+import { OSCILLATOR_INTEGRATOR_LESSON } from "@/lib/lessons/labPhysics";
+import { pick } from "@/lib/lessons/rows";
 import {
   ApiError,
   type OscillatorIntegratorResponse,
@@ -14,6 +16,8 @@ import { parseSteps } from "@/lib/integrators/steps";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
+import { useLesson } from "./Lesson";
+import { Setting } from "./Setting";
 import { NumberField } from "./NumberField";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
@@ -39,16 +43,31 @@ const PAGE_MODELS = ["physics.oscillator.integrators"] as const;
 
 const P = "OscillatorIntegratorParameters";
 const PARAMETER_FIELDS: NumericFieldSpec[] = [
-  spec(P, "mass", "Mass", "kg"),
-  spec(P, "spring_constant", "Spring constant", "N/m"),
-  spec(P, "initial_displacement", "Initial displacement", "m"),
-  spec(P, "initial_velocity", "Initial velocity", "m/s"),
+  spec(P, "mass", "Mass", "kg", { letter: "m", plain: "How heavy the block on the spring is." }),
+  spec(P, "spring_constant", "Spring constant", "N/m", {
+    letter: "k",
+    plain: "How stiff the spring is: the force it takes to stretch it by 1 m.",
+  }),
+  spec(P, "initial_displacement", "Initial displacement", "m", {
+    letter: "x₀",
+    plain: "How far you pull it before letting go.",
+  }),
+  spec(P, "initial_velocity", "Initial velocity", "m/s", {
+    letter: "v₀",
+    plain: "How fast it is moving when you let go.",
+  }),
 ];
 const R = "OscillatorIntegratorRequest";
 const RUN_FIELDS: NumericFieldSpec[] = [
-  spec(R, "energy_dt", "Energy time step", "s"),
+  spec(R, "energy_dt", "Energy time step", "s", {
+    letter: "Δt",
+    plain: "The size of each step in the long energy run.",
+  }),
   // No client-side maximum: the server refuses a too-long run and says why (e2e checks that).
-  { ...spec(R, "periods", "Periods", ""), max: undefined },
+  {
+    ...spec(R, "periods", "Periods", "", { plain: "How many swings that run follows." }),
+    max: undefined,
+  },
 ];
 const FIELDS = [...PARAMETER_FIELDS, ...RUN_FIELDS];
 const INITIAL = Object.fromEntries(FIELDS.map((f) => [f.name, String(f.default)]));
@@ -98,6 +117,24 @@ export function OscillatorIntegratorLab() {
   const hasErrors =
     Object.values(fieldErrors).some((e) => e !== null) || !steps.ok || methodsError !== null;
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: OSCILLATOR_INTEGRATOR_LESSON,
+    defaults: { ...INITIAL, steps: DEFAULT_DT_TEXT, methods: METHODS.join() },
+    values: {
+      ...values,
+      steps: stepsText,
+      methods: METHODS.filter((m) => methods.includes(m)).join(),
+    },
+    fill: (v) => {
+      setValues((prev) => pick(v, prev));
+      setStepsText(v.steps ?? "");
+      setMethods(METHODS);
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -114,6 +151,7 @@ export function OscillatorIntegratorLab() {
           methods: METHODS.filter((m) => methods.includes(m)),
           energy_dt: num("energy_dt"),
           periods: num("periods"),
+          ...lesson.unsaved,
         }),
       );
       setResultKey(key);
@@ -161,7 +199,10 @@ export function OscillatorIntegratorLab() {
           </label>
         ))}
         {touched && methodsError && <p className="field-error">{methodsError}</p>}
-        <div className="field">
+        <Setting
+          name="steps"
+          plain="How long each step is in the accuracy test. Shorter steps are more accurate."
+        >
           <label htmlFor="field-dt">
             Time steps <span className="unit">(s, comma-separated)</span>
           </label>
@@ -178,7 +219,7 @@ export function OscillatorIntegratorLab() {
               {steps.error}
             </p>
           )}
-        </div>
+        </Setting>
         {RUN_FIELDS.map((f) => (
           <NumberField
             key={f.name}
@@ -199,6 +240,7 @@ export function OscillatorIntegratorLab() {
 
   return (
     <Workspace
+      lesson={lesson}
       tryThis={TRY_THIS.oscillatorIntegrators}
       fields={FIELDS}
       runButton={
@@ -210,7 +252,7 @@ export function OscillatorIntegratorLab() {
       result={result}
       previous={previous}
       status={runStatus(running ? "running" : "idle", result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       visualisation={result && <Charts result={result} />}
       results={result && <Orders result={result} />}
       assumptions={result && <AssumptionsList assumptions={result.assumptions} />}

@@ -121,7 +121,6 @@ export function UncertaintyLab() {
     <NumberField
       key={name}
       field={UNCERTAINTY_FIELDS[name]}
-      asked={lesson.asked === name}
       value={form.values[name]}
       error={touched ? (errors[name] ?? null) : null}
       onChange={(v) => {

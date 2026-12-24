@@ -10,6 +10,7 @@ import {
 import { formatSig } from "@/lib/format";
 import { AIR } from "@/lib/physics/air";
 import { COMPARISON_FIELDS } from "@/lib/physics/fields";
+import { DRAG_COMPARISON_LESSON } from "@/lib/lessons/labPhysics";
 import { followTime } from "@/lib/workspace/follow";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Graph, GraphTabs } from "./GraphTabs";
@@ -106,6 +107,7 @@ export function DragComparisonLab() {
       legend="Throw"
       simulate={simulateDragComparison}
       listPresets={listDragComparisonPresets}
+      lesson={DRAG_COMPARISON_LESSON}
       tryThis={TRY_THIS.dragComparison}
       scene={scene}
       charts={charts}
