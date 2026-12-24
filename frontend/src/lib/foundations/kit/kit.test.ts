@@ -437,6 +437,143 @@ describe("binomial and normal distributions", () => {
   });
 });
 
+describe("springs, fluids, resistance and decay chains", () => {
+  it("springs", () => {
+    // x = 0.5 x 9.81/50 = 9.81 cm; mgx = 4.905 x 0.0981 = 0.481 J, and the spring keeps half.
+    expect(say("springs: default")).toMatch(/0\.241 J.*4\.91 N.*9\.81 cm.*0\.481 J.*other half/);
+    // ½ x 50 x 0.1² = 0.25 J, and √(2 x 0.25/0.5) = 1 m/s.
+    expect(say("springs: launch")).toMatch(/0\.25 J.*10 cm.*1 m\/s/);
+    expect(say("springs: slack")).toMatch(/not squeezed.*stays/);
+  });
+  it("a ball in a fluid", () => {
+    // 2 x 0.001² x 9.81 x 6540/(9 x 1.4) = 1.018 cm/s; ln 100 x 1.238 ms = 5.7 ms.
+    expect(say("fluid: default")).toMatch(/^It falls at 1\.02 cm\/s.*99%.*5\.7 ms/);
+    expect(say("fluid: rises")).toMatch(/^It doesn't fall.*rises.*A real ball.*take/);
+    expect(say("fluid: default")).not.toMatch(/real ball/);
+    expect(say("fluid: floats")).toMatch(/doesn't fall at all.*balances/);
+    expect(say("fluid: too fast")).toMatch(/too fast for Stokes' law.*slower/);
+    // 99% is the height of the marked point as well.
+    const [[, y]] = marked("fluid: default") as [number[]];
+    expect(y! / 1.0184).toBeCloseTo(0.99, 2);
+    const adjust = KIT["physics.foundations.fluid"].adjust!;
+    expect(adjust({ viscosity: "0.001", fluid_density: "1260" }, "viscosity")).toEqual({
+      fluid_density: "1000",
+    });
+    expect(adjust({ viscosity: "0.001", fluid_density: "1111" }, "viscosity")).toEqual({});
+    expect(adjust({ viscosity: "0.002", fluid_density: "1260" }, "viscosity")).toEqual({});
+  });
+  it("resistance", () => {
+    // 1.1e-6/(π x 0.0002²) = 8.754 ohms, and 6/8.754 = 0.685 A.
+    expect(say("resistance: default")).toMatch(/8\.75 Ω.*6 V.*0\.685 A.*twice.*quarter/);
+    // At 25 °C the thermistor is 1000 ohms, like the resistor: they share the 6 V equally.
+    expect(say("resistance: room")).toMatch(/25 °C.*reads 3 V/);
+    expect(say("resistance: thermistor")).toMatch(/Warmer means less.*goes (up|down)/);
+    expect(say("resistance: light")).toMatch(/lux.*Brighter means less.*goes (up|down)/);
+  });
+  it("background count and a decay chain", () => {
+    // 400/4 + 40 = 140. 440/2 = 220 = 180 + 40, at 5 x log2(400/180) = 5.76 min.
+    expect(say("background: default")).toMatch(
+      /40 counts.*140 a minute.*100 come.*5\.76 min.*5 min/,
+    );
+    expect(say("background: none")).toMatch(/nothing else is.*true half-life/);
+    expect(say("background: tiny")).toMatch(/^Hardly anything else is.*0\.001 counts/);
+    expect(say("background: drowned")).toMatch(/never even halves/);
+    // Half-lives of 5 and 10: the peak is at 10 min, with half of the 1000 as daughters.
+    expect(say("background: chain")).toMatch(
+      /largest after 10 min, at 500.*on average 250 parents.*250 stable/,
+    );
+    const [[time, most]] = marked("background: chain") as [[number, number]];
+    expect(time).toBeCloseTo(10, 9);
+    expect(most).toBeCloseTo(500, 9);
+  });
+  it("a Sankey diagram's arrows are as wide as their shares", () => {
+    const r = run("energy: motor");
+    const chart = kitModule(r)
+      .charts(r)
+      .find((c) => c.tab === "Sankey")!;
+    const [useful, lost] = chart.data as { x: number[]; y: number[] }[];
+    const share =
+      100 * (r as unknown as { result: { motor: { efficiency: number } } }).result.motor.efficiency;
+    expect(useful!.y[0]! - useful!.y.at(-1)!).toBeCloseTo(share, 9);
+    expect(lost!.y[0]! - lost!.y.at(-1)!).toBeCloseTo(100 - share, 9);
+  });
+});
+
+describe("waves, monetary policy and conditional probability", () => {
+  it("travelling waves", () => {
+    // λ = 1/2 = 0.5 m, so 0.75 m is one and a half of them; 0.6 m is 1.2, and 0.2 x 360 = 72.
+    expect(say("waves: default")).toMatch(/0\.5 m, .*1\.5 wavelengths away.*opposite/);
+    expect(say("waves: in step")).toMatch(/2 wavelengths away.*together/);
+    expect(say("waves: between")).toMatch(/1\.2 wavelengths away.*72°/);
+    expect(say("waves: source")).toMatch(/the source itself/);
+    expect(marked("waves: default")[0]![0]).toBeCloseTo(0.75, 9);
+  });
+  it("two-source interference", () => {
+    // s = 633 nm x 2 m / 0.25 mm = 5.064 mm, so the first dark place is at half of it, 2.532.
+    const light = say("interference: default");
+    expect(light).toMatch(/first 2\.53 mm.*5 mm out.*0\.987 wavelengths.*almost in step.*bright/);
+    expect(say("interference: dark")).toMatch(/0\.5 wavelengths, so they arrive opposite.*dark/);
+    expect(say("interference: middle")).toMatch(/both paths are equal/);
+    // Three waves out, at the zero of slits a third as wide as their gap.
+    expect(say("interference: missing")).toMatch(/3 wavelengths.*slits this wide send almost no/);
+    // β = π x 0.08 x 10.1/(2000 x 633e-6) = 2.005, so sin²β/β² = 0.205 of the light.
+    expect(say("interference: dim")).toMatch(/almost in step, but slits this wide send less light/);
+    // λ = 0.4 m: the hyperbola 0.1 √(1 + 16/(0.75² − 0.1²)) = 0.547 m.
+    expect(say("interference: speakers")).toMatch(/first 0\.547 m.*quiet/);
+    // Speakers 0.1 m apart never make a path 0.2 m longer.
+    expect(say("interference: one speaker")).toMatch(/cancel nowhere.*partly add up/);
+    const [dark, place] = marked("interference: default") as [number[], number[]];
+    expect(Math.abs(dark[0]! - 2.532)).toBeLessThan(0.05); // the nearest calculated point
+    expect(place[0]).toBe(5);
+  });
+  it("monetary policy", () => {
+    // One point is worth 20 + 30 = 50: AD 870 -> 920, on the slope of AS Y = 500 + 5P.
+    expect(say("monetary-policy: default")).toMatch(
+      /5% to 4%.*\$50 billion more.*\$935 billion to \$960 billion.*87 to 92.*2\.4%/,
+    );
+    expect(marked("monetary-policy: default")).toEqual([
+      [935, 87],
+      [960, 92],
+      [400, 5], // the same two moments in the money market
+      [420, 4],
+    ]);
+    expect(say("monetary-policy: closes")).toMatch(/2\.4%.*gap is closed/);
+    expect(say("monetary-policy: floor")).toMatch(/can't go below 0%/);
+    expect(say("monetary-policy: trap")).toMatch(/already 0%.*nobody spends more/);
+    expect(say("monetary-policy: worried")).toMatch(/nobody reacts/);
+    expect(say("monetary-policy: unmoved")).toMatch(
+      /dearer, but nobody reacts.*only works through/,
+    );
+    expect(say("monetary-policy: shy")).toMatch(/\$20 billion more.*Even a rate of 0%/);
+    expect(say("monetary-policy: too hot")).toMatch(/dearer.*7% to close the inflationary gap/);
+    const r = run("monetary-policy: money");
+    const market = kitModule(r).charts(r)[1]!;
+    expect(market.title).toMatch(/money/i);
+    expect(market.data.length).toBeGreaterThanOrEqual(3);
+  });
+  it("conditional probability", () => {
+    // 0.009 / (0.009 + 0.0891) = 9.17%.
+    expect(say("probability: default")).toMatch(/1% to 9\.17%.*98 test positive, and 9 of/);
+    expect(say("probability: useless")).toMatch(/changes nothing.*independent/);
+    // 18 of the 40 in B, against 30 of all 80.
+    expect(say("probability: table")).toMatch(/37\.5% to 45%.*40 people.*18/);
+    // 0.005 / (0.005 + 0.006 + 0.01) = 23.8%, and 0.01 / 0.021 = 47.6%.
+    expect(say("probability: three")).toMatch(/50% to 23\.8%.*source is now 3.*20%.*47\.6%/);
+    // 0.1 x 0.9 = 0.9 x 0.1.
+    expect(say("probability: even")).toMatch(/90 of those.*as many false alarms as real/);
+    // In 100,000 people: 10 ill, 9 of them found, and 10 false alarms.
+    expect(say("probability: rare")).toMatch(/Of 100,000 people, about 19 .*and 9 of those/);
+    // Only 10% are healthy, so they aren't "so common".
+    expect(say("probability: bad")).toMatch(/\. The false alarms outnumber the real cases/);
+    // The counts typed in, not those of the picture's 1,000.
+    expect(say("probability: many")).toMatch(/4,000 people.*1,800 of them/);
+    // 0.01/0.02 = 50% again, though sources 2 and 3 move.
+    expect(say("probability: one unmoved")).toMatch(/source 1 at 50%.*is still 1/);
+    // 0.3 x 0.02 = 0.2 x 0.03, each 0.006 of 0.017.
+    expect(say("probability: shared")).toMatch(/Sources 2 and 3 are.*35\.3% each/);
+  });
+});
+
 describe("a list of numbers", () => {
   const limits = { min: 3, max: 5 };
   it("reads numbers however they are separated", () => {

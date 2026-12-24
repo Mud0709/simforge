@@ -605,6 +605,30 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         None,
     ),
     (
+        "physics.foundations.springs",
+        "/api/v1/foundations/physics/springs/simulate",
+        {"situation": "launch", "spring_constant": 73.1, "mass": 0.37, "squeeze": 7.7},
+        None,
+    ),
+    (
+        "physics.foundations.fluid",
+        "/api/v1/foundations/physics/fluid/simulate",
+        {"radius": 0.7, "ball_density": 920, "fluid_density": 1030, "viscosity": 0.31},
+        None,
+    ),
+    (
+        "physics.foundations.resistance",
+        "/api/v1/foundations/physics/resistance/simulate",
+        {"kind": "thermistor", "temperature": 61.3, "measure": "sensor", "voltage": 4.7},
+        None,
+    ),
+    (
+        "physics.foundations.background",
+        "/api/v1/foundations/physics/background/simulate",
+        {"kind": "chain", "time": 7.3, "half_life": 3.1, "daughter_half_life": 8.9, "nuclei": 5300},
+        None,
+    ),
+    (
         "physics.collisions.pi",
         "/api/v1/physics/collisions/pi/simulate",
         {"digits": 4, "speed": 1.7},
@@ -735,6 +759,47 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         "quant.foundations.distributions",
         "/api/v1/foundations/quant/distributions/simulate",
         {"trials": 23, "chance": 0.31, "least": 5, "most": 9, "tries": 731, "seed": 77},
+        None,
+    ),
+    (  # Track A, P6
+        "physics.foundations.waves",
+        "/api/v1/foundations/physics/waves/simulate",
+        {
+            "kind": "longitudinal",
+            "amplitude": 2.3,
+            "frequency": 7.1,
+            "wave_speed": 3.9,
+            "place": 1.9,
+        },
+        None,
+    ),
+    (  # Track A, P6: slits wide enough to fade the pattern
+        "physics.foundations.interference",
+        "/api/v1/foundations/physics/interference/simulate",
+        {
+            "wavelength": 589.0,
+            "slit_gap": 0.31,
+            "screen": 1.7,
+            "screen_place": -7.9,
+            "slit_width": 0.07,
+        },
+        None,
+    ),
+    (  # Track A, E10
+        "economy.foundations.monetary_policy",
+        "/api/v1/foundations/economy/monetary-policy/simulate",
+        {
+            "policy": "money",
+            "money_change": -17.0,
+            "supply_model": "neoclassical",
+            "starting_rate": 3.7,
+        },
+        None,
+    ),
+    (  # Track A, Q4
+        "quant.foundations.probability",
+        "/api/v1/foundations/quant/probability/simulate",
+        {"kind": "three", "share_1": 0.37, "share_2": 0.21, "chance_3": 0.013},
         None,
     ),
     (

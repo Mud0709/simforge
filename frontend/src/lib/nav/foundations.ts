@@ -30,6 +30,22 @@ export const PHYSICS: readonly ModuleCard[] = [
       "and the push that starts it moving up.",
   },
   {
+    name: "Springs",
+    syllabus: "A.2, A.3 (SL and HL)",
+    href: "/foundations/physics/springs",
+    question: "How much energy does a spring store?",
+    description:
+      "Hang a load on a spring or let it push a trolley away. Read the stored energy as the area under its force graph.",
+  },
+  {
+    name: "Falling through a fluid",
+    syllabus: "A.2 (SL and HL)",
+    href: "/foundations/physics/fluid",
+    question: "How fast does a ball fall through a fluid?",
+    description:
+      "Drop a ball in water, glycerol or honey. Watch the drag grow until the weight, the buoyancy and the drag balance.",
+  },
+  {
     name: "Work, energy and power",
     syllabus: "A.3 (SL and HL)",
     href: "/foundations/physics/energy",
@@ -55,6 +71,22 @@ export const PHYSICS: readonly ModuleCard[] = [
     description:
       "A mass on a spring or a pendulum: its motion graphs, period and energy. The pendulum's " +
       "small-angle period is shown beside its exact one.",
+  },
+  {
+    name: "Travelling waves",
+    syllabus: "C.2 (SL and HL)",
+    href: "/foundations/physics/waves",
+    question: "What moves when a wave passes?",
+    description:
+      "Send a wave through a medium and watch one point of it. See why the graph along the wave and the graph over time are not the same.",
+  },
+  {
+    name: "Two-source interference",
+    syllabus: "C.3 (SL; wide slits HL)",
+    href: "/foundations/physics/interference",
+    question: "Where do two waves cancel?",
+    description:
+      "Shine light through two slits, or walk past two speakers, and find where the waves add up and where they cancel.",
   },
   {
     name: "Standing waves",
@@ -102,6 +134,14 @@ export const PHYSICS: readonly ModuleCard[] = [
       "resistance. Follow the current round.",
   },
   {
+    name: "Resistance of wires and sensors",
+    syllabus: "B.5 (SL and HL)",
+    href: "/foundations/physics/resistance",
+    question: "What sets a resistance?",
+    description:
+      "Change the material, length and thickness of a wire. Then use a heat or light sensor in a potential divider.",
+  },
+  {
     name: "Radioactive decay as a random process",
     syllabus: "E.3 (SL; decay constant and N = N₀e^(−λt) AHL)",
     href: "/foundations/physics/decay",
@@ -109,6 +149,14 @@ export const PHYSICS: readonly ModuleCard[] = [
     description:
       "Let the same sample decay many times, read the half-life off the graph and compare it with " +
       "the true value.",
+  },
+  {
+    name: "Background count and decay chains",
+    syllabus: "E.3 (SL and HL)",
+    href: "/foundations/physics/background",
+    question: "What else is decaying?",
+    description:
+      "See how background radiation spoils a half-life, and what happens when the daughter nuclei decay too.",
   },
   {
     name: "Propagating uncertainties",
@@ -177,6 +225,14 @@ export const ECONOMICS: readonly ModuleCard[] = [
       "supply curves.",
   },
   {
+    name: "Monetary policy",
+    syllabus: "3.5 (money market HL)",
+    href: "/foundations/economy/monetary-policy",
+    question: "How do interest rates steer the economy?",
+    description:
+      "Change the interest rate or the supply of money and follow it through spending to output and prices. Find the rate that closes the gap.",
+  },
+  {
     name: "Exchange rates",
     syllabus: "4.5 (fixed rates HL)",
     href: "/foundations/economy/exchange-rate",
@@ -223,6 +279,14 @@ export const MATHS: readonly ModuleCard[] = [
     description:
       "Type in pairs of numbers and watch a line turn until it fits them best. Then use it to " +
       "predict, and see when you shouldn’t.",
+  },
+  {
+    name: "Conditional probability",
+    syllabus: "Maths AA 4.6 and 4.11 (Bayes’ theorem HL 4.13)",
+    href: "/foundations/quant/probability",
+    question: "How much does a clue change the chance?",
+    description:
+      "Work out what a positive test really means, check whether two events are independent, and turn P(B|A) round into P(A|B).",
   },
   {
     name: "Binomial and normal distributions",

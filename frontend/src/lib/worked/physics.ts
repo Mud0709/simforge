@@ -529,4 +529,213 @@ export const physics: Formulas = {
       },
     ];
   },
+
+  "physics.foundations.waves": ({ parameters: p, result: r }) => [
+    {
+      finds: "Wavelength",
+      formula: "v = fλ, so λ = v ÷ f",
+      numbers: (n) => `${n(p.wave_speed!)} ÷ ${n(p.frequency!)}`,
+      value: r.wavelength,
+      unit: "m",
+    },
+    {
+      finds: "Wavelengths between the source and your point",
+      formula: "distance ÷ λ",
+      numbers: (n) => `${n(p.place!)} ÷ ${n(r.wavelength)}`,
+      value: r.waves_between,
+      where: "Each whole wavelength is 360° of phase.",
+    },
+    {
+      finds: "Period",
+      formula: "T = 1 ÷ f",
+      numbers: (n) => `1 ÷ ${n(p.frequency!)}`,
+      value: r.period,
+      unit: "s",
+    },
+  ],
+
+  "physics.foundations.interference": ({ parameters: p, result: r }) => {
+    const light = p.waves === "light";
+    const spacing: Formula = {
+      finds: light ? "Fringe spacing" : "Spacing of the loud places near the middle",
+      formula: "s = λD ÷ d",
+      numbers: (n) =>
+        light
+          ? `${n(p.wavelength!)} × 10⁻⁹ × ${n(p.screen!)} ÷ (${n(p.slit_gap!)} × 10⁻³)`
+          : `${n(r.wavelength)} × ${n(p.line_distance!)} ÷ ${n(p.speaker_gap!)}`,
+      value: r.spacing,
+      unit: "m",
+      where: light
+        ? "D is the distance to the screen and d the distance between the slits."
+        : "The formula needs D much larger than d, so here it is only a guide.",
+    };
+    const waves: Formula = {
+      finds: "Path difference in wavelengths",
+      formula: "path difference ÷ λ",
+      numbers: (n) => `${n(r.path_difference)} ÷ ${n(r.wavelength)}`,
+      value: r.waves_difference,
+      where: "A whole number means in step. A whole number and a half means they cancel.",
+    };
+    if (light) return [spacing, waves];
+    const [side, half, far] = [Math.abs(p.listener!), p.speaker_gap! / 2, p.line_distance!];
+    return [
+      {
+        finds: "Path difference",
+        formula: "√(D² + (y + ½d)²) − √(D² + (y − ½d)²)",
+        numbers: (n) =>
+          `√(${n(far)}² + (${n(side)} + ${n(half)})²) − √(${n(far)}² + (${n(side)} − ${n(half)})²)`,
+        value: r.path_difference,
+        unit: "m",
+        where: "y is how far you stand from the middle. Each root is one speaker's path to you.",
+      },
+      {
+        finds: "Wavelength",
+        formula: "λ = v ÷ f",
+        numbers: (n) => `${n(p.sound_speed!)} ÷ ${n(p.frequency!)}`,
+        value: r.wavelength,
+        unit: "m",
+      },
+      waves,
+    ];
+  },
+
+  "physics.foundations.springs": ({ parameters: p, result: r }) => {
+    const [k, m, x] = [p.spring_constant!, p.mass!, r.extension];
+    const stored: Formula = {
+      finds: "Stored energy",
+      formula: "E = ½kx²",
+      numbers: (n) => `0.5 × ${n(k)} × ${n(x)}²`,
+      value: r.stored_energy,
+      unit: "J",
+      where: "x is in metres.",
+    };
+    if (p.situation === "hang")
+      return [
+        {
+          finds: "Stretch",
+          formula: "x = mg ÷ k",
+          numbers: (n) => `${n(m)} × ${n(p.gravity!)} ÷ ${n(k)}`,
+          value: x,
+          unit: "m",
+          where: "The spring's pull kx balances the weight mg.",
+        },
+        stored,
+      ];
+    return [
+      stored,
+      {
+        finds: "Speed of the trolley",
+        formula: "v = √(2E ÷ m)",
+        numbers: (n) => `√(2 × ${n(r.stored_energy)} ÷ ${n(m)})`,
+        value: r.launch_speed!,
+        unit: "m/s",
+        where: "All the stored energy becomes kinetic energy, ½mv².",
+      },
+    ];
+  },
+
+  "physics.foundations.fluid": ({ parameters: p, result: r }) => {
+    const [heavy, light] =
+      r.direction === "rises"
+        ? [p.fluid_density!, p.ball_density!]
+        : [p.ball_density!, p.fluid_density!];
+    const radius = p.radius! / 1000;
+    return [
+      {
+        finds: "Buoyancy",
+        formula: "Fb = ρVg, with V = 4πr³ ÷ 3",
+        numbers: (n) => `${n(p.fluid_density!)} × 4 × π × ${n(radius)}³ ÷ 3 × ${n(p.gravity!)}`,
+        value: r.buoyancy,
+        unit: "N",
+        where: "ρ is the density of the fluid, not of the ball.",
+      },
+      {
+        finds: "Terminal speed",
+        formula: "v = 2r²gΔρ ÷ 9η",
+        numbers: (n) =>
+          `2 × ${n(radius)}² × ${n(p.gravity!)} × (${n(heavy)} − ${n(light)}) ÷ (9 × ${n(p.viscosity!)})`,
+        value: r.terminal_speed,
+        unit: "m/s",
+        where:
+          "It comes from setting the drag 6πηrv equal to weight minus buoyancy, or the reverse.",
+      },
+    ];
+  },
+
+  "physics.foundations.resistance": ({ parameters: p, result: r }) => {
+    if (p.kind === "wire")
+      return [
+        {
+          finds: "Cross-section",
+          formula: "A = π(d ÷ 2)²",
+          numbers: (n) => `π × (${n(p.diameter! / 1000)} ÷ 2)²`,
+          value: r.area!,
+          unit: "m²",
+        },
+        {
+          finds: "Resistance",
+          formula: "R = ρL ÷ A",
+          numbers: (n) => `${n(p.resistivity!)} × ${n(p.length!)} ÷ ${n(r.area!)}`,
+          value: r.resistance,
+          unit: "Ω",
+        },
+      ];
+    const mine = p.measure === "fixed" ? p.fixed_resistance! : r.resistance;
+    return [
+      {
+        finds: "Reading of the voltmeter",
+        formula: "V₁ = V × R₁ ÷ (R₁ + R₂)",
+        numbers: (n) =>
+          `${n(p.voltage!)} × ${n(mine)} ÷ (${n(r.resistance)} + ${n(p.fixed_resistance!)})`,
+        value: r.output_voltage!,
+        unit: "V",
+        where: "R₁ is the one with the voltmeter across it.",
+      },
+    ];
+  },
+
+  "physics.foundations.background": ({ parameters: p, result: { counting: c, chain: n } }) => {
+    const gone = p.time! / p.half_life!;
+    const halvings = Number.isInteger(gone) && gone <= 50;
+    if (c)
+      return [
+        ...(halvings
+          ? [
+              {
+                finds: `Counts from the source after ${gone} half-lives`,
+                formula: "A = A₀ × (½)ⁿ",
+                numbers: (n) => `${n(p.source_rate!)} × 0.5${raised(gone)}`,
+                value: c.source,
+                unit: "a minute",
+              } satisfies Formula,
+            ]
+          : []),
+        {
+          finds: "Counted by the detector",
+          formula: "measured = source + background",
+          numbers: (n) => `${n(c.source)} + ${n(p.background_rate!)}`,
+          value: c.measured,
+          unit: "a minute",
+          where: "In an experiment you go the other way: measure, then subtract the background.",
+        },
+      ];
+    return [
+      ...(halvings
+        ? [
+            {
+              finds: `Parents left after ${gone} half-lives`,
+              formula: "N = N₀ × (½)ⁿ",
+              numbers: (print) => `${print(p.nuclei!)} × 0.5${raised(gone)}`,
+              value: n!.parent,
+            } satisfies Formula,
+          ]
+        : []),
+      {
+        finds: "Decays of the daughter in a minute",
+        formula: "A = λN, with λ = ln 2 ÷ T½",
+        numbers: (print) => `ln(2) ÷ ${print(p.daughter_half_life!)} × ${print(n!.daughter)}`,
+        value: n!.daughter_activity,
+      },
+    ];
+  },
 };

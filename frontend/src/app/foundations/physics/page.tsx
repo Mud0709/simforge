@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageTransition } from "@/components/PageTransition";
 import { ModuleCards } from "@/components/ModuleCards";
 import { PHYSICS, PHYSICS_LAB } from "@/lib/nav/foundations";
 
@@ -8,7 +9,7 @@ export const metadata: Metadata = { title: "IB Foundations: Physics" };
 
 export default function FoundationsPhysicsPage() {
   return (
-    <>
+    <PageTransition>
       <header className="page-header">
         <p className="eyebrow">
           <Link href="/foundations">IB Foundations</Link>
@@ -20,6 +21,6 @@ export default function FoundationsPhysicsPage() {
       <h2>Also in the syllabus</h2>
       <p>These two are in the main Physics lab and cover damping and resonance.</p>
       <ModuleCards modules={PHYSICS_LAB} />
-    </>
+    </PageTransition>
   );
 }

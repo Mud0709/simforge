@@ -38,3 +38,6 @@ export function distinct(values: readonly number[], text: Text = whole): string[
 /** Equal up to rounding, on the scale of the numbers themselves. */
 export const near = (a: number, b: number) =>
   Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b));
+
+/** "1 wavelength", "1.5 wavelengths". */
+export const wavelengths = (n: number) => `${num(n)} wavelength${num(n) === "1" ? "" : "s"}`;
