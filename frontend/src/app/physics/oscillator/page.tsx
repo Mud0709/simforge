@@ -10,6 +10,7 @@ export default function OscillatorPage() {
   return (
     <ModelPage
       title="Harmonic oscillator: simple, damped and driven"
+      words={["omega0", "zeta", "drive", "phaseLag", "tolerance"]}
       lead="What makes a swing die out?"
       links={
         <>

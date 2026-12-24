@@ -144,6 +144,90 @@ export const WORDS = {
     "Checks if what the model missed still has a pattern over time. A small p-value says it does.",
   ],
   ar: ["AR(p)", "Predicts the next value from the last p values, each with its own weight."],
+  restitution: [
+    "Restitution e",
+    "How bouncy a hit is: the speed two things separate at, divided by the speed they met at. At 1 they part as fast as they met, at 0 they don't bounce.",
+  ],
+  eventCap: ["Event cap", "The most collisions the run will work out before it stops."],
+  dragB: [
+    "Drag coefficient b",
+    "How hard the air pushes back: b times the speed, against the motion. Twice as fast means twice the push.",
+  ],
+  omega0: [
+    "Natural frequency ω₀",
+    "How fast the mass would swing if left alone, in radians per second. One full swing is 2π radians.",
+  ],
+  zeta: [
+    "Damping ratio ζ",
+    "How strong the damping is. Below 1 the mass swings and dies out (underdamped), at 1 it comes back as fast as it can without swinging past (critically damped), above 1 it creeps back (overdamped).",
+  ],
+  drive: [
+    "Drive",
+    "A push that goes back and forth. Its amplitude is how hard it pushes and its angular frequency is how often.",
+  ],
+  phaseLag: [
+    "Phase lag δ",
+    "How far the mass is behind the push. At 0 they move together, at π they move opposite ways.",
+  ],
+  tolerance: [
+    "Tolerance",
+    "How much error the solver allows itself in each step. Smaller is more careful and takes longer.",
+  ],
+  eccentricity: [
+    "Eccentricity",
+    "How stretched the orbit is. 0 is a circle, close to 1 is a long thin oval.",
+  ],
+  au: [
+    "AU",
+    "Astronomical unit, the average distance from the Earth to the Sun: about 150 million km.",
+  ],
+  atomicMass: ["u", "Atomic mass unit, about the mass of one proton: 1.66 × 10⁻²⁷ kg."],
+  mpc: [
+    "MPC c",
+    "Marginal propensity to consume: how much of each extra unit of income, after tax, people spend.",
+  ],
+  importShare: [
+    "Import propensity m",
+    "How much of each extra unit of income goes on goods from abroad.",
+  ],
+  spentAgain: [
+    "b",
+    "The share of each extra unit of income that is spent again at home: what people spend after tax, minus imports. The multiplier is 1 ÷ (1 − b).",
+  ],
+  effectiveWorker: [
+    "Per effective worker",
+    "Divided by the number of workers and by how productive technology makes each one, so growth from those two is taken out.",
+  ],
+  capitalShare: [
+    "Capital share α",
+    "How much of what the economy earns goes to capital. A bigger α means extra capital keeps helping for longer.",
+  ],
+  kStar: [
+    "k*",
+    "The capital per effective worker where the economy settles, because saving just replaces what wears out and equips new workers.",
+  ],
+  goldenRule: [
+    "Golden rule",
+    "The savings rate that gives the most consumption in the long run. Save more than that and people end up with less to spend.",
+  ],
+  halfLife: ["Half-life", "How long it takes for half of the gap to close."],
+  pacf: [
+    "Partial autocorrelation (PACF)",
+    "The link between a value and an earlier one, after taking out what the values in between explain.",
+  ],
+  lag: ["Lag", "How many steps back in time. Lag 1 is the value just before."],
+  tornado: [
+    "Tornado graph",
+    "One bar per setting, longest at the top. The longer the bar, the more the outcome moves when that setting does.",
+  ],
+  pValue: [
+    "p-value",
+    "How often luck alone would give a result at least this strong if there were nothing there. Small means luck is a poor explanation.",
+  ],
+  qq: [
+    "Q-Q plot",
+    "The misses in order of size, against what a bell curve would give. If they follow a bell curve, the points lie on the line.",
+  ],
 } as const satisfies Record<string, readonly [string, string]>;
 
 export type Word = keyof typeof WORDS;

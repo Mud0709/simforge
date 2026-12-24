@@ -35,8 +35,8 @@ export interface Readings {
   items: Reading[];
   /** How these numbers were obtained, in a few words. */
   how: string;
-  /** Settings that are about another number than the headline: the sentence talks about that one. */
-  about?: Record<string, string>;
+  /** Settings that are about other numbers than the headline: the sentence talks about those. */
+  about?: Record<string, string | readonly string[]>;
   /** Numbers only the sentence uses. */
   spoken?: Reading[];
 }
@@ -44,6 +44,13 @@ export interface Readings {
 const FORMULA = "From exact formulas";
 
 const SWING_SIZE = "The size of each swing compared with the one before";
+const DRIVEN = "The swing the drive keeps up";
+const SURFACE = ["Field strength at the surface", "Escape speed from the surface"];
+const NEW_ORBIT = ["Speed on the new orbit", "Energy to get there"];
+const PULL = "Pull of gravity on the satellite";
+const REVENUE = "What sellers take in at the new price";
+const RICHER = "Quantity bought after the change in income";
+const CLASSES = "The mean estimated from the classes";
 const AT_PRICE = "The result at the price you chose to look at";
 
 const METHOD: Record<string, string> = {
@@ -104,18 +111,25 @@ export function readings(r: ModelResponse): Readings | null {
         { label: "Type of motion", value: d.regime.replaceAll("_", " ") },
       ],
       how: FORMULA,
-      ...(steady == null && {
-        about: { damping_coefficient: SWING_SIZE },
-        spoken: [
-          {
-            label: SWING_SIZE,
-            value:
-              d.damped_period == null
-                ? "no swing"
-                : `${show(Math.exp(-d.damping_rate * d.damped_period) * 100)}%`,
-          },
-        ],
-      }),
+      about: {
+        drive_amplitude: DRIVEN,
+        drive_angular_frequency: DRIVEN,
+        ...(steady == null && { damping_coefficient: SWING_SIZE }),
+      },
+      spoken: [
+        { label: DRIVEN, value: steady ?? "none without a drive", unit: "m" },
+        ...(steady == null
+          ? [
+              {
+                label: SWING_SIZE,
+                value:
+                  d.damped_period == null
+                    ? "no swing"
+                    : `${show(Math.exp(-d.damping_rate * d.damped_period) * 100)}%`,
+              },
+            ]
+          : []),
+      ],
     };
   }
   if (isModelResponse(r, "physics.pendulum")) {
@@ -274,6 +288,8 @@ export function readings(r: ModelResponse): Readings | null {
         { label: "Interquartile range", value: r.ib.iqr },
       ],
       how: "Calculated from your values, with the IB rules for quartiles and σ",
+      about: { class_width: CLASSES },
+      spoken: [{ label: CLASSES, value: r.grouped?.estimated_mean }],
     };
   }
   if (isModelResponse(r, "economy.solow")) {
@@ -393,6 +409,14 @@ export function readings(r: ModelResponse): Readings | null {
           { label: "Field strength at the orbit", value: o.g_orbit, unit: "N/kg" },
           { label: "Escape speed from here", value: o.escape_speed, unit: "m/s" },
         ],
+        about: { radius: SURFACE, r_new: NEW_ORBIT, m: ["Period", PULL] },
+        spoken: [
+          { label: SURFACE[0]!, value: o.g_surface, unit: "N/kg" },
+          { label: SURFACE[1]!, value: o.escape_speed_surface, unit: "m/s" },
+          { label: NEW_ORBIT[0]!, value: o.speed_new, unit: "m/s" },
+          { label: NEW_ORBIT[1]!, value: o.change_energy, unit: "J" },
+          { label: PULL, value: o.force, unit: "N" },
+        ],
         how: FORMULA,
       };
     }
@@ -460,8 +484,17 @@ export function readings(r: ModelResponse): Readings | null {
   if (isModelResponse(r, "economy.foundations.market")) {
     const { before: b, after: a, at_price: at } = r;
     return {
-      about: { price_gap: AT_PRICE },
+      about: {
+        price_gap: AT_PRICE,
+        price_change_pct: ["PED", REVENUE],
+        income: "YED",
+        income_effect: "YED",
+        income_change_pct: ["YED", RICHER],
+      },
       spoken: [
+        { label: REVENUE, value: r.demand_elasticity?.revenue_after },
+        { label: "YED", value: r.income_elasticity?.yed },
+        { label: RICHER, value: r.income_elasticity?.quantity_after },
         {
           label: AT_PRICE,
           value:
@@ -500,6 +533,15 @@ export function readings(r: ModelResponse): Readings | null {
         { label: "Free-market price", value: b.consumer_price },
         { label: "Quantity traded", value: a.quantity_traded },
         { label: "Welfare lost", value: a.deadweight_loss },
+      ],
+      about: { per_unit: ["Price buyers pay", "What sellers keep", "Money"] },
+      spoken: [
+        { label: "What sellers keep", value: a.producer_price },
+        {
+          id: "Money",
+          label: a.government_balance < 0 ? "What the government spends" : "Tax collected",
+          value: Math.abs(a.government_balance),
+        },
       ],
       how: FORMULA,
     };
@@ -675,13 +717,17 @@ function effects(previous: ModelResponse, current: ModelResponse, only: string |
     const before = now && old.find((b) => readingId(b) === readingId(now));
     return now && before && { before, now };
   };
-  const topic = only && is.about?.[only];
-  const main =
-    pair(
-      topic ? [...is.items, ...(is.spoken ?? [])].find((i) => readingId(i) === topic) : undefined,
-    ) ?? pair(is.items[0]);
-  if (!main || readingId(main.now) !== (topic || readingId(is.items[0]!))) return "";
+  const topics = [(only && is.about?.[only]) || readingId(is.items[0]!)].flat();
+  const [main, ...more] = topics.map((t) =>
+    pair([...is.items, ...(is.spoken ?? [])].find((i) => readingId(i) === t)),
+  );
+  if (!main) return "";
   const first = effectOf(current, main.before, main.now);
+  if (topics.length > 1)
+    return [main, ...more]
+      .map((p) => (p ? effectOf(current, p.before, p.now) : ""))
+      .join(" ")
+      .trim();
   if (!only || main.before.value !== main.now.value) return first;
   const moved = is.items.map(pair).find((p) => p && differ(p.before.value, p.now.value));
   return moved ? `${first} ${effectOf(current, moved.before, moved.now)}` : first;

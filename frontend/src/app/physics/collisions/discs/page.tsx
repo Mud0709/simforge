@@ -10,6 +10,7 @@ export default function DiscsPage() {
   return (
     <ModelPage
       title="Discs in a box"
+      words={["restitution", "eventCap"]}
       lead="What does a collision keep, and what does it lose?"
       links={
         <>

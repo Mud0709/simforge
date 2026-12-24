@@ -9,6 +9,7 @@ export default function SolowPage() {
   return (
     <ModelPage
       title="Solow growth model"
+      words={["effectiveWorker", "kStar", "capitalShare", "goldenRule", "halfLife"]}
       lead="Can a country get rich just by saving more?"
       about={
         <>
