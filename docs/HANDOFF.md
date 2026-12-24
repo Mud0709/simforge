@@ -9,8 +9,7 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge in this order once CI is green: #90 (`feature/site-header`), then #92
-(`feature/pages-explain-themselves`, contains it). #88 and #89 are merged.
+Merge #92 (`feature/pages-explain-themselves`) once CI is green. #88, #89 and #90 are merged.
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
