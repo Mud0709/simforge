@@ -27,10 +27,10 @@ Merge #92 (`feature/pages-explain-themselves`), then #94 (`feature/saved-runs-an
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## In review: a lesson on the kinematics page (2026-12-24)
-- Branch `feature/teach-suvat-page`, in review. Settings show their letter and a plain line; a
-  short lesson runs on the simulator (ARCHITECTURE decision 44). Approved on
-  this page; the other pages follow in their own PRs.
+## In review: lessons and plain settings on the IB pages (2026-12-24)
+- `feature/teach-suvat-page` (#96): the kinematics page. `feature/teach-ib-pages`, on top of it: the
+  other 24 IB pages, 30 lessons in all (ARCHITECTURE decision 44). Merge #96 first.
+- Next, in their own PRs: the Physics, Economy and Quant lab pages.
 
 ## Last task: wind on the projectiles and the figure-eight orbit (2026-12-24)
 - **Wind:** a steady, level wind on both projectile pages. With none, every number is as before, so versions
@@ -44,7 +44,6 @@ Merge #92 (`feature/pages-explain-themselves`), then #94 (`feature/saved-runs-an
 - **One-page report:** any result prints on one A4 page or saves as a PDF, with no new dependency.
 - **Dataset picker** on all nine Quant pages that read a table: columns are filled in when one choice is
   sensible and asked for when not; the old result stays until the next run (decision 43).
-- Not built: grouping saved runs.
 
 ## Earlier the same day
 - **Pages that explain themselves (#92):** each IB page shows its formula with the run's numbers and a
@@ -54,7 +53,6 @@ Merge #92 (`feature/pages-explain-themselves`), then #94 (`feature/saved-runs-an
 - **The top of the site (#90):** menus open as panels with a drawing per topic, and the home page opens on
   a full-width scene. A new topic in `lib/nav/menus.ts` needs a drawing in `LabFigure.tsx`.
 - Faults of the second whole-site review fixed (#88); captions stay readable during playback (#89).
-- No model's numbers changed in any of these, so versions stay the same.
 
 ## Learning handoff
 - **What it is:** drag that listens to the air instead of the ground, and an orbit that is exact but fragile.

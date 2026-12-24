@@ -1337,17 +1337,19 @@ file's profile and change how it is read.
   them with the server's.
 
 ### 44. A lesson runs on the simulator, and a letter keeps one colour
-Built 2026-12-24 on the kinematics page first; the other pages follow.
-- **A step is data** (`lib/lessons/`): the settings it starts from, one idea, one change to make, a
-  test for that change and a reply from the run's numbers. `progress` answers only if the asked
+Built 2026-12-24 on the kinematics page first, then on every IB Foundations page.
+- **A step is data** (`lib/lessons/`): the settings it starts from (the rest are the page's defaults),
+  one idea, one change to make, a value that does it, and a reply from the run's numbers. `progress` answers only if the asked
   setting is the only one that moved, so a reply can't describe another experiment.
 - **A lesson uses the real model.** Each step sends an ordinary request with `save_experiment: false`:
   exercises don't fill the experiment log.
+- **One hook for every page** (`useLesson`): it fills in the form and presses Run, so a step is an
+  ordinary run of the page. `e2e/lessons.spec.ts` plays every lesson on the real server.
 - **While it runs the page shows less** (`learning` on `Workspace`): the lesson, the settings, the
   picture and the graphs, and the formula only when the step is about it.
 - **Settings for a newcomer** (`letter` and `plain` on a field): the quantity's letter, large, and one
-  plain line. s, v (with u) and a have the same colour on the settings, the picture and the graphs. A
-  field without them looks as before, so other pages are unchanged.
+  plain line. A quantity the page draws in colour can have that colour in the settings and sentences too
+  (`tone`). A field without them looks as before.
 **Rejected:** a separate tutorial page (it takes the reader away from the simulator) and a tour that
 starts by itself (someone who knows the topic would have to close it every time).
 
@@ -1471,7 +1473,9 @@ starts by itself (someone who knows the topic would have to close it every time)
    model or the page's defaults change. A `Bench` page also names its settings in
    `lib/workspace/settings.ts`.
    Name the terms its page shows in `lib/words.ts`. An IB page also gets its formula in
-   `lib/worked/` and a question in `lib/practice/questions.json` (a test fails without one).
+   `lib/worked/`, a question in `lib/practice/questions.json` (a test fails without one), a plain line
+   on its settings and a lesson in `lib/lessons/` (listed in `e2e/lessons.spec.ts`; a kit page only needs
+   its entry in `KIT_LESSONS`).
 5. Add a chapter to the lab's learning guide (`docs/`).
 
 ## Deliberately not included (yet)
