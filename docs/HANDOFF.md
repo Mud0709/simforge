@@ -9,11 +9,9 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge in this order, each once its CI is green: PR #87 (hosting fix), #79 (accessibility), #83 (discs resting rule), #81
-(starting runs), #84 (every IB page, holding #78, #80, #85 and #86), then #82
-(`feature/moving-pictures`), which holds all of them, then the fixes on
-`fix/second-review-faults`. Before merging one whose base is another
-branch, change its base to `main`.
+Merge the pull request of `fix/second-review-faults` into `main` once its CI is green. PR #82 (which
+held #79, #81, #83 and #84) and PR #87 are merged. After that, choose which new features and IB
+topics from the second review to build.
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
