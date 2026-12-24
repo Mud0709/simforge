@@ -443,6 +443,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/economy/commons/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Commons Info */
+    get: operations["commons_info_api_v1_foundations_economy_commons_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/commons/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Commons */
+    post: operations["simulate_commons_api_v1_foundations_economy_commons_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/economy/exchange-rate/info": {
     parameters: {
       query?: never;
@@ -692,6 +726,40 @@ export interface paths {
     put?: never;
     /** Simulate Monetary Policy */
     post: operations["simulate_monetary_policy_api_v1_foundations_economy_monetary_policy_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/phillips/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Phillips Info */
+    get: operations["phillips_info_api_v1_foundations_economy_phillips_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/phillips/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Phillips */
+    post: operations["simulate_phillips_api_v1_foundations_economy_phillips_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1633,6 +1701,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/quant/expected-value/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Expected Value Info */
+    get: operations["expected_value_info_api_v1_foundations_quant_expected_value_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/quant/expected-value/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Expected Value */
+    post: operations["simulate_expected_value_api_v1_foundations_quant_expected_value_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/quant/probability/info": {
     parameters: {
       query?: never;
@@ -1661,6 +1763,40 @@ export interface paths {
     put?: never;
     /** Simulate Probability */
     post: operations["simulate_probability_api_v1_foundations_quant_probability_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/quant/sampling/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Sampling Info */
+    get: operations["sampling_info_api_v1_foundations_quant_sampling_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/quant/sampling/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Sampling */
+    post: operations["simulate_sampling_api_v1_foundations_quant_sampling_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -4117,6 +4253,174 @@ export interface components {
       /** Valid Count */
       valid_count: number;
     };
+    /** CommonsInputs */
+    CommonsInputs: {
+      /**
+       * Boat Cost
+       * @description What a boat costs each year, in $, with the income its owner could earn elsewhere.
+       * @default 8000
+       */
+      boat_cost?: number;
+      /**
+       * Catch Share
+       * @description Share of the fish one boat catches in a year, in %.
+       * @default 1
+       */
+      catch_share?: number;
+      /**
+       * Fish At First
+       * @description Fish when nobody fishes, in tonnes.
+       * @default 1000
+       */
+      fish_at_first?: number;
+      /**
+       * Growth
+       * @description How fast a small stock of fish grows, in % a year.
+       * @default 40
+       */
+      growth?: number;
+      /**
+       * Licences
+       * @description Boats allowed to fish.
+       * @default 12
+       */
+      licences?: number;
+      /**
+       * Policy
+       * @description Anyone may fish, a fixed number of licences, or a tax on every boat.
+       * @default none
+       * @enum {string}
+       */
+      policy?: "none" | "limit" | "tax";
+      /**
+       * Price
+       * @description Price of a tonne of fish, in $.
+       * @default 2000
+       */
+      price?: number;
+      /**
+       * Tax
+       * @description Tax a boat pays each year, in $.
+       * @default 6000
+       */
+      tax?: number;
+    };
+    /** CommonsRequest */
+    CommonsRequest: {
+      /**
+       * Boat Cost
+       * @description What a boat costs each year, in $, with the income its owner could earn elsewhere.
+       * @default 8000
+       */
+      boat_cost?: number;
+      /**
+       * Catch Share
+       * @description Share of the fish one boat catches in a year, in %.
+       * @default 1
+       */
+      catch_share?: number;
+      /**
+       * Fish At First
+       * @description Fish when nobody fishes, in tonnes.
+       * @default 1000
+       */
+      fish_at_first?: number;
+      /**
+       * Growth
+       * @description How fast a small stock of fish grows, in % a year.
+       * @default 40
+       */
+      growth?: number;
+      /**
+       * Licences
+       * @description Boats allowed to fish.
+       * @default 12
+       */
+      licences?: number;
+      /**
+       * Policy
+       * @description Anyone may fish, a fixed number of licences, or a tax on every boat.
+       * @default none
+       * @enum {string}
+       */
+      policy?: "none" | "limit" | "tax";
+      /**
+       * Price
+       * @description Price of a tonne of fish, in $.
+       * @default 2000
+       */
+      price?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Tax
+       * @description Tax a boat pays each year, in $.
+       * @default 6000
+       */
+      tax?: number;
+    };
+    /** CommonsResponse */
+    CommonsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["CommonsInputs"];
+      result: components["schemas"]["CommonsResult"];
+      summary: components["schemas"]["CommonsSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** CommonsResult */
+    CommonsResult: {
+      /** @description The number of boats with the largest surplus. */
+      best: components["schemas"]["simforge__foundations__economy__commons__schemas__Outcome"];
+      /**
+       * Best Tax
+       * @description The tax that leads to the best number, in $ a year.
+       */
+      best_tax: number;
+      /** @description Anyone may fish. */
+      free: components["schemas"]["simforge__foundations__economy__commons__schemas__Outcome"];
+      /**
+       * Policy Bites
+       * @description The policy changes the number of boats.
+       */
+      policy_bites: boolean;
+      /** @description With the chosen policy. */
+      settled: components["schemas"]["simforge__foundations__economy__commons__schemas__Outcome"];
+    };
+    /** CommonsSummary */
+    CommonsSummary: {
+      /** Best Boats */
+      best_boats: number;
+      /** Boats */
+      boats: number;
+      /** Fish */
+      fish: number;
+      /** Policy */
+      policy: string;
+      /** Surplus */
+      surplus: number;
+    };
     /** Comparison */
     Comparison: {
       flight_time: components["schemas"]["ErrorMetric"];
@@ -6368,6 +6672,230 @@ export interface components {
       /** System */
       system: string;
     };
+    /** ExpectedValueInputs */
+    ExpectedValueInputs: {
+      /**
+       * Chance 1
+       * @description Chance of prize 1.
+       * @default 0.5
+       */
+      chance_1?: number;
+      /**
+       * Chance 2
+       * @description Chance of prize 2.
+       * @default 0.3
+       */
+      chance_2?: number;
+      /**
+       * Chance 3
+       * @description Chance of prize 3.
+       * @default 0.15
+       */
+      chance_3?: number;
+      /**
+       * Games
+       * @description How many games the computer plays.
+       * @default 1000
+       */
+      games?: number;
+      /**
+       * Price
+       * @description Price of one game, in $.
+       * @default 3
+       */
+      price?: number;
+      /**
+       * Prize 1
+       * @description Prize 1, in $.
+       * @default 0
+       */
+      prize_1?: number;
+      /**
+       * Prize 2
+       * @description Prize 2, in $.
+       * @default 2
+       */
+      prize_2?: number;
+      /**
+       * Prize 3
+       * @description Prize 3, in $.
+       * @default 5
+       */
+      prize_3?: number;
+      /**
+       * Prize 4
+       * @description Prize 4, in $. It has the rest of the chance.
+       * @default 20
+       */
+      prize_4?: number;
+      /**
+       * Seed
+       * @description Picks the luck: the same seed repeats it.
+       * @default 1
+       */
+      seed?: number;
+    };
+    /** ExpectedValueRequest */
+    ExpectedValueRequest: {
+      /**
+       * Chance 1
+       * @description Chance of prize 1.
+       * @default 0.5
+       */
+      chance_1?: number;
+      /**
+       * Chance 2
+       * @description Chance of prize 2.
+       * @default 0.3
+       */
+      chance_2?: number;
+      /**
+       * Chance 3
+       * @description Chance of prize 3.
+       * @default 0.15
+       */
+      chance_3?: number;
+      /**
+       * Games
+       * @description How many games the computer plays.
+       * @default 1000
+       */
+      games?: number;
+      /**
+       * Price
+       * @description Price of one game, in $.
+       * @default 3
+       */
+      price?: number;
+      /**
+       * Prize 1
+       * @description Prize 1, in $.
+       * @default 0
+       */
+      prize_1?: number;
+      /**
+       * Prize 2
+       * @description Prize 2, in $.
+       * @default 2
+       */
+      prize_2?: number;
+      /**
+       * Prize 3
+       * @description Prize 3, in $.
+       * @default 5
+       */
+      prize_3?: number;
+      /**
+       * Prize 4
+       * @description Prize 4, in $. It has the rest of the chance.
+       * @default 20
+       */
+      prize_4?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Seed
+       * @description Picks the luck: the same seed repeats it.
+       * @default 1
+       */
+      seed?: number;
+    };
+    /** ExpectedValueResponse */
+    ExpectedValueResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["ExpectedValueInputs"];
+      result: components["schemas"]["ExpectedValueResult"];
+      summary: components["schemas"]["ExpectedValueSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** ExpectedValueResult */
+    ExpectedValueResult: {
+      /**
+       * Average
+       * @description Average prize of the played games, in $.
+       */
+      average: number;
+      /**
+       * Balance
+       * @description Prizes less prices over all the played games, in $.
+       */
+      balance: number;
+      /**
+       * Chances
+       * @description Of prizes 1 to 4.
+       */
+      chances: number[];
+      /**
+       * Expected
+       * @description E(X), the average prize over very many games, in $.
+       */
+      expected: number;
+      /**
+       * Fair
+       * @description The gain is exactly 0, decided with exact fractions.
+       */
+      fair: boolean;
+      /**
+       * First
+       * @description Which prize the first games gave, 0 to 3.
+       */
+      first: number[];
+      /**
+       * Gain
+       * @description E(X) less the price: what a game gives you on average, in $.
+       */
+      gain: number;
+      /**
+       * Spread
+       * @description Standard deviation of one prize, in $.
+       */
+      spread: number;
+      /**
+       * Typical Gap
+       * @description How far such an average usually is from E(X): spread / √games.
+       */
+      typical_gap: number;
+      /** Variance */
+      variance: number;
+      /**
+       * Won
+       * @description How often each prize came up in the played games.
+       */
+      won: number[];
+    };
+    /** ExpectedValueSummary */
+    ExpectedValueSummary: {
+      /** Average */
+      average: number;
+      /** Expected */
+      expected: number;
+      /** Fair */
+      fair: boolean;
+      /** Gain */
+      gain: number;
+    };
     /** ExploreColumn */
     ExploreColumn: {
       /**
@@ -6640,9 +7168,9 @@ export interface components {
     /** ExternalitiesResult */
     ExternalitiesResult: {
       /** @description The market with the policy. */
-      after: components["schemas"]["Outcome"];
+      after: components["schemas"]["simforge__foundations__economy__externalities__schemas__Outcome"];
       /** @description The social optimum, where MSB = MSC. */
-      best: components["schemas"]["Outcome"];
+      best: components["schemas"]["simforge__foundations__economy__externalities__schemas__Outcome"];
       /**
        * Best Rate
        * @description The tax or subsidy that reaches the best quantity.
@@ -6659,7 +7187,7 @@ export interface components {
        */
       government_revenue: number;
       /** @description The free market. */
-      market: components["schemas"]["Outcome"];
+      market: components["schemas"]["simforge__foundations__economy__externalities__schemas__Outcome"];
       /**
        * Permit Price
        * @description What a permit is worth; 0 if the limit is not met.
@@ -11368,6 +11896,29 @@ export interface components {
        */
       sigma: number | null;
     };
+    /** MethodResult */
+    MethodResult: {
+      /**
+       * Centre
+       * @description Average of the sample means over all repeats, in hours.
+       */
+      centre: number;
+      /**
+       * Lean
+       * @description Centre less the true mean: the bias, in hours.
+       */
+      lean: number;
+      /**
+       * Method
+       * @enum {string}
+       */
+      method: "random" | "systematic" | "stratified" | "quota" | "convenience";
+      /**
+       * Scatter
+       * @description Standard deviation of the sample means, in hours.
+       */
+      scatter: number;
+    };
     /** MethodScore */
     MethodScore: {
       /** Failed */
@@ -13569,34 +14120,6 @@ export interface components {
       phase_lag: number;
     };
     /**
-     * Outcome
-     * @description The market at one quantity.
-     */
-    Outcome: {
-      /**
-       * Buyers Pay
-       * @description Price buyers pay: marginal private benefit there.
-       */
-      buyers_pay: number;
-      /**
-       * External Total
-       * @description Total harm (negative) or benefit to others.
-       */
-      external_total: number;
-      /** Quantity */
-      quantity: number;
-      /**
-       * Sellers Get
-       * @description Price sellers keep: marginal private cost there.
-       */
-      sellers_get: number;
-      /**
-       * Welfare Loss
-       * @description ½(Q − Q_opt)²/k: the welfare-loss triangle (HL).
-       */
-      welfare_loss: number;
-    };
-    /**
      * OutcomeState
      * @description The market without (before) or with (after) the intervention.
      *
@@ -14136,6 +14659,156 @@ export interface components {
        */
       values: number[];
     };
+    /** PhillipsInputs */
+    PhillipsInputs: {
+      /**
+       * Cost Push
+       * @description How many points dearer production adds to inflation at any unemployment.
+       * @default 4
+       */
+      cost_push?: number;
+      /**
+       * Event
+       * @description A change in total spending, or production that becomes dearer.
+       * @default demand
+       * @enum {string}
+       */
+      event?: "demand" | "cost";
+      /**
+       * Expected Inflation
+       * @description Inflation that people expect at first, in %.
+       * @default 2
+       */
+      expected_inflation?: number;
+      /**
+       * Natural
+       * @description Natural rate of unemployment, in %.
+       * @default 5
+       */
+      natural?: number;
+      /**
+       * Slope
+       * @description Points of inflation gained for each point less unemployment.
+       * @default 1
+       */
+      slope?: number;
+      /**
+       * Unemployment Cost
+       * @description Unemployment after production gets dearer, in %.
+       * @default 7
+       */
+      unemployment_cost?: number;
+      /**
+       * Unemployment Wanted
+       * @description Unemployment after the change in spending, in %.
+       * @default 3
+       */
+      unemployment_wanted?: number;
+    };
+    /** PhillipsRequest */
+    PhillipsRequest: {
+      /**
+       * Cost Push
+       * @description How many points dearer production adds to inflation at any unemployment.
+       * @default 4
+       */
+      cost_push?: number;
+      /**
+       * Event
+       * @description A change in total spending, or production that becomes dearer.
+       * @default demand
+       * @enum {string}
+       */
+      event?: "demand" | "cost";
+      /**
+       * Expected Inflation
+       * @description Inflation that people expect at first, in %.
+       * @default 2
+       */
+      expected_inflation?: number;
+      /**
+       * Natural
+       * @description Natural rate of unemployment, in %.
+       * @default 5
+       */
+      natural?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Slope
+       * @description Points of inflation gained for each point less unemployment.
+       * @default 1
+       */
+      slope?: number;
+      /**
+       * Unemployment Cost
+       * @description Unemployment after production gets dearer, in %.
+       * @default 7
+       */
+      unemployment_cost?: number;
+      /**
+       * Unemployment Wanted
+       * @description Unemployment after the change in spending, in %.
+       * @default 3
+       */
+      unemployment_wanted?: number;
+    };
+    /** PhillipsResponse */
+    PhillipsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["PhillipsInputs"];
+      result: components["schemas"]["PhillipsResult"];
+      summary: components["schemas"]["PhillipsSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** PhillipsResult */
+    PhillipsResult: {
+      before: components["schemas"]["Point"];
+      /**
+       * Held
+       * @description Demand: inflation in years 0 to 6 if the government keeps unemployment there.
+       */
+      held: number[];
+      /** @description After expectations have caught up, or the cost shock ended. */
+      long: components["schemas"]["Point"];
+      /** @description Before people change what they expect. */
+      short: components["schemas"]["Point"];
+    };
+    /** PhillipsSummary */
+    PhillipsSummary: {
+      /** Event */
+      event: string;
+      /** Inflation Before */
+      inflation_before: number;
+      /** Inflation Long */
+      inflation_long: number;
+      /** Inflation Short */
+      inflation_short: number;
+      /** Unemployment Short */
+      unemployment_short: number;
+    };
     /**
      * PiCircle
      * @description The two speeds after each collision, each times the square root of its block's mass and
@@ -14299,6 +14972,13 @@ export interface components {
        * @description m
        */
       y: number[];
+    };
+    /** Point */
+    Point: {
+      /** Inflation */
+      inflation: number;
+      /** Unemployment */
+      unemployment: number;
     };
     /** Preview */
     Preview: {
@@ -15377,7 +16057,11 @@ export interface components {
         | components["schemas"]["SpringsResponse"]
         | components["schemas"]["InterferenceResponse"]
         | components["schemas"]["MonetaryPolicyResponse"]
-        | components["schemas"]["ProbabilityResponse"];
+        | components["schemas"]["ProbabilityResponse"]
+        | components["schemas"]["CommonsResponse"]
+        | components["schemas"]["PhillipsResponse"]
+        | components["schemas"]["ExpectedValueResponse"]
+        | components["schemas"]["SamplingResponse"];
     };
     /**
      * ReferenceLine
@@ -16096,6 +16780,177 @@ export interface components {
        * @description Left edges, one list per block (exact samples).
        */
       x: number[][];
+    };
+    /** SamplingInputs */
+    SamplingInputs: {
+      /**
+       * Difference
+       * @description How many hours less each older year group sleeps.
+       * @default 1
+       */
+      difference?: number;
+      /**
+       * Easy Extra
+       * @description How many hours longer the students who are easy to find sleep.
+       * @default 0.5
+       */
+      easy_extra?: number;
+      /**
+       * Method
+       * @description How the students are chosen.
+       * @default random
+       * @enum {string}
+       */
+      method?: "random" | "systematic" | "stratified" | "quota" | "convenience";
+      /**
+       * Repeats
+       * @description How many times the whole survey is repeated.
+       * @default 500
+       */
+      repeats?: number;
+      /**
+       * Sample Size
+       * @description Students asked.
+       * @default 40
+       */
+      sample_size?: number;
+      /**
+       * Seed
+       * @description Picks the luck: the same seed repeats it.
+       * @default 1
+       */
+      seed?: number;
+      /**
+       * Spread
+       * @description How much students of one year differ, in hours (standard deviation).
+       * @default 1
+       */
+      spread?: number;
+    };
+    /** SamplingRequest */
+    SamplingRequest: {
+      /**
+       * Difference
+       * @description How many hours less each older year group sleeps.
+       * @default 1
+       */
+      difference?: number;
+      /**
+       * Easy Extra
+       * @description How many hours longer the students who are easy to find sleep.
+       * @default 0.5
+       */
+      easy_extra?: number;
+      /**
+       * Method
+       * @description How the students are chosen.
+       * @default random
+       * @enum {string}
+       */
+      method?: "random" | "systematic" | "stratified" | "quota" | "convenience";
+      /**
+       * Repeats
+       * @description How many times the whole survey is repeated.
+       * @default 500
+       */
+      repeats?: number;
+      /**
+       * Sample Size
+       * @description Students asked.
+       * @default 40
+       */
+      sample_size?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Seed
+       * @description Picks the luck: the same seed repeats it.
+       * @default 1
+       */
+      seed?: number;
+      /**
+       * Spread
+       * @description How much students of one year differ, in hours (standard deviation).
+       * @default 1
+       */
+      spread?: number;
+    };
+    /** SamplingResponse */
+    SamplingResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["SamplingInputs"];
+      result: components["schemas"]["SamplingResult"];
+      summary: components["schemas"]["SamplingSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** SamplingResult */
+    SamplingResult: {
+      chosen: components["schemas"]["MethodResult"];
+      /**
+       * Group Sizes
+       * @description Students in each year group, youngest first.
+       */
+      group_sizes: number[];
+      /**
+       * Methods
+       * @description All five, on the same school.
+       */
+      methods: components["schemas"]["MethodResult"][];
+      /**
+       * Picked
+       * @description The students of the first survey: places on the list.
+       */
+      picked: number[];
+      /**
+       * Picked Groups
+       * @description How many of them are in each year group.
+       */
+      picked_groups: number[];
+      /**
+       * Sample Mean
+       * @description Of the first survey, in hours.
+       */
+      sample_mean: number;
+      /**
+       * True Mean
+       * @description Of all 1000 students, in hours.
+       */
+      true_mean: number;
+    };
+    /** SamplingSummary */
+    SamplingSummary: {
+      /** Lean */
+      lean: number;
+      /** Method */
+      method: string;
+      /** Sample Mean */
+      sample_mean: number;
+      /** Scatter */
+      scatter: number;
+      /** True Mean */
+      true_mean: number;
     };
     /** SavingsPolicy */
     SavingsPolicy: {
@@ -19219,6 +20074,57 @@ export interface components {
       real_gni_per_person: number;
     };
     /**
+     * Outcome
+     * @description Where the number of boats and of fish settles.
+     */
+    simforge__foundations__economy__commons__schemas__Outcome: {
+      /** Boats */
+      boats: number;
+      /**
+       * Catch
+       * @description In tonnes a year.
+       */
+      catch: number;
+      /**
+       * Fish
+       * @description In tonnes.
+       */
+      fish: number;
+      /**
+       * Surplus
+       * @description Revenue less the cost of all the boats, in $ a year. A tax is part of it: it goes to everyone.
+       */
+      surplus: number;
+    };
+    /**
+     * Outcome
+     * @description The market at one quantity.
+     */
+    simforge__foundations__economy__externalities__schemas__Outcome: {
+      /**
+       * Buyers Pay
+       * @description Price buyers pay: marginal private benefit there.
+       */
+      buyers_pay: number;
+      /**
+       * External Total
+       * @description Total harm (negative) or benefit to others.
+       */
+      external_total: number;
+      /** Quantity */
+      quantity: number;
+      /**
+       * Sellers Get
+       * @description Price sellers keep: marginal private cost there.
+       */
+      sellers_get: number;
+      /**
+       * Welfare Loss
+       * @description ½(Q − Q_opt)²/k: the welfare-loss triangle (HL).
+       */
+      welfare_loss: number;
+    };
+    /**
      * Line
      * @description One line, set of points or outline of an area on a module's graph.
      */
@@ -20188,6 +21094,59 @@ export interface operations {
       };
     };
   };
+  commons_info_api_v1_foundations_economy_commons_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_commons_api_v1_foundations_economy_commons_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CommonsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CommonsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   exchange_rate_info_api_v1_foundations_economy_exchange_rate_info_get: {
     parameters: {
       query?: never;
@@ -20568,6 +21527,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MonetaryPolicyResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  phillips_info_api_v1_foundations_economy_phillips_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_phillips_api_v1_foundations_economy_phillips_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PhillipsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PhillipsResponse"];
         };
       };
       /** @description Validation Error */
@@ -22007,6 +23019,59 @@ export interface operations {
       };
     };
   };
+  expected_value_info_api_v1_foundations_quant_expected_value_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_expected_value_api_v1_foundations_quant_expected_value_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ExpectedValueRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExpectedValueResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   probability_info_api_v1_foundations_quant_probability_info_get: {
     parameters: {
       query?: never;
@@ -22047,6 +23112,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ProbabilityResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  sampling_info_api_v1_foundations_quant_sampling_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_sampling_api_v1_foundations_quant_sampling_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SamplingRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SamplingResponse"];
         };
       };
       /** @description Validation Error */

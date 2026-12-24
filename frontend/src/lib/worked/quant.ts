@@ -170,6 +170,66 @@ export const quant: Formulas = {
       },
     ];
   },
+
+  "quant.foundations.expected_value": ({ parameters: p, result: r }) => {
+    const prizes = [p.prize_1!, p.prize_2!, p.prize_3!, p.prize_4!];
+    return [
+      {
+        finds: "Expected value of a prize",
+        formula: "E(X) = Σ x × P(X = x)",
+        numbers: (n) => prizes.map((x, i) => `${n(x)} × ${n(r.chances[i]!)}`).join(" + "),
+        value: r.expected,
+        unit: "$",
+      },
+      {
+        finds: "Average gain a game",
+        formula: "gain = E(X) − price",
+        numbers: (n) => `${n(r.expected)} − ${n(p.price!)}`,
+        value: r.gain,
+        unit: "$",
+        where: "The game is fair when this is 0.",
+      },
+      {
+        finds: "Variance of a prize (HL)",
+        formula: "Var(X) = E(X²) − [E(X)]²",
+        numbers: (n) =>
+          `${prizes.map((x, i) => `${n(x)}² × ${n(r.chances[i]!)}`).join(" + ")} − ${n(r.expected)}²`,
+        value: r.variance,
+      },
+    ];
+  },
+
+  "quant.foundations.sampling": ({ parameters: p, result: r }) => {
+    const shares: Formula[] =
+      p.method === "stratified" && (p.sample_size! * r.group_sizes[3]!) % 1000 === 0
+        ? [
+            {
+              finds: "Students to ask from the youngest year",
+              formula: "n × size of the year ÷ size of the school",
+              numbers: (n) => `${n(p.sample_size!)} × ${n(r.group_sizes[0]!)} ÷ 1000`,
+              value: r.picked_groups[0]!,
+            },
+          ]
+        : [];
+    return [
+      {
+        finds: "True mean of the school",
+        formula: "mean = Σ(students in a year × their mean) ÷ all students",
+        numbers: (n) =>
+          `(${r.group_sizes.map((size, i) => `${size} × (9 − ${i} × ${n(p.difference!)})`).join(" + ")}) ÷ 1000`,
+        value: r.true_mean,
+        unit: "hours",
+      },
+      ...shares,
+      {
+        finds: "How far this survey is off",
+        formula: "miss = sample mean − true mean",
+        numbers: (n) => `${n(r.sample_mean)} − ${n(r.true_mean)}`,
+        value: r.sample_mean - r.true_mean,
+        unit: "hours",
+      },
+    ];
+  },
 };
 
 function choose(n: number, k: number): number {

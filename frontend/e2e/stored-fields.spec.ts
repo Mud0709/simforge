@@ -847,6 +847,26 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { policy: "money", money_change: 33, supply_model: "neoclassical", confidence: 71 },
   ],
   [
+    "economy.foundations.commons (tax)",
+    "/foundations/economy/commons/simulate",
+    { policy: "tax", tax: 3700, price: 1730, boat_cost: 9100, growth: 37, catch_share: 1.3 },
+  ],
+  [
+    "economy.foundations.phillips (cost)",
+    "/foundations/economy/phillips/simulate",
+    { event: "cost", cost_push: 3.3, unemployment_cost: 6.7, natural: 5.3, slope: 0.7 },
+  ],
+  [
+    "quant.foundations.expected_value",
+    "/foundations/quant/expected-value/simulate",
+    { price: 2.7, chance_1: 0.43, prize_3: 7.5, games: 370, seed: 11 },
+  ],
+  [
+    "quant.foundations.sampling (quota)",
+    "/foundations/quant/sampling/simulate",
+    { method: "quota", sample_size: 37, difference: 0.7, repeats: 60, seed: 5 },
+  ],
+  [
     "quant.foundations.probability (three sources)",
     "/foundations/quant/probability/simulate",
     { kind: "three", share_1: 0.37, share_2: 0.41, chance_1: 0.013, chance_3: 0.057 },

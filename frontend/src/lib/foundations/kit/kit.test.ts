@@ -574,6 +574,48 @@ describe("waves, monetary policy and conditional probability", () => {
   });
 });
 
+describe("shared resources, the Phillips curve, expected value and sampling", () => {
+  it("a shared sea", () => {
+    // 8000/(2000 x 1%) = 400 t; 0.4/0.01 x (1 - 0.4) = 24 boats; half of them leave 700 t.
+    expect(say("commons: default")).toMatch(/24 boats, with 400 t.*Only 12 boats.*700 t.*\$72,000/);
+    expect(say("commons: limit")).toMatch(/12 boats fish instead of 24.*700 t.*400 t.*the most/);
+    expect(say("commons: loose")).toMatch(/30 boats changes nothing.*only 24 boats/);
+    expect(say("commons: closed")).toMatch(/keeps every boat away.*all 1000 t.*12 boats would/);
+    // 5 boats leave 875 t and earn 5 x (17,500 - 8000); 18 leave 550 t: 18 x (11,000 - 8000).
+    expect(say("commons: few")).toMatch(/\$47,500 a year.*A few more boats.*\$72,000, with 12/);
+    expect(say("commons: many")).toMatch(/\$54,000 a year.*Fewer boats/);
+    expect(say("commons: tax")).toMatch(/tax of \$6000 a boat.*12 boats fish/);
+    expect(say("commons: dear boats")).toMatch(/^Nobody fishes here/);
+  });
+
+  it("the Phillips curve", () => {
+    expect(say("phillips: default")).toMatch(/5% to 3%.*2% to 4%.*back at 5% with inflation of 4%/);
+    expect(say("phillips: cut")).toMatch(/^Lower inflation costs jobs.*5% to 7%.*2% to 0%/);
+    expect(say("phillips: falling")).toMatch(/2% to −2%.*inflation of −2%/);
+    expect(say("phillips: stay")).toMatch(/nothing to trade/);
+    expect(say("phillips: flat")).toMatch(/^With a flat curve.*stays at 2%/);
+    expect(say("phillips: cost")).toMatch(/both get worse.*5% to 7%.*2% to 4%.*stagflation/);
+    expect(say("phillips: cost, same jobs")).toMatch(/whole curve: unemployment stays.*2% to 6%/);
+    expect(say("phillips: no cost")).toMatch(/^Nothing has changed/);
+  });
+
+  it("a game of chance", () => {
+    expect(say("expected-value: default")).toMatch(/worth \$2\.35.*costs \$3, so you lose \$0\.65/);
+    expect(say("expected-value: fair")).toMatch(/^This game is fair.*\$2\.35/);
+    expect(say("expected-value: good")).toMatch(/^This game is worth playing.*gain \$0\.35/);
+  });
+
+  it("choosing whom to ask", () => {
+    expect(say("sampling: default")).toMatch(/at random\..*the truth is 8\..*stratified sample it/);
+    expect(say("sampling: stratified")).toMatch(/simple random sample it would be/);
+    expect(say("sampling: convenience")).toMatch(/speak badly.*starting with the youngest/);
+    expect(say("sampling: quota")).toMatch(/right number from each year, but/);
+    // Nothing to tell the students apart: they are all like the youngest, who sleep 9 hours.
+    expect(say("sampling: same")).toMatch(/all of them sleep 9 hours/);
+    expect(say("sampling: alike")).toMatch(/comes close here/);
+  });
+});
+
 describe("a list of numbers", () => {
   const limits = { min: 3, max: 5 };
   it("reads numbers however they are separated", () => {

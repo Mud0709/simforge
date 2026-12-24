@@ -802,6 +802,30 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         {"kind": "three", "share_1": 0.37, "share_2": 0.21, "chance_3": 0.013},
         None,
     ),
+    (  # Track A, E11
+        "economy.foundations.commons",
+        "/api/v1/foundations/economy/commons/simulate",
+        {"policy": "tax", "tax": 3700.0, "price": 1730.0, "boat_cost": 9100.0, "growth": 37.0},
+        None,
+    ),
+    (  # Track A, E12
+        "economy.foundations.phillips",
+        "/api/v1/foundations/economy/phillips/simulate",
+        {"natural": 5.3, "unemployment_wanted": 3.9, "slope": 0.7, "expected_inflation": 2.3},
+        None,
+    ),
+    (  # Track A, Q5
+        "quant.foundations.expected_value",
+        "/api/v1/foundations/quant/expected-value/simulate",
+        {"price": 2.7, "chance_1": 0.43, "prize_3": 7.5, "games": 370, "seed": 11},
+        None,
+    ),
+    (  # Track A, Q6
+        "quant.foundations.sampling",
+        "/api/v1/foundations/quant/sampling/simulate",
+        {"method": "stratified", "sample_size": 37, "repeats": 60, "seed": 5},
+        None,
+    ),
     (
         "physics.three_body.figure_eight",
         "/api/v1/physics/three-body/figure-eight/simulate",

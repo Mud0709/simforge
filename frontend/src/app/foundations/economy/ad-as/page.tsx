@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { KitLab } from "@/components/KitLab";
 import { ModelPage } from "@/components/ModelPage";
@@ -11,6 +12,7 @@ export default function Page() {
       title="The AD-AS diagram"
       lead="Does more spending bring more output, or just higher prices?"
       tag={<>IB Foundations · Economics 3.2</>}
+      links={<Link href="/economy/multiplier">See how a change in spending is multiplied</Link>}
       about={
         <>
           <p>
