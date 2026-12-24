@@ -1356,7 +1356,7 @@ changes page at once, as before.
 sideways, which suggests an order that the pages don't have.
 
 ### 45. A lesson runs on the simulator, and a letter keeps one colour
-Built 2026-12-24 on the kinematics page first, then on every IB Foundations page.
+Built 2026-12-24 on the kinematics page first, then on every IB Foundations page and the Physics lab.
 - **A step is data** (`lib/lessons/`): the settings it starts from (the rest are the page's defaults),
   one idea, one change to make, a value that does it, and a reply from the run's numbers. `progress` answers only if the asked
   setting is the only one that moved, so a reply can't describe another experiment.
@@ -1369,6 +1369,10 @@ Built 2026-12-24 on the kinematics page first, then on every IB Foundations page
 - **Settings for a newcomer** (`letter` and `plain` on a field): the quantity's letter, large, and one
   plain line. A quantity the page draws in colour can have that colour in the settings and sentences too
   (`tone`). A field without them looks as before.
+- **The step's setting stands out wherever it is** (`Asked`, `Setting`): a page tells the context which setting
+  is asked for, so a select or a slider outside the shared form is marked the same way as a number box.
+  Rows of a table of bodies become flat names (`b1-mass`, `lib/lessons/rows.ts`), so a step can ask for one cell.
+  Pages built on `Bench` take the same `lesson` as those on `Workspace`.
 **Rejected:** a separate tutorial page (it takes the reader away from the simulator) and a tour that
 starts by itself (someone who knows the topic would have to close it every time).
 
