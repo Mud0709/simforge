@@ -12,7 +12,7 @@ import {
   listSampleDatasets,
   profileDataset,
 } from "@/lib/api/client";
-import { requestError, useQuantData, isReal, sampleLabel } from "@/lib/quant/dataset";
+import { chosenFrom, requestError, useQuantData, isReal, sampleLabel } from "@/lib/quant/dataset";
 import { isStartingRun } from "@/lib/starting/starting";
 import { fileSizeProblem, fileToBase64, parseMarkers } from "@/lib/quant/upload";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
@@ -51,14 +51,25 @@ function settingsKey(
 }
 
 export function QuantLab() {
-  const [sourceKind, setSourceKind] = useState<"upload" | "sample">("sample");
+  const { dataset, setDataset } = useQuantData();
+  // Someone who comes here to change how their data is read finds it already chosen.
+  const [given] = useState(dataset?.starting ? null : dataset);
+  const [sourceKind, setSourceKind] = useState<"upload" | "sample">(given?.source.kind ?? "sample");
   const [samples, setSamples] = useState<SampleInfo[]>([]);
-  const [sampleId, setSampleId] = useState<SampleId>("messy_survey");
-  const [file, setFile] = useState<File | null>(null);
+  const [sampleId, setSampleId] = useState<SampleId>(
+    given?.source.kind === "sample" ? given.source.sample_id : "messy_survey",
+  );
+  const [file, setFile] = useState<File | null>(
+    given?.source.kind === "upload" ? given.source.file : null,
+  );
   const [fileVersion, setFileVersion] = useState(0);
-  const [delimiter, setDelimiter] = useState<Delimiter>("comma");
-  const [markersText, setMarkersText] = useState(DEFAULT_MARKERS);
-  const [overrides, setOverrides] = useState<Overrides>({});
+  const [delimiter, setDelimiter] = useState<Delimiter>(given?.options.delimiter ?? "comma");
+  const [markersText, setMarkersText] = useState(
+    given?.options.missing_markers?.join(", ") ?? DEFAULT_MARKERS,
+  );
+  const [overrides, setOverrides] = useState<Overrides>(() =>
+    Object.fromEntries((given?.options.column_types ?? []).map((o) => [o.column, o.type])),
+  );
   const [save, setSave] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -67,7 +78,6 @@ export function QuantLab() {
   const [resultSource, setResultSource] = useState<string | null>(null);
   const latestRequest = useRef(0);
   const referenceRun = useReferenceRun();
-  const { dataset, setDataset } = useQuantData();
 
   const reopened = useReopenedRun(REOPENED_MODELS, (run) => {
     const inputs = run.inputs as {
@@ -109,8 +119,7 @@ export function QuantLab() {
   const markers = parseMarkers(markersText);
   const currentKey = settingsKey(source, delimiter, markers, overrides);
   // Someone who comes back with a file of their own must not see the sample's profile as its.
-  const [ownData] = useState(dataset !== null && !dataset.starting);
-  useStartingRun("quant.dataset_profile", currentKey, setResult, setResultKey, !ownData);
+  useStartingRun("quant.dataset_profile", currentKey, setResult, setResultKey, given === null);
   const stale = result !== null && resultKey !== currentKey;
   // Overrides refer to column positions of the profiled table, so they only make sense while
   // the same file (or sample) is read with the same delimiter: a different delimiter splits
@@ -174,16 +183,16 @@ export function QuantLab() {
       setResultKey(key);
       reopened.forget();
       setResultSource(requestSource);
-      setDataset({
-        label: sourceKind === "upload" && file ? file.name : sampleLabel(sampleId),
-        sha256: response.dataset.sha256,
-        source:
-          sourceKind === "upload" && file
-            ? { kind: "upload", file }
-            : { kind: "sample", sample_id: sampleId },
-        options: body.options ?? {},
-        columns: response.columns.map((c) => c.name),
-      });
+      setDataset(
+        chosenFrom(response, {
+          label: sourceKind === "upload" && file ? file.name : sampleLabel(sampleId),
+          source:
+            sourceKind === "upload" && file
+              ? { kind: "upload", file }
+              : { kind: "sample", sample_id: sampleId },
+          options: body.options ?? {},
+        }),
+      );
     } catch (err) {
       if (id !== latestRequest.current) return;
       setError(requestError(err));

@@ -10,9 +10,11 @@ import {
   runWalkForward,
 } from "@/lib/api/client";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
+import { guessDate, guessNumber } from "@/lib/quant/guess";
 import { reopenedColumns } from "@/lib/quant/reopen";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
+import { DatasetPicker } from "./DatasetPicker";
 import { Bench, BenchDetails } from "./Bench";
 import { breakEven, Charts, num, pct } from "./BacktestLab";
 import { ColumnSelect, useColumns } from "./ColumnPicker";
@@ -448,6 +450,26 @@ export function OutOfSampleLab() {
     }
   }
 
+  const picker = (
+    <DatasetPicker
+      testId="oos-dataset"
+      doing="Testing on"
+      stale={stale}
+      reopened={reopened}
+      onPick={(d, names) => {
+        const price = guessNumber(d, names, column, {
+          label: "Price column",
+          above0: true,
+        });
+        const date = guessDate(d, names);
+        setColumn(price.name);
+        setTimeColumn(date.name);
+        setQText("");
+        return `${price.note} ${date.note}`;
+      }}
+    />
+  );
+
   return (
     <>
       {reopened.note && (
@@ -484,12 +506,12 @@ export function OutOfSampleLab() {
                 sample="momentum_prices"
                 title="Prices with momentum"
                 onUse={fill}
-              />
+              >
+                {picker}
+              </NeedsData>
             ) : (
               <>
-                <p>
-                  Testing on <strong data-testid="oos-dataset">{dataset.label}</strong>
-                </p>
+                {picker}
                 <ColumnSelect
                   label="Price column (every value above 0)"
                   columns={columns}

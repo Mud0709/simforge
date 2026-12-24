@@ -8,13 +8,19 @@ type StoredTable = {
 };
 
 /** The import settings in one canonical text: marker order and repeats do not matter. */
-function settings(o: ParseOptions | undefined): string {
+export function settings(o: ParseOptions | undefined): string {
   const types = (o?.column_types ?? []).map((t) => [t.column, t.type] as const);
   return JSON.stringify([
     o?.delimiter ?? "comma",
     [...new Set(o?.missing_markers ?? [])].sort(),
     types.sort((a, b) => a[0] - b[0]),
   ]);
+}
+
+/** Whether a dataset is the very file a saved run used; the run must have had no cleaning. */
+export function usedBy(run: LoggedRun, d: ChosenDataset): boolean {
+  const stored = run.inputs as unknown as StoredTable;
+  return stored.dataset?.sha256 === d.sha256 && !stored.recipe?.steps;
 }
 
 /** Whether two sets of import settings read a file the same way. */

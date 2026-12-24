@@ -13,9 +13,11 @@ import {
 import { INK } from "@/lib/charts/ink";
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
+import { guessDate, guessNumber, seasonOf } from "@/lib/quant/guess";
 import { reopenedColumns } from "@/lib/quant/reopen";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
+import { DatasetPicker } from "./DatasetPicker";
 import { Bench, BenchDetails } from "./Bench";
 import { ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
@@ -480,6 +482,24 @@ function ForecastSection() {
     }
   }
 
+  const picker = (
+    <DatasetPicker
+      testId="forecast-dataset"
+      doing="Forecasting"
+      stale={stale}
+      reopened={reopened}
+      onPick={(d, names) => {
+        const number = guessNumber(d, names, column, { label: "Column" });
+        const date = guessDate(d, names);
+        const season = seasonOf(d);
+        setColumn(number.name);
+        setTimeColumn(date.name);
+        setPeriodText(season);
+        return `${number.note} ${date.note}${season && ` Period: ${season} months.`}`;
+      }}
+    />
+  );
+
   if (!dataset || start.waiting) {
     return (
       <>
@@ -491,7 +511,9 @@ function ForecastSection() {
             sample="mauna_loa_co2"
             title="Carbon dioxide in the air, measured every month since 1959,"
             onUse={fill}
-          />
+          >
+            {picker}
+          </NeedsData>
         </div>
       </>
     );
@@ -513,11 +535,7 @@ function ForecastSection() {
         error={error}
         controls={
           <>
-            <p>
-              Forecasting <strong data-testid="forecast-dataset">{dataset.label}</strong>
-              {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
-              <Link href="/quant/datasets">Change the file or the recipe</Link>.
-            </p>
+            {picker}
             <ColumnSelect label="Column" columns={columns} value={column} onChange={setColumn} />
             <ColumnSelect
               label="Date column"

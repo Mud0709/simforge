@@ -7,9 +7,11 @@ import { useMemo, useRef, useState } from "react";
 import { type SeriesResponse, analyseSeries } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
+import { guessDate, guessNumber, seasonOf } from "@/lib/quant/guess";
 import { reopenedColumns } from "@/lib/quant/reopen";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
+import { DatasetPicker } from "./DatasetPicker";
 import { Bench, BenchDetails } from "./Bench";
 import { ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
@@ -429,6 +431,25 @@ function AnalyseSection() {
     }
   }
 
+  const picker = (
+    <DatasetPicker
+      testId="series-dataset"
+      doing="Analysing"
+      stale={stale}
+      reopened={reopened}
+      onPick={(d, names) => {
+        const number = guessNumber(d, names, column, { label: "Column" });
+        const date = guessDate(d, names);
+        const season = seasonOf(d);
+        setColumn(number.name);
+        setTimeColumn(date.name);
+        setPeriodText(season);
+        setAnnualise(null);
+        return `${number.note} ${date.note}${season && ` Period: ${season} months.`}`;
+      }}
+    />
+  );
+
   if (!dataset || start.waiting) {
     return (
       <>
@@ -440,7 +461,9 @@ function AnalyseSection() {
             sample="random_walk_prices"
             title="Random-walk prices"
             onUse={fill}
-          />
+          >
+            {picker}
+          </NeedsData>
         </div>
       </>
     );
@@ -462,11 +485,7 @@ function AnalyseSection() {
         error={error}
         controls={
           <>
-            <p>
-              Analysing <strong data-testid="series-dataset">{dataset.label}</strong>
-              {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
-              <Link href="/quant/datasets">Change the file or the recipe</Link>.
-            </p>
+            {picker}
             <ColumnSelect label="Column" columns={columns} value={column} onChange={setColumn} />
             <ColumnSelect
               label="Date column"

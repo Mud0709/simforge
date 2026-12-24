@@ -22,6 +22,17 @@ function sampleOf(run: LoggedRun): { id: SampleId; options: ParseOptions } | nul
   return { id: summary.sample_id, options: inputs.options ?? {} };
 }
 
+export type Reopened = {
+  note: string | null;
+  error: string | null;
+  /** Call once the run has been computed again: later visits to the page start fresh. */
+  forget: () => void;
+  /** The saved run this page still holds, if any. */
+  run: LoggedRun | null;
+  /** Call when the data the run used has just been chosen: fills the form in from it again. */
+  again: () => void;
+};
+
 /** A page's settings by name: each one's value and how to set it. */
 export type FormState = Record<string, readonly [unknown, (value: never) => void]>;
 const NO_FORM: FormState = {};
@@ -40,7 +51,7 @@ export function useReopenedRun(
   modelIds: readonly string[],
   apply: (run: LoggedRun) => string | void,
   form: FormState = NO_FORM,
-): { note: string | null; error: string | null; forget: () => void } {
+): Reopened {
   const [note, setNote] = useState<{ start: string; end: string } | null>(null);
   const opened = useOpenedRun();
   const [error, setError] = useState<string | null>(null);
@@ -120,16 +131,26 @@ export function useReopenedRun(
     }
   });
 
-  /** Call once the run has been computed again: later visits to the page start fresh. */
+  const held = reopened !== null && modelIds.includes(reopened.model_id) ? reopened : null;
+
+  function again() {
+    if (!held) return;
+    const extra = flushSync(() => latestApply.current(held));
+    applied.current = held.run_id;
+    setNote((was) => was && { ...was, end: extra ? ` ${extra}` : "" });
+  }
+
   function forget() {
     given.current = null;
     editsRef.current = null;
-    if (reopened !== null && modelIds.includes(reopened.model_id)) setReopened(null);
+    if (held) setReopened(null);
   }
 
   return {
     note: note && `${note.start} ${resultNote(opened?.result)}${note.end}`,
     error,
     forget,
+    run: held,
+    again,
   };
 }

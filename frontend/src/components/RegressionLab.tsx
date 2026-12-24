@@ -12,9 +12,11 @@ import {
 } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
+import { guessPair } from "@/lib/quant/guess";
 import { reopenedColumns } from "@/lib/quant/reopen";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
+import { DatasetPicker } from "./DatasetPicker";
 import { Bench, BenchDetails } from "./Bench";
 import { ColumnChecks, ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
@@ -367,6 +369,28 @@ function FitSection() {
     }
   }
 
+  const picker = (
+    <DatasetPicker
+      testId="regression-dataset"
+      doing="Fitting"
+      stale={stale}
+      reopened={reopened}
+      onPick={(d, names) => {
+        const pair = guessPair(d, names);
+        setResponse(pair.response);
+        setPredictors(pair.predictors);
+        setTimeColumn("");
+        return pair.note;
+      }}
+    >
+      , or{" "}
+      <Link href="/quant/series" data-testid="regression-to-series">
+        analyse a time series
+      </Link>{" "}
+      (rows in time order are rarely independent)
+    </DatasetPicker>
+  );
+
   if (!dataset || start.waiting) {
     return (
       <>
@@ -378,7 +402,9 @@ function FitSection() {
             sample="unequal_spread"
             title="Line with unequal spread"
             onUse={fill}
-          />
+          >
+            {picker}
+          </NeedsData>
         </div>
       </>
     );
@@ -400,15 +426,7 @@ function FitSection() {
         error={error}
         controls={
           <>
-            <p>
-              Fitting <strong data-testid="regression-dataset">{dataset.label}</strong>
-              {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
-              <Link href="/quant/datasets">Change the file or the recipe</Link>, or{" "}
-              <Link href="/quant/series" data-testid="regression-to-series">
-                analyse a time series
-              </Link>{" "}
-              (rows in time order are rarely independent).
-            </p>
+            {picker}
             <ColumnSelect
               label="Response (the column to explain, y)"
               columns={columns}
