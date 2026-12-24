@@ -29,8 +29,8 @@ Merge #96 (`feature/teach-suvat-page`), then #100 and the lab pages' pull reques
 ## In review: lessons and plain settings on the IB pages (2026-12-24)
 - `feature/teach-suvat-page` (#96): the kinematics page. `feature/teach-ib-pages` (#100), on top of it:
   the other IB pages (ARCHITECTURE decision 45). `feature/teach-physics-labs`, on top of that: the 18
-  Physics lab pages (#101). `feature/teach-economy-labs`, on top of that: the 8 Economics lab pages.
-- Next, in its own PR: the Quant lab pages.
+  Physics lab pages (#101). `feature/teach-economy-labs`, on top of that: the 8 Economics lab pages (#102).
+  `feature/teach-quant-labs`, last: the 14 Quant lab pages. With it every simulator page has a lesson.
 
 ## Last task: moving between pages (2026-12-24)
 - Pages fade and rise into each other in about 0.3 s, and a chosen question travels to the next page's

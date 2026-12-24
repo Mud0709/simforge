@@ -16,10 +16,13 @@ import { chosenFrom, requestError, useQuantData, isReal, sampleLabel } from "@/l
 import { DEFAULT_MARKERS } from "@/lib/quant/reopen";
 import { isStartingRun } from "@/lib/starting/starting";
 import { fileSizeProblem, fileToBase64, parseMarkers } from "@/lib/quant/upload";
+import { DATASETS_LESSON } from "@/lib/lessons/labQuant";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { QuantAssumptions, QuantCharts, QuantSummary, QuantValidation } from "./QuantResults";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
+import { useLesson } from "./Lesson";
 import { SaveRun } from "./RunName";
+import { Setting } from "./Setting";
 import { Workspace, runStatus } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
@@ -31,6 +34,9 @@ const REOPENED_MODELS = [...PAGE_MODELS, "quant.data.clean"] as const;
 
 /** Mirrors the server's default missing-value markers (which remain the authority). */
 const DEFAULT_TEXT = DEFAULT_MARKERS.join(", ");
+
+/** The position of income_gbp in the survey that the lesson works on. */
+const INCOME = 3;
 
 type Overrides = Record<number, ColumnType>;
 
@@ -121,6 +127,34 @@ export function QuantLab() {
   // Someone who comes back with a file of their own must not see the sample's profile as its.
   useStartingRun("quant.dataset_profile", currentKey, setResult, setResultKey, given === null);
   const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: DATASETS_LESSON,
+    defaults: {
+      source: "sample:messy_survey",
+      delimiter: "comma",
+      markers: [...DEFAULT_MARKERS].sort().join(", "),
+      income: "",
+      types: "{}",
+    },
+    values: {
+      source,
+      delimiter,
+      // Any order will do.
+      markers: [...markers].sort().join(", "),
+      income: overrides[INCOME] ?? "",
+      types: JSON.stringify({ ...overrides, [INCOME]: undefined }),
+    },
+    fill: (v) => {
+      setSourceKind("sample");
+      setSampleId("messy_survey");
+      setFile(null);
+      setDelimiter(v.delimiter as Delimiter);
+      setMarkersText(v.markers!);
+      setOverrides({});
+    },
+    result,
+    stale,
+  });
   // Overrides refer to column positions of the profiled table, so they only make sense while
   // the same file (or sample) is read with the same delimiter: a different delimiter splits
   // the rows into different columns.
@@ -176,6 +210,7 @@ export function QuantLab() {
           })),
         },
         save_experiment: save,
+        ...lesson.unsaved,
       };
       const response = await profileDataset(body);
       if (id !== latestRequest.current) return; // a newer request has started
@@ -237,7 +272,7 @@ export function QuantLab() {
           Upload a CSV file
         </label>
         {sourceKind === "sample" ? (
-          <div className="field">
+          <Setting name="source" plain="The table to read.">
             <label htmlFor="sample">Sample dataset</label>
             <select
               id="sample"
@@ -257,7 +292,7 @@ export function QuantLab() {
               {isReal(sampleId) ? "Real data." : "Invented data."}{" "}
               {samples.find((s) => s.id === sampleId)?.description}
             </p>
-          </div>
+          </Setting>
         ) : (
           <div className="field">
             <label htmlFor="file">CSV file (UTF-8, at most 2 MiB)</label>
@@ -290,7 +325,7 @@ export function QuantLab() {
       </fieldset>
       <fieldset>
         <legend>Reading the file</legend>
-        <div className="field">
+        <Setting name="delimiter" plain="The sign between two cells of a row.">
           <label htmlFor="delimiter">Delimiter</label>
           <select
             id="delimiter"
@@ -301,8 +336,8 @@ export function QuantLab() {
             <option value="semicolon">Semicolon ( ; )</option>
             <option value="tab">Tab</option>
           </select>
-        </div>
-        <div className="field">
+        </Setting>
+        <Setting name="markers" plain="The words that mean “no answer”.">
           <label htmlFor="markers">Missing-value markers</label>
           <input
             id="markers"
@@ -315,7 +350,7 @@ export function QuantLab() {
             Comma-separated, case-sensitive. Empty cells are always missing. Remove NA if it means
             something in your data (it is Namibia&rsquo;s country code).
           </p>
-        </div>
+        </Setting>
       </fieldset>
       {sameTable && result && (
         <fieldset>
@@ -325,7 +360,7 @@ export function QuantLab() {
             never converted.
           </p>
           {result.columns.map((c) => (
-            <div className="field" key={c.index}>
+            <Setting key={c.index} name={c.index === INCOME ? "income" : `type${c.index}`}>
               <label htmlFor={`type-${c.index}`}>{c.name}</label>
               <select
                 id={`type-${c.index}`}
@@ -345,7 +380,7 @@ export function QuantLab() {
                 <option value="date">date</option>
                 <option value="categorical">categorical</option>
               </select>
-            </div>
+            </Setting>
           ))}
         </fieldset>
       )}
@@ -360,6 +395,7 @@ export function QuantLab() {
 
   return (
     <Workspace
+      lesson={lesson}
       tryThis={TRY_THIS.datasets}
       runButton={
         <button type="submit" form="lab-form" disabled={status === "running"}>

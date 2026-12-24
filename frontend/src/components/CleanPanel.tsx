@@ -2,17 +2,25 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { type CleanResponse, type ProfileResponse, cleanDataset } from "@/lib/api/client";
+import {
+  type CleanResponse,
+  type ProfileResponse,
+  type RecipeStep,
+  cleanDataset,
+} from "@/lib/api/client";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { sameSettings } from "@/lib/quant/reopen";
 import { startingRun } from "@/lib/starting/starting";
+import { CLEAN_LESSON } from "@/lib/lessons/labQuant";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { DatasetPicker } from "./DatasetPicker";
 import { Bench, BenchDetails } from "./Bench";
 import { QuantCharts, QuantSummary, QuantValidation } from "./QuantResults";
 import { RecipeEditor, opLabel } from "./RecipeEditor";
+import { useLesson } from "./Lesson";
 import { NeedsData } from "./NeedsData";
 import { SaveRun } from "./RunName";
+import { useLessonData } from "./useLessonData";
 import { useStartingSample } from "./useStartingSample";
 
 /** The cleaned response in the shape the profile's summary view reads. */
@@ -36,6 +44,23 @@ export function CleanPanel() {
   const key = JSON.stringify([dataset?.sha256, dataset?.options, recipe]);
   const start = useStartingSample("messy_survey");
   const stale = result !== null && resultKey !== key;
+  const table = useLessonData();
+  const lesson = useLesson({
+    plan: CLEAN_LESSON,
+    defaults: { recipe: "[]" },
+    values: {
+      recipe:
+        dataset?.source.kind === "sample" && dataset.source.sample_id === "messy_survey"
+          ? JSON.stringify(recipe)
+          : "other data",
+    },
+    fill: async (v) => {
+      await table.open("messy_survey");
+      setRecipe(JSON.parse(v.recipe!) as RecipeStep[]);
+    },
+    result,
+    stale,
+  });
 
   // The survey as it came, to look at while choosing what to clean. It was read with the default
   // import settings, which an empty `options` stands for.
@@ -62,6 +87,7 @@ export function CleanPanel() {
         options: dataset.options,
         recipe: { steps: recipe },
         save_experiment: save,
+        ...lesson.unsaved,
       });
       if (id !== latest.current) return;
       setResult(response);
@@ -79,6 +105,7 @@ export function CleanPanel() {
   return (
     <section aria-label="Clean">
       <Bench
+        lesson={lesson}
         run={result}
         stale={stale}
         tryThis={TRY_THIS.clean}
@@ -106,7 +133,9 @@ export function CleanPanel() {
             ) : (
               <>
                 {picker}
-                <RecipeEditor steps={recipe} onChange={setRecipe} columns={dataset.columns} />
+                <div className={lesson.asked ? "recipe asked" : "recipe"}>
+                  <RecipeEditor steps={recipe} onChange={setRecipe} columns={dataset.columns} />
+                </div>
                 <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
               </>
             )}

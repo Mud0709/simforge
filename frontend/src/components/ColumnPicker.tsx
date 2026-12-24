@@ -2,6 +2,7 @@
 
 import { useQuantData } from "@/lib/quant/dataset";
 import { columnsAfter } from "@/lib/quant/names";
+import { Setting } from "./Setting";
 
 /** The columns of the chosen data once its cleaning steps have run. */
 export function useColumns(): string[] {
@@ -11,6 +12,9 @@ export function useColumns(): string[] {
 
 /** One column, picked from those the data has. A name from elsewhere (a saved run) is kept. */
 export function ColumnSelect({
+  name = "",
+  plain,
+  letter,
   label,
   ariaLabel,
   columns,
@@ -18,6 +22,10 @@ export function ColumnSelect({
   onChange,
   none = "Choose a column",
 }: {
+  /** What a lesson calls it, what it is in plain words, and its letter if it has one. */
+  name?: string;
+  plain?: string;
+  letter?: string;
   label: string;
   ariaLabel?: string;
   columns: readonly string[];
@@ -26,8 +34,8 @@ export function ColumnSelect({
   /** What the empty choice says. */
   none?: string;
 }) {
-  return (
-    <label className="field">
+  const field = (
+    <label className={plain ? undefined : "field"}>
       <span>{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={ariaLabel}>
         <option value="">{none}</option>
@@ -40,6 +48,13 @@ export function ColumnSelect({
           ))}
       </select>
     </label>
+  );
+  return plain ? (
+    <Setting name={name} plain={plain} letter={letter}>
+      {field}
+    </Setting>
+  ) : (
+    field
   );
 }
 

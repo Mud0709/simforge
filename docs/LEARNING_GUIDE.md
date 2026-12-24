@@ -2969,8 +2969,8 @@ Some people feel ill when things slide on a screen, and their computer can tell 
 (`prefers-reduced-motion`). For them the page simply changes.
 
 ### 12.4c A lesson inside the simulator
-A page can be correct and still say nothing to someone who has never met "initial velocity". Every IB
-Foundations page and every Physics and Economics lab page now offers a lesson of a few steps. Each step sets the sliders,
+A page can be correct and still say nothing to someone who has never met "initial velocity". Every simulator
+page now offers a lesson of a few steps. Each step sets the sliders,
 runs the model, says one idea and asks for one change. The reply comes only if you changed that setting and no other. This is the
 control-variables rule again: if two things moved, the page can't say which one mattered.
 

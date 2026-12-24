@@ -4,11 +4,12 @@ import type { Data } from "plotly.js";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 
-import { type SeriesResponse, analyseSeries } from "@/lib/api/client";
+import { type SeriesResponse, analyseSeries, type SampleId } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { guessDate, guessNumber, seasonOf } from "@/lib/quant/guess";
 import { reopenedColumns } from "@/lib/quant/reopen";
+import { SERIES_LESSON } from "@/lib/lessons/labQuant";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { DatasetPicker } from "./DatasetPicker";
@@ -19,10 +20,13 @@ import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
+import { Setting } from "./Setting";
 import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
+import { useLesson } from "./Lesson";
 import { NeedsData } from "./NeedsData";
 import { useStartingRun } from "./useStartingRun";
+import { useLessonData } from "./useLessonData";
 import { useStartingSample } from "./useStartingSample";
 
 type Transform = SeriesResponse["transform"];
@@ -387,6 +391,40 @@ function AnalyseSection() {
   const start = useStartingSample("random_walk_prices", fill);
   useStartingRun("quant.series.analyse", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
+  const table = useLessonData();
+  const lesson = useLesson({
+    plan: SERIES_LESSON,
+    defaults: {
+      data: "random_walk_prices",
+      transform: "none",
+      window: "",
+      lags: "",
+      period: "as the data",
+      deterministic: "c",
+    },
+    values: {
+      data: table.data,
+      transform,
+      window: windowText,
+      lags: lagsText,
+      period: periodText.trim() === table.period ? "as the data" : periodText || "none",
+      deterministic,
+    },
+    fill: async (v) => {
+      const columns = await table.open(v.data as SampleId);
+      setColumn(columns.value);
+      setTimeColumn(columns.date);
+      setTransform(v.transform as Transform);
+      setWindowText(v.window!);
+      setAnnualise(null);
+      setLagsText(v.lags!);
+      setPeriodText(v.period === "none" ? "" : (columns.period ?? ""));
+      setRobust(false);
+      setDeterministic(v.deterministic as Deterministic);
+    },
+    result,
+    stale,
+  });
   const problem =
     column.trim() === ""
       ? "Choose the column to analyse."
@@ -419,6 +457,7 @@ function AnalyseSection() {
         stl_robust: sentRobust,
         deterministic,
         save_experiment: save,
+        ...lesson.unsaved,
       });
       if (id !== latest.current) return;
       setResult(out);
@@ -472,6 +511,7 @@ function AnalyseSection() {
     <>
       <ReopenedNote reopened={reopened} testId="series-reopened" />
       <Bench
+        lesson={lesson}
         tryThis={TRY_THIS.series}
         run={result}
         stale={stale}
@@ -486,69 +526,97 @@ function AnalyseSection() {
         controls={
           <>
             {picker}
-            <ColumnSelect label="Column" columns={columns} value={column} onChange={setColumn} />
             <ColumnSelect
+              name="column"
+              plain="The numbers to look at."
+              label="Column"
+              columns={columns}
+              value={column}
+              onChange={setColumn}
+            />
+            <ColumnSelect
+              name="timeColumn"
+              plain="Puts the rows in order."
               label="Date column"
               columns={columns}
               value={timeColumn}
               onChange={setTimeColumn}
               none="None: use the order of the rows"
             />
-            <label>
-              Transform
-              <select value={transform} onChange={(e) => setTransform(e.target.value as Transform)}>
-                {TRANSFORMS.map(([t, label]) => (
-                  <option key={t} value={t}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Rolling window (values; empty = 20, or n if shorter)
-              <input
-                value={windowText}
-                onChange={(e) => setWindowText(e.target.value)}
-                inputMode="numeric"
-              />
-            </label>
-            {isReturn(transform) && (
+            <Setting name="transform" plain="What is done to the values before they are analysed.">
               <label>
-                Annualise the rolling SD (periods per year)
+                Transform
                 <select
-                  value={annualise ?? ""}
-                  onChange={(e) =>
-                    setAnnualise(
-                      e.target.value === "" ? null : (Number(e.target.value) as Annualise),
-                    )
-                  }
+                  value={transform}
+                  onChange={(e) => setTransform(e.target.value as Transform)}
                 >
-                  <option value="">no</option>
-                  {ANNUALISE.map(([a, label]) => (
-                    <option key={a} value={a}>
+                  {TRANSFORMS.map(([t, label]) => (
+                    <option key={t} value={t}>
                       {label}
                     </option>
                   ))}
                 </select>
               </label>
+            </Setting>
+            <Setting
+              name="window"
+              plain="How many neighbouring values each spread is worked out from."
+            >
+              <label>
+                Rolling window <span className="unit">(values; empty = 20, or n if shorter)</span>{" "}
+                <input
+                  value={windowText}
+                  onChange={(e) => setWindowText(e.target.value)}
+                  inputMode="numeric"
+                />
+              </label>
+            </Setting>
+            {isReturn(transform) && (
+              <Setting name="annualise" plain="States the spread per year.">
+                <label>
+                  Annualise the rolling SD <span className="unit">(periods per year)</span>{" "}
+                  <select
+                    value={annualise ?? ""}
+                    onChange={(e) =>
+                      setAnnualise(
+                        e.target.value === "" ? null : (Number(e.target.value) as Annualise),
+                      )
+                    }
+                  >
+                    <option value="">no</option>
+                    {ANNUALISE.map(([a, label]) => (
+                      <option key={a} value={a}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </Setting>
             )}
-            <label>
-              ACF and PACF lags (empty = the default, about 10 log₁₀ n)
-              <input
-                value={lagsText}
-                onChange={(e) => setLagsText(e.target.value)}
-                inputMode="numeric"
-              />
-            </label>
-            <label>
-              Seasonal period for STL (empty = no decomposition; 12 for monthly data with a yearly
-              cycle)
-              <input
-                value={periodText}
-                onChange={(e) => setPeriodText(e.target.value)}
-                inputMode="numeric"
-              />
-            </label>
+            <Setting name="lags" plain="How many steps back the autocorrelation graph goes.">
+              <label>
+                ACF and PACF lags{" "}
+                <span className="unit">(empty = the default, about 10 log₁₀ n)</span>{" "}
+                <input
+                  value={lagsText}
+                  onChange={(e) => setLagsText(e.target.value)}
+                  inputMode="numeric"
+                />
+              </label>
+            </Setting>
+            <Setting name="period" plain="After how many rows the pattern repeats.">
+              <label>
+                Seasonal period for STL{" "}
+                <span className="unit">
+                  (empty = no decomposition; 12 for monthly data with a yearly cycle)
+                </span>{" "}
+                <input
+                  value={periodText}
+                  onChange={(e) => setPeriodText(e.target.value)}
+                  inputMode="numeric"
+                />
+              </label>
+            </Setting>
             {period !== null && period !== "bad" && (
               <label className="checkbox">
                 <input
@@ -559,16 +627,21 @@ function AnalyseSection() {
                 Robust STL (outliers move the trend and season less)
               </label>
             )}
-            <label>
-              Stationarity tests include
-              <select
-                value={deterministic}
-                onChange={(e) => setDeterministic(e.target.value as Deterministic)}
-              >
-                <option value="c">a constant (a level)</option>
-                <option value="ct">a constant and a trend</option>
-              </select>
-            </label>
+            <Setting
+              name="deterministic"
+              plain="What counts as normal for this series: a fixed level or a steady trend."
+            >
+              <label>
+                Stationarity tests include
+                <select
+                  value={deterministic}
+                  onChange={(e) => setDeterministic(e.target.value as Deterministic)}
+                >
+                  <option value="c">a constant (a level)</option>
+                  <option value="ct">a constant and a trend</option>
+                </select>
+              </label>
+            </Setting>
             <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
           </>
         }
