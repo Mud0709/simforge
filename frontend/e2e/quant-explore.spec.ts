@@ -56,3 +56,21 @@ test("the explore page opens on a sample, already drawn", async ({ page }) => {
   await expect(page.getByTestId("explore-dataset")).toHaveText("sample: lab measurements");
   await expect(page.getByTestId("explore-result")).toBeVisible();
 });
+
+test("a scatter matrix of three columns draws its points", async ({ page }) => {
+  await page.goto("/quant/explore");
+  await expect(page.getByTestId("explore-result")).toBeVisible();
+  const boxes = page.getByRole("group", { name: /columns/i }).getByRole("checkbox");
+  for (let i = 0; i < (await boxes.count()); i++) await boxes.nth(i).check();
+  await page.getByRole("button", { name: "Explore" }).click();
+  const matrix = page.getByRole("figure", { name: /^Scatter matrix of .+, .+, .+/ });
+  await expect(matrix).toBeVisible();
+  // The build without this kind of graph turns it into an empty scatter plot, without an error.
+  await expect
+    .poll(() =>
+      matrix.evaluate(
+        (el) => (el as unknown as { _fullData?: { type: string }[] })._fullData?.[0]?.type,
+      ),
+    )
+    .toBe("splom");
+});

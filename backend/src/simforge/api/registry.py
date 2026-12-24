@@ -20,11 +20,13 @@ from simforge.api.routes.economy import (
 )
 from simforge.api.routes.foundations_economy import INEQUALITY, INTERVENTION, MARKET
 from simforge.api.routes.foundations_economy_kit import (
+    COMMONS,
     EXCHANGE_RATE,
     EXTERNALITIES,
     FOUNDATIONS_AD_AS,
     GDP,
     MONETARY_POLICY,
+    PHILLIPS,
     TRADE,
 )
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
@@ -52,8 +54,10 @@ from simforge.api.routes.foundations_physics_kit import (
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
 from simforge.api.routes.foundations_quant_kit import (
     DISTRIBUTIONS,
+    EXPECTED_VALUE,
     FOUNDATIONS_REGRESSION,
     PROBABILITY,
+    SAMPLING,
 )
 from simforge.api.routes.kinetic import GAS
 from simforge.api.routes.orbit_integrators import ORBIT_INTEGRATORS
@@ -163,6 +167,10 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     INTERFERENCE,
     MONETARY_POLICY,
     PROBABILITY,
+    COMMONS,
+    PHILLIPS,
+    EXPECTED_VALUE,
+    SAMPLING,
 )
 
 _BY_ID = {entry.info.id: entry for entry in ENTRIES}

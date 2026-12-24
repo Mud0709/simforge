@@ -1,6 +1,7 @@
 "use client";
 
 import type { PageSpeed } from "@/lib/animation/timeline";
+import { keep, keptSpeed } from "@/lib/runs/keptRun";
 import { CancelRun } from "./CancelRun";
 import {
   createContext,
@@ -45,13 +46,14 @@ export function createPlaybackStore(): PlaybackStore {
   };
 }
 
-/** The speed the page plays at, kept from one run's player to the next. */
+/** The speed the page plays at, kept from one run's player to the next, and through a reload. */
 function createSpeedStore() {
   let speed: PageSpeed | null = null;
   return {
-    get: () => speed,
+    get: () => (speed ??= keptSpeed()),
     set: (next: PageSpeed) => {
       speed = next;
+      keep({ speed });
     },
   };
 }

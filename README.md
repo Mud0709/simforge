@@ -298,6 +298,11 @@ theorem (`/foundations/quant/probability`, AA 4.6, 4.11 and 4.13).
 of wires and sensors (`.../resistance`, B.5), and background count and decay chains (`.../background`, E.3). The
 energy page also draws a motor's Sankey diagram.
 
+**IB Foundations: shared resources, the Phillips curve, expected value and sampling** (Track A). A shared fishing
+ground with licences or a tax (`/foundations/economy/commons`, 2.8), inflation against unemployment in the short
+and long run (`/foundations/economy/phillips`, 3.3 HL), a wheel of fortune and its fair price
+(`/foundations/quant/expected-value`, AA 4.7) and five ways to sample a school (`/foundations/quant/sampling`, AA 4.1).
+
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what
 is actually in it: row and column counts, inferred column types (with the reason for each,

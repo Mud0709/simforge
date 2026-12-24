@@ -1,7 +1,7 @@
 "use client";
 
 import { runName } from "@/lib/runs/pages";
-import { useEffect, useRef, useState } from "react";
+import { createElement, type ReactNode, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import {
@@ -13,7 +13,9 @@ import {
 } from "@/lib/api/client";
 import { loadSample, useQuantData } from "@/lib/quant/dataset";
 import { usedBy } from "@/lib/quant/reopen";
+import { keptRun } from "@/lib/runs/keptRun";
 import { formHolds, resultNote, resultOf, useOpenedRun } from "@/lib/runs/openedRun";
+import { KeptNote } from "./KeptNote";
 
 /** The built-in sample a Quant run used, when that is all it needs to be run again. */
 function sampleOf(run: LoggedRun): { id: SampleId; options: ParseOptions } | null {
@@ -24,7 +26,7 @@ function sampleOf(run: LoggedRun): { id: SampleId; options: ParseOptions } | nul
 }
 
 export type Reopened = {
-  note: string | null;
+  note: ReactNode;
   error: string | null;
   /** Call once the run has been computed again: later visits to the page start fresh. */
   forget: () => void;
@@ -42,7 +44,7 @@ const NO_FORM: FormState = {};
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
- * If the page was opened with `?run=<id>`, fetch that run and hand it to `apply` (which fills
+ * If the page was opened with `?run=<id>`, or a reload brings its last run back, fetch that run and hand it to `apply` (which fills
  * the form); `useStartingRun` then shows its result. Returns a note to show, or an error if the run
  * is missing or belongs to another model.
  *
@@ -56,6 +58,8 @@ export function useReopenedRun(
   form: FormState = NO_FORM,
 ): Reopened {
   const [note, setNote] = useState<{ start: string; end: string } | null>(null);
+  // Set when a reload, and not the address, brought the run back.
+  const [back, setBack] = useState(false);
   const opened = useOpenedRun();
   const [error, setError] = useState<string | null>(null);
   const { dataset, recipe, switchTo, reopened, setReopened, editsRef } = useQuantData();
@@ -72,13 +76,16 @@ export function useReopenedRun(
   const isFilling = useRef(false);
 
   useEffect(() => {
-    const runId = new URLSearchParams(window.location.search).get("run");
+    const asked = new URLSearchParams(window.location.search).get("run");
+    const runId = keptRun() ?? asked;
+    const isBack = runId !== asked;
     const kept = reopened !== null && modelIds.includes(reopened.model_id) ? reopened : null;
     if (!runId && !kept) return;
     let current = true;
     (runId ? getExperiment(runId) : Promise.resolve(kept as LoggedRun))
       .then(async (run) => {
         if (!current) return;
+        setBack(isBack);
         const shortId = run.run_id.slice(0, 8);
         if (!modelIds.includes(run.model_id)) {
           setError(
@@ -118,7 +125,9 @@ export function useReopenedRun(
           });
       })
       .catch((err: unknown) => {
-        if (current) setError(err instanceof ApiError ? err.message : "Unexpected error");
+        if (!current) return;
+        setBack(isBack);
+        setError(err instanceof ApiError ? err.message : "Unexpected error");
       });
     return () => {
       current = false;
@@ -166,8 +175,17 @@ export function useReopenedRun(
     if (held) setReopened(null);
   }
 
+  const failed = error
+    ? "Your last run could not be opened again."
+    : opened?.result.status === "failed"
+      ? resultNote(opened.result)
+      : null;
   return {
-    note: note && `${note.start} ${resultNote(opened?.result)}${note.end}`,
+    note: back
+      ? opened?.result.status === "replaced"
+        ? null
+        : createElement(KeptNote, { problem: failed })
+      : note && `${note.start} ${resultNote(opened?.result)}${note.end}`,
     error,
     forget,
     run: held,

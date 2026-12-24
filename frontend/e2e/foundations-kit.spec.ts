@@ -55,8 +55,16 @@ const PAGES: [path: string, answer: RegExp, letters: number][] = [
   ],
   // One point off adds 20 + 30 to spending; half of it becomes output on the sloping part.
   ["economy/monetary-policy", /^Cutting the interest rate.*\$935 billion.*\$960 billion/, 2],
+  // 8000/(2000 x 1%) = 400 t is where a boat breaks even; half as many boats leave 700 t.
+  ["economy/commons", /^Shared fish run low.*24 boats ?, with 400 t.*12 boats.*700 t.*\$72,000/, 2],
+  // Two points under the natural rate add two points of inflation.
+  ["economy/phillips", /^You can trade.*5% to 3%.*2% to 4%.*back at 5% with inflation of 4%/, 3],
   // 9 ill among 98.1 positives in 1000.
   ["quant/probability", /^A positive test moves.*1% to 9\.17%/, 0],
+  // 2 x 0.3 + 5 x 0.15 + 20 x 0.05 = 2.35.
+  ["quant/expected-value", /^This game is not worth.*\$2\.35.*costs \$3.*lose \$0\.65/, 1],
+  // (400 x 9 + 300 x 8 + 200 x 7 + 100 x 6)/1000 = 8.
+  ["quant/sampling", /^A few students can speak.*the truth is 8 ?\./, 2],
   // (210 + 252 + 210)/1024 = 65.6%. The letter is on the second graph.
   ["quant/distributions", /^After 1,000 tries.*exact chance is 65\.6%/, 0],
 ];

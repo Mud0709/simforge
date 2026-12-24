@@ -35,6 +35,10 @@ export interface KitResponses {
   "physics.foundations.fluid": Schemas["FluidResponse"];
   "physics.foundations.springs": Schemas["SpringsResponse"];
   "physics.foundations.interference": Schemas["InterferenceResponse"];
+  "economy.foundations.commons": Schemas["CommonsResponse"];
+  "economy.foundations.phillips": Schemas["PhillipsResponse"];
+  "quant.foundations.expected_value": Schemas["ExpectedValueResponse"];
+  "quant.foundations.sampling": Schemas["SamplingResponse"];
   "quant.foundations.probability": Schemas["ProbabilityResponse"];
 }
 export type KitId = keyof KitResponses;

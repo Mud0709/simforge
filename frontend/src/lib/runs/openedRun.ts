@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 
+import { canComeBack, keep } from "@/lib/runs/keptRun";
 import type { LoggedRun, ModelResponse, RecomputedOutputs } from "@/lib/api/client";
 
 /** Where the result of the saved run a page was opened on has got to. */
@@ -62,13 +63,20 @@ export const useOpenedRun = () =>
     () => null,
   );
 
-/** Called with the run on screen: once it isn't the opened one, nothing more is said about that. */
+/**
+ * Called with the run on screen: once it isn't the opened one, nothing more is said about that. A
+ * saved run is noted, so that a reload can bring it back.
+ */
 export function useNowShown(shown: ModelResponse | null) {
   const now = useOpenedRun();
   useEffect(() => {
     if (shown && now?.result.status === "shown" && now.result.response !== shown)
       resultOf(now.run, { status: "replaced" });
   }, [shown, now]);
+  useEffect(() => {
+    if (shown?.metadata.experiment_saved && canComeBack(shown.model.id))
+      keep({ run: shown.metadata.run_id });
+  }, [shown]);
 }
 
 /** What a page says about the result of the run it was opened on. */

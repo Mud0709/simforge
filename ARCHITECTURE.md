@@ -229,7 +229,10 @@ Plotly gives zoom, pan, hover and export for free, which suits exploratory scien
 (`lib/charts/ink.ts`), which the wrapper turns into the theme's text colour. The wrapper is about 50 lines
 instead of a dependency on `react-plotly.js`. It also says what a chart cannot show: a note
 under a log axis counts the values of 0 or below that are left out, and a failed load of the
-library is an alert, not an empty box (2026-12-10). An unexpected error while drawing a page
+library is an alert, not an empty box (2026-12-10). Pages load `plotly.js-cartesian-dist-min` (1.4 MB),
+Plotly's own build without 3D, maps and WebGL; only a chart of more than 2,000 points
+(`scattergl`) or a scatter matrix (`splom`) loads the whole library (4.6 MB) (2026-12-24). A new trace type must be
+in the small build or in `NOT_FLAT`: the small build draws an unknown one as an empty graph, with no error. An unexpected error while drawing a page
 reaches the app's error boundary (`app/error.tsx`) instead of blanking the page.
 
 ### 8. Tooling
@@ -1118,8 +1121,9 @@ Plan and decisions D1-D8: `docs/plans/ROADMAP_4_5_PLAN.md`; model `physics.kinet
 - **A second engine, not a mode of 4.2's** (fork 1): 4.2 recomputes every pair at every event
   (O(N²)), fine for eight discs, too slow for 200. The gas engine keeps a heap of candidate events
   and a collision counter per disc; an entry whose counters have moved on is stale and skipped,
-  and the heap is compacted when stale entries outnumber live ones three to one. It imports 4.2's
-  pair routine `_pair` (contact time and closing speed) and re-implements the short elastic impulse, wall rule and overlap measure, so
+  and the heap is compacted when stale entries outnumber live ones three to one. It writes 4.2's
+  pair formula `_pair` (contact time and closing speed) out in its inner loop, which halves the time of a
+  run (2026-12-24; a test holds the two equal to the last bit), and re-implements the short elastic impulse, wall rule and overlap measure, so
   4.2's engine, golden digests and stored runs are untouched. A test ties the two engines
   together: the same next event over 1,000 random states.
 - **Scale-free simultaneity window:** 4.2's τ = 4ε·max(t, 1 s) never drops below about 10⁻¹⁵ s,
@@ -1154,8 +1158,18 @@ its own log refuses a sent run. `metadata` is outside the output digest, so no d
 (`backend/hosted.py`), everything else to Next.js, so there is still one origin and no CORS. The
 host installs the libraries (about 280 MB) but not SimForge's own package, so `hosted.py` puts `src`
 on the import path. Alternatives: one shared list (strangers could read and rename
-runs) and no saving online. Considered and not chosen: a host that sleeps when idle, and a
-fractional CPU for the ~10 s gas run.
+runs) and no saving online. Considered and not chosen: a fractional CPU for the ~10 s gas run.
+
+**The host sleeps when idle.** Measured on the public site on 2026-12-24: a projectile run took 8.3 s
+after 9 quiet minutes and 0.2 s straight after. Nearly all of it is Python loading its libraries.
+- *Start early:* `WakeServer` asks for `/api/v1/health` when a page with models opens, and again when a
+  setting changes after 4 quiet minutes (`lib/api/waking.ts`). It does nothing on a server of your own.
+- *Load less:* pandas, statsmodels and `scipy.signal` are imported inside the functions that use them,
+  so a start loads 1,411 modules instead of 2,003. The first run that needs one waits for it instead.
+- *Say so:* after 0.6 s a run shows a moving line, the seconds so far and, after 3 s, whether
+  the server was asleep (`CancelRun.tsx`).
+- Not chosen: a timer that keeps the server awake all day, which would spend the free plan's hours on
+  nobody.
 
 ### 38. A run can be cancelled, and every page works without a mouse or sight (roadmap 7.3)
 **Cancelling.** Closing the connection is the signal, so there is no job id and no queue.
@@ -1306,6 +1320,14 @@ identical result keeps the saved run's id; any other is shown as an unsaved run.
 file can't be shown until the file is chosen again. Storing the curves was the alternative: it would show
 old results of changed models, but the log would grow by megabytes and v1 to v3 runs would have none.
 
+**After a reload (2026-12-24).** A phone may reload a page by itself, and settings lived only in memory.
+`lib/runs/keptRun.ts` keeps one small note per tab (`sessionStorage`): the page, its last saved run and its
+speed. On a reload the page opens that run exactly as above, says so, and offers "Start from the
+defaults". Going to another page empties the note, so a page opened from the menu starts on its defaults.
+Changes that were never run are lost, and the Quant pages that read a table are left out, because
+their data is not kept either. Storing every form's own text was the alternative: it would keep unrun
+changes too, but every page would need its own code for it.
+
 **Deleting.** `DELETE /experiments/{run_id}` removes one row, also an unreadable one. On the public site the
 server stores nothing, so the browser removes its own copy (`removeRun`). The log asks first,
 because nothing can bring a run back. There are no accounts, so on a shared server anyone can delete
@@ -1446,6 +1468,10 @@ starts by itself (someone who knows the topic would have to close it every time)
 | GET, POST | `/api/v1/foundations/quant/correlation/info`, `.../simulate` | IB Foundations Q2: Pearson's r, both regression lines and a prediction, from two lists of numbers |
 | GET, POST | `/api/v1/foundations/quant/distributions/info`, `.../simulate` | IB Foundations Q3: seeded binomial or normal tries beside the exact chances |
 | GET, POST | `/api/v1/foundations/quant/probability/info`, `.../simulate` | IB Foundations Q4: conditional probability from a test, a table or three sources |
+| GET, POST | `/api/v1/foundations/economy/commons/info`, `.../simulate` | IB Foundations E11: a shared fishing ground with free entry, licences or a tax |
+| GET, POST | `/api/v1/foundations/economy/phillips/info`, `.../simulate` | IB Foundations E12: short-run and long-run Phillips curves after a demand or cost change |
+| GET, POST | `/api/v1/foundations/quant/expected-value/info`, `.../simulate` | IB Foundations Q5: expected value, fair price and simulated games |
+| GET, POST | `/api/v1/foundations/quant/sampling/info`, `.../simulate` | IB Foundations Q6: five sampling methods on a made-up school |
 | POST | `/api/v1/foundations/physics/shm/simulate` | IB Foundations P5: SHM of a spring or a small-angle pendulum over two periods (x, v, a, energies), the 2.3 engine's x, the pendulum's exact period, and per-run checks |
 | GET | `/api/v1/foundations/physics/uncertainty/info`, `.../presets` | IB Foundations P11: model metadata and presets |
 | POST | `/api/v1/foundations/physics/uncertainty/simulate` | IB Foundations P11: two measurements combined by +, −, ×, ÷ or a power: the IB rule, the true worst case, the quadrature spread, a seeded sample and per-run checks |

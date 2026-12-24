@@ -1,9 +1,11 @@
+import type { ReactNode } from "react";
+
 /** What a reopened run filled in (or why it could not be opened), above a section's form. */
 export function ReopenedNote({
   reopened,
   testId,
 }: {
-  reopened: { note: string | null; error: string | null };
+  reopened: { note: ReactNode; error: string | null };
   testId: string;
 }) {
   return (

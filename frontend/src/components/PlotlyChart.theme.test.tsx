@@ -5,7 +5,7 @@ import { INK } from "@/lib/charts/ink";
 import { PlotlyChart } from "./PlotlyChart";
 
 const react = vi.hoisted(() => vi.fn());
-vi.mock("plotly.js-dist-min", () => ({ default: { react, purge: () => {} } }));
+vi.mock("plotly.js-cartesian-dist-min", () => ({ default: { react, purge: () => {} } }));
 
 afterEach(() => {
   delete document.documentElement.dataset.theme;
