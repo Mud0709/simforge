@@ -27,7 +27,13 @@ which contains it, each once its CI is green. #88, #89 and #90 are merged.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## Last task: saved runs, a report and changing the data in place (2026-12-24)
+## Last task: moving between pages (2026-12-24)
+- Pages fade and rise into each other in about 0.3 s, and a chosen question travels to the next page's
+  title (ARCHITECTURE decision 44). It adds no waiting, and reduced motion turns it off.
+- A page that isn't a `ModelPage` or `LabIndex` needs its own `PageTransition`; a browser test checks.
+- Lab pages now show the menus' drawings.
+
+## Before that: saved runs, a report and changing the data in place (2026-12-24)
 - **Saved runs** open on their result, worked out again and compared with the original's fingerprint, and
   can be deleted from the log (ARCHITECTURE decision 42).
 - **One-page report:** any result prints on one A4 page or saves as a PDF, with no new dependency.
