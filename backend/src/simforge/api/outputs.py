@@ -27,11 +27,13 @@ from simforge.api.routes.economy import (
 )
 from simforge.api.routes.foundations_economy import INEQUALITY, INTERVENTION, MARKET
 from simforge.api.routes.foundations_economy_kit import (
+    COMMONS,
     EXCHANGE_RATE,
     EXTERNALITIES,
     FOUNDATIONS_AD_AS,
     GDP,
     MONETARY_POLICY,
+    PHILLIPS,
     TRADE,
 )
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
@@ -59,8 +61,10 @@ from simforge.api.routes.foundations_physics_kit import (
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
 from simforge.api.routes.foundations_quant_kit import (
     DISTRIBUTIONS,
+    EXPECTED_VALUE,
     FOUNDATIONS_REGRESSION,
     PROBABILITY,
+    SAMPLING,
 )
 from simforge.api.routes.kinetic import GAS
 from simforge.api.routes.orbit_integrators import ORBIT_INTEGRATORS
@@ -105,6 +109,7 @@ from simforge.economy.nk3_schools.schemas import SchoolsResponse
 from simforge.economy.nk3_sens.schemas import SensitivityResponse
 from simforge.economy.solow.schemas import SolowResponse
 from simforge.foundations.economy.ad_as.schemas import FoundationsAdAsResponse
+from simforge.foundations.economy.commons.schemas import CommonsResponse
 from simforge.foundations.economy.exchange_rate.schemas import ExchangeRateResponse
 from simforge.foundations.economy.externalities.schemas import ExternalitiesResponse
 from simforge.foundations.economy.gdp.schemas import GdpResponse
@@ -112,6 +117,7 @@ from simforge.foundations.economy.inequality.schemas import InequalityResponse
 from simforge.foundations.economy.intervention.schemas import InterventionResponse
 from simforge.foundations.economy.market.schemas import MarketResponse
 from simforge.foundations.economy.monetary_policy.schemas import MonetaryPolicyResponse
+from simforge.foundations.economy.phillips.schemas import PhillipsResponse
 from simforge.foundations.economy.trade.schemas import TradeResponse
 from simforge.foundations.physics.background.schemas import BackgroundResponse
 from simforge.foundations.physics.circuits.schemas import CircuitsResponse
@@ -135,8 +141,10 @@ from simforge.foundations.physics.uncertainty.schemas import FoundationsUncertai
 from simforge.foundations.physics.waves.schemas import WavesResponse
 from simforge.foundations.quant.descriptive.schemas import DescriptiveResponse
 from simforge.foundations.quant.distributions.schemas import DistributionsResponse
+from simforge.foundations.quant.expected_value.schemas import ExpectedValueResponse
 from simforge.foundations.quant.probability.schemas import ProbabilityResponse
 from simforge.foundations.quant.regression.schemas import FoundationsRegressionResponse
+from simforge.foundations.quant.sampling.schemas import SamplingResponse
 from simforge.persistence.experiments import ExperimentRecord, ExperimentRepository
 from simforge.physics.charged.schemas import ChargedResponse
 from simforge.physics.collisions.discs_schemas import DiscsResponse
@@ -262,7 +270,11 @@ ModelResponse = Annotated[
     | Annotated[SpringsResponse, Tag(SPRINGS.info.id)]
     | Annotated[InterferenceResponse, Tag(INTERFERENCE.info.id)]
     | Annotated[MonetaryPolicyResponse, Tag(MONETARY_POLICY.info.id)]
-    | Annotated[ProbabilityResponse, Tag(PROBABILITY.info.id)],
+    | Annotated[ProbabilityResponse, Tag(PROBABILITY.info.id)]
+    | Annotated[CommonsResponse, Tag(COMMONS.info.id)]
+    | Annotated[PhillipsResponse, Tag(PHILLIPS.info.id)]
+    | Annotated[ExpectedValueResponse, Tag(EXPECTED_VALUE.info.id)]
+    | Annotated[SamplingResponse, Tag(SAMPLING.info.id)],
     Discriminator(_model_id),
 ]
 

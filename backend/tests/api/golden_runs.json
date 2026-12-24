@@ -3087,6 +3087,117 @@
  },
  {
   "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "boat_cost": 9100.0,
+   "catch_share": 1.0,
+   "fish_at_first": 1000.0,
+   "growth": 37.0,
+   "licences": 12,
+   "policy": "tax",
+   "price": 1730.0,
+   "tax": 3700.0
+  },
+  "model_id": "economy.foundations.commons",
+  "model_version": "1.0.0",
+  "output_digest": "9254e739321aa00043649bb8ecfe0973a0e033d7e85c88a568a36949b783727f",
+  "summary": {
+   "best_boats": 8.76878612716763,
+   "boats": 9.6242774566474,
+   "fish": 739.8843930635837,
+   "policy": "tax",
+   "surplus": 35609.82658959537
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "cost_push": 4.0,
+   "event": "demand",
+   "expected_inflation": 2.3,
+   "natural": 5.3,
+   "slope": 0.7,
+   "unemployment_cost": 7.0,
+   "unemployment_wanted": 3.9
+  },
+  "model_id": "economy.foundations.phillips",
+  "model_version": "1.0.0",
+  "output_digest": "ba3f3519720b115defb86aadc46b31b088abf0a95750127a44229796add9f669",
+  "summary": {
+   "event": "demand",
+   "inflation_before": 2.3,
+   "inflation_long": 3.28,
+   "inflation_short": 3.28,
+   "unemployment_short": 3.9
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "chance_1": 0.43,
+   "chance_2": 0.3,
+   "chance_3": 0.15,
+   "games": 370,
+   "price": 2.7,
+   "prize_1": 0.0,
+   "prize_2": 2.0,
+   "prize_3": 7.5,
+   "prize_4": 20.0,
+   "seed": 11
+  },
+  "model_id": "quant.foundations.expected_value",
+  "model_version": "1.0.0",
+  "output_digest": "722b07eb8488a7684bff3857b08ad24a3e2cada563e0bd157d37f562bd0d0ca5",
+  "summary": {
+   "average": 3.695945945945946,
+   "expected": 4.125,
+   "fair": false,
+   "gain": 1.425
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "difference": 1.0,
+   "easy_extra": 0.5,
+   "method": "stratified",
+   "repeats": 60,
+   "sample_size": 30,
+   "seed": 5,
+   "spread": 1.0
+  },
+  "model_id": "quant.foundations.sampling",
+  "model_version": "1.0.0",
+  "output_digest": "04f0e5fb9036de89c0e43122846a3ca736101cceb9325836daa43dd0bf10f564",
+  "summary": {
+   "lean": 0.015520654955578195,
+   "method": "stratified",
+   "sample_mean": 8.076042177460618,
+   "scatter": 0.15979137440218405,
+   "true_mean": 8.0
+  }
+ },
+ {
+  "environment": {
    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
    "numpy_version": "2.5.4",
    "platform": "linux-x86_64",

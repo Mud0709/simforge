@@ -5220,3 +5220,50 @@ but not a wrong assumption. The equation solvers in the tests are the independen
 A spring without mass or friction that obeys Hooke's law at any stretch; a smooth ball far from walls, without
 the extra fluid it has to set in motion; a wire at one temperature, ideal meter and supply; averages without the
 scatter of real counts, and a detector that catches the same share throughout. The syllabus references come from secondary sources.
+
+## IB Foundations, fifth set: shared resources, the Phillips curve, expected value and sampling
+
+Models `economy.foundations.{commons,phillips}` and `quant.foundations.{expected_value,sampling}`, all v1.0.0. Code:
+`backend/src/simforge/foundations/{economy,quant}/<module>/`. Tests: `test_commons.py`, `test_phillips.py`,
+`test_expected_value.py` and `test_sampling.py` under `backend/tests/foundations/`, the cases in `test_registry.py`
+and `test_golden_digests.py`; page text in `frontend/src/lib/foundations/kit/kit.test.ts`.
+
+**Status of the claims.** Where the fishery settles, both Phillips curves and `E(X)` are closed forms, right to
+rounding. The fishery's road there is a numerical solution. The played games and the surveys are **simulated**, so
+their averages are estimates. **None of the numbers is data:** the sea, the economy, the wheel and the school are
+made up. The Phillips curve is a straight line by assumption, not an estimate.
+
+### Formulas
+| Module | Formulas |
+|---|---|
+| Shared resources | `dS/dt = gS(1 − S/K) − qES`; free entry `S = c/(pq)`, `E = (g/q)(1 − S/K)`; best `E` is half of that; best tax `(pqK − c)/2` |
+| Phillips curve | `π = πe − b(u − uₙ) + cost push`; long run `u = uₙ` |
+| Expected value | `E(X) = Σ x P(X = x)`; `Var(X) = E(X²) − [E(X)]²`; fair when `E(X)` equals the price |
+| Sampling | bias = average of the sample means − true mean; scatter = their standard deviation |
+
+### Tested
+- **Hand-worked cases** for each module: 24 boats and 400 t against 12 boats, 700 t and $72,000; 3% and 4% in the
+  short run, 5% and 4% in the long run; $2.35 and a variance of 19.4275; a school mean of 8 hours, and biases of
+  0.5 and 1.5 hours when students of one year don't differ.
+- **Independent references:** the best number of boats searched in exact fractions over 60 seas; the road against
+  Euler's method in 60,000 steps (within 0.5%); `E(X)` and the variance of 100 wheels in exact fractions; the scatter
+  of random and stratified samples against the formulas without replacement, and of systematic samples against
+  all 25 possible ones (within five standard errors of 2000 repeats).
+- **Luck:** Pearson's statistic of the wheel over 40 seeds, and each student's number of picks over 4000 samples.
+- **Extreme inputs:** 80 random seas across the full input range finish in under 5 seconds with every check passed.
+
+### Per-run checks
+| Module | Checks |
+|---|---|
+| Shared resources | `replaced` (growth equals catch), `no_better` (101 other numbers of boats), `road` (a rougher solution, a diagnostic) |
+| Phillips curve | `on_curve`; `year_by_year` when spending changes |
+| Expected value | `count_back` (game by game against by prize), `variance_two_ways` |
+| Sampling | `nobody_twice`, `true_mean` (by year against student by student) |
+
+### Known limitations
+The speed at which boats join (30% a year at most) is chosen, and so are the shape and length of the road. A rule
+is obeyed at no cost. Slow
+or very profitable seas have not settled after the 60 years drawn; the page then says so. Expectations follow
+after one step. A survey's students always answer, and honestly. Quota
+and convenience samples take the same students every time, so their scatter is 0 by construction; real ones would
+also scatter. Samples come in tens, so that a stratified one copies the four years exactly. The syllabus references come from secondary sources.

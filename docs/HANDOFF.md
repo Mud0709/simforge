@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, a faster public site on `feature/faster-public-site`
+Last updated: 2026-12-24, twelve new IB pages; the last four on `feature/ib-commons-phillips-chance-sampling`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,8 +9,9 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge #96 (`feature/teach-suvat-page`), then #98 (`feature/faster-public-site`), which contains it, each once
-its CI is green. Then time a first run on the live site after a quiet spell.
+Merge #96 (`feature/teach-suvat-page`), #98 (`feature/faster-public-site`) and then #99
+(`feature/ib-commons-phillips-chance-sampling`), which contains both, each once its CI is green. Then time a
+first run on the live site after a quiet spell.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -28,7 +29,11 @@ its CI is green. Then time a first run on the live site after a quiet spell.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## Last task: a faster public site (2026-12-24)
+## In review: four more IB pages (2026-12-24)
+- **This branch:** shared resources (Econ 2.8), the Phillips curve (3.3 HL), expected value (AA 4.7) and sampling
+  (AA 4.1); the IB AD-AS page links to the Multiplier. Next: electric fields (D.2, D.3).
+
+## Also in review: a faster public site (2026-12-24)
 - **Cause, measured:** a run after 9 quiet minutes took 8.3 s, the next 0.2 s: the host stops the server when
   idle. Awake, the slow pages are gas (30 s), orbit integrators (4.7 s) and the resonance sweep (4.3 s).
 - **Now:** a page with models wakes the server when it opens; the server loads 1,411 modules, not 2,003; a run
@@ -36,7 +41,7 @@ its CI is green. Then time a first run on the live site after a quiet spell.
   identical numbers; pages load a 1.4 MB build of Plotly instead of 4.6 MB (ARCHITECTURE decisions 7, 37).
 - **Measured on the preview, once:** first run after a cold start 4.0 to 4.5 s, gas 5.6 s.
 
-## In review: a lesson on the kinematics page (2026-12-24)
+## Also in review: a lesson on the kinematics page (2026-12-24)
 - Branch `feature/teach-suvat-page`, in review. Settings show their letter and a plain line; a
   short lesson runs on the simulator (ARCHITECTURE decision 45). Approved on
   this page; the other pages follow in their own PRs.
@@ -60,7 +65,6 @@ its CI is green. Then time a first run on the live site after a quiet spell.
   change its mass and see how long the eight lasts. Runs stop where two accuracies no longer agree.
 
 ## Learning handoff
-- **What it is:** pages where a simple formula has a limit, and the page says where.
-- **Key concept:** Stokes' law gives a number for any ball, also where it does not apply. A formula never
-  warns you; the Reynolds number does.
-- **Trade-off:** the sensors use typical curves, which show the right shape but not your own component.
+- **What it is:** four pages about what happens when many people each decide for themselves, or when chance does.
+- **Key concept:** bias and scatter. More data shrinks scatter and leaves bias as it was.
+- **Trade-off:** the school and the sea are made up, so the truth is known; real surveys and seas never show it.
