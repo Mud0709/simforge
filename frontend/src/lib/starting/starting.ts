@@ -14,7 +14,8 @@ export const isStartingRun = (r: { metadata: { run_id: string } } | null | undef
   r?.metadata.run_id === STARTING_ID;
 
 async function read(name: string): Promise<unknown> {
-  const res = await fetch(`/starting/${name}.json`);
+  const ask = () => fetch(`/starting/${name}.json`);
+  const res = await ask().catch(ask); // a dropped connection gets one more try
   if (!res.ok) throw new Error(`No starting file ${name}`);
   return res.json();
 }

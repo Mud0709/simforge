@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, a faster public site on `feature/faster-public-site`
+Last updated: 2026-12-24, a dropped connection on `feature/retry-dropped-connection`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,8 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge #96 (`feature/teach-suvat-page`), then #98 (`feature/faster-public-site`), which contains it, each once
-its CI is green. Then time a first run on the live site after a quiet spell.
+Merge the open teaching, IB topic and playback PRs in their agreed order, with
+`feature/retry-dropped-connection` among them. Then time a first run on the live site after a quiet spell.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -34,12 +34,8 @@ its CI is green. Then time a first run on the live site after a quiet spell.
 - **Now:** a page with models wakes the server when it opens; the server loads 1,411 modules, not 2,003; a run
   shows a moving line, the seconds and the reason for a wait; the gas engine is about twice as fast with
   identical numbers; pages load a 1.4 MB build of Plotly instead of 4.6 MB (ARCHITECTURE decisions 7, 37).
-- **Measured on the preview, once:** first run after a cold start 4.0 to 4.5 s, gas 5.6 s.
-
-## In review: a lesson on the kinematics page (2026-12-24)
-- Branch `feature/teach-suvat-page`, in review. Settings show their letter and a plain line; a
-  short lesson runs on the simulator (ARCHITECTURE decision 45). Approved on
-  this page; the other pages follow in their own PRs.
+- **Measured after:** first run after a cold start 4.0 to 4.5 s (preview); gas 5.6 s (preview), 11 to 12 s (live).
+- **Follow-up, in review:** the public site sends a run once more when the connection drops.
 
 ## Before that: moving between pages (2026-12-24)
 - Pages fade and rise into each other in about 0.3 s, and a chosen question travels to the next page's

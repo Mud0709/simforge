@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { cancelRuns, useRunning } from "@/lib/api/running";
+import { cancelRuns, useResent, useRunning } from "@/lib/api/running";
 import { mayBeAsleep } from "@/lib/api/waking";
 
 /** Most runs answer faster than this, and a button that only flashes by is a distraction. */
@@ -21,6 +21,7 @@ function Waiting() {
   const [shown, setShown] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [asleep] = useState(mayBeAsleep); // when the run was asked for
+  const resent = useResent();
   useEffect(() => {
     const began = Date.now();
     const timer = setTimeout(() => setShown(true), APPEARS_AFTER);
@@ -39,12 +40,15 @@ function Waiting() {
       <div className="run-wait">
         <span className="run-wait-line" aria-hidden="true" />
         {/* Only the sentence is read out, not every second. */}
-        <span role="status">{reason(seconds, asleep)}</span>
+        <span role="status">{resent ? RESENT : reason(seconds, asleep)}</span>
         <span aria-hidden="true">{seconds}&nbsp;s</span>
       </div>
     </>
   );
 }
+
+const RESENT =
+  "The connection dropped, so your run was sent again. You don't need to press anything.";
 
 function reason(seconds: number, asleep: boolean): string {
   if (seconds >= SLOW_AFTER)
