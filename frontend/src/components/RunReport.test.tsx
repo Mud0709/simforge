@@ -8,7 +8,7 @@ import type { ModelResponse } from "@/lib/api/client";
 import { Bench } from "./Bench";
 import { PlotlyChart } from "./PlotlyChart";
 
-vi.mock("plotly.js-dist-min", () => ({
+vi.mock("plotly.js-cartesian-dist-min", () => ({
   default: { react: vi.fn(() => Promise.resolve()), purge: vi.fn(), relayout: vi.fn() },
 }));
 
