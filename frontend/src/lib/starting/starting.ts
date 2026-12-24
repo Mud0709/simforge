@@ -4,6 +4,7 @@
  * file, so opening a page costs the server nothing and adds nothing to Experiments.
  * `backend/tests/api/test_starting_runs.py` recomputes every file.
  */
+import { keptRun } from "@/lib/runs/keptRun";
 import type { SampleId } from "@/lib/api/client";
 import { isModelResponse, type ModelId, type ResponseOf } from "@/lib/api/models";
 
@@ -42,5 +43,6 @@ export async function startingSample(id: SampleId): Promise<StartingSample | nul
   }
 }
 
-/** Whether the address asks for a saved run: that run's settings come first, not the defaults. */
-export const opensSavedRun = () => new URLSearchParams(window.location.search).has("run");
+/** Whether the address asks for a saved run, or a reload brings one back: that run's settings come first, not the defaults. */
+export const opensSavedRun = () =>
+  new URLSearchParams(window.location.search).has("run") || keptRun() !== null;

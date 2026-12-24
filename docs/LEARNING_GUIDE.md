@@ -5723,7 +5723,7 @@ How the page decides to warn (D9). The number of samples **displayed per period*
 
 `S = min( (N − 1)/cycles , f_frame · T / r )`  with `T = duration / cycles`.
 
-<!-- src: frontend/src/lib/animation/timeline.ts:126-130 -->
+<!-- src: frontend/src/lib/animation/timeline.ts:154-158 -->
 ```ts
   const series = (n - 1) / cycles;
   const frame = (fFrame * period) / rate;
@@ -5760,6 +5760,20 @@ in 10 s; 100 s gives `10×`; 10⁴ s gives `1000×`; 10⁶ s gives `10⁵×` (pl
 end of the list cannot reach 4 to 16 s (an invented 10⁹ s), it uses the end and says "fastest
 available rate: plays in … s".
 
+**The next run keeps the speed.** That rule is for a page's first run. If every run used it, changing
+the launch speed could change the playback speed too, and you could no longer compare two runs by eye.
+So a new run plays at the speed the page already had. There is one exception: a run that would then be
+over in less than 1 s, or take more than 30 s, gets its own first rate, just for that run, and a line
+under the picture says why. Example: a ball thrown at 6 m/s at 45° is in the air for `2 × 6 × sin 45° / 9.81 = 0.87 s`
+(a little less with air resistance), so after a real-time run it plays at `0.1×`. A speed **you** pick
+is kept even then, as long as it is in the list for the new run (within about 100 times of its first
+rate). The limits 1 s and 30 s are display choices, like the 8 above.
+
+**A reload keeps them too.** What React holds in state lives only while the page is open, and a phone can
+reload a page to save memory. So the page writes down the id of its last saved run, and its speed, in
+`sessionStorage`: a small notebook the browser keeps for one tab. After a reload it opens that run again,
+with a button for the defaults. A change you made but never ran is not in the notebook.
+
 **Two bodies on two clocks.** The quadratic-drag page has two tracks, each with its **own** time
 grid: the drag run (`t`) and the drag-free run (`vacuum_t`), which lands later. One slider needs
 one timeline, so the **master** is the track with the largest `t_end` (a tie takes the first); the
@@ -5774,7 +5788,7 @@ looks like a high, steep throw. The path would be a **lie about the geometry**. 
 x-y scene with **one scale on both axes** (the smaller of the two box-to-model ratios), and centres
 the bounds in the box:
 
-<!-- src: frontend/src/lib/animation/timeline.ts:162-166 -->
+<!-- src: frontend/src/lib/animation/timeline.ts:190-194 -->
 ```ts
   let sx = box.width / dx;
   let sy = box.height / dy;
