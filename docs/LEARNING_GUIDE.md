@@ -144,6 +144,10 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part F14 — IB Foundations: three new pictures on the first pages](#part-f14--ib-foundations-three-new-pictures-on-the-first-pages)
 - [Part F15 — IB Foundations: travelling waves](#part-f15--ib-foundations-travelling-waves)
 - [Part F16 — IB Foundations: two-source interference](#part-f16--ib-foundations-two-source-interference)
+- [Part F17 — IB Foundations: springs](#part-f17--ib-foundations-springs)
+- [Part F18 — IB Foundations: falling through a fluid](#part-f18--ib-foundations-falling-through-a-fluid)
+- [Part F19 — IB Foundations: resistance of wires and sensors](#part-f19--ib-foundations-resistance-of-wires-and-sensors)
+- [Part F20 — IB Foundations: background count and decay chains](#part-f20--ib-foundations-background-count-and-decay-chains)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -3278,7 +3282,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:288-300 -->
+<!-- src: backend/src/simforge/api/outputs.py:300-312 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -7859,6 +7863,131 @@ missing altogether.
 - **EF16.1** Show that a dark fringe is halfway between two bright ones.
 - **EF16.2** Slits 0.30 mm apart are each 0.10 mm wide. Which bright fringe is missing? Check it on the page.
 - **EF16.3** How close must two speakers be for there to be no quiet place at all?
+
+## Part F17 — IB Foundations: springs
+
+`/foundations/physics/springs`, model `physics.foundations.springs` v1.0.0.
+
+### F17.1 A force that grows **[IB A.2]**
+Pull a spring twice as far and it pulls back twice as hard: `F = kx`. The spring constant `k` says how many
+newtons each metre costs. A load hangs still where `kx = mg`. With 0.5 kg on 50 N/m that is 9.81 cm.
+
+### F17.2 Energy as an area **[IB A.3]**
+The force starts at 0 and ends at `kx`, so on average it is half of that. Work is force times distance,
+which gives `½kx × x = ½kx²`: the triangle under the force line. The page also adds up 1000 thin strips
+under the line, and the sum agrees.
+
+Lowering the load gave up `mgx`, and since `mg = kx` that is `kx²`, exactly twice what the spring stores.
+Your hand held the load back on the way down and took the other half. Let go instead, and that half
+becomes motion: the load bounces.
+
+### F17.3 Giving it all back **[IB A.3]**
+A squeezed spring pushes a trolley until it is straight again. `½kx² = ½mv²`, so `v = x√(k/m)`. The push is a
+quarter of an oscillation, which takes `(π/2)√(m/k)` however far you squeeze (Part F3).
+
+**Checkpoint:** why does squeezing twice as far make the trolley twice as fast, not four times?
+
+### F17.4 Exercises (no solutions)
+- **EF17.1** Two equal springs hang one below the other. What is the spring constant of the pair?
+- **EF17.2** How far does the load of F17.1 fall if you let go of it instead of lowering it?
+
+## Part F18 — IB Foundations: falling through a fluid
+
+`/foundations/physics/fluid`, model `physics.foundations.fluid` v1.0.0.
+
+### F18.1 Three forces **[IB A.2]**
+The weight pulls down. The fluid pushes up with the weight of the fluid that had to make room,
+`Fb = ρVg` with the density of the **fluid**. And the fluid holds the ball back the more the faster it
+moves: for a small, slow, smooth ball `Fd = 6πηrv` (**Stokes' law**), with `η` the **viscosity**.
+
+### F18.2 Terminal speed **[IB A.2]**
+At first there is no drag, so the ball speeds up. More speed means more drag, until nothing is left over.
+Setting drag equal to weight minus buoyancy gives `v = 2r²g(ρball − ρfluid)/(9η)`:
+
+<!-- src: backend/src/simforge/foundations/physics/fluid/model.py:74-76 -->
+```python
+    net = (r.ball_density - r.fluid_density) * volume * r.gravity
+    per_speed = 6 * math.pi * r.viscosity * radius  # drag for each m/s
+    speed = abs(net) / per_speed
+```
+
+A 1 mm steel ball in glycerol ends at 1.02 cm/s, and is 99% of the way there after 5.7 thousandths of a
+second. If the ball is less dense than the fluid, the same formula gives how fast it rises.
+
+### F18.3 When Stokes' law stops working
+The law needs smooth flow. The **Reynolds number** `2rρv/η` measures that, and must stay well below 1. In
+water the same ball would go 14.8 m/s by the formula, with a Reynolds number near 30,000. That is nonsense
+for a real ball, so the page says that the law does not fit there. Just below 1 the formula is still about 10% too fast; it is best below about 0.1.
+
+The ball also has to set fluid moving as it speeds up, which the page leaves out. For steel that changes
+little, but a light ball takes clearly longer to reach its final speed than the page says. The final speed is
+the same.
+
+**Checkpoint:** why is there a terminal speed at all?
+
+### F18.4 Exercises (no solutions)
+- **EF18.1** Two steel balls fall in glycerol, one with twice the radius. Compare their terminal speeds.
+- **EF18.2** You time a ball between two marks. How would you find `η`, and what would you plot?
+
+## Part F19 — IB Foundations: resistance of wires and sensors
+
+`/foundations/physics/resistance`, model `physics.foundations.resistance` v1.0.0.
+
+### F19.1 A wire **[IB B.5]**
+Think of a wire as many short pieces in a row, and as many thin strands side by side. More pieces in a row:
+more resistance. More strands: more ways through, so less. That gives `R = ρL/A`, where the
+**resistivity** `ρ` belongs to the material and not to the wire. The page's checks do exactly this, with a
+hundred pieces and a hundred strands. Twice as thick means four times the area, so a quarter of `R`.
+
+### F19.2 Sensors **[IB B.5]**
+A **thermistor** loses resistance as it warms up, and a **light-dependent resistor** (LDR) as it gets
+brighter. The page uses the curves that makers fit to measurements, `R = R₂₅e^(B(1/T − 1/298.15))` with `T` in
+kelvin and `R = R₁₀(10/lux)^γ`. You don't need these formulas for the IB, only which way they go.
+
+### F19.3 The potential divider **[IB B.5]**
+In series the same current flows through both, so each gets its share of the voltage:
+`V₁ = V × R₁/(R₁ + R₂)`. That turns a change of resistance into a change of voltage, which a circuit can use.
+Whether the reading goes up or down with temperature depends on which of the two you measure.
+
+**Checkpoint:** in the dark a lamp should get a high voltage. Do you measure across the LDR or the resistor?
+
+### F19.4 Exercises (no solutions)
+- **EF19.1** A wire is stretched to twice its length, keeping its volume. What happens to `R`?
+- **EF19.2** Which fixed resistor makes the reading change most around 40 °C? Try a few on the page.
+
+## Part F20 — IB Foundations: background count and decay chains
+
+`/foundations/physics/background`, model `physics.foundations.background` v1.0.0. Part F5 shows that single
+decays are random; this page draws the averages.
+
+### F20.1 The count that never reaches zero **[IB E.3]**
+A detector also counts radiation from rocks, air and space. The source halves, the background does not. With
+400 a minute from the source and 40 from around it, the count starts at 440 and has halved to 220 only when
+the source gives 180. That takes 5.76 minutes, although the half-life is 5. So subtract the background
+first, always.
+
+### F20.2 A daughter that decays too **[IB E.3]**
+A bath with the tap running and the plug out: the parent fills it, and it empties faster the fuller it is.
+The number of daughters rises, then falls. At the top, as many are made as decay: the two **activities**
+are equal, although the two numbers of nuclei are not.
+
+The exact number is `N₂ = N₀λ₁(e^(−λ₁t) − e^(−λ₂t))/(λ₂ − λ₁)`. With equal half-lives that is 0 divided by 0, so the
+code writes the same thing in a form that has no trouble there:
+
+<!-- src: backend/src/simforge/foundations/physics/background/model.py:62-66 -->
+```python
+def _made(first: float, second: float, t: float) -> float:
+    """(e^(−at) − e^(−bt))/(b − a), written so that equal half-lives need no special case."""
+    slow, fast = min(first, second), max(first, second)
+    z = (fast - slow) * t
+    return t * math.exp(-slow * t) * (-math.expm1(-z) / z if z > 0 else 1.0)
+```
+
+**Checkpoint:** after a very long time, what is left?
+
+### F20.3 Exercises (no solutions)
+- **EF20.1** A count falls from 340 to 190 a minute in 8 minutes. The background is 40. What is the half-life?
+- **EF20.2** If the daughter's half-life is much shorter than the parent's, compare the two activities later on.
 
 ## Appendix — Symbol table
 

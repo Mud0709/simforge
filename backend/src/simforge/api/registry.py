@@ -35,13 +35,17 @@ from simforge.api.routes.foundations_physics import KINEMATICS as FOUNDATIONS_KI
 from simforge.api.routes.foundations_physics import SHM as FOUNDATIONS_SHM
 from simforge.api.routes.foundations_physics import UNCERTAINTY as FOUNDATIONS_UNCERTAINTY
 from simforge.api.routes.foundations_physics_kit import (
+    BACKGROUND,
     CIRCUITS,
     DOPPLER,
     ENERGY,
+    FLUID,
     GAS_LAWS,
     HEATING,
     INTERFERENCE,
+    RESISTANCE,
     SLOPE,
+    SPRINGS,
     STANDING_WAVES,
     WAVES,
 )
@@ -152,6 +156,10 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     FOUNDATIONS_REGRESSION,
     DISTRIBUTIONS,
     WAVES,
+    SPRINGS,
+    FLUID,
+    RESISTANCE,
+    BACKGROUND,
     INTERFERENCE,
     MONETARY_POLICY,
     PROBABILITY,

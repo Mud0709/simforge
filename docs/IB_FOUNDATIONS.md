@@ -425,8 +425,8 @@ revision of 2026-12-05). The moving picture of the plane collision was added 202
 
 #### P4. Work, energy, power and efficiency (cost M)
 **Status: built (2026-12-23)** as `physics.foundations.energy`, page
-`/foundations/physics/energy`. Not built: elastic energy, Sankey diagrams and fuels
-(extensions).
+`/foundations/physics/energy`. A Sankey diagram of the motor was added
+2026-12-24, and elastic energy is P12. Not built: fuels (extension).
 - **Syllabus:** Physics A.3 Work, energy and power (SL and HL): `W = Fs cos θ`, Sankey diagrams,
   conservation of mechanical energy without resistive forces, the change in mechanical energy
   as the work of non-conservative forces, `P = Fv`, efficiency, energy density of fuels.
@@ -489,8 +489,8 @@ gratings (HL).
 
 #### P8. Electric circuits (cost M)
 **Status: built (2026-12-23)** as `physics.foundations.circuits`, page
-`/foundations/physics/circuits`. Not built: resistivity, variable resistors and thermistors
-(extensions).
+`/foundations/physics/circuits`. Resistivity, thermistors and light sensors are P14. Not built: variable
+resistors (extension).
 - **Syllabus:** Physics B.5 Current and circuits (all students; detailed lines: verify).
 - **Validation:** Kirchhoff's laws checked on every circuit; power delivered equals power
   dissipated.
@@ -510,8 +510,8 @@ gratings (HL).
 #### P10. Radioactive decay as a random process (cost S-M)
 **Status: built (2026-12-14)** as `physics.foundations.decay`, page `/foundations/physics/decay`
 (plan `docs/plans/TRACK_A_P10_PLAN.md`; validation in `SCIENTIFIC_VALIDATION.md`; brief
-`docs/briefs/A-P10.md`). **Not covered, so E.3 is not claimed complete:** background count,
-detectors and count rate, decay chains, α/β/γ properties and nuclear stability; the model
+`docs/briefs/A-P10.md`). Background count and decay chains are P15. **Not covered, so E.3 is
+not claimed complete:** how detectors work, α/β/γ properties and nuclear stability; the model
 shows that decay is random but cannot show that it is spontaneous.
 - **Syllabus:** Physics E.3 Radioactive decay (all students plus additional HL content;
   detailed lines: verify).
@@ -524,6 +524,32 @@ shows that decay is random but cannot show that it is spontaneous.
   variance. These are statistical tests and are labelled as such.
 - **Track B link:** the first seeded Monte Carlo model; feeds the Quant Lab's statistics
   thinking.
+
+#### P12. Springs and elastic energy (cost S)
+**Status: built (2026-12-24)** as `physics.foundations.springs`, page `/foundations/physics/springs`. Not built:
+springs in series or parallel, and stretching past the limit of proportionality.
+- **Syllabus:** Physics A.2 (Hooke's law) and A.3 (elastic potential energy).
+- **Equations:** `F = kx`, `E = ½kx²`, `v = x√(k/m)`.
+- **Validation:** hand-worked cases; the launch against a numerical solution of Newton's second law.
+
+#### P13. Buoyancy and viscous drag (cost S)
+**Status: built (2026-12-24)** as `physics.foundations.fluid`, page `/foundations/physics/fluid`. Not built:
+turbulent drag (the projectile pages of Track B have it).
+- **Syllabus:** Physics A.2: `Fb = ρVg`, `Fd = 6πηrv`, terminal speed.
+- **Validation:** hand-worked case; the fall against a numerical solution of Newton's second law; a Reynolds number of
+  1 or more is flagged, because Stokes' law no longer fits.
+
+#### P14. Resistivity and sensors (cost S)
+**Status: built (2026-12-24)** as `physics.foundations.resistance`, page `/foundations/physics/resistance`. Not
+built: a wire that warms up.
+- **Syllabus:** Physics B.5: `ρ = RA/L`, thermistors, light-dependent resistors, potential dividers.
+- **Validation:** hand-worked cases. The sensor curves are typical fits, not laws, and say so.
+
+#### P15. Background count and decay chains (cost S)
+**Status: built (2026-12-24)** as `physics.foundations.background`, page `/foundations/physics/background`. Averages
+only: P10 shows the randomness.
+- **Syllabus:** Physics E.3: background radiation, count rate, and a daughter that decays too.
+- **Validation:** hand-worked cases; chains against an equation solver; the peak against a search.
 
 #### P11. Measurement uncertainty and graphing (cost M; high IA value)
 **Status: built (2026-12-15)** as `physics.foundations.uncertainty` and

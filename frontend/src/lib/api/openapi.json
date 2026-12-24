@@ -783,6 +783,317 @@
         "title": "Autocorrelation",
         "type": "object"
       },
+      "BackgroundInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "background_rate": {
+            "default": 40.0,
+            "description": "Background: counts a minute with no source.",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Background Rate",
+            "type": "number"
+          },
+          "daughter_half_life": {
+            "default": 10.0,
+            "description": "Chain: half-life of the daughter, in minutes.",
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Daughter Half Life",
+            "type": "number"
+          },
+          "half_life": {
+            "default": 5.0,
+            "description": "Half-life of the source, in minutes.",
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Half Life",
+            "type": "number"
+          },
+          "kind": {
+            "default": "background",
+            "description": "A detector that also counts background radiation, or a nucleus whose daughter decays too.",
+            "enum": [
+              "background",
+              "chain"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "nuclei": {
+            "default": 1000.0,
+            "description": "Chain: parent nuclei at the start.",
+            "maximum": 1e+30,
+            "minimum": 1.0,
+            "title": "Nuclei",
+            "type": "number"
+          },
+          "source_rate": {
+            "default": 400.0,
+            "description": "Background: counts a minute from the source alone, at the start.",
+            "maximum": 1000000000.0,
+            "minimum": 1.0,
+            "title": "Source Rate",
+            "type": "number"
+          },
+          "time": {
+            "default": 10.0,
+            "description": "The moment to look at, in minutes.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Time",
+            "type": "number"
+          }
+        },
+        "title": "BackgroundInputs",
+        "type": "object"
+      },
+      "BackgroundRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "background_rate": {
+            "default": 40.0,
+            "description": "Background: counts a minute with no source.",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Background Rate",
+            "type": "number"
+          },
+          "daughter_half_life": {
+            "default": 10.0,
+            "description": "Chain: half-life of the daughter, in minutes.",
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Daughter Half Life",
+            "type": "number"
+          },
+          "half_life": {
+            "default": 5.0,
+            "description": "Half-life of the source, in minutes.",
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Half Life",
+            "type": "number"
+          },
+          "kind": {
+            "default": "background",
+            "description": "A detector that also counts background radiation, or a nucleus whose daughter decays too.",
+            "enum": [
+              "background",
+              "chain"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "nuclei": {
+            "default": 1000.0,
+            "description": "Chain: parent nuclei at the start.",
+            "maximum": 1e+30,
+            "minimum": 1.0,
+            "title": "Nuclei",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "source_rate": {
+            "default": 400.0,
+            "description": "Background: counts a minute from the source alone, at the start.",
+            "maximum": 1000000000.0,
+            "minimum": 1.0,
+            "title": "Source Rate",
+            "type": "number"
+          },
+          "time": {
+            "default": 10.0,
+            "description": "The moment to look at, in minutes.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Time",
+            "type": "number"
+          }
+        },
+        "title": "BackgroundRequest",
+        "type": "object"
+      },
+      "BackgroundResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/BackgroundInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/BackgroundResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/BackgroundSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "BackgroundResponse",
+        "type": "object"
+      },
+      "BackgroundResult": {
+        "additionalProperties": false,
+        "properties": {
+          "chain": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Chain"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "counting": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Counting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "counting",
+          "chain"
+        ],
+        "title": "BackgroundResult",
+        "type": "object"
+      },
+      "BackgroundSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "daughter_peak": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daughter Peak"
+          },
+          "daughter_peak_time": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daughter Peak Time"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "measured": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measured"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "required": [
+          "kind",
+          "measured",
+          "source",
+          "daughter_peak_time",
+          "daughter_peak"
+        ],
+        "title": "BackgroundSummary",
+        "type": "object"
+      },
       "BacktestMetrics": {
         "additionalProperties": false,
         "properties": {
@@ -1767,6 +2078,56 @@
           "count"
         ],
         "title": "CategoryCount",
+        "type": "object"
+      },
+      "Chain": {
+        "additionalProperties": false,
+        "properties": {
+          "daughter": {
+            "title": "Daughter",
+            "type": "number"
+          },
+          "daughter_activity": {
+            "description": "Decays a minute.",
+            "title": "Daughter Activity",
+            "type": "number"
+          },
+          "parent": {
+            "description": "Mean number of parent nuclei at the chosen time.",
+            "title": "Parent",
+            "type": "number"
+          },
+          "parent_activity": {
+            "description": "Decays a minute.",
+            "title": "Parent Activity",
+            "type": "number"
+          },
+          "peak": {
+            "description": "How many there are then.",
+            "title": "Peak",
+            "type": "number"
+          },
+          "peak_time": {
+            "description": "When there are most daughters, in minutes.",
+            "title": "Peak Time",
+            "type": "number"
+          },
+          "stable": {
+            "description": "Nuclei that have decayed twice.",
+            "title": "Stable",
+            "type": "number"
+          }
+        },
+        "required": [
+          "parent",
+          "daughter",
+          "stable",
+          "parent_activity",
+          "daughter_activity",
+          "peak_time",
+          "peak"
+        ],
+        "title": "Chain",
         "type": "object"
       },
       "ChargedCurves": {
@@ -3113,6 +3474,46 @@
           "metadata"
         ],
         "title": "CorrelationResponse",
+        "type": "object"
+      },
+      "Counting": {
+        "additionalProperties": false,
+        "properties": {
+          "measured": {
+            "description": "The same at the chosen time.",
+            "title": "Measured",
+            "type": "number"
+          },
+          "measured_start": {
+            "description": "Source and background together at the start.",
+            "title": "Measured Start",
+            "type": "number"
+          },
+          "naive_half_life": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the measured rate has halved, in minutes: the half-life someone would read who forgot the background. Null when it never halves.",
+            "title": "Naive Half Life"
+          },
+          "source": {
+            "description": "Measured less the background, at the chosen time.",
+            "title": "Source",
+            "type": "number"
+          }
+        },
+        "required": [
+          "measured_start",
+          "measured",
+          "source",
+          "naive_half_life"
+        ],
+        "title": "Counting",
         "type": "object"
       },
       "CoverageCount": {
@@ -8773,6 +9174,296 @@
           "wasted_production"
         ],
         "title": "FloorLoss",
+        "type": "object"
+      },
+      "FluidInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "ball_density": {
+            "default": 7800.0,
+            "description": "Density of the ball, in kg/m\u00b3.",
+            "maximum": 30000.0,
+            "minimum": 0.01,
+            "title": "Ball Density",
+            "type": "number"
+          },
+          "fluid_density": {
+            "default": 1260.0,
+            "description": "Density of the fluid, in kg/m\u00b3.",
+            "maximum": 30000.0,
+            "minimum": 0.01,
+            "title": "Fluid Density",
+            "type": "number"
+          },
+          "gravity": {
+            "default": 9.81,
+            "description": "Gravitational field strength, in N/kg.",
+            "maximum": 300.0,
+            "minimum": 0.1,
+            "title": "Gravity",
+            "type": "number"
+          },
+          "radius": {
+            "default": 1.0,
+            "description": "Radius of the ball, in mm.",
+            "maximum": 1000.0,
+            "minimum": 0.0001,
+            "title": "Radius",
+            "type": "number"
+          },
+          "viscosity": {
+            "default": 1.4,
+            "description": "Viscosity \u03b7 of the fluid, in Pa s.",
+            "maximum": 1000000.0,
+            "minimum": 1e-06,
+            "title": "Viscosity",
+            "type": "number"
+          }
+        },
+        "title": "FluidInputs",
+        "type": "object"
+      },
+      "FluidRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "ball_density": {
+            "default": 7800.0,
+            "description": "Density of the ball, in kg/m\u00b3.",
+            "maximum": 30000.0,
+            "minimum": 0.01,
+            "title": "Ball Density",
+            "type": "number"
+          },
+          "fluid_density": {
+            "default": 1260.0,
+            "description": "Density of the fluid, in kg/m\u00b3.",
+            "maximum": 30000.0,
+            "minimum": 0.01,
+            "title": "Fluid Density",
+            "type": "number"
+          },
+          "gravity": {
+            "default": 9.81,
+            "description": "Gravitational field strength, in N/kg.",
+            "maximum": 300.0,
+            "minimum": 0.1,
+            "title": "Gravity",
+            "type": "number"
+          },
+          "radius": {
+            "default": 1.0,
+            "description": "Radius of the ball, in mm.",
+            "maximum": 1000.0,
+            "minimum": 0.0001,
+            "title": "Radius",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "viscosity": {
+            "default": 1.4,
+            "description": "Viscosity \u03b7 of the fluid, in Pa s.",
+            "maximum": 1000000.0,
+            "minimum": 1e-06,
+            "title": "Viscosity",
+            "type": "number"
+          }
+        },
+        "title": "FluidRequest",
+        "type": "object"
+      },
+      "FluidResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/FluidInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/FluidResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/FluidSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "FluidResponse",
+        "type": "object"
+      },
+      "FluidResult": {
+        "additionalProperties": false,
+        "properties": {
+          "buoyancy": {
+            "description": "\u03c1Vg, the weight of the fluid pushed aside, in N.",
+            "title": "Buoyancy",
+            "type": "number"
+          },
+          "direction": {
+            "description": "Floats: the two densities are equal, so it stays where it is put.",
+            "enum": [
+              "sinks",
+              "rises",
+              "floats"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "drag": {
+            "description": "6\u03c0\u03b7rv at the terminal speed, in N.",
+            "title": "Drag",
+            "type": "number"
+          },
+          "net_force": {
+            "description": "Weight minus buoyancy, before it moves, in N.",
+            "title": "Net Force",
+            "type": "number"
+          },
+          "reynolds": {
+            "description": "2r\u03c1v/\u03b7 at the terminal speed: Stokes' law needs it well below 1.",
+            "title": "Reynolds",
+            "type": "number"
+          },
+          "settling_time": {
+            "description": "Time to reach 99% of it, in s.",
+            "title": "Settling Time",
+            "type": "number"
+          },
+          "stokes_fits": {
+            "description": "Whether the Reynolds number is below 1.",
+            "title": "Stokes Fits",
+            "type": "boolean"
+          },
+          "terminal_speed": {
+            "description": "Where drag balances the rest, in m/s.",
+            "title": "Terminal Speed",
+            "type": "number"
+          },
+          "time_constant": {
+            "description": "Time to reach 63% of the terminal speed, in s.",
+            "title": "Time Constant",
+            "type": "number"
+          },
+          "weight": {
+            "description": "In N.",
+            "title": "Weight",
+            "type": "number"
+          }
+        },
+        "required": [
+          "weight",
+          "buoyancy",
+          "net_force",
+          "direction",
+          "terminal_speed",
+          "drag",
+          "time_constant",
+          "settling_time",
+          "reynolds",
+          "stokes_fits"
+        ],
+        "title": "FluidResult",
+        "type": "object"
+      },
+      "FluidSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "buoyancy": {
+            "title": "Buoyancy",
+            "type": "number"
+          },
+          "direction": {
+            "title": "Direction",
+            "type": "string"
+          },
+          "settling_time": {
+            "title": "Settling Time",
+            "type": "number"
+          },
+          "stokes_fits": {
+            "title": "Stokes Fits",
+            "type": "boolean"
+          },
+          "terminal_speed": {
+            "title": "Terminal Speed",
+            "type": "number"
+          }
+        },
+        "required": [
+          "direction",
+          "buoyancy",
+          "terminal_speed",
+          "settling_time",
+          "stokes_fits"
+        ],
+        "title": "FluidSummary",
         "type": "object"
       },
       "FoldRow": {
@@ -25386,6 +26077,18 @@
                 "$ref": "#/components/schemas/WavesResponse"
               },
               {
+                "$ref": "#/components/schemas/BackgroundResponse"
+              },
+              {
+                "$ref": "#/components/schemas/ResistanceResponse"
+              },
+              {
+                "$ref": "#/components/schemas/FluidResponse"
+              },
+              {
+                "$ref": "#/components/schemas/SpringsResponse"
+              },
+              {
                 "$ref": "#/components/schemas/InterferenceResponse"
               },
               {
@@ -25678,6 +26381,439 @@
           "y"
         ],
         "title": "ResidualPlot",
+        "type": "object"
+      },
+      "ResistanceInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "brightness": {
+            "default": 100.0,
+            "description": "LDR: brightness of the light, in lux.",
+            "maximum": 100000.0,
+            "minimum": 0.1,
+            "title": "Brightness",
+            "type": "number"
+          },
+          "diameter": {
+            "default": 0.4,
+            "description": "Wire: diameter, in mm.",
+            "maximum": 100.0,
+            "minimum": 0.001,
+            "title": "Diameter",
+            "type": "number"
+          },
+          "fixed_resistance": {
+            "default": 1000.0,
+            "description": "Divider: the fixed resistor, in \u03a9.",
+            "maximum": 1000000000.0,
+            "minimum": 0.1,
+            "title": "Fixed Resistance",
+            "type": "number"
+          },
+          "kind": {
+            "default": "wire",
+            "description": "A wire on its own, or a thermistor or light-dependent resistor in a potential divider.",
+            "enum": [
+              "wire",
+              "thermistor",
+              "light"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "ldr_at_10": {
+            "default": 10000.0,
+            "description": "LDR: its resistance at 10 lux, in \u03a9.",
+            "maximum": 100000000.0,
+            "minimum": 1.0,
+            "title": "Ldr At 10",
+            "type": "number"
+          },
+          "ldr_gamma": {
+            "default": 0.7,
+            "description": "LDR: how strongly it reacts to light.",
+            "maximum": 2.0,
+            "minimum": 0.1,
+            "title": "Ldr Gamma",
+            "type": "number"
+          },
+          "length": {
+            "default": 1.0,
+            "description": "Wire: length L, in m.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Length",
+            "type": "number"
+          },
+          "measure": {
+            "default": "fixed",
+            "description": "Divider: which resistor the voltmeter is across.",
+            "enum": [
+              "sensor",
+              "fixed"
+            ],
+            "title": "Measure",
+            "type": "string"
+          },
+          "resistivity": {
+            "default": 1.1e-06,
+            "description": "Wire: resistivity \u03c1, in \u03a9 m.",
+            "maximum": 1000000.0,
+            "minimum": 1e-09,
+            "title": "Resistivity",
+            "type": "number"
+          },
+          "temperature": {
+            "default": 40.0,
+            "description": "Thermistor: its temperature, in \u00b0C.",
+            "maximum": 150.0,
+            "minimum": -50.0,
+            "title": "Temperature",
+            "type": "number"
+          },
+          "thermistor_at_25": {
+            "default": 1000.0,
+            "description": "Thermistor: its resistance at 25 \u00b0C, in \u03a9.",
+            "maximum": 100000000.0,
+            "minimum": 1.0,
+            "title": "Thermistor At 25",
+            "type": "number"
+          },
+          "thermistor_b": {
+            "default": 3950.0,
+            "description": "Thermistor: how strongly it reacts to temperature (its B value), in K.",
+            "maximum": 8000.0,
+            "minimum": 500.0,
+            "title": "Thermistor B",
+            "type": "number"
+          },
+          "voltage": {
+            "default": 6.0,
+            "description": "Voltage of the supply, in V.",
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Voltage",
+            "type": "number"
+          }
+        },
+        "title": "ResistanceInputs",
+        "type": "object"
+      },
+      "ResistanceRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "brightness": {
+            "default": 100.0,
+            "description": "LDR: brightness of the light, in lux.",
+            "maximum": 100000.0,
+            "minimum": 0.1,
+            "title": "Brightness",
+            "type": "number"
+          },
+          "diameter": {
+            "default": 0.4,
+            "description": "Wire: diameter, in mm.",
+            "maximum": 100.0,
+            "minimum": 0.001,
+            "title": "Diameter",
+            "type": "number"
+          },
+          "fixed_resistance": {
+            "default": 1000.0,
+            "description": "Divider: the fixed resistor, in \u03a9.",
+            "maximum": 1000000000.0,
+            "minimum": 0.1,
+            "title": "Fixed Resistance",
+            "type": "number"
+          },
+          "kind": {
+            "default": "wire",
+            "description": "A wire on its own, or a thermistor or light-dependent resistor in a potential divider.",
+            "enum": [
+              "wire",
+              "thermistor",
+              "light"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "ldr_at_10": {
+            "default": 10000.0,
+            "description": "LDR: its resistance at 10 lux, in \u03a9.",
+            "maximum": 100000000.0,
+            "minimum": 1.0,
+            "title": "Ldr At 10",
+            "type": "number"
+          },
+          "ldr_gamma": {
+            "default": 0.7,
+            "description": "LDR: how strongly it reacts to light.",
+            "maximum": 2.0,
+            "minimum": 0.1,
+            "title": "Ldr Gamma",
+            "type": "number"
+          },
+          "length": {
+            "default": 1.0,
+            "description": "Wire: length L, in m.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Length",
+            "type": "number"
+          },
+          "measure": {
+            "default": "fixed",
+            "description": "Divider: which resistor the voltmeter is across.",
+            "enum": [
+              "sensor",
+              "fixed"
+            ],
+            "title": "Measure",
+            "type": "string"
+          },
+          "resistivity": {
+            "default": 1.1e-06,
+            "description": "Wire: resistivity \u03c1, in \u03a9 m.",
+            "maximum": 1000000.0,
+            "minimum": 1e-09,
+            "title": "Resistivity",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "temperature": {
+            "default": 40.0,
+            "description": "Thermistor: its temperature, in \u00b0C.",
+            "maximum": 150.0,
+            "minimum": -50.0,
+            "title": "Temperature",
+            "type": "number"
+          },
+          "thermistor_at_25": {
+            "default": 1000.0,
+            "description": "Thermistor: its resistance at 25 \u00b0C, in \u03a9.",
+            "maximum": 100000000.0,
+            "minimum": 1.0,
+            "title": "Thermistor At 25",
+            "type": "number"
+          },
+          "thermistor_b": {
+            "default": 3950.0,
+            "description": "Thermistor: how strongly it reacts to temperature (its B value), in K.",
+            "maximum": 8000.0,
+            "minimum": 500.0,
+            "title": "Thermistor B",
+            "type": "number"
+          },
+          "voltage": {
+            "default": 6.0,
+            "description": "Voltage of the supply, in V.",
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Voltage",
+            "type": "number"
+          }
+        },
+        "title": "ResistanceRequest",
+        "type": "object"
+      },
+      "ResistanceResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/ResistanceInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ResistanceResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ResistanceSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "ResistanceResponse",
+        "type": "object"
+      },
+      "ResistanceResult": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Wire: cross-section, in m\u00b2.",
+            "title": "Area"
+          },
+          "current": {
+            "description": "In A.",
+            "title": "Current",
+            "type": "number"
+          },
+          "fixed_voltage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixed Voltage"
+          },
+          "output_voltage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Divider: what the voltmeter reads, in V.",
+            "title": "Output Voltage"
+          },
+          "power": {
+            "description": "Turned into heat in the wire or in the sensor, in W.",
+            "title": "Power",
+            "type": "number"
+          },
+          "resistance": {
+            "description": "Of the wire or the sensor, in \u03a9.",
+            "title": "Resistance",
+            "type": "number"
+          },
+          "sensor_voltage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sensor Voltage"
+          }
+        },
+        "required": [
+          "resistance",
+          "area",
+          "current",
+          "power",
+          "output_voltage",
+          "sensor_voltage",
+          "fixed_voltage"
+        ],
+        "title": "ResistanceResult",
+        "type": "object"
+      },
+      "ResistanceSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "current": {
+            "title": "Current",
+            "type": "number"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "output_voltage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Voltage"
+          },
+          "resistance": {
+            "title": "Resistance",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "resistance",
+          "current",
+          "output_voltage"
+        ],
+        "title": "ResistanceSummary",
         "type": "object"
       },
       "Resistor": {
@@ -29521,6 +30657,318 @@
           }
         },
         "title": "SpringSHM",
+        "type": "object"
+      },
+      "SpringsInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "gravity": {
+            "default": 9.81,
+            "description": "Hang only: gravitational field strength, N/kg.",
+            "maximum": 300.0,
+            "minimum": 0.1,
+            "title": "Gravity",
+            "type": "number"
+          },
+          "mass": {
+            "default": 0.5,
+            "description": "Mass of the load or the trolley, in kg.",
+            "maximum": 10000.0,
+            "minimum": 0.001,
+            "title": "Mass",
+            "type": "number"
+          },
+          "situation": {
+            "default": "hang",
+            "description": "Hang a load on the spring, or let the squeezed spring push a trolley away.",
+            "enum": [
+              "hang",
+              "launch"
+            ],
+            "title": "Situation",
+            "type": "string"
+          },
+          "spring_constant": {
+            "default": 50.0,
+            "description": "Spring constant k, in N/m.",
+            "maximum": 1000000.0,
+            "minimum": 0.1,
+            "title": "Spring Constant",
+            "type": "number"
+          },
+          "squeeze": {
+            "default": 10.0,
+            "description": "Launch only: how far the spring is squeezed first, in cm.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Squeeze",
+            "type": "number"
+          }
+        },
+        "title": "SpringsInputs",
+        "type": "object"
+      },
+      "SpringsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "gravity": {
+            "default": 9.81,
+            "description": "Hang only: gravitational field strength, N/kg.",
+            "maximum": 300.0,
+            "minimum": 0.1,
+            "title": "Gravity",
+            "type": "number"
+          },
+          "mass": {
+            "default": 0.5,
+            "description": "Mass of the load or the trolley, in kg.",
+            "maximum": 10000.0,
+            "minimum": 0.001,
+            "title": "Mass",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "situation": {
+            "default": "hang",
+            "description": "Hang a load on the spring, or let the squeezed spring push a trolley away.",
+            "enum": [
+              "hang",
+              "launch"
+            ],
+            "title": "Situation",
+            "type": "string"
+          },
+          "spring_constant": {
+            "default": 50.0,
+            "description": "Spring constant k, in N/m.",
+            "maximum": 1000000.0,
+            "minimum": 0.1,
+            "title": "Spring Constant",
+            "type": "number"
+          },
+          "squeeze": {
+            "default": 10.0,
+            "description": "Launch only: how far the spring is squeezed first, in cm.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Squeeze",
+            "type": "number"
+          }
+        },
+        "title": "SpringsRequest",
+        "type": "object"
+      },
+      "SpringsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/SpringsInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/SpringsResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/SpringsSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "SpringsResponse",
+        "type": "object"
+      },
+      "SpringsResult": {
+        "additionalProperties": false,
+        "properties": {
+          "extension": {
+            "description": "Stretch of the hung spring, or the squeeze, in m.",
+            "title": "Extension",
+            "type": "number"
+          },
+          "force": {
+            "description": "Size of the spring's force at that extension, in N.",
+            "title": "Force",
+            "type": "number"
+          },
+          "launch_speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Launch only: when the spring lets go, m/s.",
+            "title": "Launch Speed"
+          },
+          "launch_time": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Launch only: from letting go of the trolley until it leaves the spring, in s.",
+            "title": "Launch Time"
+          },
+          "lost_height_energy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Hang only: mgx, the gravitational energy lost on the way down, in J.",
+            "title": "Lost Height Energy"
+          },
+          "stored_energy": {
+            "description": "\u00bdkx\u00b2, in J.",
+            "title": "Stored Energy",
+            "type": "number"
+          },
+          "strips_energy": {
+            "description": "The work done, added up in 1000 thin strips under the force line, in J.",
+            "title": "Strips Energy",
+            "type": "number"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Hang only: mg, in N.",
+            "title": "Weight"
+          }
+        },
+        "required": [
+          "extension",
+          "force",
+          "stored_energy",
+          "weight",
+          "lost_height_energy",
+          "launch_speed",
+          "launch_time",
+          "strips_energy"
+        ],
+        "title": "SpringsResult",
+        "type": "object"
+      },
+      "SpringsSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "extension": {
+            "title": "Extension",
+            "type": "number"
+          },
+          "force": {
+            "title": "Force",
+            "type": "number"
+          },
+          "launch_speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Launch Speed"
+          },
+          "situation": {
+            "title": "Situation",
+            "type": "string"
+          },
+          "stored_energy": {
+            "title": "Stored Energy",
+            "type": "number"
+          }
+        },
+        "required": [
+          "situation",
+          "extension",
+          "force",
+          "stored_energy",
+          "launch_speed"
+        ],
+        "title": "SpringsSummary",
         "type": "object"
       },
       "Stage": {
@@ -34590,6 +36038,68 @@
         ]
       }
     },
+    "/api/v1/foundations/physics/background/info": {
+      "get": {
+        "operationId": "background_info_api_v1_foundations_physics_background_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Background Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/background/simulate": {
+      "post": {
+        "operationId": "simulate_background_api_v1_foundations_physics_background_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BackgroundRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackgroundResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Background",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
     "/api/v1/foundations/physics/circuits/info": {
       "get": {
         "operationId": "circuits_info_api_v1_foundations_physics_circuits_info_get",
@@ -34947,6 +36457,68 @@
           }
         },
         "summary": "Simulate Energy",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/fluid/info": {
+      "get": {
+        "operationId": "fluid_info_api_v1_foundations_physics_fluid_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Fluid Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/fluid/simulate": {
+      "post": {
+        "operationId": "simulate_fluid_api_v1_foundations_physics_fluid_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FluidRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FluidResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Fluid",
         "tags": [
           "foundations"
         ]
@@ -35402,6 +36974,68 @@
         ]
       }
     },
+    "/api/v1/foundations/physics/resistance/info": {
+      "get": {
+        "operationId": "resistance_info_api_v1_foundations_physics_resistance_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Resistance Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/resistance/simulate": {
+      "post": {
+        "operationId": "simulate_resistance_api_v1_foundations_physics_resistance_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResistanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResistanceResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Resistance",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
     "/api/v1/foundations/physics/shm/info": {
       "get": {
         "operationId": "foundations_shm_info_api_v1_foundations_physics_shm_info_get",
@@ -35547,6 +37181,68 @@
           }
         },
         "summary": "Simulate Slope",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/springs/info": {
+      "get": {
+        "operationId": "springs_info_api_v1_foundations_physics_springs_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Springs Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/springs/simulate": {
+      "post": {
+        "operationId": "simulate_springs_api_v1_foundations_physics_springs_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpringsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpringsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Springs",
         "tags": [
           "foundations"
         ]

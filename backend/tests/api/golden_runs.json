@@ -2344,6 +2344,115 @@
  },
  {
   "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "gravity": 9.81,
+   "mass": 0.37,
+   "situation": "launch",
+   "spring_constant": 73.1,
+   "squeeze": 7.7
+  },
+  "model_id": "physics.foundations.springs",
+  "model_version": "1.0.0",
+  "output_digest": "d78aad23731325bdb5f18b4fb2ad480762af4dd341b012b5bed617d72422845b",
+  "summary": {
+   "extension": 0.077,
+   "force": 5.628699999999999,
+   "launch_speed": 1.082302225863048,
+   "situation": "launch",
+   "stored_energy": 0.21670494999999998
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "ball_density": 920.0,
+   "fluid_density": 1030.0,
+   "gravity": 9.81,
+   "radius": 0.7,
+   "viscosity": 0.31
+  },
+  "model_id": "physics.foundations.fluid",
+  "model_version": "1.0.0",
+  "output_digest": "9a3e63404ad1128f998a2834fcc10a429fc762604657e7afe5f941c70e404d20",
+  "summary": {
+   "buoyancy": 1.4517403953114531e-05,
+   "direction": "rises",
+   "settling_time": 0.0014881797274863306,
+   "stokes_fits": true,
+   "terminal_speed": 0.0003790387096774193
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "brightness": 100.0,
+   "diameter": 0.4,
+   "fixed_resistance": 1000.0,
+   "kind": "thermistor",
+   "ldr_at_10": 10000.0,
+   "ldr_gamma": 0.7,
+   "length": 1.0,
+   "measure": "sensor",
+   "resistivity": 1.1e-06,
+   "temperature": 61.3,
+   "thermistor_at_25": 1000.0,
+   "thermistor_b": 3950.0,
+   "voltage": 4.7
+  },
+  "model_id": "physics.foundations.resistance",
+  "model_version": "1.0.0",
+  "output_digest": "096f2f9cc851cb82b330e47771289f955de5bdceb3b380884dfeb0f7858e08ce",
+  "summary": {
+   "current": 0.003798229216801929,
+   "kind": "thermistor",
+   "output_voltage": 0.9017707831980716,
+   "resistance": 237.41873692324276
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "background_rate": 40.0,
+   "daughter_half_life": 8.9,
+   "half_life": 3.1,
+   "kind": "chain",
+   "nuclei": 5300.0,
+   "source_rate": 400.0,
+   "time": 7.3
+  },
+  "model_id": "physics.foundations.background",
+  "model_version": "1.0.0",
+  "output_digest": "676638763a1249566d5f65174c265223ab5caa6b68215885961bd24386f4cac6",
+  "summary": {
+   "daughter_peak": 3016.252073318936,
+   "daughter_peak_time": 7.2377946822050045,
+   "kind": "chain",
+   "measured": null,
+   "source": null
+  }
+ },
+ {
+  "environment": {
    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
    "numpy_version": "2.5.4",
    "platform": "linux-x86_64",

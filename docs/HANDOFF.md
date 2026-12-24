@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, four IB pages on `feature/ib-interference-monetary-probability`, with wind and three stars merged in
+Last updated: 2026-12-24, eight new IB pages; the last four on `feature/ib-springs-fluids-resistance-decay`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -14,7 +14,7 @@ Merge #93 (`feature/projectile-wind-and-figure-eight`), then #91
 (`feature/ib-springs-fluids-resistance-decay`), which contains both, each once its CI is green.
 
 ## Open decisions
-- **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
+- **Learning log:** the `DRAFT` entries wait for the author to read them.
 - **axe-core in CI:** the audit was run by hand; running it on every PR needs a new developer
   dependency.
 - **Bug fixes (choices made, 2026-12-22):** a price that changes more than 1e12-fold in one
@@ -28,8 +28,10 @@ Merge #93 (`feature/projectile-wind-and-figure-eight`), then #91
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## Last task: four IB pages (2026-12-24)
-- Travelling waves (C.2), two-source interference (C.3), monetary policy (Econ 3.5), conditional
+## Last task: eight IB pages (2026-12-24)
+- **#95:** springs (A.2, A.3), a ball in a fluid (A.2), resistance of wires and sensors (B.5), background count
+  and decay chains (E.3), a Sankey diagram on the energy page, and four learning log drafts. Reviewed.
+- **#91:** travelling waves (C.2), two-source interference (C.3), monetary policy (Econ 3.5), conditional
   probability (AA 4.6, 4.11, 4.13), each with a picture, a worked formula, practice questions and a guide chapter.
 
 ## Before that: wind on the projectiles and the figure-eight orbit (2026-12-24)
@@ -44,7 +46,6 @@ Merge #93 (`feature/projectile-wind-and-figure-eight`), then #91
 - **One-page report:** any result prints on one A4 page or saves as a PDF, with no new dependency.
 - **Dataset picker** on all nine Quant pages that read a table: columns are filled in when one choice is
   sensible and asked for when not; the old result stays until the next run (decision 43).
-- Not built: grouping saved runs.
 
 ## Earlier the same day
 - **Pages that explain themselves (#92):** each IB page shows its formula with the run's numbers and a
@@ -57,6 +58,7 @@ Merge #93 (`feature/projectile-wind-and-figure-eight`), then #91
 - No model's numbers changed in any of these, so versions stay the same.
 
 ## Learning handoff
-- **What it is:** drag that listens to the air instead of the ground, and an orbit that is exact but fragile.
-- **Key concept:** solve twice at different accuracy; where the two part, stop believing the picture.
-- **Trade-off:** every three-star run costs two solutions, and wild ones stop early.
+- **What it is:** pages where a simple formula has a limit, and the page says where.
+- **Key concept:** Stokes' law gives a number for any ball, also where it does not apply. A formula never
+  warns you; the Reynolds number does.
+- **Trade-off:** the sensors use typical curves, which show the right shape but not your own component.

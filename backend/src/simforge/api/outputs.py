@@ -42,13 +42,17 @@ from simforge.api.routes.foundations_physics import KINEMATICS as FOUNDATIONS_KI
 from simforge.api.routes.foundations_physics import SHM as FOUNDATIONS_SHM
 from simforge.api.routes.foundations_physics import UNCERTAINTY as FOUNDATIONS_UNCERTAINTY
 from simforge.api.routes.foundations_physics_kit import (
+    BACKGROUND,
     CIRCUITS,
     DOPPLER,
     ENERGY,
+    FLUID,
     GAS_LAWS,
     HEATING,
     INTERFERENCE,
+    RESISTANCE,
     SLOPE,
+    SPRINGS,
     STANDING_WAVES,
     WAVES,
 )
@@ -109,19 +113,23 @@ from simforge.foundations.economy.intervention.schemas import InterventionRespon
 from simforge.foundations.economy.market.schemas import MarketResponse
 from simforge.foundations.economy.monetary_policy.schemas import MonetaryPolicyResponse
 from simforge.foundations.economy.trade.schemas import TradeResponse
+from simforge.foundations.physics.background.schemas import BackgroundResponse
 from simforge.foundations.physics.circuits.schemas import CircuitsResponse
 from simforge.foundations.physics.collisions.schemas import FoundationsCollisionsResponse
 from simforge.foundations.physics.decay.schemas import FoundationsDecayResponse
 from simforge.foundations.physics.doppler.schemas import DopplerResponse
 from simforge.foundations.physics.energy.schemas import EnergyResponse
+from simforge.foundations.physics.fluid.schemas import FluidResponse
 from simforge.foundations.physics.gas_laws.schemas import GasLawsResponse
 from simforge.foundations.physics.graphing.schemas import FoundationsGraphingResponse
 from simforge.foundations.physics.gravity.schemas import FoundationsGravityResponse
 from simforge.foundations.physics.heating.schemas import HeatingResponse
 from simforge.foundations.physics.interference.schemas import InterferenceResponse
 from simforge.foundations.physics.kinematics.schemas import FoundationsKinematicsResponse
+from simforge.foundations.physics.resistance.schemas import ResistanceResponse
 from simforge.foundations.physics.shm.schemas import FoundationsShmResponse
 from simforge.foundations.physics.slope.schemas import SlopeResponse
+from simforge.foundations.physics.springs.schemas import SpringsResponse
 from simforge.foundations.physics.standing_waves.schemas import StandingWavesResponse
 from simforge.foundations.physics.uncertainty.schemas import FoundationsUncertaintyResponse
 from simforge.foundations.physics.waves.schemas import WavesResponse
@@ -248,6 +256,10 @@ ModelResponse = Annotated[
     | Annotated[FoundationsRegressionResponse, Tag(FOUNDATIONS_REGRESSION.info.id)]
     | Annotated[DistributionsResponse, Tag(DISTRIBUTIONS.info.id)]
     | Annotated[WavesResponse, Tag(WAVES.info.id)]
+    | Annotated[BackgroundResponse, Tag(BACKGROUND.info.id)]
+    | Annotated[ResistanceResponse, Tag(RESISTANCE.info.id)]
+    | Annotated[FluidResponse, Tag(FLUID.info.id)]
+    | Annotated[SpringsResponse, Tag(SPRINGS.info.id)]
     | Annotated[InterferenceResponse, Tag(INTERFERENCE.info.id)]
     | Annotated[MonetaryPolicyResponse, Tag(MONETARY_POLICY.info.id)]
     | Annotated[ProbabilityResponse, Tag(PROBABILITY.info.id)],

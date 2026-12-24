@@ -1,6 +1,6 @@
 """IB Foundations Physics over HTTP, the modules on the shared kit: P2 slopes, P4 energy, P6
 travelling and standing waves, interference and the Doppler effect, P7 heating and gas laws, P8
-circuits."""
+circuits, P12 springs, P13 fluids, P14 resistance and sensors, P15 background and decay chains."""
 
 from __future__ import annotations
 
@@ -13,6 +13,12 @@ from simforge.api.routes.foundations_kit import exact, kit_entry, rounding
 from simforge.api.runs import execute
 from simforge.core import formatting as fmt
 from simforge.core.schemas import ModelInfo
+from simforge.foundations.physics.background import model as background
+from simforge.foundations.physics.background.schemas import (
+    BackgroundInputs,
+    BackgroundRequest,
+    BackgroundResponse,
+)
 from simforge.foundations.physics.circuits import model as circuits
 from simforge.foundations.physics.circuits.schemas import (
     CircuitsInputs,
@@ -27,6 +33,8 @@ from simforge.foundations.physics.doppler.schemas import (
 )
 from simforge.foundations.physics.energy import model as energy
 from simforge.foundations.physics.energy.schemas import EnergyInputs, EnergyRequest, EnergyResponse
+from simforge.foundations.physics.fluid import model as fluid
+from simforge.foundations.physics.fluid.schemas import FluidInputs, FluidRequest, FluidResponse
 from simforge.foundations.physics.gas_laws import model as gas_laws
 from simforge.foundations.physics.gas_laws.schemas import (
     GasLawsInputs,
@@ -45,8 +53,20 @@ from simforge.foundations.physics.interference.schemas import (
     InterferenceRequest,
     InterferenceResponse,
 )
+from simforge.foundations.physics.resistance import model as resistance
+from simforge.foundations.physics.resistance.schemas import (
+    ResistanceInputs,
+    ResistanceRequest,
+    ResistanceResponse,
+)
 from simforge.foundations.physics.slope import model as slope
 from simforge.foundations.physics.slope.schemas import SlopeInputs, SlopeRequest, SlopeResponse
+from simforge.foundations.physics.springs import model as springs
+from simforge.foundations.physics.springs.schemas import (
+    SpringsInputs,
+    SpringsRequest,
+    SpringsResponse,
+)
 from simforge.foundations.physics.standing_waves import model as standing_waves
 from simforge.foundations.physics.standing_waves.schemas import (
     StandingWavesInputs,
@@ -114,6 +134,35 @@ def _gas_laws_headline(s: dict[str, Any]) -> str:
 def _circuits_headline(s: dict[str, Any]) -> str:
     current, volts = fmt.words(s["current"]), fmt.words(s["terminal_voltage"])
     return f"{current} A from the cell, {volts} V across its terminals"
+
+
+def _springs_headline(s: dict[str, Any]) -> str:
+    if s["situation"] == "launch":
+        return f"Trolley leaves the spring at {fmt.words(s['launch_speed'])} m/s"
+    return f"Spring stretches by {fmt.words(100 * s['extension'])} cm"
+
+
+def _fluid_headline(s: dict[str, Any]) -> str:
+    if s["direction"] == "floats":
+        return "The ball stays where it is: it is as dense as the fluid"
+    doing = {"sinks": "Sinks", "rises": "Rises"}[s["direction"]]
+    return f"{doing} at {fmt.words(s['terminal_speed'])} m/s in the end"
+
+
+def _resistance_headline(s: dict[str, Any]) -> str:
+    ohms = f"{fmt.words(s['resistance'])} Ω"
+    if s["kind"] == "wire":
+        return f"Wire of {ohms} carries {fmt.words(s['current'])} A"
+    return f"Sensor at {ohms}; the voltmeter reads {fmt.words(s['output_voltage'])} V"
+
+
+def _background_headline(s: dict[str, Any]) -> str:
+    if s["kind"] == "background":
+        return (
+            f"{fmt.words(s['measured'])} counts a minute, {fmt.words(s['source'])} of them "
+            "from the source"
+        )
+    return f"Most daughter nuclei after {fmt.words(s['daughter_peak_time'])} min"
 
 
 SLOPE = kit_entry(
@@ -194,6 +243,39 @@ CIRCUITS = kit_entry(
     CircuitsResponse,
     _circuits_headline,
     exact,
+)
+
+SPRINGS = kit_entry(
+    springs,
+    SpringsRequest,
+    SpringsInputs,
+    SpringsResponse,
+    _springs_headline,
+    rounding(),
+)
+FLUID = kit_entry(
+    fluid,
+    FluidRequest,
+    FluidInputs,
+    FluidResponse,
+    _fluid_headline,
+    rounding(),
+)
+RESISTANCE = kit_entry(
+    resistance,
+    ResistanceRequest,
+    ResistanceInputs,
+    ResistanceResponse,
+    _resistance_headline,
+    rounding(),
+)
+BACKGROUND = kit_entry(
+    background,
+    BackgroundRequest,
+    BackgroundInputs,
+    BackgroundResponse,
+    _background_headline,
+    rounding(lambda i: i["source_rate"] + i["background_rate"] + i["nuclei"]),
 )
 
 
@@ -289,3 +371,43 @@ async def simulate_interference(
     request: InterferenceRequest, repo: Repository
 ) -> InterferenceResponse:
     return await execute(INTERFERENCE, request, repo, save=request.save_experiment)
+
+
+@router.get("/springs/info")
+def springs_info() -> ModelInfo:
+    return springs.MODEL_INFO
+
+
+@router.post("/springs/simulate")
+async def simulate_springs(request: SpringsRequest, repo: Repository) -> SpringsResponse:
+    return await execute(SPRINGS, request, repo, save=request.save_experiment)
+
+
+@router.get("/fluid/info")
+def fluid_info() -> ModelInfo:
+    return fluid.MODEL_INFO
+
+
+@router.post("/fluid/simulate")
+async def simulate_fluid(request: FluidRequest, repo: Repository) -> FluidResponse:
+    return await execute(FLUID, request, repo, save=request.save_experiment)
+
+
+@router.get("/resistance/info")
+def resistance_info() -> ModelInfo:
+    return resistance.MODEL_INFO
+
+
+@router.post("/resistance/simulate")
+async def simulate_resistance(request: ResistanceRequest, repo: Repository) -> ResistanceResponse:
+    return await execute(RESISTANCE, request, repo, save=request.save_experiment)
+
+
+@router.get("/background/info")
+def background_info() -> ModelInfo:
+    return background.MODEL_INFO
+
+
+@router.post("/background/simulate")
+async def simulate_background(request: BackgroundRequest, repo: Repository) -> BackgroundResponse:
+    return await execute(BACKGROUND, request, repo, save=request.save_experiment)

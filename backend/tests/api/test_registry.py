@@ -605,6 +605,30 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         None,
     ),
     (
+        "physics.foundations.springs",
+        "/api/v1/foundations/physics/springs/simulate",
+        {"situation": "launch", "spring_constant": 73.1, "mass": 0.37, "squeeze": 7.7},
+        None,
+    ),
+    (
+        "physics.foundations.fluid",
+        "/api/v1/foundations/physics/fluid/simulate",
+        {"radius": 0.7, "ball_density": 920, "fluid_density": 1030, "viscosity": 0.31},
+        None,
+    ),
+    (
+        "physics.foundations.resistance",
+        "/api/v1/foundations/physics/resistance/simulate",
+        {"kind": "thermistor", "temperature": 61.3, "measure": "sensor", "voltage": 4.7},
+        None,
+    ),
+    (
+        "physics.foundations.background",
+        "/api/v1/foundations/physics/background/simulate",
+        {"kind": "chain", "time": 7.3, "half_life": 3.1, "daughter_half_life": 8.9, "nuclei": 5300},
+        None,
+    ),
+    (
         "physics.collisions.pi",
         "/api/v1/physics/collisions/pi/simulate",
         {"digits": 4, "speed": 1.7},

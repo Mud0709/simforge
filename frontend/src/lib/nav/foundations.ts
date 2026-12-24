@@ -30,6 +30,22 @@ export const PHYSICS: readonly ModuleCard[] = [
       "and the push that starts it moving up.",
   },
   {
+    name: "Springs",
+    syllabus: "A.2, A.3 (SL and HL)",
+    href: "/foundations/physics/springs",
+    question: "How much energy does a spring store?",
+    description:
+      "Hang a load on a spring or let it push a trolley away. Read the stored energy as the area under its force graph.",
+  },
+  {
+    name: "Falling through a fluid",
+    syllabus: "A.2 (SL and HL)",
+    href: "/foundations/physics/fluid",
+    question: "How fast does a ball fall through a fluid?",
+    description:
+      "Drop a ball in water, glycerol or honey. Watch the drag grow until the weight, the buoyancy and the drag balance.",
+  },
+  {
     name: "Work, energy and power",
     syllabus: "A.3 (SL and HL)",
     href: "/foundations/physics/energy",
@@ -118,6 +134,14 @@ export const PHYSICS: readonly ModuleCard[] = [
       "resistance. Follow the current round.",
   },
   {
+    name: "Resistance of wires and sensors",
+    syllabus: "B.5 (SL and HL)",
+    href: "/foundations/physics/resistance",
+    question: "What sets a resistance?",
+    description:
+      "Change the material, length and thickness of a wire. Then use a heat or light sensor in a potential divider.",
+  },
+  {
     name: "Radioactive decay as a random process",
     syllabus: "E.3 (SL; decay constant and N = N₀e^(−λt) AHL)",
     href: "/foundations/physics/decay",
@@ -125,6 +149,14 @@ export const PHYSICS: readonly ModuleCard[] = [
     description:
       "Let the same sample decay many times, read the half-life off the graph and compare it with " +
       "the true value.",
+  },
+  {
+    name: "Background count and decay chains",
+    syllabus: "E.3 (SL and HL)",
+    href: "/foundations/physics/background",
+    question: "What else is decaying?",
+    description:
+      "See how background radiation spoils a half-life, and what happens when the daughter nuclei decay too.",
   },
   {
     name: "Propagating uncertainties",

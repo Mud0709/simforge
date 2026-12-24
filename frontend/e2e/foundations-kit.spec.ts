@@ -41,6 +41,18 @@ const PAGES: [path: string, answer: RegExp, letters: number][] = [
   ["physics/waves", /^The wave moves on.*0\.5 m.*1\.5 wavelengths/, 1],
   // 633 nm x 2 m / 0.25 mm = 5.064 mm between bright fringes; dark halfway.
   ["physics/interference", /^The waves cancel.*first 2\.53 mm.*0\.987 wavelengths/, 2],
+  // 0.5 x 9.81/50 = 9.81 cm, and half of 4.905 x 0.0981 = 0.241 J.
+  ["physics/springs", /^The spring stores 0\.241 J.*4\.91 N.*9\.81 cm.*0\.481 J/, 1],
+  // 2 x 0.001² x 9.81 x 6540/(9 x 1.4) = 1.02 cm/s.
+  ["physics/fluid", /^It falls at 1\.02 cm\/s.*99%/, 1],
+  // 1.1e-6/(π x 0.0002²) = 8.75 ohms.
+  ["physics/resistance", /^Its material, length and thickness set it.*8\.75 Ω.*0\.685 A/, 1],
+  // 400 halved twice, plus 40.
+  [
+    "physics/background",
+    /^The surroundings are.*140 a minute.*only 100.*5\.76 min instead of 5/,
+    1,
+  ],
   // One point off adds 20 + 30 to spending; half of it becomes output on the sloping part.
   ["economy/monetary-policy", /^Cutting the interest rate.*\$935 billion.*\$960 billion/, 2],
   // 9 ill among 98.1 positives in 1000.

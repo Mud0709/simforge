@@ -732,6 +732,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/physics/background/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Background Info */
+    get: operations["background_info_api_v1_foundations_physics_background_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/background/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Background */
+    post: operations["simulate_background_api_v1_foundations_physics_background_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/physics/circuits/info": {
     parameters: {
       query?: never;
@@ -930,6 +964,40 @@ export interface paths {
     put?: never;
     /** Simulate Energy */
     post: operations["simulate_energy_api_v1_foundations_physics_energy_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/fluid/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Fluid Info */
+    get: operations["fluid_info_api_v1_foundations_physics_fluid_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/fluid/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Fluid */
+    post: operations["simulate_fluid_api_v1_foundations_physics_fluid_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1191,6 +1259,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/physics/resistance/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Resistance Info */
+    get: operations["resistance_info_api_v1_foundations_physics_resistance_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/resistance/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Resistance */
+    post: operations["simulate_resistance_api_v1_foundations_physics_resistance_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/physics/shm/info": {
     parameters: {
       query?: never;
@@ -1270,6 +1372,40 @@ export interface paths {
     put?: never;
     /** Simulate Slope */
     post: operations["simulate_slope_api_v1_foundations_physics_slope_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/springs/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Springs Info */
+    get: operations["springs_info_api_v1_foundations_physics_springs_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/springs/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Springs */
+    post: operations["simulate_springs_api_v1_foundations_physics_springs_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2815,6 +2951,148 @@ export interface components {
       /** White Noise Band */
       white_noise_band: number;
     };
+    /** BackgroundInputs */
+    BackgroundInputs: {
+      /**
+       * Background Rate
+       * @description Background: counts a minute with no source.
+       * @default 40
+       */
+      background_rate?: number;
+      /**
+       * Daughter Half Life
+       * @description Chain: half-life of the daughter, in minutes.
+       * @default 10
+       */
+      daughter_half_life?: number;
+      /**
+       * Half Life
+       * @description Half-life of the source, in minutes.
+       * @default 5
+       */
+      half_life?: number;
+      /**
+       * Kind
+       * @description A detector that also counts background radiation, or a nucleus whose daughter decays too.
+       * @default background
+       * @enum {string}
+       */
+      kind?: "background" | "chain";
+      /**
+       * Nuclei
+       * @description Chain: parent nuclei at the start.
+       * @default 1000
+       */
+      nuclei?: number;
+      /**
+       * Source Rate
+       * @description Background: counts a minute from the source alone, at the start.
+       * @default 400
+       */
+      source_rate?: number;
+      /**
+       * Time
+       * @description The moment to look at, in minutes.
+       * @default 10
+       */
+      time?: number;
+    };
+    /** BackgroundRequest */
+    BackgroundRequest: {
+      /**
+       * Background Rate
+       * @description Background: counts a minute with no source.
+       * @default 40
+       */
+      background_rate?: number;
+      /**
+       * Daughter Half Life
+       * @description Chain: half-life of the daughter, in minutes.
+       * @default 10
+       */
+      daughter_half_life?: number;
+      /**
+       * Half Life
+       * @description Half-life of the source, in minutes.
+       * @default 5
+       */
+      half_life?: number;
+      /**
+       * Kind
+       * @description A detector that also counts background radiation, or a nucleus whose daughter decays too.
+       * @default background
+       * @enum {string}
+       */
+      kind?: "background" | "chain";
+      /**
+       * Nuclei
+       * @description Chain: parent nuclei at the start.
+       * @default 1000
+       */
+      nuclei?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Source Rate
+       * @description Background: counts a minute from the source alone, at the start.
+       * @default 400
+       */
+      source_rate?: number;
+      /**
+       * Time
+       * @description The moment to look at, in minutes.
+       * @default 10
+       */
+      time?: number;
+    };
+    /** BackgroundResponse */
+    BackgroundResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["BackgroundInputs"];
+      result: components["schemas"]["BackgroundResult"];
+      summary: components["schemas"]["BackgroundSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** BackgroundResult */
+    BackgroundResult: {
+      chain: components["schemas"]["Chain"] | null;
+      counting: components["schemas"]["Counting"] | null;
+    };
+    /** BackgroundSummary */
+    BackgroundSummary: {
+      /** Daughter Peak */
+      daughter_peak: number | null;
+      /** Daughter Peak Time */
+      daughter_peak_time: number | null;
+      /** Kind */
+      kind: string;
+      /** Measured */
+      measured: number | null;
+      /** Source */
+      source: number | null;
+    };
     /** BacktestMetrics */
     BacktestMetrics: {
       /**
@@ -3234,6 +3512,41 @@ export interface components {
       count: number;
       /** Value */
       value: string;
+    };
+    /** Chain */
+    Chain: {
+      /** Daughter */
+      daughter: number;
+      /**
+       * Daughter Activity
+       * @description Decays a minute.
+       */
+      daughter_activity: number;
+      /**
+       * Parent
+       * @description Mean number of parent nuclei at the chosen time.
+       */
+      parent: number;
+      /**
+       * Parent Activity
+       * @description Decays a minute.
+       */
+      parent_activity: number;
+      /**
+       * Peak
+       * @description How many there are then.
+       */
+      peak: number;
+      /**
+       * Peak Time
+       * @description When there are most daughters, in minutes.
+       */
+      peak_time: number;
+      /**
+       * Stable
+       * @description Nuclei that have decayed twice.
+       */
+      stable: number;
     };
     /**
      * ChargedCurves
@@ -3924,6 +4237,29 @@ export interface components {
       recipe_sha256: string;
       /** Recipe Steps */
       recipe_steps: number;
+    };
+    /** Counting */
+    Counting: {
+      /**
+       * Measured
+       * @description The same at the chosen time.
+       */
+      measured: number;
+      /**
+       * Measured Start
+       * @description Source and background together at the start.
+       */
+      measured_start: number;
+      /**
+       * Naive Half Life
+       * @description When the measured rate has halved, in minutes: the half-life someone would read who forgot the background. Null when it never halves.
+       */
+      naive_half_life: number | null;
+      /**
+       * Source
+       * @description Measured less the background, at the chosen time.
+       */
+      source: number;
     };
     /** CoverageCount */
     CoverageCount: {
@@ -6827,6 +7163,171 @@ export interface components {
        * @description The cost of producing the units the government buys, which nobody consumes.
        */
       wasted_production: number;
+    };
+    /** FluidInputs */
+    FluidInputs: {
+      /**
+       * Ball Density
+       * @description Density of the ball, in kg/m³.
+       * @default 7800
+       */
+      ball_density?: number;
+      /**
+       * Fluid Density
+       * @description Density of the fluid, in kg/m³.
+       * @default 1260
+       */
+      fluid_density?: number;
+      /**
+       * Gravity
+       * @description Gravitational field strength, in N/kg.
+       * @default 9.81
+       */
+      gravity?: number;
+      /**
+       * Radius
+       * @description Radius of the ball, in mm.
+       * @default 1
+       */
+      radius?: number;
+      /**
+       * Viscosity
+       * @description Viscosity η of the fluid, in Pa s.
+       * @default 1.4
+       */
+      viscosity?: number;
+    };
+    /** FluidRequest */
+    FluidRequest: {
+      /**
+       * Ball Density
+       * @description Density of the ball, in kg/m³.
+       * @default 7800
+       */
+      ball_density?: number;
+      /**
+       * Fluid Density
+       * @description Density of the fluid, in kg/m³.
+       * @default 1260
+       */
+      fluid_density?: number;
+      /**
+       * Gravity
+       * @description Gravitational field strength, in N/kg.
+       * @default 9.81
+       */
+      gravity?: number;
+      /**
+       * Radius
+       * @description Radius of the ball, in mm.
+       * @default 1
+       */
+      radius?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Viscosity
+       * @description Viscosity η of the fluid, in Pa s.
+       * @default 1.4
+       */
+      viscosity?: number;
+    };
+    /** FluidResponse */
+    FluidResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["FluidInputs"];
+      result: components["schemas"]["FluidResult"];
+      summary: components["schemas"]["FluidSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** FluidResult */
+    FluidResult: {
+      /**
+       * Buoyancy
+       * @description ρVg, the weight of the fluid pushed aside, in N.
+       */
+      buoyancy: number;
+      /**
+       * Direction
+       * @description Floats: the two densities are equal, so it stays where it is put.
+       * @enum {string}
+       */
+      direction: "sinks" | "rises" | "floats";
+      /**
+       * Drag
+       * @description 6πηrv at the terminal speed, in N.
+       */
+      drag: number;
+      /**
+       * Net Force
+       * @description Weight minus buoyancy, before it moves, in N.
+       */
+      net_force: number;
+      /**
+       * Reynolds
+       * @description 2rρv/η at the terminal speed: Stokes' law needs it well below 1.
+       */
+      reynolds: number;
+      /**
+       * Settling Time
+       * @description Time to reach 99% of it, in s.
+       */
+      settling_time: number;
+      /**
+       * Stokes Fits
+       * @description Whether the Reynolds number is below 1.
+       */
+      stokes_fits: boolean;
+      /**
+       * Terminal Speed
+       * @description Where drag balances the rest, in m/s.
+       */
+      terminal_speed: number;
+      /**
+       * Time Constant
+       * @description Time to reach 63% of the terminal speed, in s.
+       */
+      time_constant: number;
+      /**
+       * Weight
+       * @description In N.
+       */
+      weight: number;
+    };
+    /** FluidSummary */
+    FluidSummary: {
+      /** Buoyancy */
+      buoyancy: number;
+      /** Direction */
+      direction: string;
+      /** Settling Time */
+      settling_time: number;
+      /** Stokes Fits */
+      stokes_fits: boolean;
+      /** Terminal Speed */
+      terminal_speed: number;
     };
     /** FoldRow */
     FoldRow: {
@@ -14870,6 +15371,10 @@ export interface components {
         | components["schemas"]["FoundationsRegressionResponse"]
         | components["schemas"]["DistributionsResponse"]
         | components["schemas"]["WavesResponse"]
+        | components["schemas"]["BackgroundResponse"]
+        | components["schemas"]["ResistanceResponse"]
+        | components["schemas"]["FluidResponse"]
+        | components["schemas"]["SpringsResponse"]
         | components["schemas"]["InterferenceResponse"]
         | components["schemas"]["MonetaryPolicyResponse"]
         | components["schemas"]["ProbabilityResponse"];
@@ -14972,6 +15477,247 @@ export interface components {
       x: number[] | null;
       /** Y */
       y: number[];
+    };
+    /** ResistanceInputs */
+    ResistanceInputs: {
+      /**
+       * Brightness
+       * @description LDR: brightness of the light, in lux.
+       * @default 100
+       */
+      brightness?: number;
+      /**
+       * Diameter
+       * @description Wire: diameter, in mm.
+       * @default 0.4
+       */
+      diameter?: number;
+      /**
+       * Fixed Resistance
+       * @description Divider: the fixed resistor, in Ω.
+       * @default 1000
+       */
+      fixed_resistance?: number;
+      /**
+       * Kind
+       * @description A wire on its own, or a thermistor or light-dependent resistor in a potential divider.
+       * @default wire
+       * @enum {string}
+       */
+      kind?: "wire" | "thermistor" | "light";
+      /**
+       * Ldr At 10
+       * @description LDR: its resistance at 10 lux, in Ω.
+       * @default 10000
+       */
+      ldr_at_10?: number;
+      /**
+       * Ldr Gamma
+       * @description LDR: how strongly it reacts to light.
+       * @default 0.7
+       */
+      ldr_gamma?: number;
+      /**
+       * Length
+       * @description Wire: length L, in m.
+       * @default 1
+       */
+      length?: number;
+      /**
+       * Measure
+       * @description Divider: which resistor the voltmeter is across.
+       * @default fixed
+       * @enum {string}
+       */
+      measure?: "sensor" | "fixed";
+      /**
+       * Resistivity
+       * @description Wire: resistivity ρ, in Ω m.
+       * @default 0.0000011
+       */
+      resistivity?: number;
+      /**
+       * Temperature
+       * @description Thermistor: its temperature, in °C.
+       * @default 40
+       */
+      temperature?: number;
+      /**
+       * Thermistor At 25
+       * @description Thermistor: its resistance at 25 °C, in Ω.
+       * @default 1000
+       */
+      thermistor_at_25?: number;
+      /**
+       * Thermistor B
+       * @description Thermistor: how strongly it reacts to temperature (its B value), in K.
+       * @default 3950
+       */
+      thermistor_b?: number;
+      /**
+       * Voltage
+       * @description Voltage of the supply, in V.
+       * @default 6
+       */
+      voltage?: number;
+    };
+    /** ResistanceRequest */
+    ResistanceRequest: {
+      /**
+       * Brightness
+       * @description LDR: brightness of the light, in lux.
+       * @default 100
+       */
+      brightness?: number;
+      /**
+       * Diameter
+       * @description Wire: diameter, in mm.
+       * @default 0.4
+       */
+      diameter?: number;
+      /**
+       * Fixed Resistance
+       * @description Divider: the fixed resistor, in Ω.
+       * @default 1000
+       */
+      fixed_resistance?: number;
+      /**
+       * Kind
+       * @description A wire on its own, or a thermistor or light-dependent resistor in a potential divider.
+       * @default wire
+       * @enum {string}
+       */
+      kind?: "wire" | "thermistor" | "light";
+      /**
+       * Ldr At 10
+       * @description LDR: its resistance at 10 lux, in Ω.
+       * @default 10000
+       */
+      ldr_at_10?: number;
+      /**
+       * Ldr Gamma
+       * @description LDR: how strongly it reacts to light.
+       * @default 0.7
+       */
+      ldr_gamma?: number;
+      /**
+       * Length
+       * @description Wire: length L, in m.
+       * @default 1
+       */
+      length?: number;
+      /**
+       * Measure
+       * @description Divider: which resistor the voltmeter is across.
+       * @default fixed
+       * @enum {string}
+       */
+      measure?: "sensor" | "fixed";
+      /**
+       * Resistivity
+       * @description Wire: resistivity ρ, in Ω m.
+       * @default 0.0000011
+       */
+      resistivity?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Temperature
+       * @description Thermistor: its temperature, in °C.
+       * @default 40
+       */
+      temperature?: number;
+      /**
+       * Thermistor At 25
+       * @description Thermistor: its resistance at 25 °C, in Ω.
+       * @default 1000
+       */
+      thermistor_at_25?: number;
+      /**
+       * Thermistor B
+       * @description Thermistor: how strongly it reacts to temperature (its B value), in K.
+       * @default 3950
+       */
+      thermistor_b?: number;
+      /**
+       * Voltage
+       * @description Voltage of the supply, in V.
+       * @default 6
+       */
+      voltage?: number;
+    };
+    /** ResistanceResponse */
+    ResistanceResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["ResistanceInputs"];
+      result: components["schemas"]["ResistanceResult"];
+      summary: components["schemas"]["ResistanceSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** ResistanceResult */
+    ResistanceResult: {
+      /**
+       * Area
+       * @description Wire: cross-section, in m².
+       */
+      area: number | null;
+      /**
+       * Current
+       * @description In A.
+       */
+      current: number;
+      /** Fixed Voltage */
+      fixed_voltage: number | null;
+      /**
+       * Output Voltage
+       * @description Divider: what the voltmeter reads, in V.
+       */
+      output_voltage: number | null;
+      /**
+       * Power
+       * @description Turned into heat in the wire or in the sensor, in W.
+       */
+      power: number;
+      /**
+       * Resistance
+       * @description Of the wire or the sensor, in Ω.
+       */
+      resistance: number;
+      /** Sensor Voltage */
+      sensor_voltage: number | null;
+    };
+    /** ResistanceSummary */
+    ResistanceSummary: {
+      /** Current */
+      current: number;
+      /** Kind */
+      kind: string;
+      /** Output Voltage */
+      output_voltage: number | null;
+      /** Resistance */
+      resistance: number;
     };
     /** Resistor */
     Resistor: {
@@ -16750,6 +17496,162 @@ export interface components {
        * @default 0.1
        */
       x0?: number;
+    };
+    /** SpringsInputs */
+    SpringsInputs: {
+      /**
+       * Gravity
+       * @description Hang only: gravitational field strength, N/kg.
+       * @default 9.81
+       */
+      gravity?: number;
+      /**
+       * Mass
+       * @description Mass of the load or the trolley, in kg.
+       * @default 0.5
+       */
+      mass?: number;
+      /**
+       * Situation
+       * @description Hang a load on the spring, or let the squeezed spring push a trolley away.
+       * @default hang
+       * @enum {string}
+       */
+      situation?: "hang" | "launch";
+      /**
+       * Spring Constant
+       * @description Spring constant k, in N/m.
+       * @default 50
+       */
+      spring_constant?: number;
+      /**
+       * Squeeze
+       * @description Launch only: how far the spring is squeezed first, in cm.
+       * @default 10
+       */
+      squeeze?: number;
+    };
+    /** SpringsRequest */
+    SpringsRequest: {
+      /**
+       * Gravity
+       * @description Hang only: gravitational field strength, N/kg.
+       * @default 9.81
+       */
+      gravity?: number;
+      /**
+       * Mass
+       * @description Mass of the load or the trolley, in kg.
+       * @default 0.5
+       */
+      mass?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Situation
+       * @description Hang a load on the spring, or let the squeezed spring push a trolley away.
+       * @default hang
+       * @enum {string}
+       */
+      situation?: "hang" | "launch";
+      /**
+       * Spring Constant
+       * @description Spring constant k, in N/m.
+       * @default 50
+       */
+      spring_constant?: number;
+      /**
+       * Squeeze
+       * @description Launch only: how far the spring is squeezed first, in cm.
+       * @default 10
+       */
+      squeeze?: number;
+    };
+    /** SpringsResponse */
+    SpringsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["SpringsInputs"];
+      result: components["schemas"]["SpringsResult"];
+      summary: components["schemas"]["SpringsSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** SpringsResult */
+    SpringsResult: {
+      /**
+       * Extension
+       * @description Stretch of the hung spring, or the squeeze, in m.
+       */
+      extension: number;
+      /**
+       * Force
+       * @description Size of the spring's force at that extension, in N.
+       */
+      force: number;
+      /**
+       * Launch Speed
+       * @description Launch only: when the spring lets go, m/s.
+       */
+      launch_speed: number | null;
+      /**
+       * Launch Time
+       * @description Launch only: from letting go of the trolley until it leaves the spring, in s.
+       */
+      launch_time: number | null;
+      /**
+       * Lost Height Energy
+       * @description Hang only: mgx, the gravitational energy lost on the way down, in J.
+       */
+      lost_height_energy: number | null;
+      /**
+       * Stored Energy
+       * @description ½kx², in J.
+       */
+      stored_energy: number;
+      /**
+       * Strips Energy
+       * @description The work done, added up in 1000 thin strips under the force line, in J.
+       */
+      strips_energy: number;
+      /**
+       * Weight
+       * @description Hang only: mg, in N.
+       */
+      weight: number | null;
+    };
+    /** SpringsSummary */
+    SpringsSummary: {
+      /** Extension */
+      extension: number;
+      /** Force */
+      force: number;
+      /** Launch Speed */
+      launch_speed: number | null;
+      /** Situation */
+      situation: string;
+      /** Stored Energy */
+      stored_energy: number;
     };
     /** Stage */
     Stage: {
@@ -19732,6 +20634,59 @@ export interface operations {
       };
     };
   };
+  background_info_api_v1_foundations_physics_background_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_background_api_v1_foundations_physics_background_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BackgroundRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BackgroundResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   circuits_info_api_v1_foundations_physics_circuits_info_get: {
     parameters: {
       query?: never;
@@ -20028,6 +20983,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EnergyResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  fluid_info_api_v1_foundations_physics_fluid_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_fluid_api_v1_foundations_physics_fluid_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FluidRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FluidResponse"];
         };
       };
       /** @description Validation Error */
@@ -20425,6 +21433,59 @@ export interface operations {
       };
     };
   };
+  resistance_info_api_v1_foundations_physics_resistance_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_resistance_api_v1_foundations_physics_resistance_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ResistanceRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ResistanceResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   foundations_shm_info_api_v1_foundations_physics_shm_info_get: {
     parameters: {
       query?: never;
@@ -20540,6 +21601,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SlopeResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  springs_info_api_v1_foundations_physics_springs_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_springs_api_v1_foundations_physics_springs_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SpringsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SpringsResponse"];
         };
       };
       /** @description Validation Error */

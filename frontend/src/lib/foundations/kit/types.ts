@@ -30,6 +30,10 @@ export interface KitResponses {
   "quant.foundations.distributions": Schemas["DistributionsResponse"];
   "economy.foundations.monetary_policy": Schemas["MonetaryPolicyResponse"];
   "physics.foundations.waves": Schemas["WavesResponse"];
+  "physics.foundations.background": Schemas["BackgroundResponse"];
+  "physics.foundations.resistance": Schemas["ResistanceResponse"];
+  "physics.foundations.fluid": Schemas["FluidResponse"];
+  "physics.foundations.springs": Schemas["SpringsResponse"];
   "physics.foundations.interference": Schemas["InterferenceResponse"];
   "quant.foundations.probability": Schemas["ProbabilityResponse"];
 }
