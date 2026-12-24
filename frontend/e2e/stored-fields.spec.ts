@@ -809,6 +809,26 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { waves: "sound", frequency: 910, speaker_gap: 1.3, line_distance: 3.7, listener: 0.83 },
   ],
   [
+    "physics.foundations.springs (launch)",
+    "/foundations/physics/springs/simulate",
+    { situation: "launch", spring_constant: 73, mass: 0.37, squeeze: 6.1 },
+  ],
+  [
+    "physics.foundations.fluid (rises)",
+    "/foundations/physics/fluid/simulate",
+    { radius: 0.7, ball_density: 710, fluid_density: 1310, viscosity: 2.3 },
+  ],
+  [
+    "physics.foundations.resistance (light sensor)",
+    "/foundations/physics/resistance/simulate",
+    { kind: "light", voltage: 8.3, brightness: 230, fixed_resistance: 1700, ldr_gamma: 0.61 },
+  ],
+  [
+    "physics.foundations.background (chain)",
+    "/foundations/physics/background/simulate",
+    { kind: "chain", time: 7.3, half_life: 3.7, daughter_half_life: 11.9, nuclei: 830 },
+  ],
+  [
     "economy.foundations.monetary_policy (more money)",
     "/foundations/economy/monetary-policy/simulate",
     { policy: "money", money_change: 33, supply_model: "neoclassical", confidence: 71 },

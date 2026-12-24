@@ -437,6 +437,63 @@ describe("binomial and normal distributions", () => {
   });
 });
 
+describe("springs, fluids, resistance and decay chains", () => {
+  it("springs", () => {
+    // x = 0.5 x 9.81/50 = 9.81 cm; mgx = 4.905 x 0.0981 = 0.481 J, and the spring keeps half.
+    expect(say("springs: default")).toMatch(/0\.241 J.*4\.91 N.*9\.81 cm.*0\.481 J.*other half/);
+    // ½ x 50 x 0.1² = 0.25 J, and √(2 x 0.25/0.5) = 1 m/s.
+    expect(say("springs: launch")).toMatch(/0\.25 J.*10 cm.*1 m\/s/);
+    expect(say("springs: slack")).toMatch(/not squeezed.*stays/);
+  });
+  it("a ball in a fluid", () => {
+    // 2 x 0.001² x 9.81 x 6540/(9 x 1.4) = 1.018 cm/s; ln 100 x 1.238 ms = 5.7 ms.
+    expect(say("fluid: default")).toMatch(/^It falls at 1\.02 cm\/s.*99%.*5\.7 ms/);
+    expect(say("fluid: rises")).toMatch(/^It doesn't fall.*rises/);
+    expect(say("fluid: floats")).toMatch(/doesn't fall at all.*balances/);
+    expect(say("fluid: too fast")).toMatch(/too fast for Stokes' law.*slower/);
+    // 99% is the height of the marked point as well.
+    const [[, y]] = marked("fluid: default") as [number[]];
+    expect(y! / 1.0184).toBeCloseTo(0.99, 2);
+    const adjust = KIT["physics.foundations.fluid"].adjust!;
+    expect(adjust({ viscosity: "0.001" }, "viscosity")).toEqual({ fluid_density: "1000" });
+    expect(adjust({ viscosity: "0.002" }, "viscosity")).toEqual({});
+  });
+  it("resistance", () => {
+    // 1.1e-6/(π x 0.0002²) = 8.754 ohms, and 6/8.754 = 0.685 A.
+    expect(say("resistance: default")).toMatch(/8\.75 Ω.*6 V.*0\.685 A.*twice.*quarter/);
+    // At 25 °C the thermistor is 1000 ohms, like the resistor: they share the 6 V equally.
+    expect(say("resistance: room")).toMatch(/25 °C.*reads 3 V/);
+    expect(say("resistance: thermistor")).toMatch(/Warmer means less.*goes (up|down)/);
+    expect(say("resistance: light")).toMatch(/lux.*Brighter means less.*goes (up|down)/);
+  });
+  it("background count and a decay chain", () => {
+    // 400/4 + 40 = 140. 440/2 = 220 = 180 + 40, at 5 x log2(400/180) = 5.76 min.
+    expect(say("background: default")).toMatch(
+      /40 counts.*140 a minute.*100 come.*5\.76 min.*5 min/,
+    );
+    expect(say("background: none")).toMatch(/nothing else is.*true half-life/);
+    expect(say("background: drowned")).toMatch(/never even halves/);
+    // Half-lives of 5 and 10: the peak is at 10 min, with half of the 1000 as daughters.
+    expect(say("background: chain")).toMatch(
+      /largest after 10 min, at 500.*250 parents.*250 stable/,
+    );
+    const [[time, most]] = marked("background: chain") as [[number, number]];
+    expect(time).toBeCloseTo(10, 9);
+    expect(most).toBeCloseTo(500, 9);
+  });
+  it("a Sankey diagram's arrows are as wide as their shares", () => {
+    const r = run("energy: motor");
+    const chart = kitModule(r)
+      .charts(r)
+      .find((c) => c.tab === "Sankey")!;
+    const [useful, lost] = chart.data as { x: number[]; y: number[] }[];
+    const share =
+      100 * (r as unknown as { result: { motor: { efficiency: number } } }).result.motor.efficiency;
+    expect(useful!.y[0]! - useful!.y.at(-1)!).toBeCloseTo(share, 9);
+    expect(lost!.y[0]! - lost!.y.at(-1)!).toBeCloseTo(100 - share, 9);
+  });
+});
+
 describe("waves, monetary policy and conditional probability", () => {
   it("travelling waves", () => {
     // λ = 1/2 = 0.5 m, so 0.75 m is one and a half of them; 0.6 m is 1.2, and 0.2 x 360 = 72.

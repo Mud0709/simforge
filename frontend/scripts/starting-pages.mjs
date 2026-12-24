@@ -94,5 +94,9 @@ export const PAGES = [
   page("economy.foundations.monetary_policy", "/foundations/economy/monetary-policy", "Run"),
   page("physics.foundations.waves", "/foundations/physics/waves", "Run"),
   page("physics.foundations.interference", "/foundations/physics/interference", "Run"),
+  page("physics.foundations.springs", "/foundations/physics/springs", "Run"),
+  page("physics.foundations.fluid", "/foundations/physics/fluid", "Run"),
+  page("physics.foundations.resistance", "/foundations/physics/resistance", "Run"),
+  page("physics.foundations.background", "/foundations/physics/background", "Run"),
   page("quant.foundations.probability", "/foundations/quant/probability", "Run"),
 ];

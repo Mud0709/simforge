@@ -3,7 +3,7 @@ import { INK } from "@/lib/charts/ink";
 import { spec } from "@/lib/fields";
 import { percent } from "@/lib/workspace/answers/words";
 import { choice, COLOURS, distinct, traces, whole } from "./build";
-import type { FormValues, KitModule, KitResponses } from "./types";
+import type { ChartSpec, FormValues, KitModule, KitResponses } from "./types";
 
 type R = KitResponses["physics.foundations.energy"];
 const S = "EnergyRequest";
@@ -43,6 +43,80 @@ function answer({ parameters: p, result: { track: t, motor: m } }: R): string {
 }
 
 const last = (c: { x: readonly unknown[] }) => c.x.length - 1;
+
+/** A Sankey diagram: the width of each arrow is its share of the energy taken in. */
+function sankey(efficiency: number): ChartSpec {
+  const useful = 100 * efficiency;
+  const [head, lost] = [6, 100 - useful];
+  const arrow = (name: string, colour: string, x: number[], y: number[]) => ({
+    x,
+    y,
+    name,
+    mode: "lines" as const,
+    fill: "toself" as const,
+    fillcolor: colour,
+    line: { width: 0 },
+    hoverinfo: "skip" as const,
+  });
+  // The wasted part bends down in a quarter circle; its outside starts at the bottom, 0.
+  const [inner, scale] = [8, 0.42]; // of the bend, and of one % across to one % up
+  const bend = (radius: number, down: boolean) =>
+    Array.from({ length: 21 }, (_, i) => {
+      const a = ((down ? i : 20 - i) / 20) * (Math.PI / 2);
+      return [40 + scale * radius * Math.sin(a), radius * Math.cos(a) - inner] as const;
+    });
+  const [outside, inside] = [bend(inner + lost, true), bend(inner, false)];
+  const right = 40 + scale * (inner + lost);
+  const left = 40 + scale * inner;
+  const tip = scale * head;
+  const down = [
+    [0, lost],
+    ...outside,
+    [right, -24],
+    [right + tip, -24],
+    [(left + right) / 2, -40],
+    [left - tip, -24],
+    [left, -24],
+    ...inside,
+    [0, 0],
+  ] as const;
+  return {
+    tab: "Sankey",
+    title: "Where the energy goes",
+    data: [
+      ...(useful > 0
+        ? [
+            arrow(
+              `Useful: ${percent(efficiency, 3)}`,
+              COLOURS.blue,
+              [0, 110, 110, 122, 110, 110, 0],
+              [100, 100, 100 + head, 100 - useful / 2, lost - head, lost, lost],
+            ),
+          ]
+        : []),
+      ...(lost > 0
+        ? [
+            arrow(
+              `Wasted as heat and sound: ${percent(1 - efficiency, 3)}`,
+              COLOURS.orange,
+              down.map(([x]) => x),
+              down.map(([, y]) => y),
+            ),
+          ]
+        : []),
+    ],
+    layout: {
+      xaxis: { visible: false, range: [-2, 126] },
+      yaxis: {
+        title: { text: "Energy taken in (%)" },
+        range: [-46, 110],
+        tickvals: [0, 25, 50, 75, 100],
+        zeroline: false,
+      },
+    },
+    note: "A Sankey diagram: the width of each arrow is its share of the energy taken in.",
+  };
+}
 
 export const energy: KitModule<R> = {
   groups: [
@@ -186,6 +260,7 @@ export const energy: KitModule<R> = {
             names: { "Taken in": "Taken in", "Useful: lifts the load": "Useful" },
             note: "The steepness of each line is a power. The gap between them is wasted.",
           },
+          sankey(r.result.motor!.efficiency),
         ],
   tables: ({ parameters: p, result: { track: t, motor: m } }) =>
     t

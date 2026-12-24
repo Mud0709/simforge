@@ -18,6 +18,10 @@ import { regression } from "./regression";
 import { slope } from "./slope";
 import { standingWaves } from "./standingWaves";
 import { trade } from "./trade";
+import { springs } from "./springs";
+import { fluid } from "./fluid";
+import { resistance } from "./resistance";
+import { background } from "./background";
 import { waves } from "./waves";
 import type { KitId, KitModule, KitResponse, KitResponses } from "./types";
 
@@ -38,6 +42,10 @@ export const KIT: { readonly [K in KitId]: KitModule<KitResponses[K]> } = {
   "quant.foundations.distributions": distributions,
   "economy.foundations.monetary_policy": monetaryPolicy,
   "physics.foundations.waves": waves,
+  "physics.foundations.background": background,
+  "physics.foundations.resistance": resistance,
+  "physics.foundations.fluid": fluid,
+  "physics.foundations.springs": springs,
   "physics.foundations.interference": interference,
   "quant.foundations.probability": probability,
 };

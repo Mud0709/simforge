@@ -2652,5 +2652,289 @@
       },
       "read": "result.a_given_b"
     }
+  },
+  {
+    "id": "hanging-spring",
+    "model": "physics.foundations.springs",
+    "when": {
+      "parameters.situation": "hang"
+    },
+    "ask": "A load of 0.8 kg hangs still on a spring with a spring constant of 40 N/m. Take g = 9.81 N/kg. How far does the spring stretch?",
+    "unit": "cm",
+    "answer": 19.6,
+    "steps": [
+      {
+        "say": "Find the weight of the load",
+        "calc": "0.8 × 9.81",
+        "gives": 7.848,
+        "unit": "N"
+      },
+      {
+        "say": "Divide by the spring constant",
+        "calc": "7.848 ÷ 40",
+        "gives": 0.1962,
+        "unit": "m"
+      },
+      {
+        "say": "Turn metres into centimetres",
+        "calc": "0.1962 × 100",
+        "gives": 19.6,
+        "unit": "cm"
+      }
+    ],
+    "slip": {
+      "calc": "0.8 ÷ 40 × 100",
+      "value": 2,
+      "says": "0.8 kg is the mass. The spring holds up the weight, so multiply by 9.81 first."
+    },
+    "check": {
+      "run": {
+        "situation": "hang",
+        "spring_constant": 40,
+        "mass": 0.8
+      },
+      "read": "result.extension",
+      "scale": 100
+    }
+  },
+  {
+    "id": "spring-launcher",
+    "model": "physics.foundations.springs",
+    "when": {
+      "parameters.situation": "launch"
+    },
+    "ask": "A spring with a spring constant of 180 N/m is squeezed by 5 cm. It pushes away a trolley of 0.2 kg, with no friction. How fast does the trolley leave?",
+    "unit": "m/s",
+    "answer": 1.5,
+    "steps": [
+      {
+        "say": "Find the stored energy, with the squeeze in metres",
+        "calc": "0.5 × 180 × 0.05²",
+        "gives": 0.225,
+        "unit": "J"
+      },
+      {
+        "say": "All of it becomes kinetic energy ½mv², so solve for v",
+        "calc": "√(2 × 0.225 ÷ 0.2)",
+        "gives": 1.5,
+        "unit": "m/s"
+      }
+    ],
+    "slip": {
+      "calc": "2 × 0.225 ÷ 0.2",
+      "value": 2.25,
+      "says": "That is v². Take the square root to get v."
+    },
+    "check": {
+      "run": {
+        "situation": "launch",
+        "spring_constant": 180,
+        "squeeze": 5,
+        "mass": 0.2
+      },
+      "read": "result.launch_speed"
+    }
+  },
+  {
+    "id": "bead-in-glycerol",
+    "model": "physics.foundations.fluid",
+    "ask": "A glass bead (density 2500 kg/m³, radius 1.5 mm) falls through glycerol (density 1260 kg/m³, viscosity 1.4 Pa s). Take g = 9.81 N/kg. What is its terminal speed?",
+    "unit": "mm/s",
+    "answer": 4.34,
+    "steps": [
+      {
+        "say": "Take the density of the fluid from that of the bead",
+        "calc": "2500 − 1260",
+        "gives": 1240,
+        "unit": "kg/m³"
+      },
+      {
+        "say": "Set the drag 6πηrv equal to weight minus buoyancy, and solve for v",
+        "calc": "2 × 0.0015² × 9.81 × 1240 ÷ (9 × 1.4)",
+        "gives": 0.00434,
+        "unit": "m/s"
+      },
+      {
+        "say": "Turn metres into millimetres",
+        "calc": "0.00434 × 1000",
+        "gives": 4.34,
+        "unit": "mm/s"
+      }
+    ],
+    "slip": {
+      "calc": "2 × 0.0015² × 9.81 × 2500 ÷ (9 × 1.4) × 1000",
+      "value": 8.76,
+      "says": "That leaves out the buoyancy. Use the difference between the two densities."
+    },
+    "check": {
+      "run": {
+        "radius": 1.5,
+        "ball_density": 2500,
+        "fluid_density": 1260,
+        "viscosity": 1.4
+      },
+      "read": "result.terminal_speed",
+      "scale": 1000
+    }
+  },
+  {
+    "id": "nichrome-wire",
+    "model": "physics.foundations.resistance",
+    "when": {
+      "parameters.kind": "wire"
+    },
+    "ask": "A nichrome wire is 2 m long and 0.5 mm thick. Its resistivity is 1.1 × 10⁻⁶ Ω m. What is its resistance?",
+    "unit": "Ω",
+    "answer": 11.2,
+    "steps": [
+      {
+        "say": "Find the cross-section from the radius, which is half the thickness",
+        "calc": "π × 0.25²",
+        "gives": 0.196,
+        "unit": "mm²"
+      },
+      {
+        "say": "Use R = ρL ÷ A, with 1 mm² = 10⁻⁶ m²",
+        "calc": "1.1 × 10⁻⁶ × 2 ÷ (0.196 × 10⁻⁶)",
+        "gives": 11.2,
+        "unit": "Ω"
+      }
+    ],
+    "slip": {
+      "calc": "1.1 × 10⁻⁶ × 2 ÷ (π × 0.0005²)",
+      "value": 2.8,
+      "says": "0.5 mm is the diameter. The area needs the radius, which is half of it."
+    },
+    "check": {
+      "run": {
+        "kind": "wire",
+        "resistivity": 1.1e-6,
+        "length": 2,
+        "diameter": 0.5
+      },
+      "read": "result.resistance"
+    }
+  },
+  {
+    "id": "sensor-divider",
+    "model": "physics.foundations.resistance",
+    "when": {
+      "parameters.kind": "thermistor"
+    },
+    "ask": "A thermistor of 1000 Ω and a fixed resistor of 2000 Ω are in series with a 9 V battery. What does a voltmeter across the fixed resistor read?",
+    "unit": "V",
+    "answer": 6,
+    "steps": [
+      {
+        "say": "Add the two resistances",
+        "calc": "1000 + 2000",
+        "gives": 3000,
+        "unit": "Ω"
+      },
+      {
+        "say": "Take the fixed resistor's share of the voltage",
+        "calc": "9 × 2000 ÷ 3000",
+        "gives": 6,
+        "unit": "V"
+      }
+    ],
+    "slip": {
+      "calc": "9 × 1000 ÷ 3000",
+      "value": 3,
+      "says": "That is the voltage across the thermistor. The larger resistance gets the larger share."
+    },
+    "check": {
+      "run": {
+        "kind": "thermistor",
+        "voltage": 9,
+        "fixed_resistance": 2000,
+        "temperature": 25,
+        "measure": "fixed"
+      },
+      "read": "result.output_voltage"
+    }
+  },
+  {
+    "id": "count-with-background",
+    "model": "physics.foundations.background",
+    "when": {
+      "parameters.kind": "background"
+    },
+    "ask": "A detector counts 200 a minute next to a source, and 40 a minute with the source removed. The half-life of the source is 6 minutes. What does the detector count, next to the source, 12 minutes later?",
+    "unit": "a minute",
+    "answer": 80,
+    "steps": [
+      {
+        "say": "Subtract the background to find what the source gives",
+        "calc": "200 − 40",
+        "gives": 160,
+        "unit": "a minute"
+      },
+      {
+        "say": "12 minutes is two half-lives, so halve it twice",
+        "calc": "160 ÷ 4",
+        "gives": 40,
+        "unit": "a minute"
+      },
+      {
+        "say": "Add the background again",
+        "calc": "40 + 40",
+        "gives": 80,
+        "unit": "a minute"
+      }
+    ],
+    "slip": {
+      "calc": "200 ÷ 4",
+      "value": 50,
+      "says": "The background does not halve. Only the 160 from the source does."
+    },
+    "check": {
+      "run": {
+        "kind": "background",
+        "source_rate": 160,
+        "background_rate": 40,
+        "half_life": 6,
+        "time": 12
+      },
+      "read": "result.counting.measured"
+    }
+  },
+  {
+    "id": "daughters-in-balance",
+    "model": "physics.foundations.background",
+    "when": {
+      "parameters.kind": "chain"
+    },
+    "ask": "A parent has a half-life of 5 minutes and its daughter one of 10 minutes. At some moment 250 parents are left. How many daughters are there if daughters are made exactly as fast as they decay?",
+    "unit": "",
+    "answer": 500,
+    "steps": [
+      {
+        "say": "Compare the half-lives: a daughter is that many times less likely to decay in the next moment",
+        "calc": "10 ÷ 5",
+        "gives": 2,
+        "unit": ""
+      },
+      {
+        "say": "So it takes that many times more daughters for equal activity",
+        "calc": "250 × 2",
+        "gives": 500,
+        "unit": ""
+      }
+    ],
+    "slip": {
+      "calc": "250 ÷ 2",
+      "value": 125,
+      "says": "A longer half-life means that each daughter is less likely to decay, so you need more of them, not fewer."
+    },
+    "check": {
+      "run": {
+        "kind": "chain",
+        "half_life": 5,
+        "daughter_half_life": 10,
+        "nuclei": 1000
+      },
+      "read": "result.chain.peak"
+    }
   }
 ]
