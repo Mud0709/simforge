@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, second review's faults fixed on `fix/second-review-faults`
+Last updated: 2026-12-24, the top of the site redrawn on `feature/site-header`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,7 +9,7 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge the pull request of `fix/second-review-faults` into `main` once its CI is green. PR #82 (which
+Merge the pull request of `fix/second-review-faults` into `main` once its CI is green, then the pull request of `feature/site-header`, which is built on it. PR #82 (which
 held #79, #81, #83 and #84) and PR #87 are merged. After that, choose which new features and IB
 topics from the second review to build.
 
@@ -28,7 +28,14 @@ topics from the second review to build.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## Last task: faults found by the second whole-site review (2026-12-24)
+## Last task: the top of the site (2026-12-24)
+- **Menus:** each opens as one panel as wide as the screen, with a drawing per topic and the question
+  of the page being pointed at. On a phone the menus have a row of their own.
+- **Home page:** the launcher is a full-width scene with the heading in its sky, opens on a landed
+  throw, and turns to night in a dark theme.
+- A new topic in `lib/nav/menus.ts` needs a drawing in `LabFigure.tsx`. No model or number changed.
+
+## Before that: faults found by the second whole-site review (2026-12-24)
 - **Run button:** pages whose picture stands still (slope, Doppler, gravity, energy) lost it after a
   run; the workspace now adds one whenever the picture brings none.
 - **Wrong or clashing words:** AD-AS says whether wages rise or fall in the long run, and calls the gap
@@ -39,7 +46,7 @@ topics from the second review to build.
   page, captions sit under their own graph, and a comma between digits in a CSV is explained.
 - No model's numbers changed, only words, so versions stay the same.
 
-## Before that: moving pictures, real data and the rest of the IB track (2026-12-23)
+## Earlier: moving pictures, real data and the rest of the IB track (2026-12-23)
 - Pendulum, π collisions, charged particle and drag comparison pages (ARCHITECTURE decision 39); 14
   IB pages on one kit (decision 40); real CO₂, oil price and income data with sources.
 - `orbits.integrators` is version 1.1.0; its older runs are view-only.
