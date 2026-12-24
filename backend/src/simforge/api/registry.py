@@ -24,6 +24,7 @@ from simforge.api.routes.foundations_economy_kit import (
     EXTERNALITIES,
     FOUNDATIONS_AD_AS,
     GDP,
+    MONETARY_POLICY,
     TRADE,
 )
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
@@ -34,16 +35,26 @@ from simforge.api.routes.foundations_physics import KINEMATICS as FOUNDATIONS_KI
 from simforge.api.routes.foundations_physics import SHM as FOUNDATIONS_SHM
 from simforge.api.routes.foundations_physics import UNCERTAINTY as FOUNDATIONS_UNCERTAINTY
 from simforge.api.routes.foundations_physics_kit import (
+    BACKGROUND,
     CIRCUITS,
     DOPPLER,
     ENERGY,
+    FLUID,
     GAS_LAWS,
     HEATING,
+    INTERFERENCE,
+    RESISTANCE,
     SLOPE,
+    SPRINGS,
     STANDING_WAVES,
+    WAVES,
 )
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
-from simforge.api.routes.foundations_quant_kit import DISTRIBUTIONS, FOUNDATIONS_REGRESSION
+from simforge.api.routes.foundations_quant_kit import (
+    DISTRIBUTIONS,
+    FOUNDATIONS_REGRESSION,
+    PROBABILITY,
+)
 from simforge.api.routes.kinetic import GAS
 from simforge.api.routes.orbit_integrators import ORBIT_INTEGRATORS
 from simforge.api.routes.orbits import TWO_BODY
@@ -144,6 +155,14 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     CIRCUITS,
     FOUNDATIONS_REGRESSION,
     DISTRIBUTIONS,
+    WAVES,
+    SPRINGS,
+    FLUID,
+    RESISTANCE,
+    BACKGROUND,
+    INTERFERENCE,
+    MONETARY_POLICY,
+    PROBABILITY,
 )
 
 _BY_ID = {entry.info.id: entry for entry in ENTRIES}
