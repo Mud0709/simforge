@@ -1386,7 +1386,8 @@ Transitions, so there is no new dependency; a browser without them only gets the
   layouts between, and the Quant layout keeps the file someone has opened, which was lost.
 - **Clicks:** the browser gives the arriving page no clicks until the animation ends. A press during it ends
   it at once and is passed on to the button, link or menu under the pointer; a slider or list needs a
-  second press. A browser that can't name its running transition holds clicks for the 0.55 s.
+  second press. The running move is remembered by hand, because `document.activeViewTransition` is
+  missing in some browsers that do animate, such as Chromium 141.
 - **Back and Forward** get the rising pieces only, because React leaves them out; the first page of a
   visit is simply there. The Quant pages that wait for their data have no card to grow into: they
   fade, and the bench rises when it is ready.

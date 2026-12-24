@@ -16,14 +16,15 @@ const SIMULATOR = ".ws-view, .bench-result";
 const ROW = ".questions li, .module";
 const WORDS = ".question, .module-question";
 const PRESSABLE = "a, button, input, select, textarea, label, summary";
-/** Longer than the longest move, for browsers that don't say when it is over. */
+/** Longer than the longest move, for pages that change without one. */
 const DONE_MS = 1500;
 
 export const stillPlease = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 const pathOf = (href: string) => new URL(href, location.href).pathname.replace(/(.)\/$/, "$1");
 
-type WithTransition = Document & { activeViewTransition?: ViewTransition | null };
+/** The move on screen. Kept by hand: many browsers that animate can't say what is running. */
+let move: ViewTransition | null = null;
 
 let named: HTMLElement[] = [];
 /** The page that is being left, from the click until the next page is drawn. */
@@ -92,7 +93,6 @@ function arrive(page: HTMLElement) {
   // A name left behind would clash with the next move, unless that one has already begun.
   const mine = named;
   const done = () => named === mine && from === null && clearNames();
-  const move = (document as WithTransition).activeViewTransition;
   if (move) move.finished.then(done, done);
   else setTimeout(done, DONE_MS);
 }
@@ -151,8 +151,23 @@ export function partDrawn(part: HTMLElement) {
   if (visited && from === null) comeIn(part);
 }
 
+/** Remember each move that React starts, from before its page is drawn until it is over. */
+function watchMoves() {
+  if (!document.startViewTransition) return;
+  const start = document.startViewTransition.bind(document);
+  document.startViewTransition = (update) => {
+    const mine = (move = start(update));
+    const over = () => {
+      if (move === mine) move = null;
+    };
+    mine.finished.then(over, over);
+    return mine;
+  };
+}
+
 /** Listen for the whole visit. Capture, so that the names are on before the router starts. */
 export function watchClicks() {
+  watchMoves();
   /** Where a press landed that hit the animation, until its click has been dealt with. */
   let hurried: { x: number; y: number } | null = null;
   document.addEventListener(
@@ -161,7 +176,6 @@ export function watchClicks() {
       // The browser gives an arriving page no clicks: they land on the root element. Someone who
       // presses already has seen enough: finish the animation now, and pass a plain click on to
       // what is under it (below). A slider or list only gets the focus, and needs a second press.
-      const move = (document as WithTransition).activeViewTransition;
       hurried =
         move || e.target === document.documentElement ? { x: e.clientX, y: e.clientY } : null;
       move?.skipTransition();
@@ -177,13 +191,18 @@ export function watchClicks() {
       if (e.isTrusted) hurried = null;
       if (press && e.isTrusted && !target?.closest(PRESSABLE)) {
         const dragged = Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10;
-        const under = document.elementFromPoint(e.clientX, e.clientY)?.closest(PRESSABLE);
-        if (!dragged && !modified && under instanceof HTMLElement) {
-          // The new click stands for this one: a menu would take this one as a click elsewhere.
-          e.stopImmediatePropagation();
+        if (dragged || modified) return;
+        // The new click stands for this one: a menu would take this one as a click elsewhere.
+        e.stopImmediatePropagation();
+        // Only once the animation is gone can the browser say what was under it.
+        const passOn = () => {
+          const under = document.elementFromPoint(e.clientX, e.clientY)?.closest(PRESSABLE);
+          if (!(under instanceof HTMLElement)) return;
           under.focus();
           under.click();
-        }
+        };
+        if (move) move.finished.then(passOn, passOn);
+        else passOn();
         return;
       }
       const link = target?.closest<HTMLAnchorElement>("a[href]");
