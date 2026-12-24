@@ -243,4 +243,37 @@ export const economy: Formulas = {
       unit: "%",
     },
   ],
+
+  "economy.foundations.monetary_policy": ({ parameters: p, result: r }) => {
+    const cut = r.money_before.interest_rate - r.money_after.interest_rate;
+    return [
+      ...(p.policy === "money" && !r.at_floor
+        ? [
+            {
+              finds: "New interest rate",
+              formula: "old rate − extra money ÷ money wanted per point",
+              numbers: (n) =>
+                `${n(p.starting_rate!)} − ${n(p.money_change!)} ÷ ${n(p.money_response!)}`,
+              value: r.money_after.interest_rate,
+              unit: "%",
+            } satisfies Formula,
+          ]
+        : []),
+      {
+        finds: "Real interest rate after the change",
+        formula: "real rate = nominal rate − expected inflation",
+        numbers: (n) => `${n(r.money_after.interest_rate)} − ${n(p.expected_inflation!)}`,
+        value: r.money_after.real_rate,
+        unit: "%",
+      },
+      {
+        finds: "Extra spending at the same price level, in $ billion",
+        formula: "fall in the rate × (consumption + investment gained per point) × confidence",
+        numbers: (n) =>
+          `${n(cut)} × (${n(p.consumption_response!)} + ${n(p.investment_response!)}) × ${n(p.confidence!)} ÷ 100`,
+        value: r.consumption_change + r.investment_change,
+        where: "A negative answer means less spending.",
+      },
+    ];
+  },
 };

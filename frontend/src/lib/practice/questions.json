@@ -2301,5 +2301,356 @@
       },
       "read": "result.z_high"
     }
+  },
+  {
+    "id": "sound-wavelength",
+    "model": "physics.foundations.waves",
+    "ask": "Sound travels at 340 m/s. A note has a frequency of 850 Hz. What is its wavelength?",
+    "unit": "m",
+    "answer": 0.4,
+    "steps": [
+      {
+        "say": "Use v = fλ, so λ = v ÷ f",
+        "calc": "340 ÷ 850",
+        "gives": 0.4,
+        "unit": "m"
+      }
+    ],
+    "slip": {
+      "calc": "850 ÷ 340",
+      "value": 2.5,
+      "says": "That is f ÷ v. Rearrange v = fλ again."
+    },
+    "check": {
+      "run": {
+        "kind": "longitudinal",
+        "frequency": 850,
+        "wave_speed": 340,
+        "place": 0
+      },
+      "read": "result.wavelength"
+    }
+  },
+  {
+    "id": "points-out-of-step",
+    "model": "physics.foundations.waves",
+    "ask": "A wave travels at 2.4 m/s with a frequency of 6.0 Hz. What is the phase difference, in degrees, between two points 0.15 m apart along it?",
+    "unit": "°",
+    "answer": 135,
+    "steps": [
+      {
+        "say": "Find the wavelength with λ = v ÷ f",
+        "calc": "2.4 ÷ 6",
+        "gives": 0.4,
+        "unit": "m"
+      },
+      {
+        "say": "One wavelength is 360°, so take that share of 360°",
+        "calc": "0.15 ÷ 0.4 × 360",
+        "gives": 135,
+        "unit": "°"
+      }
+    ],
+    "slip": {
+      "calc": "0.15 ÷ 0.4 × 180",
+      "value": 67.5,
+      "says": "A whole wavelength is 360°, not 180°."
+    },
+    "check": {
+      "run": {
+        "frequency": 6,
+        "wave_speed": 2.4,
+        "place": 0.15
+      },
+      "read": "result.phase_difference"
+    }
+  },
+  {
+    "id": "fringe-spacing",
+    "model": "physics.foundations.interference",
+    "when": {
+      "parameters.waves": "light"
+    },
+    "ask": "Light of wavelength 550 nm passes through two slits 0.20 mm apart. The screen is 1.6 m away. How far apart are the bright fringes, in mm?",
+    "unit": "mm",
+    "answer": 4.4,
+    "steps": [
+      {
+        "say": "Use s = λD ÷ d, with every length in metres",
+        "calc": "550 × 10⁻⁹ × 1.6 ÷ (0.2 × 10⁻³)",
+        "gives": 0.0044,
+        "unit": "m"
+      },
+      {
+        "say": "Change metres to millimetres",
+        "calc": "0.0044 × 1000",
+        "gives": 4.4,
+        "unit": "mm"
+      }
+    ],
+    "slip": {
+      "calc": "4.4 ÷ 2",
+      "value": 2.2,
+      "says": "That is from a bright fringe to the next dark one."
+    },
+    "check": {
+      "run": {
+        "waves": "light",
+        "wavelength": 550,
+        "slit_gap": 0.2,
+        "screen": 1.6,
+        "screen_place": 0
+      },
+      "read": "result.spacing",
+      "scale": 1000
+    }
+  },
+  {
+    "id": "two-speakers",
+    "model": "physics.foundations.interference",
+    "when": {
+      "parameters.waves": "sound"
+    },
+    "ask": "Two speakers 3.0 m apart play the same 850 Hz note in step. You stand 4.0 m straight in front of one of them. Sound travels at 340 m/s. By how many wavelengths do the two paths to you differ?",
+    "unit": "",
+    "answer": 2.5,
+    "steps": [
+      {
+        "say": "The far speaker is the long side of a right-angled triangle",
+        "calc": "√(3² + 4²)",
+        "gives": 5,
+        "unit": "m"
+      },
+      {
+        "say": "Find the path difference",
+        "calc": "5 − 4",
+        "gives": 1,
+        "unit": "m"
+      },
+      {
+        "say": "Find the wavelength with λ = v ÷ f",
+        "calc": "340 ÷ 850",
+        "gives": 0.4,
+        "unit": "m"
+      },
+      {
+        "say": "Divide. It is n + ½, so the note is quiet here",
+        "calc": "1 ÷ 0.4",
+        "gives": 2.5,
+        "unit": ""
+      }
+    ],
+    "slip": {
+      "calc": "5 − 4",
+      "value": 1,
+      "says": "That is the path difference in metres. Divide it by the wavelength."
+    },
+    "check": {
+      "run": {
+        "waves": "sound",
+        "frequency": 850,
+        "sound_speed": 340,
+        "speaker_gap": 3,
+        "line_distance": 4,
+        "listener": 1.5
+      },
+      "read": "result.waves_difference"
+    }
+  },
+  {
+    "id": "real-interest-rate",
+    "model": "economy.foundations.monetary_policy",
+    "ask": "A central bank cuts its interest rate from 6% to 4.5%. People expect inflation of 2%. What is the real interest rate after the cut?",
+    "unit": "%",
+    "answer": 2.5,
+    "steps": [
+      {
+        "say": "Real interest rate = nominal rate − expected inflation",
+        "calc": "4.5 − 2",
+        "gives": 2.5,
+        "unit": "%"
+      }
+    ],
+    "slip": {
+      "calc": "4.5 + 2",
+      "value": 6.5,
+      "says": "Take inflation away. It eats into what a lender gains."
+    },
+    "check": {
+      "run": {
+        "policy": "rate",
+        "starting_rate": 6,
+        "rate_change": -1.5,
+        "expected_inflation": 2
+      },
+      "read": "result.money_after.real_rate"
+    }
+  },
+  {
+    "id": "cheaper-loans",
+    "model": "economy.foundations.monetary_policy",
+    "ask": "Each percentage point off the interest rate adds $15 billion to consumption and $25 billion to investment. Total spending is $900 billion. What is it after a cut from 4% to 2.5%, at the same price level?",
+    "unit": "$ billion",
+    "answer": 960,
+    "steps": [
+      {
+        "say": "Find the size of the cut",
+        "calc": "4 − 2.5",
+        "gives": 1.5,
+        "unit": ""
+      },
+      {
+        "say": "Add both reactions and multiply by the cut",
+        "calc": "1.5 × (15 + 25)",
+        "gives": 60,
+        "unit": "$ billion"
+      },
+      {
+        "say": "Add it to total spending",
+        "calc": "900 + 60",
+        "gives": 960,
+        "unit": "$ billion"
+      }
+    ],
+    "slip": {
+      "calc": "900 + 15 + 25",
+      "value": 940,
+      "says": "That is for a cut of one percentage point. This cut is 1.5."
+    },
+    "check": {
+      "run": {
+        "policy": "rate",
+        "starting_rate": 4,
+        "rate_change": -1.5,
+        "consumption_response": 15,
+        "investment_response": 25,
+        "spending": 900
+      },
+      "read": "result.after.spending"
+    }
+  },
+  {
+    "id": "positive-test",
+    "model": "quant.foundations.probability",
+    "when": {
+      "parameters.kind": "test"
+    },
+    "ask": "2% of people have an illness. A test is positive for 95% of ill people and for 10% of healthy people. What percentage of people who test positive are ill?",
+    "unit": "%",
+    "answer": 16.2,
+    "steps": [
+      {
+        "say": "Ill and positive",
+        "calc": "0.02 × 0.95",
+        "gives": 0.019,
+        "unit": ""
+      },
+      {
+        "say": "Healthy and positive",
+        "calc": "0.98 × 0.1",
+        "gives": 0.098,
+        "unit": ""
+      },
+      {
+        "say": "Divide the ill by everyone who tests positive",
+        "calc": "0.019 ÷ (0.019 + 0.098) × 100",
+        "gives": 16.2,
+        "unit": "%"
+      }
+    ],
+    "slip": {
+      "calc": "0.95 × 100",
+      "value": 95,
+      "says": "That is P(positive given ill). The question asks for P(ill given positive)."
+    },
+    "check": {
+      "run": {
+        "kind": "test",
+        "base": 0.02,
+        "hit": 0.95,
+        "false_alarm": 0.1
+      },
+      "read": "result.a_given_b",
+      "scale": 100
+    }
+  },
+  {
+    "id": "two-subjects",
+    "model": "quant.foundations.probability",
+    "when": {
+      "parameters.kind": "table"
+    },
+    "ask": "Of 100 students, 27 take Physics and Chemistry, 13 take only Physics, 33 take only Chemistry and 27 take neither. A student takes Chemistry. What is the probability that this student also takes Physics?",
+    "unit": "",
+    "answer": 0.45,
+    "steps": [
+      {
+        "say": "Count everyone who takes Chemistry",
+        "calc": "27 + 33",
+        "gives": 60,
+        "unit": ""
+      },
+      {
+        "say": "Divide those who take both by that number",
+        "calc": "27 ÷ 60",
+        "gives": 0.45,
+        "unit": ""
+      }
+    ],
+    "slip": {
+      "calc": "27 ÷ 100",
+      "value": 0.27,
+      "says": "You already know that the student takes Chemistry, so divide by those students only."
+    },
+    "check": {
+      "run": {
+        "kind": "table",
+        "both": 27,
+        "only_a": 13,
+        "only_b": 33,
+        "neither": 27
+      },
+      "read": "result.a_given_b"
+    }
+  },
+  {
+    "id": "faulty-bulb",
+    "model": "quant.foundations.probability",
+    "when": {
+      "parameters.kind": "three"
+    },
+    "ask": "Machine 1 makes 50% of a factory's bulbs, machine 2 makes 30% and machine 3 makes 20%. Of their bulbs, 2%, 3% and 4% are faulty. A bulb is faulty. What is the probability that machine 1 made it?",
+    "unit": "",
+    "answer": 0.37,
+    "steps": [
+      {
+        "say": "Find P(faulty) by adding the three machines",
+        "calc": "0.5 × 0.02 + 0.3 × 0.03 + 0.2 × 0.04",
+        "gives": 0.027,
+        "unit": ""
+      },
+      {
+        "say": "Divide machine 1's share by it",
+        "calc": "0.5 × 0.02 ÷ 0.027",
+        "gives": 0.37,
+        "unit": ""
+      }
+    ],
+    "slip": {
+      "calc": "0.5 × 0.02 + 0.3 × 0.03 + 0.2 × 0.04",
+      "value": 0.027,
+      "says": "That is the chance that any bulb is faulty. Divide machine 1's part by it."
+    },
+    "check": {
+      "run": {
+        "kind": "three",
+        "share_1": 0.5,
+        "share_2": 0.3,
+        "chance_1": 0.02,
+        "chance_2": 0.03,
+        "chance_3": 0.04
+      },
+      "read": "result.a_given_b"
+    }
   }
 ]

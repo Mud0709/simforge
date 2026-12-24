@@ -528,4 +528,73 @@ export const physics: Formulas = {
       },
     ];
   },
+
+  "physics.foundations.waves": ({ parameters: p, result: r }) => [
+    {
+      finds: "Wavelength",
+      formula: "v = fλ, so λ = v ÷ f",
+      numbers: (n) => `${n(p.wave_speed!)} ÷ ${n(p.frequency!)}`,
+      value: r.wavelength,
+      unit: "m",
+    },
+    {
+      finds: "Wavelengths between the source and P",
+      formula: "distance ÷ λ",
+      numbers: (n) => `${n(p.place!)} ÷ ${n(r.wavelength)}`,
+      value: r.waves_between,
+      where: "Each whole wavelength is 360° of phase.",
+    },
+    {
+      finds: "Period",
+      formula: "T = 1 ÷ f",
+      numbers: (n) => `1 ÷ ${n(p.frequency!)}`,
+      value: r.period,
+      unit: "s",
+    },
+  ],
+
+  "physics.foundations.interference": ({ parameters: p, result: r }) => {
+    const light = p.waves === "light";
+    const spacing: Formula = {
+      finds: light ? "Fringe spacing" : "Spacing of the loud places near the middle",
+      formula: "s = λD ÷ d",
+      numbers: (n) =>
+        light
+          ? `${n(p.wavelength!)} × 10⁻⁹ × ${n(p.screen!)} ÷ (${n(p.slit_gap!)} × 10⁻³)`
+          : `${n(r.wavelength)} × ${n(p.line_distance!)} ÷ ${n(p.speaker_gap!)}`,
+      value: r.spacing,
+      unit: "m",
+      where: light
+        ? "D is the distance to the screen and d the distance between the slits."
+        : "The formula needs D much larger than d, so here it is only a guide.",
+    };
+    const waves: Formula = {
+      finds: "Path difference in wavelengths",
+      formula: "path difference ÷ λ",
+      numbers: (n) => `${n(r.path_difference)} ÷ ${n(r.wavelength)}`,
+      value: r.waves_difference,
+      where: "A whole number means in step. A whole number and a half means they cancel.",
+    };
+    if (light) return [spacing, waves];
+    const [side, half, far] = [Math.abs(p.listener!), p.speaker_gap! / 2, p.line_distance!];
+    return [
+      {
+        finds: "Path difference",
+        formula: "√(D² + (y + ½d)²) − √(D² + (y − ½d)²)",
+        numbers: (n) =>
+          `√(${n(far)}² + (${n(side)} + ${n(half)})²) − √(${n(far)}² + (${n(side)} − ${n(half)})²)`,
+        value: r.path_difference,
+        unit: "m",
+        where: "y is how far you stand from the middle. Each root is one speaker's path to you.",
+      },
+      {
+        finds: "Wavelength",
+        formula: "λ = v ÷ f",
+        numbers: (n) => `${n(p.sound_speed!)} ÷ ${n(p.frequency!)}`,
+        value: r.wavelength,
+        unit: "m",
+      },
+      waves,
+    ];
+  },
 };

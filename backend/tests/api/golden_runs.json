@@ -2844,5 +2844,134 @@
    "sample_standard_deviation": 2.1885490641603984,
    "share": 0.7496580027359782
   }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "amplitude": 2.3,
+   "frequency": 7.1,
+   "kind": "longitudinal",
+   "place": 1.9,
+   "wave_speed": 3.9
+  },
+  "model_id": "physics.foundations.waves",
+  "model_version": "1.0.0",
+  "output_digest": "618f586818652534f0d1a7ede5cc82461157cacc46978f40ef4999017e58792b",
+  "summary": {
+   "kind": "longitudinal",
+   "period": 0.14084507042253522,
+   "phase_difference": 165.2307692307691,
+   "top_speed": 1.0260441606624262,
+   "wavelength": 0.5492957746478874
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "frequency": 850.0,
+   "line_distance": 4.0,
+   "listener": 0.55,
+   "screen": 1.7,
+   "screen_place": -7.9,
+   "slit_gap": 0.31,
+   "slit_width": 0.07,
+   "sound_speed": 340.0,
+   "speaker_gap": 1.5,
+   "wavelength": 589.0,
+   "waves": "light"
+  },
+  "model_id": "physics.foundations.interference",
+  "model_version": "1.0.0",
+  "output_digest": "90885b49b8de245951b45fe7083ddbc6272b76435dfa95d1da85690d67425df6",
+  "summary": {
+   "intensity": 0.009285669013742854,
+   "meeting": "between",
+   "path_difference": 1.4405726746948296e-06,
+   "spacing": 0.0032300000000000002,
+   "waves": "light",
+   "waves_difference": 2.44579401476202
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "ad_slope": 5.0,
+   "confidence": 100.0,
+   "consumption_response": 20.0,
+   "expected_inflation": 2.0,
+   "investment_response": 30.0,
+   "money_change": -17.0,
+   "money_response": 20.0,
+   "money_supply": 400.0,
+   "policy": "money",
+   "potential_output": 1000.0,
+   "rate_change": -1.0,
+   "spending": 870.0,
+   "sras_slope": 10.0,
+   "starting_rate": 3.7,
+   "supply_model": "neoclassical"
+  },
+  "model_id": "economy.foundations.monetary_policy",
+  "model_version": "1.0.0",
+  "output_digest": "d3d394eea7647fad74f904a07046ffa5a98edc1018b115464b5055ca64099093",
+  "summary": {
+   "closing_rate": 1.1,
+   "interest_rate_after": 4.55,
+   "interest_rate_before": 3.7,
+   "output_after": 885.0,
+   "output_before": 913.3333333333334,
+   "policy": "money",
+   "price_level_after": 88.5,
+   "price_level_before": 91.33333333333333
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "base": 0.01,
+   "both": 18,
+   "chance_1": 0.01,
+   "chance_2": 0.02,
+   "chance_3": 0.013,
+   "false_alarm": 0.09,
+   "hit": 0.9,
+   "kind": "three",
+   "neither": 28,
+   "only_a": 12,
+   "only_b": 22,
+   "share_1": 0.37,
+   "share_2": 0.21
+  },
+  "model_id": "quant.foundations.probability",
+  "model_version": "1.0.0",
+  "output_digest": "ba0f30af6ec1c6d9b4d6b8de9a7caf73b3c5ca3b42b111a0d8d38382db79914a",
+  "summary": {
+   "a_given_b": 0.27694610778443113,
+   "independent": false,
+   "kind": "three",
+   "p_a": 0.37,
+   "p_b": 0.01336,
+   "p_both": 0.0037
+  }
  }
 ]

@@ -8,7 +8,7 @@ import { type Mark, type Question, mark, questionsFor, readAnswer } from "@/lib/
 const say = (v: number, unit: string) =>
   `${v < 0 ? "−" : ""}${unit.startsWith("$") || unit === "£" ? unit[0] : ""}` +
   `${Math.abs(v).toLocaleString("en", { maximumSignificantDigits: 8, useGrouping: Math.abs(v) >= 1e4 })}` +
-  `${unit === "%" ? "%" : /^[$£]$/.test(unit) || !unit ? "" : ` ${unit.replace(/^\$ /, "")}`}`;
+  `${unit === "%" || unit === "°" ? unit : /^[$£]$/.test(unit) || !unit ? "" : ` ${unit.replace(/^\$ /, "")}`}`;
 
 /** A question on this page's topic, with a box for the answer and the working behind a click. */
 export function Practice({ run }: { run: ModelResponse | null }) {
