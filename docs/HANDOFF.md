@@ -9,9 +9,9 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge the pull requests in order once their CI is green: `fix/second-review-faults`, then
-`fix/steady-scene-captions`, which contains it, then `feature/saved-runs-and-dataset-picker`, which contains
-both. The other topics from the second review are on branches of their own.
+Merge the pull requests in this order once their CI is green: `fix/steady-scene-captions` (#89),
+`feature/site-header` (#90), `feature/pages-explain-themselves` (#92), then
+`feature/saved-runs-and-dataset-picker`, which contains all three.
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
@@ -30,15 +30,17 @@ both. The other topics from the second review are on branches of their own.
 
 ## Last task: saved runs, a report and changing the data in place (2026-12-24)
 - **Saved runs** open on their result, worked out again and compared with the original's fingerprint, and
-  can be deleted from the log (ARCHITECTURE decision 41).
+  can be deleted from the log (ARCHITECTURE decision 42).
 - **One-page report:** any result prints on one A4 page or saves as a PDF, with no new dependency.
 - **Dataset picker** on all nine Quant pages that read a table: columns are filled in when one choice is
-  sensible and asked for when not; the old result stays until the next run (decision 42).
+  sensible and asked for when not; the old result stays until the next run (decision 43).
 - Not built: grouping saved runs.
 
-## Before that: faults from the second whole-site review, and readable playback (2026-12-24)
-- The run button is always there, wrong or clashing sentences are corrected and refused choices are
-  explained. Captions, labels and the clock change at most four times a second during playback.
+## Before that (2026-12-24)
+- **Pages that explain themselves (#92):** each IB page shows its formula with the run's numbers and a
+  practice question checked against the model; a new IB page needs both (decision 41). Orbits and gas
+  take everyday units, and the New Keynesian page opens on two plain settings.
+- Faults of the second whole-site review fixed (#88); captions stay readable during playback (#89).
 - No model's numbers changed in any of these, so versions stay the same.
 
 ## Learning handoff

@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useMemo, useState } from "react";
 
 import {
   ApiError,
@@ -26,6 +26,7 @@ import {
   MultiplierSummary,
   MultiplierValidation,
 } from "./MultiplierResults";
+import { MultiplierScene } from "./animation/MultiplierScene";
 import { NumberField } from "./NumberField";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { ShockListEditor, type ShockValues } from "./ShockListEditor";
@@ -178,6 +179,12 @@ export function MultiplierLab() {
     </form>
   );
 
+  // Built once per run, so a form edit does not redraw it.
+  const scene = useMemo(
+    () => result && <MultiplierScene key={result.metadata.run_id} result={result} />,
+    [result],
+  );
+
   return (
     <Workspace
       tryThis={TRY_THIS.multiplier}
@@ -198,6 +205,7 @@ export function MultiplierLab() {
           <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
+      scene={scene}
       visualisation={
         result && (
           <MultiplierCharts result={result} reference={referenceRun.response} previous={previous} />

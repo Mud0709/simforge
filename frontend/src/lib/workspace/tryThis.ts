@@ -51,7 +51,7 @@ export const TRY_THIS = {
     "Move one disc by a millimetre and run again. How long until the two runs look different?",
   ],
   orbits: [
-    "Lower the starting speed (relative velocity, y) to 20000 m/s. What shape is the orbit now?",
+    "Lower the starting speed (relative velocity, y) to 20 km/s. What shape is the orbit now?",
     "Raise the starting speed a little. Does the planet take more or less time to go round?",
     "Where in the orbit is the planet fastest? Check with the energy graph.",
     "Make body 2 as heavy as body 1. What does the first body do now?",
@@ -111,9 +111,9 @@ export const TRY_THIS = {
     "Raise κ to 2. Does output get back to normal sooner or later?",
   ],
   nk3: [
-    "Set the persistence to 1, so the shock never fades. Does inflation still get back to target?",
-    "Change the shock to cost-push. Can the bank fix inflation without hurting output?",
-    "Raise φ_π to 3. Does the page still let you run it, and why?",
+    "Slide the bank all the way to tough. Does the economy settle sooner?",
+    "Make firms' costs jump. Can the bank fix inflation without hurting output?",
+    "Pick “People spend more”, open all settings and set the persistence to 1, so the shock never fades. Does inflation still get back to target?",
   ],
   impulse: [
     "Pick a one-off cost-push shock. Which takes longer to fade, output or inflation?",

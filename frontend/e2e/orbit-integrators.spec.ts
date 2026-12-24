@@ -223,13 +223,22 @@ test("a saved run reopens from the experiment log with its inputs and its result
   await page.goto("/physics/orbits/integrators");
   // Values no other test uses, a bound orbit (e = 0.36, as in the 4.3 reopen test):
   // mu = G (7.1e24 + 3.3e22) = 4.76e14, r0 = 3.86e8 m, v0^2 = 8.07e5 gives energy -8.3e5 J/kg < 0.
+  // The boxes open in units that suit the Earth's orbit.
+  for (const [label, unit] of [
+    ["Mass m₁", "kg"],
+    ["Mass m₂", "kg"],
+    ["Relative position x₀", "km"],
+    ["Relative position y₀", "km"],
+  ] as const)
+    await page.getByLabel(`Unit: ${label}`).selectOption(unit);
+  // Reopened, each shows the unit it reads best in: 7.1e24 kg is 1.18884 × 5.9722e24 kg.
   const inputs: [string, string, string][] = [
-    ["#field-m1", "7.1e24", "7.1e+24"],
-    ["#field-m2", "3.3e22", "3.3e+22"],
-    ["#field-x0", "3.7e8", "370000000"],
-    ["#field-y0", "1.1e8", "110000000"],
-    ["#field-vx0", "-180", "-180"],
-    ["#field-vy0", "880", "880"],
+    ["#field-m1", "7.1e24", "1.18884"],
+    ["#field-m2", "3.3e22", "3.3e22"],
+    ["#field-x0", "3.7e5", "370000"],
+    ["#field-y0", "1.1e5", "110000"],
+    ["#field-vx0", "-0.18", "-0.18"],
+    ["#field-vy0", "0.88", "0.88"],
     ["#field-orbits", "5", "5"],
   ];
   for (const [sel, typed] of inputs) await page.locator(sel).fill(typed);

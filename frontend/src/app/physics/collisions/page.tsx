@@ -17,7 +17,7 @@ export default function CollisionsPage() {
           <Link href="/physics/gas">Kinetic gas</Link>
         </>
       }
-      words={["pi"]}
+      words={["pi", "restitution", "eventCap"]}
       lead="What does a collision keep, and what does it lose?"
       about={
         <>

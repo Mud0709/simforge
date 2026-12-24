@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { type Page, expect, test } from "@playwright/test";
 
-import { drawsGraphs, navLink, showGraph, shownRunId } from "./helpers";
+import { drawsGraphs, navLink, showGraph, shownRunId, unfold } from "./helpers";
 
 // Roadmap 3.3, slice 4, end to end: browser -> Next.js -> FastAPI -> NumPy -> SQLite
 // (docs/plans/ROADMAP_3_3_PLAN.md, D1-D11). The page is /economy/nk3, reached from the nav link
@@ -153,6 +153,7 @@ test("the NK page: default run, four gaps against the zero line, triangle, summa
 
   // The two notes and the stability hint under the editor.
   const parameters = region(page, "Parameters");
+  await unfold(parameters, "All settings");
   await expect(parameters).toContainText(/demand and fiscal shifts enter identically/i);
   await expect(parameters).toContainText(/cost-push is an inflation shock/i);
   await expect(parameters.getByTestId("stability-lhs")).toHaveText("0.25");
@@ -187,6 +188,7 @@ test("a permanent demand shock: pi* = d/(a phi_pi) and r* = d/a, dashed on the c
   page,
 }) => {
   await page.goto("/economy/nk3");
+  await unfold(region(page, "Parameters"), "All settings");
   await page.getByLabel(/^Rate sensitivity a/).fill("1.25");
   await page.getByLabel(/^Inflation response φ_π/).fill("0.4");
   await page.getByLabel(/^Output response φ_x/).fill("0");
@@ -234,6 +236,7 @@ test("phi_pi = 2 with the other defaults: the server's 422 appears beside the fo
   page,
 }) => {
   await page.goto("/economy/nk3");
+  await unfold(region(page, "Parameters"), "All settings");
   // kappa a phi_pi = 0.5 * 1 * 2 = 1 = 2 (1 - a phi_x) = 1: the boundary, refused (plan D4).
   await page.getByLabel(/^Inflation response φ_π/).fill("2");
   await expect(page.getByTestId("stability-hint")).toContainText(/outside the stable region/i);
@@ -252,6 +255,7 @@ test("the editor offers four kinds, refuses a size of 101 and a rate sensitivity
   page,
 }) => {
   await page.goto("/economy/nk3");
+  await unfold(region(page, "Parameters"), "All settings");
   const options = page
     .getByRole("group", { name: "Shock 1", exact: true })
     .getByLabel("Kind")
@@ -278,6 +282,7 @@ test("the editor offers four kinds, refuses a size of 101 and a rate sensitivity
 // 2 (1 - a phi_x) = 2 (1 - 0.4025) = 1.195, so both runs are accepted.
 test("save, reopen from ?run=, pin as the reference run, and export CSV", async ({ page }) => {
   await page.goto("/economy/nk3");
+  await unfold(region(page, "Parameters"), "All settings");
   await page.getByLabel(/^Rate sensitivity a/).fill("1.15");
   await page.getByLabel(/^Phillips slope κ/).fill("0.45");
   await page.getByLabel(/^Inflation response φ_π/).fill("0.65");
@@ -296,6 +301,7 @@ test("save, reopen from ?run=, pin as the reference run, and export CSV", async 
   await expect(page.getByLabel(/^Output response φ_x/)).toHaveValue("0.35");
   await expect(page.getByLabel(/^Okun coefficient β/)).toHaveValue("2.2");
   await expect(page.getByLabel(/^Horizon/)).toHaveValue("33");
+  await unfold(region(page, "Parameters"), "All settings");
   await expect(page.getByRole("group", { name: /^Shock \d+$/ })).toHaveCount(1);
   expect(await shownRunId(page)).toBe(referenceId);
 
@@ -354,4 +360,17 @@ test("save, reopen from ?run=, pin as the reference run, and export CSV", async 
   await expect(reference.getByTestId("reference-provenance")).toHaveText(
     "recomputed, bit-identical",
   );
+});
+
+test("one event and one slider are enough: a tougher bank swings output more", async ({ page }) => {
+  await page.goto("/economy/nk3");
+  await expect(page.getByLabel(/^Phillips slope κ/)).toBeHidden();
+  await page.getByLabel("What happens?").selectOption("People spend less");
+  await page.getByLabel("How tough is the bank on inflation?").fill("1.9");
+  await run(page);
+  // Period 6 by hand: r = 1.9 × (−0.5) + 0.5 × (−1) = −1.45, so x = 1.45 − 0.8 = 0.65.
+  const x = (await traces(page, "Output gap x")).find((t) => t.name === "With the shock")!;
+  expect(x.y![5]).toBeCloseTo(-1, 9);
+  expect(x.y![6]).toBeCloseTo(0.65, 9);
+  await expect(page.getByText(/The zigzag is a delay/)).toBeVisible();
 });

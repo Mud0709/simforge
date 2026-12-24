@@ -10,6 +10,7 @@ export default function AngleSweepPage() {
   return (
     <ModelPage
       title="Best launch angle"
+      words={["dragB"]}
       lead="Which angle throws furthest?"
       links={
         <>

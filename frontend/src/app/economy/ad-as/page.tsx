@@ -9,7 +9,7 @@ export default function AdAsPage() {
   return (
     <ModelPage
       title="AD-AS model"
-      words={["logPoints", "adSlope", "srasSlope"]}
+      words={["logPoints", "adSlope", "srasSlope", "persistence", "halfLife"]}
       lead="Does a shock change output for good?"
       about={
         <>

@@ -602,6 +602,18 @@ main:focus {
   gap: 28px 40px;
 }
 
+/* On a model page the list has a heading above it, and the words themselves make the columns. */
+section.words {
+  display: block;
+}
+
+section.words dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 20px 40px;
+  margin: 0;
+}
+
 .keep dt,
 .words dt {
   font-weight: 600;
@@ -960,6 +972,26 @@ legend {
   margin-bottom: 12px;
 }
 
+/* With a list of units there is no room left beside the box, so the name goes above. */
+.field.number:has(> .unit-choice) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 4px;
+}
+
+.field.number:has(> .unit-choice) > label {
+  grid-column: 1 / -1;
+}
+
+.field.number:has(> .unit-choice) > input[type="text"] {
+  min-width: 100%;
+}
+
+.field.number > .unit-choice {
+  width: auto;
+  padding: 3px 4px;
+  font-family: inherit;
+}
+
 .field.number > label {
   margin: 0;
   font-weight: 500;
@@ -1078,6 +1110,19 @@ input[type="radio"] {
 
 .field input[aria-invalid="true"] {
   border-color: var(--danger);
+}
+
+/* A slider with a word at each end instead of a number box. */
+.field.tough input {
+  padding: 0;
+}
+
+.tough-ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 2px 0 6px;
+  font-size: 0.8125rem;
+  color: var(--muted);
 }
 
 /* A row of inline labelled fields (simulation panels on the Quant pages): each label sits
@@ -1405,6 +1450,89 @@ td.num {
 
 .what-changed {
   font-weight: 600;
+}
+
+/* The main formula of an IB page, with the numbers of the run on screen. */
+.worked {
+  padding: 14px 20px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 0.95rem;
+}
+
+.worked h2,
+.practice h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.worked dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px 28px;
+  margin: 0;
+}
+
+.worked dt {
+  color: var(--muted);
+}
+
+.worked dd,
+.worked dd p {
+  margin: 0;
+}
+
+.formula {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.worked .formula + .formula {
+  margin-top: 2px;
+}
+
+.worked .note {
+  margin-top: 4px;
+}
+
+.ws-below > .practice {
+  flex: 1 1 100%;
+}
+
+.practice > p {
+  max-width: 80ch;
+  margin: 0 0 10px;
+}
+
+.practice form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.practice input {
+  width: 9em;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--field);
+  color: var(--fg);
+  font: inherit;
+}
+
+.practice .marked {
+  margin: 8px 0;
+  min-height: 1.5em;
+}
+
+.practice .marked-right {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.practice ol {
+  margin: 8px 0;
+  padding-left: 1.4em;
 }
 
 /* The answer goes here; until the run, a guess at it can. */

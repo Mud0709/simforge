@@ -12,6 +12,7 @@ import { flight } from "@/lib/physics/air";
 import { kitModule } from "@/lib/foundations/kit";
 import { isKit } from "@/lib/foundations/kit/ids";
 import { inputFields } from "@/lib/reference/compare";
+import { DISTANCES, TIMES, inUnit, readable, unitFor } from "@/lib/units";
 import { benchReadings } from "./benchReadings";
 
 export interface Reading {
@@ -21,10 +22,12 @@ export interface Reading {
   /** A number to round for display, or text shown as it is. */
   value: number | string | null | undefined;
   unit?: string;
+  /** The value before a unit was picked for it, so runs shown in two units can be compared. */
+  si?: number;
 }
 
 /** A setting as a sentence names it. */
-export type ChangeField = Pick<NumericFieldSpec, "name" | "label" | "unit"> & {
+export type ChangeField = Pick<NumericFieldSpec, "name" | "label" | "unit" | "units"> & {
   /** The setting's value in words, for a choice, a list or a switch; `r` is the run it is from. */
   say?: (value: unknown, r: ModelResponse) => string;
 };
@@ -34,8 +37,8 @@ export interface Readings {
   items: Reading[];
   /** How these numbers were obtained, in a few words. */
   how: string;
-  /** Settings that are about another number than the headline: the sentence talks about that one. */
-  about?: Record<string, string>;
+  /** Settings that are about other numbers than the headline: the sentence talks about those. */
+  about?: Record<string, string | readonly string[]>;
   /** Numbers only the sentence uses. */
   spoken?: Reading[];
 }
@@ -43,6 +46,13 @@ export interface Readings {
 const FORMULA = "From exact formulas";
 
 const SWING_SIZE = "The size of each swing compared with the one before";
+const DRIVEN = "The swing the drive keeps up";
+const SURFACE = ["Field strength at the surface", "Escape speed from the surface"];
+const NEW_ORBIT = ["Speed on the new orbit", "Energy to get there"];
+const PULL = "Pull of gravity on the satellite";
+const REVENUE = "What sellers take in at the new price";
+const RICHER = "Quantity bought after the change in income";
+const CLASSES = "The mean estimated from the classes";
 const AT_PRICE = "The result at the price you chose to look at";
 
 export const METHOD: Record<string, string> = {
@@ -103,18 +113,33 @@ export function readings(r: ModelResponse): Readings | null {
         { label: "Type of motion", value: d.regime.replaceAll("_", " ") },
       ],
       how: FORMULA,
-      ...(steady == null && {
-        about: { damping_coefficient: SWING_SIZE },
-        spoken: [
-          {
-            label: SWING_SIZE,
-            value:
-              d.damped_period == null
-                ? "no swing"
-                : `${show(Math.exp(-d.damping_rate * d.damped_period) * 100)}%`,
-          },
-        ],
-      }),
+      about: {
+        drive_amplitude: DRIVEN,
+        drive_angular_frequency: DRIVEN,
+        ...(steady == null && { damping_coefficient: SWING_SIZE }),
+      },
+      spoken: [
+        {
+          label: DRIVEN,
+          value:
+            steady ??
+            (r.parameters.drive_amplitude
+              ? "no steady swing, because nothing damps it"
+              : "none without a drive"),
+          unit: "m",
+        },
+        ...(steady == null
+          ? [
+              {
+                label: SWING_SIZE,
+                value:
+                  d.damped_period == null
+                    ? "no swing"
+                    : `${show(Math.exp(-d.damping_rate * d.damped_period) * 100)}%`,
+              },
+            ]
+          : []),
+      ],
     };
   }
   if (isModelResponse(r, "physics.pendulum")) {
@@ -176,12 +201,10 @@ export function readings(r: ModelResponse): Readings | null {
     const e = r.elements;
     return {
       items: [
-        e.period < 2 * 86400
-          ? { label: "Period", value: e.period / 3600, unit: "hours" }
-          : { label: "Period", value: e.period / 86400, unit: "days" },
+        { label: "Period", ...readable(TIMES, e.period) },
         { label: "Eccentricity", value: e.e },
-        { label: "Closest distance", value: e.periapsis, unit: "m" },
-        { label: "Farthest distance", value: e.apoapsis, unit: "m" },
+        { label: "Closest distance", ...readable(DISTANCES, e.periapsis) },
+        { label: "Farthest distance", ...readable(DISTANCES, e.apoapsis) },
       ],
       how: FORMULA,
     };
@@ -275,6 +298,8 @@ export function readings(r: ModelResponse): Readings | null {
         { label: "Interquartile range", value: r.ib.iqr },
       ],
       how: "Calculated from your values, with the IB rules for quartiles and σ",
+      about: { class_width: CLASSES },
+      spoken: [{ label: CLASSES, value: r.grouped?.estimated_mean }],
     };
   }
   if (isModelResponse(r, "economy.solow")) {
@@ -394,6 +419,14 @@ export function readings(r: ModelResponse): Readings | null {
           { label: "Field strength at the orbit", value: o.g_orbit, unit: "N/kg" },
           { label: "Escape speed from here", value: o.escape_speed, unit: "m/s" },
         ],
+        about: { radius: SURFACE, r_new: NEW_ORBIT, m: ["Period", PULL] },
+        spoken: [
+          { label: SURFACE[0]!, value: o.g_surface, unit: "N/kg" },
+          { label: SURFACE[1]!, value: o.escape_speed_surface, unit: "m/s" },
+          { label: NEW_ORBIT[0]!, value: o.speed_new, unit: "m/s" },
+          { label: NEW_ORBIT[1]!, value: o.change_energy, unit: "J" },
+          { label: PULL, value: o.force, unit: "N" },
+        ],
         how: FORMULA,
       };
     }
@@ -461,8 +494,17 @@ export function readings(r: ModelResponse): Readings | null {
   if (isModelResponse(r, "economy.foundations.market")) {
     const { before: b, after: a, at_price: at } = r;
     return {
-      about: { price_gap: AT_PRICE },
+      about: {
+        price_gap: AT_PRICE,
+        price_change_pct: ["PED", REVENUE],
+        income: "YED",
+        income_effect: "YED",
+        income_change_pct: ["YED", RICHER],
+      },
       spoken: [
+        { label: REVENUE, value: r.demand_elasticity?.revenue_after },
+        { label: "YED", value: r.income_elasticity?.yed },
+        { label: RICHER, value: r.income_elasticity?.quantity_after },
         {
           label: AT_PRICE,
           value:
@@ -501,6 +543,15 @@ export function readings(r: ModelResponse): Readings | null {
         { label: "Free-market price", value: b.consumer_price },
         { label: "Quantity traded", value: a.quantity_traded },
         { label: "Welfare lost", value: a.deadweight_loss },
+      ],
+      about: { per_unit: ["Price buyers pay", "What sellers keep", "Money"] },
+      spoken: [
+        { label: "What sellers keep", value: a.producer_price },
+        {
+          id: "Money",
+          label: a.government_balance < 0 ? "What the government spends" : "Tax collected",
+          value: Math.abs(a.government_balance),
+        },
       ],
       how: FORMULA,
     };
@@ -612,6 +663,8 @@ function movement(before: Reading, now: Reading): string {
   if (units && typeof now.value === "string" && before.value === now.value)
     return `is the same as before: ${now.value}`;
   if (units && before.value === now.value) return `stayed at ${readingText(now)}`;
+  if (!units && before.si !== undefined && now.si !== undefined)
+    return `went ${now.si > before.si ? "up" : "down"} from ${readingText(before)} to ${readingText(now)}`;
   if (!units || typeof before.value !== "number" || typeof now.value !== "number")
     return `went from ${readingText(before)} to ${readingText(now)}`;
   const way = now.value > before.value ? "up" : "down";
@@ -676,13 +729,17 @@ function effects(previous: ModelResponse, current: ModelResponse, only: string |
     const before = now && old.find((b) => readingId(b) === readingId(now));
     return now && before && { before, now };
   };
-  const topic = only && is.about?.[only];
-  const main =
-    pair(
-      topic ? [...is.items, ...(is.spoken ?? [])].find((i) => readingId(i) === topic) : undefined,
-    ) ?? pair(is.items[0]);
-  if (!main || readingId(main.now) !== (topic || readingId(is.items[0]!))) return "";
+  const topics = [(only && is.about?.[only]) || readingId(is.items[0]!)].flat();
+  const [main, ...more] = topics.map((t) =>
+    pair([...is.items, ...(is.spoken ?? [])].find((i) => readingId(i) === t)),
+  );
+  if (!main) return "";
   const first = effectOf(current, main.before, main.now);
+  if (topics.length > 1)
+    return [main, ...more]
+      .map((p) => (p ? effectOf(current, p.before, p.now) : ""))
+      .join(" ")
+      .trim();
   if (!only || main.before.value !== main.now.value) return first;
   const moved = is.items.map(pair).find((p) => p && differ(p.before.value, p.now.value));
   return moved ? `${first} ${effectOf(current, moved.before, moved.now)}` : first;
@@ -771,8 +828,8 @@ export function changeSentence(
     );
   };
   const kind = changed.find(optionOf);
-  const to = kind && optionOf(kind);
-  if (to) {
+  const option = kind && optionOf(kind);
+  if (option) {
     // Settings only one of the two cases has come and go with the case.
     // A sweep's range is set to suit the setting it sweeps, so it isn't a choice of its own.
     const comes = (key: string) =>
@@ -780,7 +837,7 @@ export function changeSentence(
     const others = changed.some(
       (c) => c !== kind && c.from != null && c.to != null && !comes(c.key),
     );
-    return `You switched to “${to.label}”${others ? ", and other settings changed too" : ""}. ${effect}`.trim();
+    return `You switched to “${option.label}”${others ? ", and other settings changed too" : ""}. ${effect}`.trim();
   }
 
   const shock = shockChange(changed, current);
@@ -801,7 +858,10 @@ export function changeSentence(
   }
   if (!field || typeof a !== "number" || typeof b !== "number")
     return `You changed one setting. ${effect}`.trim();
-  const unit = symbol(field.unit);
-  const change = `from ${typed(a)}${unit} to ${typed(b)}${unit}`;
+  // Both in the unit the new value reads best in, so the two can be compared.
+  const shown = field.units && unitFor(field.units, b || a);
+  const unit = shown ? ` ${shown.label}` : symbol(field.unit);
+  const [from, to] = shown ? [inUnit(a, shown), inUnit(b, shown)] : [a, b];
+  const change = `from ${typed(from)}${unit} to ${typed(to)}${unit}`;
   return `You changed ${inSentence(field.label)} ${change}. ${effect}`.trim();
 }

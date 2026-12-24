@@ -13,10 +13,12 @@ import { AnswerPoints } from "./AnswerPoints";
 import { GuessFirst, useGuess } from "./GuessFirst";
 import { LabProvider, RunBar, RunBarIfMissing } from "./playback";
 import { usePresetOf } from "./Presets";
+import { Practice } from "./Practice";
 import { RunName } from "./RunName";
 import { ReportGraphs } from "./ReportGraphs";
 import { RunReport } from "./RunReport";
 import { WhatHappened } from "./WhatHappened";
+import { WorkedFormula } from "./WorkedFormula";
 
 type OutputRegion = "visualisation" | "results" | "assumptions" | "validation";
 
@@ -195,6 +197,8 @@ export function Workspace({
         guess={guess.outcome}
       />
     ));
+  // The numbers in the formula are the run's, so they go when the settings no longer match it.
+  const formula = <WorkedFormula run={staleNote ? null : result} />;
   const name = (
     <>
       <RunName run={staleNote ? null : result} />
@@ -229,6 +233,7 @@ export function Workspace({
                 {scene}
                 <RunBarIfMissing />
                 {happened}
+                {formula}
                 {name}
               </section>
             ) : (
@@ -236,6 +241,7 @@ export function Workspace({
                 {graphs}
                 <RunBar />
                 {happened}
+                {formula}
                 {name}
               </div>
             )}
@@ -245,6 +251,7 @@ export function Workspace({
                 {caution}
                 {filled(scene) && <div className="card ws-graph-card">{graphs}</div>}
                 {summary}
+                <Practice run={result} />
               </div>
             )}
           </div>
