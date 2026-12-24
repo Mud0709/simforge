@@ -1356,7 +1356,8 @@ changes page at once, as before.
 sideways, which suggests an order that the pages don't have.
 
 ### 45. A lesson runs on the simulator, and a letter keeps one colour
-Built 2026-12-24 on the kinematics page first, then on every IB Foundations page and the Physics lab.
+Built 2026-12-24 on the kinematics page first, then on every IB Foundations page, the Physics lab and
+the Economics lab.
 - **A step is data** (`lib/lessons/`): the settings it starts from (the rest are the page's defaults),
   one idea, one change to make, a value that does it, and a reply from the run's numbers. `progress` answers only if the asked
   setting is the only one that moved, so a reply can't describe another experiment.
