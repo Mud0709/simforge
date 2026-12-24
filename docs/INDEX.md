@@ -16,10 +16,10 @@ is in `CLAUDE.md`).
 - 323-333: 6. Pausing and resuming
 - 334-343: 7. Reply at the end of a tick
 
-## `ARCHITECTURE.md` (1458 lines)
+## `ARCHITECTURE.md` (1460 lines)
 - 7-19: System overview
 - 20-149: Repository layout
-- 150-1331: Key decisions
+- 150-1333: Key decisions
   - 152-157: 1. Modular monolith, not microservices
   - 158-167: 2. The scientific core is pure and framework-free
   - 168-187: 3. Validation at the boundary, with stated units
@@ -61,11 +61,11 @@ is in `CLAUDE.md`).
   - 1221-1256: 39. Pictures move only through computed values; simple pages share one lab component
   - 1257-1271: 40. The later IB Foundations modules share one kit (Track A)
   - 1272-1291: 41. A page explains itself from the run's own numbers
-  - 1292-1312: 42. A saved run opens on its result, can be deleted, and prints as one page
-  - 1313-1331: 43. The data is changed on the page that uses it
-- 1332-1431: API endpoints
-- 1432-1454: Adding a new model (the intended pattern)
-- 1455-1458: Deliberately not included (yet)
+  - 1292-1314: 42. A saved run opens on its result, can be deleted, and prints as one page
+  - 1315-1333: 43. The data is changed on the page that uses it
+- 1334-1433: API endpoints
+- 1434-1456: Adding a new model (the intended pattern)
+- 1457-1460: Deliberately not included (yet)
 
 ## `README.md` (478 lines)
 - 16-415: What works today

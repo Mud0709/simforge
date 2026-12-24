@@ -46,6 +46,8 @@ test("the run button stays reachable on a short window after a run", async ({ pa
   await page.goto("/physics/projectile");
   await page.getByRole("button", { name: "Launch" }).click();
   await expect(page.getByTestId("max-position-error")).toBeVisible();
+  // While the page is still filling in, the browser can nudge the scroll position by itself.
+  await expect(page.locator(".chart .main-svg").first()).toBeVisible();
   // Scroll part-way down, where the panel is stuck to the top (near the very bottom of the
   // page it scrolls away with its container, and would look fine either way).
   await page.evaluate(() => window.scrollTo(0, 160));

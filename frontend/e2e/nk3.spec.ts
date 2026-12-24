@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { type Page, expect, test } from "@playwright/test";
 
-import { drawsGraphs, navLink, showGraph, shownRunId, unfold } from "./helpers";
+import { drawsGraphs, navLink, runSaved, showGraph, shownRunId, unfold } from "./helpers";
 
 // Roadmap 3.3, slice 4, end to end: browser -> Next.js -> FastAPI -> NumPy -> SQLite
 // (docs/plans/ROADMAP_3_3_PLAN.md, D1-D11). The page is /economy/nk3, reached from the nav link
@@ -367,10 +367,14 @@ test("one event and one slider are enough: a tougher bank swings output more", a
   await expect(page.getByLabel(/^Phillips slope κ/)).toBeHidden();
   await page.getByLabel("What happens?").selectOption("People spend less");
   await page.getByLabel("How tough is the bank on inflation?").fill("1.9");
-  await run(page);
+  // The page opens on a finished run, so wait for this run's own answer before reading the graph.
+  await runSaved(page, page.getByRole("button", { name: "Run model" }));
   // Period 6 by hand: r = 1.9 × (−0.5) + 0.5 × (−1) = −1.45, so x = 1.45 − 0.8 = 0.65.
-  const x = (await traces(page, "Output gap x")).find((t) => t.name === "With the shock")!;
-  expect(x.y![5]).toBeCloseTo(-1, 9);
-  expect(x.y![6]).toBeCloseTo(0.65, 9);
+  // The graph is redrawn a moment after the words change, so ask again until it has the new values.
+  await expect(async () => {
+    const x = (await traces(page, "Output gap x")).find((t) => t.name === "With the shock")!;
+    expect(x.y![5]).toBeCloseTo(-1, 9);
+    expect(x.y![6]).toBeCloseTo(0.65, 9);
+  }).toPass({ timeout: 10_000 });
   await expect(page.getByText(/The zigzag is a delay/)).toBeVisible();
 });

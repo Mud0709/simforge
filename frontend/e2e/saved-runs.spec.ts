@@ -45,6 +45,22 @@ for (const { model, path } of PAGES)
     await expect(page.getByRole("button", { name: "One-page report" }).first()).toBeFocused();
   });
 
+// Fonts differ between computers. The page with the most settings must fit in a wide one too, so
+// spaced-out letters stand in for it here, whichever fonts this machine has.
+test("the longest report stays on one page in a wide font", async ({ page }) => {
+  await page.goto("/economy/nk3/sensitivity");
+  await page.addStyleTag({ content: ".report { letter-spacing: 0.08em; }" });
+  await page.getByRole("button", { name: "One-page report" }).first().click();
+  const report = page.getByRole("article");
+  await expect(report.locator(".chart .main-svg").first()).toBeVisible();
+  const pdf = await page.pdf({ preferCSSPageSize: true });
+  expect(pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g)).toHaveLength(1);
+  // Smaller than usual (12.67px), still readable: 7.5pt is 10px.
+  const size = await report.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(size).toBeGreaterThanOrEqual(10);
+  expect(size).toBeLessThan(12.6);
+});
+
 test("a run deleted in Experiments is gone after a reload", async ({ page, request }) => {
   const [id, kept] = [await save(request, "economy.solow"), await save(request, "economy.solow")];
   await page.goto("/experiments");
