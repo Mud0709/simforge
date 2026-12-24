@@ -3,12 +3,27 @@ import { type NumericFieldSpec, spec } from "@/lib/fields";
 import { AD_AS_MAX_SHOCKS, AD_AS_SHOCK_FIELDS, AD_AS_SHOCK_KINDS } from "./adAsFields";
 
 export const NK3_FIELDS = [
-  spec("Nk3Parameters", "a", "Rate sensitivity a", "dimensionless"),
-  spec("Nk3Parameters", "kappa", "Phillips slope κ", "dimensionless"),
-  spec("Nk3Parameters", "phi_pi", "Inflation response φ_π", "dimensionless"),
-  spec("Nk3Parameters", "phi_x", "Output response φ_x", "dimensionless"),
-  spec("Nk3Parameters", "beta", "Okun coefficient β", "dimensionless"),
-  spec("Nk3Request", "horizon", "Horizon", "periods"),
+  spec("Nk3Parameters", "a", "Rate sensitivity a", "dimensionless", {
+    letter: "a",
+    plain: "How much spending falls when borrowing gets 1 point dearer.",
+  }),
+  spec("Nk3Parameters", "kappa", "Phillips slope κ", "dimensionless", {
+    letter: "κ",
+    plain: "How much inflation rises when output is 1% above normal.",
+  }),
+  spec("Nk3Parameters", "phi_pi", "Inflation response φ_π", "dimensionless", {
+    letter: "φ_π",
+    plain: "How many points the bank raises the real rate for each point of extra inflation.",
+  }),
+  spec("Nk3Parameters", "phi_x", "Output response φ_x", "dimensionless", {
+    letter: "φ_x",
+    plain: "The same, for each 1% that output is above normal.",
+  }),
+  spec("Nk3Parameters", "beta", "Okun coefficient β", "dimensionless", {
+    letter: "β",
+    plain: "How many % output falls when unemployment rises by 1 point.",
+  }),
+  spec("Nk3Request", "horizon", "Horizon", "periods", { plain: "How many periods to follow." }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 // The shock kinds, count and bounds are AD-AS's (plan D3); only the size unit differs, since

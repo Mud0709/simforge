@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import type { Nk3Parameters } from "@/lib/api/client";
 import { NK3_FIELDS } from "@/lib/economy/nk3Fields";
 import { MoreSettings } from "./Workspace";
-import { useFields } from "./useFields";
+import { type FieldsAsText, useFields } from "./useFields";
 
 const FIELDS = NK3_FIELDS.filter((f) => f.name !== "horizon");
 
@@ -18,8 +18,10 @@ export function useNk3Parameters(): {
   settings: ReactNode;
   /** Fills the settings from a reopened run. */
   load: (stored: Record<string, number>) => void;
+  /** The settings as a lesson needs them. */
+  asText: FieldsAsText;
 } {
-  const { values, inputs, valid, load } = useFields(FIELDS);
+  const { values, inputs, valid, load, asText } = useFields(FIELDS);
   // With a field out of range nothing is a number, so the page refuses to send it.
   const num = (name: string) => (valid ? Number(values[name]) : Number.NaN);
   return {
@@ -36,5 +38,6 @@ export function useNk3Parameters(): {
       </MoreSettings>
     ),
     load,
+    asText,
   };
 }

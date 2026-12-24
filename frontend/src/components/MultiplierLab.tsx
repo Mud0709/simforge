@@ -2,6 +2,8 @@
 
 import { type FormEvent, useMemo, useState } from "react";
 
+import { MULTIPLIER_LESSON } from "@/lib/lessons/labEconomy";
+import { flatRows, pick, takeRows } from "@/lib/lessons/rows";
 import {
   ApiError,
   type MultiplierRequest,
@@ -27,6 +29,7 @@ import {
   MultiplierValidation,
 } from "./MultiplierResults";
 import { MultiplierScene } from "./animation/MultiplierScene";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { ShockListEditor, type ShockValues } from "./ShockListEditor";
@@ -46,6 +49,11 @@ const shockErrors = (s: ShockValues) =>
   SHOCK_FIELDS.map((f) => validateField(f, s[f.name as keyof ShockValues]));
 
 const SENTENCE_FIELDS = [...ALL_MULTIPLIER_FIELDS, ...SHOCK_FIELDS];
+
+const flat = (f: { values: FormValues; shocks: ShockValues[] }) => ({
+  ...f.values,
+  ...flatRows("shock", f.shocks),
+});
 
 export function MultiplierLab() {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
@@ -92,6 +100,20 @@ export function MultiplierLab() {
     Object.values(errors).some((e) => e !== null) ||
     shocks.some((s) => shockErrors(s).some((e) => e !== null));
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: MULTIPLIER_LESSON,
+    defaults: flat({ values: INITIAL_VALUES, shocks: [DEFAULT_SHOCK] }),
+    values: flat({ values, shocks }),
+    fill: (v) => {
+      const [rows, rest] = takeRows<ShockValues>("shock", v);
+      setShocks(rows);
+      setValues((prev) => pick(rest, prev));
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -118,6 +140,7 @@ export function MultiplierLab() {
         },
       })),
       horizon: num("horizon"),
+      ...lesson.unsaved,
     };
     const key = currentKey;
     setStatus("running");
@@ -187,6 +210,7 @@ export function MultiplierLab() {
 
   return (
     <Workspace
+      lesson={lesson}
       tryThis={TRY_THIS.multiplier}
       fields={SENTENCE_FIELDS}
       runButton={
@@ -198,7 +222,7 @@ export function MultiplierLab() {
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={PAGE_MODELS} />}
       reference={
         (result || referenceRun.reference) && (

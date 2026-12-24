@@ -6,17 +6,22 @@ import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { pick } from "@/lib/lessons/rows";
 import { NumberField } from "./NumberField";
 
+/** A set of fields as a lesson needs them: what they start as, what they hold, and how to fill them. */
+export interface FieldsAsText {
+  defaults: Record<string, string>;
+  values: Record<string, string>;
+  fill: (values: Record<string, string>) => void;
+}
+/** For a panel whose page has no such fields. */
+export const NO_FIELDS: FieldsAsText = { defaults: {}, values: {}, fill: () => {} };
+
 /** A set of number fields: their typed values, the inputs, and whether all are in range. */
 export function useFields(fields: readonly NumericFieldSpec[]): {
   values: Record<string, string>;
   inputs: ReactNode;
   valid: boolean;
   /** The fields as a lesson needs them. */
-  asText: {
-    defaults: Record<string, string>;
-    values: Record<string, string>;
-    fill: (values: Record<string, string>) => void;
-  };
+  asText: FieldsAsText;
   /** Fills the fields from a reopened run; anything it does not hold stays as it is. */
   load: (stored: Record<string, number | undefined>) => void;
 } {

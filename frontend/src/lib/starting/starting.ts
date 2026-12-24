@@ -15,9 +15,12 @@ export const isStartingRun = (r: { metadata: { run_id: string } } | null | undef
   r?.metadata.run_id === STARTING_ID;
 
 async function read(name: string): Promise<unknown> {
-  const res = await fetch(`/starting/${name}.json`);
-  if (!res.ok) throw new Error(`No starting file ${name}`);
-  return res.json();
+  const ask = async (): Promise<unknown> => {
+    const res = await fetch(`/starting/${name}.json`);
+    if (!res.ok) throw new Error(`No starting file ${name}`);
+    return res.json();
+  };
+  return ask().catch(ask); // the connection may have dropped, so it gets one more try
 }
 
 /** The starting run of a model's page, or null: the page then opens empty, as it always could. */

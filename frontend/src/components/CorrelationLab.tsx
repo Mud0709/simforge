@@ -11,10 +11,12 @@ import {
   correlateDataset,
   exploreDataset,
   runCorrelationCoverage,
+  type SampleId,
 } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { reopenedColumns } from "@/lib/quant/reopen";
+import { CORRELATION_LESSON, CORRELATION_COVERAGE_LESSON } from "@/lib/lessons/labQuant";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { DatasetPicker } from "./DatasetPicker";
@@ -26,10 +28,13 @@ import { IntervalScene } from "./animation/IntervalScene";
 import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
+import { Setting } from "./Setting";
 import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
+import { useLesson } from "./Lesson";
 import { NeedsData } from "./NeedsData";
 import { useStartingRun } from "./useStartingRun";
+import { useLessonData } from "./useLessonData";
 import { useStartingSample } from "./useStartingSample";
 
 type Confidence = 0.9 | 0.95 | 0.99;
@@ -165,6 +170,19 @@ function MatrixSection() {
   const start = useStartingSample("lab_measurements");
   useStartingRun("quant.stats.correlation", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
+  const table = useLessonData();
+  const lesson = useLesson({
+    plan: CORRELATION_LESSON,
+    defaults: { data: "lab_measurements", confidence: "0.95" },
+    values: { data: table.data, confidence: String(confidence) },
+    fill: async (v) => {
+      await table.open(v.data as SampleId);
+      setNames([]);
+      setConfidence(Number(v.confidence) as Confidence);
+    },
+    result,
+    stale,
+  });
   const badCount = names.length === 1 || names.length > 8;
 
   async function run() {
@@ -181,6 +199,7 @@ function MatrixSection() {
         columns: names,
         confidence,
         save_experiment: save,
+        ...lesson.unsaved,
       });
       if (id !== latest.current) return;
       setResult(response);
@@ -263,6 +282,7 @@ function MatrixSection() {
     <>
       <ReopenedNote reopened={reopened} testId="correlation-reopened" />
       <Bench
+        lesson={lesson}
         run={result}
         stale={stale}
         tryThis={TRY_THIS.correlation}
@@ -288,19 +308,24 @@ function MatrixSection() {
                 Choose 2 to 8 columns, or none.
               </p>
             )}
-            <label>
-              Confidence level
-              <select
-                value={confidence}
-                onChange={(e) => setConfidence(Number(e.target.value) as Confidence)}
-              >
-                {LEVELS.map((l) => (
-                  <option key={l} value={l}>
-                    {l * 100}%
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Setting
+              name="confidence"
+              plain="How often a range like this should contain the true value."
+            >
+              <label>
+                Confidence level
+                <select
+                  value={confidence}
+                  onChange={(e) => setConfidence(Number(e.target.value) as Confidence)}
+                >
+                  {LEVELS.map((l) => (
+                    <option key={l} value={l}>
+                      {l * 100}%
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </Setting>
             <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
           </>
         }
@@ -458,6 +483,28 @@ export function CorrelationCoverageLab() {
   const key = JSON.stringify([rho, n, reps, confidence, scenario, seed]);
   useStartingRun("quant.stats.correlation.coverage", key, setResult, setResultKey);
   const stale = result !== null && resultKey !== key;
+  const lesson = useLesson({
+    plan: CORRELATION_COVERAGE_LESSON,
+    defaults: {
+      rho: "0.5",
+      n: "20",
+      reps: "5000",
+      confidence: "0.95",
+      scenario: "normal",
+      seed: "12345",
+    },
+    values: { rho, n, reps, confidence: String(confidence), scenario, seed },
+    fill: (v) => {
+      setRho(v.rho!);
+      setN(v.n!);
+      setReps(v.reps!);
+      setConfidence(Number(v.confidence) as Confidence);
+      setScenario(v.scenario as typeof scenario);
+      setSeed(v.seed!);
+    },
+    result,
+    stale,
+  });
 
   async function run() {
     const requestKey = key;
@@ -494,6 +541,7 @@ export function CorrelationCoverageLab() {
     <>
       <ReopenedNote reopened={reopened} testId="correlation-coverage-reopened" />
       <Bench
+        lesson={lesson}
         run={result}
         stale={stale}
         tryThis={TRY_THIS.correlationCoverage}
@@ -507,52 +555,73 @@ export function CorrelationCoverageLab() {
         controls={
           <>
             <div className="field-row">
-              <label>
-                True correlation ρ (between −0.99 and 0.99)
-                <input
-                  type="number"
-                  step="0.01"
-                  value={rho}
-                  onChange={(e) => setRho(e.target.value)}
-                />
-              </label>
-              <label>
-                Pairs per sample n (4 to 1,000)
-                <input type="number" value={n} onChange={(e) => setN(e.target.value)} />
-              </label>
-              <label>
-                Samples (100 to 20,000)
-                <input type="number" value={reps} onChange={(e) => setReps(e.target.value)} />
-              </label>
-              <label>
-                Confidence level
-                <select
-                  value={confidence}
-                  onChange={(e) => setConfidence(Number(e.target.value) as Confidence)}
-                >
-                  {LEVELS.map((l) => (
-                    <option key={l} value={l}>
-                      {l * 100}%
+              <Setting
+                name="rho"
+                letter="ρ"
+                plain="How strongly the two columns are really linked."
+              >
+                <label>
+                  True correlation <span className="sr-only">ρ</span>{" "}
+                  <span className="unit">(between −0.99 and 0.99)</span>{" "}
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={rho}
+                    onChange={(e) => setRho(e.target.value)}
+                  />
+                </label>
+              </Setting>
+              <Setting name="n" letter="n" plain="How many rows each sample has.">
+                <label>
+                  Pairs per sample <span className="sr-only">n</span>{" "}
+                  <span className="unit">(4 to 1,000)</span>{" "}
+                  <input type="number" value={n} onChange={(e) => setN(e.target.value)} />
+                </label>
+              </Setting>
+              <Setting name="reps" plain="How many samples the page invents.">
+                <label>
+                  Samples <span className="unit">(100 to 20,000)</span>{" "}
+                  <input type="number" value={reps} onChange={(e) => setReps(e.target.value)} />
+                </label>
+              </Setting>
+              <Setting
+                name="confidence"
+                plain="How often a range like this should contain the true value."
+              >
+                <label>
+                  Confidence level
+                  <select
+                    value={confidence}
+                    onChange={(e) => setConfidence(Number(e.target.value) as Confidence)}
+                  >
+                    {LEVELS.map((l) => (
+                      <option key={l} value={l}>
+                        {l * 100}%
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </Setting>
+              <Setting name="scenario" plain="What kind of numbers the samples are.">
+                <label>
+                  Data
+                  <select
+                    value={scenario}
+                    onChange={(e) => setScenario(e.target.value as "normal" | "t3")}
+                  >
+                    <option value="normal">Bivariate normal (assumptions hold)</option>
+                    <option value="t3">
+                      Heavy tails, t with 3 degrees of freedom (assumption broken)
                     </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Data
-                <select
-                  value={scenario}
-                  onChange={(e) => setScenario(e.target.value as "normal" | "t3")}
-                >
-                  <option value="normal">Bivariate normal (assumptions hold)</option>
-                  <option value="t3">
-                    Heavy tails, t with 3 degrees of freedom (assumption broken)
-                  </option>
-                </select>
-              </label>
-              <label>
-                Seed
-                <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
-              </label>
+                  </select>
+                </label>
+              </Setting>
+              <Setting name="seed" plain="Fixes the luck, so you can get the same run again.">
+                <label>
+                  Seed
+                  <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
+                </label>
+              </Setting>
             </div>
           </>
         }

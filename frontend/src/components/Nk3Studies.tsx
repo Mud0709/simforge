@@ -49,6 +49,7 @@ export function Nk3ImpulseLab() {
         initial={initial.inputs}
         parameters={nk.parameters}
         settings={nk.settings}
+        economy={nk.asText}
       />
     </>
   );
@@ -105,6 +106,7 @@ export function Nk3MonteCarloLab() {
         initial={initial.inputs}
         parameters={nk.parameters}
         settings={nk.settings}
+        economy={nk.asText}
       />
     </>
   );
@@ -148,6 +150,7 @@ export function Nk3SensitivityLab() {
         initial={initial.inputs}
         parameters={nk.parameters}
         settings={nk.settings}
+        economy={nk.asText}
       />
     </>
   );

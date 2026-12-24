@@ -9,11 +9,13 @@ import {
   type OlsResponse,
   fitOls,
   runOlsCoverage,
+  type SampleId,
 } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { guessPair } from "@/lib/quant/guess";
 import { reopenedColumns } from "@/lib/quant/reopen";
+import { REGRESSION_LESSON, REGRESSION_COVERAGE_LESSON } from "@/lib/lessons/labQuant";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { DatasetPicker } from "./DatasetPicker";
@@ -26,10 +28,13 @@ import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
+import { Setting } from "./Setting";
 import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
+import { useLesson } from "./Lesson";
 import { NeedsData } from "./NeedsData";
 import { useStartingRun } from "./useStartingRun";
+import { useLessonData } from "./useLessonData";
 import { useStartingSample } from "./useStartingSample";
 
 type Confidence = 0.9 | 0.95 | 0.99;
@@ -330,6 +335,26 @@ function FitSection() {
   const start = useStartingSample("unequal_spread", fill);
   useStartingRun("quant.stats.ols", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
+  const table = useLessonData();
+  const lesson = useLesson({
+    plan: REGRESSION_LESSON,
+    defaults: { data: "unequal_spread", intercept: "yes", confidence: "0.95" },
+    values: {
+      data: table.data,
+      intercept: intercept ? "yes" : "no",
+      confidence: String(confidence),
+    },
+    fill: async (v) => {
+      await table.open(v.data as SampleId);
+      fill();
+      setTimeColumn("");
+      setIntercept(v.intercept === "yes");
+      setConfidence(Number(v.confidence) as Confidence);
+      setRobust(["HC3"]);
+    },
+    result,
+    stale,
+  });
   const problem =
     response.trim() === ""
       ? "Choose the response column."
@@ -357,6 +382,7 @@ function FitSection() {
         robust,
         time_column: timeColumn.trim() === "" ? null : timeColumn.trim(),
         save_experiment: save,
+        ...lesson.unsaved,
       });
       if (id !== latest.current) return;
       setResult(out);
@@ -413,6 +439,7 @@ function FitSection() {
     <>
       <ReopenedNote reopened={reopened} testId="regression-reopened" />
       <Bench
+        lesson={lesson}
         run={result}
         stale={stale}
         tryThis={TRY_THIS.regression}
@@ -428,6 +455,9 @@ function FitSection() {
           <>
             {picker}
             <ColumnSelect
+              name="response"
+              plain="What you want to explain."
+              letter="y"
               label="Response (the column to explain, y)"
               columns={columns}
               value={response}
@@ -439,27 +469,34 @@ function FitSection() {
               value={predictors}
               onChange={setPredictors}
             />
-            <label className="checkbox">
-              <input
-                type="checkbox"
-                checked={intercept}
-                onChange={(e) => setIntercept(e.target.checked)}
-              />
-              Fit an intercept (almost always wanted)
-            </label>
-            <label>
-              Confidence level
-              <select
-                value={confidence}
-                onChange={(e) => setConfidence(Number(e.target.value) as Confidence)}
-              >
-                {LEVELS.map((l) => (
-                  <option key={l} value={l}>
-                    {l * 100}%
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Setting name="intercept" plain="Where the line starts, at x = 0.">
+              <label className="checkbox">
+                <input
+                  type="checkbox"
+                  checked={intercept}
+                  onChange={(e) => setIntercept(e.target.checked)}
+                />
+                Fit an intercept <span className="unit">(almost always wanted)</span>
+              </label>
+            </Setting>
+            <Setting
+              name="confidence"
+              plain="How often a range like this should contain the true value."
+            >
+              <label>
+                Confidence level
+                <select
+                  value={confidence}
+                  onChange={(e) => setConfidence(Number(e.target.value) as Confidence)}
+                >
+                  {LEVELS.map((l) => (
+                    <option key={l} value={l}>
+                      {l * 100}%
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </Setting>
             <fieldset>
               <legend>Robust standard errors to show beside the classical ones</legend>
               {HC_TYPES.map((hc) => (
@@ -481,6 +518,8 @@ function FitSection() {
               ))}
             </fieldset>
             <ColumnSelect
+              name="timeColumn"
+              plain="Puts the rows in order."
               label="Date column"
               columns={columns}
               value={timeColumn}
@@ -625,6 +664,20 @@ export function RegressionCoverageLab() {
   const key = JSON.stringify([n, reps, confidence, scenario, seed]);
   useStartingRun("quant.stats.ols.coverage", key, setResult, setResultKey);
   const stale = result !== null && resultKey !== key;
+  const lesson = useLesson({
+    plan: REGRESSION_COVERAGE_LESSON,
+    defaults: { n: "30", reps: "5000", confidence: "0.95", scenario: "unequal", seed: "12345" },
+    values: { n, reps, confidence: String(confidence), scenario, seed },
+    fill: (v) => {
+      setN(v.n!);
+      setReps(v.reps!);
+      setConfidence(Number(v.confidence) as Confidence);
+      setScenario(v.scenario as typeof scenario);
+      setSeed(v.seed!);
+    },
+    result,
+    stale,
+  });
   const latest = useRef(0);
 
   async function run() {
@@ -656,6 +709,7 @@ export function RegressionCoverageLab() {
     <>
       <ReopenedNote reopened={reopened} testId="regression-coverage-reopened" />
       <Bench
+        lesson={lesson}
         run={result}
         stale={stale}
         tryThis={TRY_THIS.regressionCoverage}
@@ -669,41 +723,55 @@ export function RegressionCoverageLab() {
         controls={
           <>
             <div className="field-row">
-              <label>
-                Rows per sample n (6 to 1,000)
-                <input type="number" value={n} onChange={(e) => setN(e.target.value)} />
-              </label>
-              <label>
-                Samples (100 to 20,000)
-                <input type="number" value={reps} onChange={(e) => setReps(e.target.value)} />
-              </label>
-              <label>
-                Confidence level
-                <select
-                  value={confidence}
-                  onChange={(e) => setConfidence(Number(e.target.value) as Confidence)}
-                >
-                  {LEVELS.map((l) => (
-                    <option key={l} value={l}>
-                      {l * 100}%
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Error spread
-                <select
-                  value={scenario}
-                  onChange={(e) => setScenario(e.target.value as "equal" | "unequal")}
-                >
-                  <option value="unequal">Grows with x (equal-spread assumption broken)</option>
-                  <option value="equal">Equal everywhere (assumptions hold)</option>
-                </select>
-              </label>
-              <label>
-                Seed
-                <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
-              </label>
+              <Setting name="n" letter="n" plain="How many dots each sample has.">
+                <label>
+                  Rows per sample <span className="sr-only">n</span>{" "}
+                  <span className="unit">(6 to 1,000)</span>{" "}
+                  <input type="number" value={n} onChange={(e) => setN(e.target.value)} />
+                </label>
+              </Setting>
+              <Setting name="reps" plain="How many samples the page invents.">
+                <label>
+                  Samples <span className="unit">(100 to 20,000)</span>{" "}
+                  <input type="number" value={reps} onChange={(e) => setReps(e.target.value)} />
+                </label>
+              </Setting>
+              <Setting
+                name="confidence"
+                plain="How often a range like this should contain the true value."
+              >
+                <label>
+                  Confidence level
+                  <select
+                    value={confidence}
+                    onChange={(e) => setConfidence(Number(e.target.value) as Confidence)}
+                  >
+                    {LEVELS.map((l) => (
+                      <option key={l} value={l}>
+                        {l * 100}%
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </Setting>
+              <Setting name="scenario" plain="How far the dots scatter around the line.">
+                <label>
+                  Error spread
+                  <select
+                    value={scenario}
+                    onChange={(e) => setScenario(e.target.value as "equal" | "unequal")}
+                  >
+                    <option value="unequal">Grows with x (equal-spread assumption broken)</option>
+                    <option value="equal">Equal everywhere (assumptions hold)</option>
+                  </select>
+                </label>
+              </Setting>
+              <Setting name="seed" plain="Fixes the luck, so you can get the same run again.">
+                <label>
+                  Seed
+                  <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
+                </label>
+              </Setting>
             </div>
           </>
         }

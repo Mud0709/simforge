@@ -2,6 +2,8 @@
 
 import { type FormEvent, useMemo, useState } from "react";
 
+import { SOLOW_LESSON } from "@/lib/lessons/labEconomy";
+import { pick } from "@/lib/lessons/rows";
 import { ApiError, type SolowRequest, type SolowResponse, simulateSolow } from "@/lib/api/client";
 import {
   ALL_SOLOW_FIELDS,
@@ -13,6 +15,7 @@ import {
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { SolowScene } from "./animation/SolowScene";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { SolowAssumptions, SolowCharts, SolowSummary, SolowValidation } from "./SolowResults";
@@ -81,6 +84,18 @@ export function SolowLab() {
   const errors = fieldErrors(values);
   const hasErrors = Object.values(errors).some((e) => e !== null);
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: SOLOW_LESSON,
+    defaults: INITIAL_VALUES,
+    values: values,
+    fill: (v) => {
+      setValues((prev) => pick(v, prev));
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -98,6 +113,7 @@ export function SolowLab() {
       },
       policy: { new_savings_rate: num("new_savings_rate"), policy_year: num("policy_year") },
       horizon_years: num("horizon_years"),
+      ...lesson.unsaved,
     };
     const key = currentKey;
     setStatus("running");
@@ -159,6 +175,7 @@ export function SolowLab() {
 
   return (
     <Workspace
+      lesson={lesson}
       tryThis={TRY_THIS.solow}
       fields={ALL_SOLOW_FIELDS}
       runButton={
@@ -170,7 +187,7 @@ export function SolowLab() {
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={PAGE_MODELS} />}
       reference={
         (result || referenceRun.reference) && (

@@ -16,14 +16,18 @@ import { INK } from "@/lib/charts/ink";
 import { type NumericFieldSpec, spec, validateField } from "@/lib/fields";
 import { NK3_FIELDS } from "@/lib/economy/nk3Fields";
 import { formatSig } from "@/lib/format";
+import { SENSITIVITY_LESSON } from "@/lib/lessons/labEconomy";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
+import { Setting } from "./Setting";
+import { type FieldsAsText, NO_FIELDS } from "./useFields";
 import { useStartingRun } from "./useStartingRun";
 
 /** A reopened run's inputs, as typed text (except the choices). */
@@ -75,12 +79,21 @@ const BOUNDS = Object.fromEntries(
   }),
 ) as Record<Param, readonly [number, number]>;
 
-const HORIZON = spec("SensitivityRequest", "horizon", "Horizon", "periods");
-const DELTA = spec("SensitivityRequest", "delta", "Tornado change δ", "relative");
-const N_POINTS = spec("SensitivityRequest", "n_points", "Sweep points", "points");
+const HORIZON = spec("SensitivityRequest", "horizon", "Horizon", "periods", {
+  plain: "How many periods to follow.",
+});
+const DELTA = spec("SensitivityRequest", "delta", "Tornado change δ", "relative", {
+  letter: "δ",
+  plain: "How far each setting is moved down and up: 0.1 is 10%.",
+});
+const N_POINTS = spec("SensitivityRequest", "n_points", "Sweep points", "points", {
+  plain: "How many values to try from the first to the last.",
+});
 const PERSISTENCE: NumericFieldSpec = {
   name: "persistence",
   label: "Shock persistence ρ",
+  letter: "ρ",
+  plain: "How much of the hit is left one period later.",
   unit: "",
   description: "Share of the shock left next period (persistent shocks only).",
   default: 0.5,
@@ -90,6 +103,7 @@ const PERSISTENCE: NumericFieldSpec = {
 const rangeField = (name: "lower" | "upper", p: Param): NumericFieldSpec => ({
   name,
   label: name === "lower" ? "Sweep from" : "Sweep to",
+  plain: name === "lower" ? "The smallest value to try." : "The largest value to try.",
   unit: "",
   description: `Within ${SHORT[p]}'s range ${BOUNDS[p][0]} to ${BOUNDS[p][1]}.`,
   default: name === "lower" ? BOUNDS[p][0] : BOUNDS[p][1],
@@ -114,10 +128,13 @@ export function Nk3SensitivityPanel({
   parameters,
   initial,
   settings,
+  economy = NO_FIELDS,
 }: {
   parameters: Nk3Parameters;
   /** The fields that edit `parameters`, shown with the other settings. */
   settings?: ReactNode;
+  /** The same fields, for the lesson. */
+  economy?: FieldsAsText;
   initial?: SensitivityInputs;
 }) {
   const [library, setLibrary] = useState<ImpulseLibraryEntry[]>([]);
@@ -201,6 +218,43 @@ export function Nk3SensitivityPanel({
   // A shown result can outlive its inputs (the form's parameters included): say so.
   const stale = result !== null && JSON.stringify(keyOf(result)) !== JSON.stringify(keyOf(body()));
 
+  const lesson = useLesson({
+    plan: SENSITIVITY_LESSON,
+    defaults: {
+      outcome: "asymptotic_half_life",
+      preset: "demand.one_off",
+      persistence: "0.5",
+      horizon: String(HORIZON.default),
+      delta: String(DELTA.default),
+      sweep_parameter: "kappa",
+      n_points: String(N_POINTS.default),
+      ...economy.defaults,
+    },
+    values: {
+      outcome,
+      preset,
+      persistence,
+      horizon,
+      delta,
+      sweep_parameter: param,
+      n_points: nPoints,
+      ...economy.values,
+    },
+    fill: (v) => {
+      setOutcome(v.outcome ?? "asymptotic_half_life");
+      setPreset(v.preset ?? "demand.one_off");
+      setPersistence(v.persistence ?? "0.5");
+      setHorizon(v.horizon ?? String(HORIZON.default));
+      setDelta(v.delta ?? String(DELTA.default));
+      // Its range comes along, so the range is not a change of its own.
+      chooseParam((v.sweep_parameter ?? "kappa") as Param);
+      setNPoints(v.n_points ?? String(N_POINTS.default));
+      economy.fill(v);
+    },
+    result,
+    stale,
+  });
+
   async function run() {
     setTouched(true);
     if (invalid) {
@@ -214,7 +268,7 @@ export function Nk3SensitivityPanel({
     setRunning(true);
     setError(null);
     try {
-      setResult(await runSensitivity(body()));
+      setResult(await runSensitivity({ ...body(), ...lesson.unsaved }));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Unexpected error");
     } finally {
@@ -227,6 +281,7 @@ export function Nk3SensitivityPanel({
       <Bench
         tryThis={TRY_THIS.sensitivity}
         run={result}
+        lesson={lesson}
         cases={cases}
         stale={stale}
         empty="Choose an outcome and run. The settings are ranked by how much each one changes it."
@@ -238,7 +293,7 @@ export function Nk3SensitivityPanel({
         error={error}
         controls={
           <>
-            <div className="field">
+            <Setting name="outcome" plain="What you want to explain.">
               <label htmlFor="sens-outcome">Outcome</label>
               <select
                 id="sens-outcome"
@@ -251,8 +306,8 @@ export function Nk3SensitivityPanel({
                   </option>
                 ))}
               </select>
-            </div>
-            <div className="field">
+            </Setting>
+            <Setting name="preset" plain="What hits the economy, in period 0.">
               <label htmlFor="sens-preset">Shock</label>
               <select
                 id="sens-preset"
@@ -266,7 +321,7 @@ export function Nk3SensitivityPanel({
                   </option>
                 ))}
               </select>
-            </div>
+            </Setting>
             {touched && outcomeError && (
               <p className="field-error" role="alert">
                 {outcomeError}
@@ -295,7 +350,7 @@ export function Nk3SensitivityPanel({
               onChange={setDelta}
               idPrefix="sens-"
             />
-            <div className="field">
+            <Setting name="sweep_parameter" plain="The one setting to try many values of.">
               <label htmlFor="sens-param">Parameter to sweep</label>
               <select
                 id="sens-param"
@@ -308,7 +363,7 @@ export function Nk3SensitivityPanel({
                   </option>
                 ))}
               </select>
-            </div>
+            </Setting>
             <NumberField
               field={rangeField("lower", param)}
               value={lower}

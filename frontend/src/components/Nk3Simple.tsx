@@ -1,10 +1,14 @@
 "use client";
 
+import { useContext } from "react";
+
 import { persistenceFor } from "@/lib/economy/costPush";
 import { NK3_DEFAULT_SHOCK } from "@/lib/economy/nk3Fields";
 import { formatSig } from "@/lib/format";
 import { sliderAt } from "@/lib/workspace/slider";
+import { Setting } from "./Setting";
 import type { ShockValues } from "./ShockListEditor";
+import { Asked } from "./asked";
 
 /** What can happen to the economy, in plain words: the shock's kind and its sign. */
 const EVENTS = [
@@ -14,6 +18,8 @@ const EVENTS = [
   ["Firms' costs jump", "cost_push", 1],
   ["The bank raises rates by surprise", "monetary", 1],
 ] as const;
+/** An option's value: the shock's kind, as a lesson names it, and "-less" when the sign is turned round. */
+const idOf = ([, kind, sign]: (typeof EVENTS)[number]) => (sign < 0 ? `${kind}-less` : kind);
 const OWN = "own";
 
 /** Gentle to tough. Past 2 the starting economy never settles, so the slider stops before it. */
@@ -41,10 +47,12 @@ export function Nk3Simple({
   const size = Number(first?.size);
   const at =
     shocks.length === 1
-      ? EVENTS.findIndex(([, kind, sign]) => kind === first!.kind && Math.sign(size) === sign)
-      : -1;
-  const pick = (i: number) => {
-    const [, kind, sign] = EVENTS[i]!;
+      ? EVENTS.find(([, kind, sign]) => kind === first!.kind && Math.sign(size) === sign)
+      : undefined;
+  const pick = (id: string) => {
+    const event = EVENTS.find((e) => idOf(e) === id);
+    if (!event) return;
+    const [, kind, sign] = event;
     const from = first ?? NK3_DEFAULT_SHOCK;
     onShocks([
       {
@@ -55,27 +63,24 @@ export function Nk3Simple({
       },
     ]);
   };
+  const asked = useContext(Asked) === "phi_pi";
   const tough = Number(phiPi);
   const typed = phiPi.trim() !== "" && Number.isFinite(tough);
   const slid = typed ? Math.min(TOUGH.max, Math.max(TOUGH.min, tough)) : TOUGH.min;
   return (
     <>
-      <div className="field">
+      <Setting name="shock1-kind" plain="One thing that hits the economy.">
         <label htmlFor="nk3-event">What happens?</label>
-        <select
-          id="nk3-event"
-          value={at < 0 ? OWN : at}
-          onChange={(e) => e.target.value !== OWN && pick(Number(e.target.value))}
-        >
-          {EVENTS.map(([label], i) => (
-            <option key={label} value={i}>
-              {label}
+        <select id="nk3-event" value={at ? idOf(at) : OWN} onChange={(e) => pick(e.target.value)}>
+          {EVENTS.map((e) => (
+            <option key={idOf(e)} value={idOf(e)}>
+              {e[0]}
             </option>
           ))}
-          {at < 0 && <option value={OWN}>Your own, set below</option>}
+          {!at && <option value={OWN}>Your own, set below</option>}
         </select>
-      </div>
-      <div className="field tough">
+      </Setting>
+      <div className={asked ? "field tough asked" : "field tough"}>
         <label htmlFor="nk3-tough">How tough is the bank on inflation?</label>
         <input
           id="nk3-tough"
