@@ -4,11 +4,12 @@ import { exportTables } from "@/lib/export/tables";
 import { compareRuns } from "@/lib/reference/compare";
 import { marksFor } from "@/lib/workspace/points";
 import { KIT, kitModule } from ".";
+import { atPoint } from "./charges";
 import fixtures from "./fixtures.json";
 import { readList, startsOf } from "./build";
 import { KIT_IDS } from "./ids";
 import { named } from "./names";
-import { type ChartSpec, type KitResponse, isChoice, isList } from "./types";
+import { type ChartSpec, type KitResponse, type KitResponses, isChoice, isList } from "./types";
 
 // Real responses, written by backend/scripts/export_kit_fixtures.py. The numbers expected of the
 // answers below are worked by hand from the page's starting settings, not read from the file.
@@ -571,6 +572,103 @@ describe("waves, monetary policy and conditional probability", () => {
     expect(say("probability: one unmoved")).toMatch(/source 1 at 50%.*is still 1/);
     // 0.3 x 0.02 = 0.2 x 0.03, each 0.006 of 0.017.
     expect(say("probability: shared")).toMatch(/Sources 2 and 3 are.*35\.3% each/);
+  });
+});
+
+describe("shared resources, the Phillips curve, expected value and sampling", () => {
+  it("a shared sea", () => {
+    // 8000/(2000 x 1%) = 400 t; 0.4/0.01 x (1 - 0.4) = 24 boats; half of them leave 700 t.
+    expect(say("commons: default")).toMatch(
+      /24 boats, with 400 t.*With only 12 boats.*700 t.*\$72,000/,
+    );
+    expect(say("commons: limit")).toMatch(/12 boats fish instead of 24.*700 t.*400 t.*the most/);
+    expect(say("commons: loose")).toMatch(/30 boats changes nothing.*only 24 boats/);
+    expect(say("commons: closed")).toMatch(/keeps every boat away.*all 1000 t.*With 12 boats/);
+    // 19,000 a boat: worth it only above 950 t, so 2 boats, and one boat would be best.
+    expect(say("commons: few come")).toMatch(
+      /hardly run low.*2 boats, with 950 t.*With only 1 boat /,
+    );
+    // 5 boats leave 875 t and earn 5 x (17,500 - 8000); 18 leave 550 t: 18 x (11,000 - 8000).
+    expect(say("commons: few")).toMatch(/\$47,500 a year.*A few more boats.*\$72,000, with 12/);
+    expect(say("commons: many")).toMatch(/\$54,000 a year.*Fewer boats/);
+    expect(say("commons: tax")).toMatch(/tax of \$6000 a boat.*12 boats fish/);
+    expect(say("commons: dear boats")).toMatch(/^Fishing doesn't pay here/);
+  });
+
+  it("the Phillips curve", () => {
+    expect(say("phillips: default")).toMatch(/5% to 3%.*2% to 4%.*back at 5% with inflation of 4%/);
+    expect(say("phillips: cut")).toMatch(/^Lower inflation costs jobs.*5% to 7%.*2% to 0%/);
+    expect(say("phillips: falling")).toMatch(/2% to −2%.*inflation of −2%/);
+    expect(say("phillips: stay")).toMatch(/nothing to trade/);
+    expect(say("phillips: flat")).toMatch(/^With a flat curve.*stays at 2%/);
+    expect(say("phillips: cost")).toMatch(/both get worse.*5% to 7%.*2% to 4%.*stagflation/);
+    expect(say("phillips: cost, same jobs")).toMatch(/whole curve: unemployment stays.*2% to 6%/);
+    expect(say("phillips: along")).toMatch(/^Costs haven't risen.*5% to 7%.*2% to 0%/);
+    expect(say("phillips: no cost")).toMatch(/^Nothing has changed/);
+  });
+
+  it("a game of chance", () => {
+    expect(say("expected-value: default")).toMatch(/worth \$2\.35.*costs \$3, so you lose \$0\.65/);
+    expect(say("expected-value: fair")).toMatch(/^This game is fair.*\$2\.35/);
+    expect(say("expected-value: good")).toMatch(/^This game is worth playing.*gain \$0\.35/);
+  });
+
+  it("choosing whom to ask", () => {
+    expect(say("sampling: default")).toMatch(/at random\..*the truth is 8\..*stratified sample it/);
+    expect(say("sampling: stratified")).toMatch(/simple random sample it would be/);
+    expect(say("sampling: convenience")).toMatch(/speak badly.*starting with the youngest/);
+    expect(say("sampling: quota saved")).toMatch(/the truth is 8\. Nothing pulls/);
+    expect(say("sampling: quota, many")).toMatch(/run out/);
+    expect(say("sampling: small")).toMatch(/only roughly/);
+    expect(say("sampling: quota")).toMatch(/right number from each year, but/);
+    // Nothing to tell the students apart: they are all like the youngest, who sleep 9 hours.
+    expect(say("sampling: same")).toMatch(/all of them sleep 9 hours/);
+    expect(say("sampling: alike")).toMatch(/9 hours, and the truth is 9\. Nothing pulls/);
+  });
+});
+
+describe("electric fields", () => {
+  it("says where the field of two charges is zero", () => {
+    // Distances as the roots of the charges: 2 to 1.
+    expect(say("charges: default")).toMatch(/^The field is zero between.*4 cm.*smaller.*apart/);
+    expect(say("charges: opposite")).toMatch(/outside.*beyond charge 2 and 12 cm.*together/);
+    expect(say("charges: small first")).toMatch(/beyond charge 1 and 6 cm/);
+    expect(say("charges: equal")).toMatch(/3 cm from charge 1.*halfway/);
+    expect(say("charges: dipole")).toMatch(/zero nowhere.*equal and opposite/);
+    expect(marked("charges: default")).toHaveLength(1);
+    expect(marked("charges: dipole")).toHaveLength(0);
+  });
+  it("breaks the field's line at each charge", () => {
+    const [chart] = KIT["physics.foundations.charges"].charts(run("charges: default") as never);
+    const y = (chart!.data[0] as { y: (number | null)[] }).y;
+    expect(y.filter((v) => v === null)).toHaveLength(2);
+  });
+  it("shows 0, not rounding, where the field is zero", () => {
+    const at = run("charges: at the zero") as KitResponses["physics.foundations.charges"];
+    expect(atPoint(at)).toMatchObject({ field: [0, 0], strength: 0 });
+    expect(atPoint(at).potential).toBeGreaterThan(0);
+  });
+  it("leaves out a zero that is too far for the graph, and says so", () => {
+    const [chart] = KIT["physics.foundations.charges"].charts(run("charges: far zero") as never);
+    expect(chart!.data).toHaveLength(1);
+    expect(chart!.note).toMatch(/too far away for this graph/);
+    expect(marked("charges: far zero")).toHaveLength(0);
+  });
+  it("says that forces cancel only where they do", () => {
+    expect(say("deflection: weak")).toMatch(/too weak to bend it much/);
+    expect(say("deflection: nearly")).toMatch(/almost cancel.*333\.?\d* mT/);
+  });
+  it("says whether the particle gets through", () => {
+    expect(say("deflection: default")).toMatch(
+      /^The electron gets through, bent 0\.79\d* cm up.*14\.8°.*positive plate.*0\.5 mT into/,
+    );
+    expect(say("deflection: hits")).toMatch(/^The electron doesn't get through.*top plate after/);
+    expect(say("deflection: down")).toMatch(/hits the bottom plate/);
+    expect(say("deflection: straight")).toMatch(/straight line.*cancel.*v = E ÷ B/);
+    expect(say("deflection: off")).toMatch(/no field to push it/);
+    expect(say("deflection: proton")).toMatch(/cm down.*positive, so.*negative plate/);
+    expect(say("deflection: circle")).toMatch(/turns without getting faster/);
+    expect(say("deflection: bent back")).toMatch(/magnetic force is the stronger/);
   });
 });
 

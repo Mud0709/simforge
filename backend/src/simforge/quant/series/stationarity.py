@@ -23,8 +23,6 @@ from typing import Any, Literal
 
 import numpy as np
 import numpy.typing as npt
-from statsmodels.tools.sm_exceptions import InterpolationWarning, SingularMatrixWarning
-from statsmodels.tsa.stattools import adfuller, kpss
 
 from simforge.quant.series.numerics import pow2_scale
 
@@ -75,6 +73,8 @@ def adf_maxlag(n: int, deterministic: Deterministic) -> int:
 
 
 def _record(call: Callable[[], Any]) -> tuple[Any, bool]:
+    from statsmodels.tools.sm_exceptions import InterpolationWarning, SingularMatrixWarning
+
     with _LOCK, warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         try:
@@ -92,6 +92,9 @@ def _record(call: Callable[[], Any]) -> tuple[Any, bool]:
 
 
 def adf(x: FloatArray, deterministic: Deterministic) -> Adf:
+    # Slow to load, so not at the top; here, so that nothing it warns about is recorded below.
+    from statsmodels.tsa.stattools import adfuller
+
     maxlag = adf_maxlag(len(x), deterministic)
     xs = x * pow2_scale(x)  # every ADF quantity is scale-free
     res, bad = _record(
@@ -111,6 +114,8 @@ def adf(x: FloatArray, deterministic: Deterministic) -> Adf:
 
 
 def kpss_test(x: FloatArray, deterministic: Deterministic) -> Kpss:
+    from statsmodels.tsa.stattools import kpss
+
     xs = x * pow2_scale(x)
     res, bad = _record(lambda: kpss(xs, regression=deterministic, nlags="auto", result_object=True))
     if res is None or bad or not math.isfinite(res.statistic):

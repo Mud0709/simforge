@@ -1,10 +1,21 @@
 /** The lesson of each IB page built from the kit, by model id. */
 import type { KitId, KitResponses } from "@/lib/foundations/kit/types";
-import { adAs, exchangeRate, externalities, gdp, monetaryPolicy, trade } from "./ibEconomy";
-import { distributions, probability, regression } from "./ibMaths";
+import {
+  adAs,
+  commons,
+  exchangeRate,
+  externalities,
+  gdp,
+  monetaryPolicy,
+  phillips,
+  trade,
+} from "./ibEconomy";
+import { distributions, expectedValue, probability, regression, sampling } from "./ibMaths";
 import {
   background,
+  charges,
   circuits,
+  deflection,
   doppler,
   energy,
   fluid,
@@ -26,6 +37,8 @@ export const KIT_LESSONS: { readonly [K in KitId]?: LessonPlan<KitResponses[K]> 
   "economy.foundations.exchange_rate": exchangeRate,
   "economy.foundations.trade": trade,
   "economy.foundations.gdp": gdp,
+  "economy.foundations.commons": commons,
+  "economy.foundations.phillips": phillips,
   "physics.foundations.slope": slope,
   "physics.foundations.energy": energy,
   "physics.foundations.standing_waves": standingWaves,
@@ -39,7 +52,11 @@ export const KIT_LESSONS: { readonly [K in KitId]?: LessonPlan<KitResponses[K]> 
   "physics.foundations.fluid": fluid,
   "physics.foundations.resistance": resistance,
   "physics.foundations.background": background,
+  "physics.foundations.charges": charges,
+  "physics.foundations.deflection": deflection,
   "quant.foundations.probability": probability,
   "quant.foundations.regression": regression,
   "quant.foundations.distributions": distributions,
+  "quant.foundations.expected_value": expectedValue,
+  "quant.foundations.sampling": sampling,
 };

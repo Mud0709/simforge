@@ -356,3 +356,122 @@ export const monetaryPolicy: Plan<"economy.foundations.monetary_policy"> = {
     },
   ],
 };
+
+export const commons: Plan<"economy.foundations.commons"> = {
+  offer: "See why a shared sea runs out of fish, and what helps, in 4 short steps.",
+  steps: [
+    {
+      title: "Everyone may fish",
+      settings: {},
+      say:
+        "Nobody owns this sea. Boats keep coming until one more would earn nothing. That is at 24 " +
+        "boats, and 400 t of the 1000 t of fish are left.",
+      ask: "Suppose fish gets dearer: set its price to $4000. Do more fish survive, or fewer?",
+      change: "price",
+      to: "4000",
+      reply: (r) =>
+        `Fewer: ${num(r.result.settled.fish)} t. A better price brings ` +
+        `${num(r.result.settled.boats)} boats. So few fish are left that together they catch ` +
+        `${num(r.result.settled.catch)} t a year instead of 96 t.`,
+    },
+    {
+      title: "Taking from the others",
+      settings: {},
+      say:
+        "Each new boat leaves fewer fish for the rest, but doesn’t pay for that. With 24 boats, " +
+        "fishing earns just what it costs. This is the tragedy of the commons.",
+      ask: "Choose “Only boats with a licence”. There are 12 licences.",
+      change: "policy",
+      to: "limit",
+      reply: (r) =>
+        `Now ${num(r.result.settled.fish)} t of fish are left, and fishing earns ` +
+        `${money(r.result.settled.surplus)} a year more than it costs. Half the boats catch almost ` +
+        "as much.",
+    },
+    {
+      title: "Too few boats",
+      settings: { policy: "limit" },
+      say: "With 12 boats, fishing earns $72,000 a year more than it costs.",
+      ask: "Would even fewer be better? Allow only 5 boats.",
+      change: "licences",
+      to: "5",
+      reply: (r) =>
+        `More fish are left, ${num(r.result.settled.fish)} t, but fishing earns only ` +
+        `${money(r.result.settled.surplus)} more than it costs. A sea that is hardly fished feeds ` +
+        "fewer people.",
+    },
+    {
+      title: "A tax instead",
+      settings: { policy: "tax", tax: "0" },
+      say:
+        "A tax can do the same. If every boat has to pay it, fewer are worth sending out. The tax " +
+        "is still 0, so there are 24 boats.",
+      ask: "Raise the tax until about 12 boats are left.",
+      change: "tax",
+      to: "6000",
+      meets: (_, r) => Math.abs(r.result.settled.boats - 12) < 1.05,
+      reply: (r) =>
+        `At ${money(r.parameters.tax!)} a boat there are ${num(r.result.settled.boats)} boats and ` +
+        `${num(r.result.settled.fish)} t of fish, much like with 12 licences. This time the ` +
+        "government gets the money.",
+    },
+  ],
+};
+
+export const phillips: Plan<"economy.foundations.phillips"> = {
+  offer: "See whether a country can buy jobs with inflation, in 4 short steps.",
+  steps: [
+    {
+      title: "Jobs for inflation",
+      settings: { unemployment_wanted: "5" },
+      say:
+        "Here 5% of workers have no job. That is the natural rate: some people are always between " +
+        "jobs. Prices rise by the 2% a year that everyone expects.",
+      ask: "Let more spending bring unemployment down to 3%.",
+      change: "unemployment_wanted",
+      to: "3",
+      reply: (r) =>
+        `It works, but inflation rises to ${num(r.result.short.inflation)}%. Firms compete for ` +
+        "workers, so wages go up, and prices follow.",
+    },
+    {
+      title: "It doesn’t last",
+      settings: {},
+      say:
+        "Soon people expect the 4% and ask for higher wages to match. Unemployment goes back to " +
+        "5%, but inflation stays at 4%.",
+      ask: "Try harder: go for 2% unemployment.",
+      change: "unemployment_wanted",
+      to: "2",
+      reply: (r) =>
+        `Inflation reaches ${num(r.result.long.inflation)}%, and later unemployment is back at ` +
+        `${num(r.result.long.unemployment)}% again. That is why the long-run curve is upright: in ` +
+        "the long run there is nothing to trade.",
+    },
+    {
+      title: "Bringing inflation down",
+      settings: { expected_inflation: "8", unemployment_wanted: "5" },
+      say: "Now prices rise by 8% a year, and everyone expects that to go on.",
+      ask: "Let less spending push unemployment up to 7%.",
+      change: "unemployment_wanted",
+      to: "7",
+      reply: (r) =>
+        `Inflation falls to ${num(r.result.short.inflation)}%, and it costs jobs. Once people ` +
+        `expect ${num(r.result.long.inflation)}%, unemployment goes back to ` +
+        `${num(r.result.long.unemployment)}%.`,
+    },
+    {
+      title: "Both get worse",
+      settings: { event: "cost" },
+      say:
+        "Oil gets dearer. Unemployment rises to 7% and inflation to 4%, both at once. That is " +
+        "stagflation. The whole short-run curve has moved up.",
+      ask: "Make the shock twice as big: set the inflation added by the costs to 8.",
+      change: "cost_push",
+      to: "8",
+      reply: (r) =>
+        `Inflation jumps to ${num(r.result.short.inflation)}%. More spending would bring jobs back ` +
+        "but push prices up further. Less spending would do the opposite.",
+    },
+  ],
+};

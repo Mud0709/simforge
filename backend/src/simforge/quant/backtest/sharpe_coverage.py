@@ -15,7 +15,6 @@ from typing import Literal
 
 import numpy as np
 import numpy.typing as npt
-from scipy import signal
 
 from simforge.core.cancellation import stop_if_cancelled
 from simforge.quant.backtest import uncertainty as unc
@@ -106,6 +105,8 @@ def draw(scenario: Scenario, sr0: float, rows: int, n: int, rng: np.random.Gener
     z = rng.standard_normal((rows, n))
     e = np.empty((rows, n))
     e[:, 0] = z[:, 0]
+    from scipy import signal  # slow to load, and only this scenario needs it
+
     # The recursion by scipy's linear filter: its state phi e_0 seeds e_1 = phi e_0 + s z_1.
     s = math.sqrt(1.0 - PHI * PHI)
     e[:, 1:] = signal.lfilter([s], [1.0, -PHI], z[:, 1:], axis=1, zi=PHI * z[:, :1])[0]

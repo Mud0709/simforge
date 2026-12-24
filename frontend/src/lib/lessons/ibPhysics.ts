@@ -766,3 +766,114 @@ export const background: Plan<"physics.foundations.background"> = {
     },
   ],
 };
+
+export const charges: Plan<"physics.foundations.charges"> = {
+  offer: "See how charges push and pull, and what a field is, in 4 short steps.",
+  steps: [
+    {
+      title: "Push or pull",
+      settings: {},
+      say:
+        "Two positive charges push each other apart. Charge 1 is 4 times as big, but both feel the " +
+        "same force: 9.99 µN.",
+      ask: "Make charge 2 negative: set {q₂} to −1.",
+      change: "charge_2",
+      to: "-1",
+      reply: (r) =>
+        `Now they pull each other together, again with ${say(1e6 * r.result.force, "µN")}. The sign ` +
+        "changes the direction, not the size.",
+    },
+    {
+      title: "Closer together",
+      settings: {},
+      say: "Coulomb’s law gives the force: {F} = {k}{q₁}{q₂} ÷ {r}². The distance {r} counts squared.",
+      ask: "Halve the distance: set {r} to 3 cm.",
+      change: "distance",
+      to: "3",
+      reply: (r) =>
+        `The force is ${say(1e6 * r.result.force, "µN")}, 4 times as big. Half the distance, ` +
+        "squared, is a quarter, and you divide by it.",
+    },
+    {
+      title: "Two fields at one place",
+      settings: {},
+      say:
+        "The field at P is the force that 1 C would feel there. Each charge makes its own, and the " +
+        "two add up like arrows.",
+      ask: "Move P down onto the line between the charges: set {y} to 0.",
+      change: "point_y",
+      to: "0",
+      reply:
+        "The field is zero. Here both charges push equally hard, in opposite directions. P is " +
+        "closer to the smaller charge, which makes up for its size.",
+    },
+    {
+      title: "Opposite charges",
+      settings: { charge_2: "4", point_x: "3", point_y: "0" },
+      say: "With two equal charges, the field is zero halfway between them.",
+      ask: "Make them opposite: set {q₂} to −4. Is it still zero there?",
+      change: "charge_2",
+      to: "-4",
+      reply: (r) =>
+        `No, it is ${Number(r.result.field_strength.toPrecision(3)).toLocaleString("en")} N/C. Charge 1 pushes to the right and charge ` +
+        "2 pulls to the right, so the two fields add.",
+    },
+  ],
+};
+
+export const deflection: Plan<"physics.foundations.deflection"> = {
+  offer: "See how electric and magnetic fields steer a particle, in 4 short steps.",
+  steps: [
+    {
+      title: "Pulled to one side",
+      settings: {},
+      say:
+        "An electron flies in between two charged plates. The top one is positive and the electron " +
+        "is negative, so it is pulled up: 0.791 cm by the time it leaves.",
+      ask: "Change the particle to a proton. Which way does it go?",
+      change: "particle",
+      to: "proton",
+      reply: (r) =>
+        `Down, but only by ${(-r.result.deflection).toFixed(4)} cm. The force is just as strong, but a ` +
+        "proton is about 1800 times as heavy.",
+    },
+    {
+      title: "A stronger field",
+      settings: {},
+      say:
+        "Between the plates the field is the same everywhere: {E} = {V} ÷ {d}. Here that is 200 V " +
+        "over 2 cm, or 10,000 V/m.",
+      ask: "Raise the voltage: set {V} to 300 V.",
+      change: "voltage",
+      to: "300",
+      reply: (r) =>
+        `The pull is 1.5 times as strong, and the electron hits the top plate after ` +
+        `${say(r.result.distance, "cm")}.`,
+    },
+    {
+      title: "Less time",
+      settings: {},
+      say: "The electron is pulled only while it is between the plates, for 3 ns.",
+      ask: "Let it fly faster: set {v} to 30 million m/s.",
+      change: "speed",
+      to: "30",
+      reply: (r) =>
+        `It bends only ${say(r.result.deflection, "cm")}. It is through in ` +
+        `${say(1e9 * r.result.time, "ns")}, and that time counts squared, as in {s} = ½{a}{t}².`,
+    },
+    {
+      title: "Straight through",
+      settings: {},
+      say:
+        "A magnetic field pushes a moving charge too, at right angles to its motion. Pointing into " +
+        "the page, it pushes this electron down.",
+      ask: "Raise {B} until the electron flies straight.",
+      change: "magnetic",
+      to: "0.5",
+      meets: (_, r) => r.result.outcome === "through" && Math.abs(r.result.deflection) < 0.02,
+      reply:
+        "The two forces now cancel. That works for one speed only, {v} = {E} ÷ {B}, so these plates " +
+        "can pick out particles of that speed.",
+    },
+  ],
+};

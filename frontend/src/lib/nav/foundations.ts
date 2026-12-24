@@ -64,6 +64,22 @@ export const PHYSICS: readonly ModuleCard[] = [
       "where the fields of two bodies cancel.",
   },
   {
+    name: "Electric field of two charges",
+    syllabus: "D.2 (potential and energy HL)",
+    href: "/foundations/physics/charges",
+    question: "Where is the field of two charges zero?",
+    description:
+      "Place two charges and see their field, the force between them and the spot where the field vanishes.",
+  },
+  {
+    name: "Charge between two plates",
+    syllabus: "D.3 (SL and HL)",
+    href: "/foundations/physics/deflection",
+    question: "Will the particle get through?",
+    description:
+      "Shoot an electron, a proton or an alpha particle between charged plates. Then use a magnetic field to keep it straight.",
+  },
+  {
     name: "Simple harmonic motion",
     syllabus: "C.1 (SL; phase angle and energy HL)",
     href: "/foundations/physics/shm",
@@ -233,6 +249,22 @@ export const ECONOMICS: readonly ModuleCard[] = [
       "Change the interest rate or the supply of money and follow it through spending to output and prices. Find the rate that closes the gap.",
   },
   {
+    name: "Shared resources",
+    syllabus: "2.8 (SL and HL)",
+    href: "/foundations/economy/commons",
+    question: "Why do shared fish run low?",
+    description:
+      "Let anyone fish in a shared sea and watch boats and fish year by year. Then try licences or a tax.",
+  },
+  {
+    name: "Phillips curve",
+    syllabus: "3.3 (HL)",
+    href: "/foundations/economy/phillips",
+    question: "Can we trade inflation for jobs?",
+    description:
+      "Move an economy along its short-run curve, then see where it ends once people expect the new inflation.",
+  },
+  {
     name: "Exchange rates",
     syllabus: "4.5 (fixed rates HL)",
     href: "/foundations/economy/exchange-rate",
@@ -287,6 +319,22 @@ export const MATHS: readonly ModuleCard[] = [
     question: "How much does a clue change the chance?",
     description:
       "Work out what a positive test really means, check whether two events are independent, and turn P(B|A) round into P(A|B).",
+  },
+  {
+    name: "Expected value",
+    syllabus: "Maths AA 4.7 (SL and HL)",
+    href: "/foundations/quant/expected-value",
+    question: "Is this game worth playing?",
+    description:
+      "Set the prizes and chances of a wheel, find its fair price, and let the computer play it thousands of times.",
+  },
+  {
+    name: "Sampling",
+    syllabus: "Maths AA 4.1 (SL and HL)",
+    href: "/foundations/quant/sampling",
+    question: "Can a few students speak for a school?",
+    description:
+      "Ask some of the 1000 students of a made-up school how long they sleep. Compare five ways of choosing them with the truth.",
   },
   {
     name: "Binomial and normal distributions",

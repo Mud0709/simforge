@@ -738,4 +738,74 @@ export const physics: Formulas = {
       },
     ];
   },
+
+  "physics.foundations.charges": ({ parameters: p, result: r }) => [
+    {
+      finds: "Force between the charges",
+      formula: "F = k q₁q₂ ÷ r²",
+      numbers: (n) =>
+        `${n(8.9875517862e9)} × ${n(Math.abs(p.charge_1!) / 1e9)} × ${n(Math.abs(p.charge_2!) / 1e9)} ÷ ${n(p.distance! / 100)}²`,
+      value: r.force,
+      unit: "N",
+      where: "The charges are in coulombs and r in metres. 1 nC is 10⁻⁹ C.",
+    },
+    {
+      finds: "Field of charge 1 at P",
+      formula: "E = k q ÷ r²",
+      numbers: (n) =>
+        `${n(8.9875517862e9)} × ${n(Math.abs(p.charge_1!) / 1e9)} ÷ ${n(Math.hypot(p.point_x!, p.point_y!) / 100)}²`,
+      value: Math.hypot(...r.field_1),
+      unit: "N/C",
+      where: "Charge 2 adds its own field, and the two add as arrows.",
+    },
+  ],
+
+  "physics.foundations.deflection": ({ parameters: p, result: r }) => {
+    const parabola = p.magnetic === 0 && p.voltage !== 0;
+    return [
+      ...(p.voltage !== 0
+        ? [
+            {
+              finds: "Electric field between the plates",
+              formula: "E = V ÷ d",
+              numbers: (n) => `${n(Math.abs(p.voltage!))} ÷ ${n(p.gap! / 100)}`,
+              value: r.field,
+              unit: "V/m",
+            } satisfies Formula,
+          ]
+        : []),
+      ...(p.magnetic !== 0
+        ? [
+            {
+              finds: "Magnetic force on it",
+              formula: "F = qvB",
+              numbers: (n) =>
+                `${n((p.particle === "alpha" ? 2 : 1) * 1.602176634e-19)} × ${n(p.speed! * 1e6)} × ${n(Math.abs(p.magnetic!) / 1000)}`,
+              value: Math.abs(r.magnetic_force),
+              unit: "N",
+              where: "As it enters. The electric force on it is qE.",
+            } satisfies Formula,
+          ]
+        : []),
+      ...(parabola
+        ? [
+            {
+              finds: "Time between the plates",
+              formula: "t = x ÷ v",
+              numbers: (n) => `${n(r.distance / 100)} ÷ ${n(p.speed! * 1e6)}`,
+              value: r.time,
+              unit: "s",
+              where: "Nothing pushes it along the plates, so that speed stays the same.",
+            } satisfies Formula,
+            {
+              finds: "Height it moves up",
+              formula: "s = ½at², with a = F ÷ m",
+              numbers: (n) => `0.5 × ${n(r.acceleration)} × ${n(r.time)}² × 100`,
+              value: r.deflection,
+              unit: "cm",
+            } satisfies Formula,
+          ]
+        : []),
+    ];
+  },
 };
