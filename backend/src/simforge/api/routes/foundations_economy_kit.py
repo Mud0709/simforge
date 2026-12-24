@@ -1,5 +1,6 @@
 """IB Foundations Economics over HTTP: E4 externalities, E5 AD-AS, E6 exchange rates, E7 trade,
-E9 measuring GDP and inflation, and E10 monetary policy."""
+E9 measuring GDP and inflation, E10 monetary policy, E11 common pool resources and E12 the Phillips
+curve."""
 
 from __future__ import annotations
 
@@ -17,6 +18,12 @@ from simforge.foundations.economy.ad_as.schemas import (
     FoundationsAdAsInputs,
     FoundationsAdAsRequest,
     FoundationsAdAsResponse,
+)
+from simforge.foundations.economy.commons import model as commons
+from simforge.foundations.economy.commons.schemas import (
+    CommonsInputs,
+    CommonsRequest,
+    CommonsResponse,
 )
 from simforge.foundations.economy.exchange_rate import model as exchange_rate
 from simforge.foundations.economy.exchange_rate.schemas import (
@@ -37,6 +44,12 @@ from simforge.foundations.economy.monetary_policy.schemas import (
     MonetaryPolicyInputs,
     MonetaryPolicyRequest,
     MonetaryPolicyResponse,
+)
+from simforge.foundations.economy.phillips import model as phillips
+from simforge.foundations.economy.phillips.schemas import (
+    PhillipsInputs,
+    PhillipsRequest,
+    PhillipsResponse,
 )
 from simforge.foundations.economy.trade import model as trade
 from simforge.foundations.economy.trade.schemas import TradeInputs, TradeRequest, TradeResponse
@@ -79,6 +92,19 @@ def _monetary_policy_headline(s: dict[str, Any]) -> str:
     return f"Interest rate {rate}%; output {fmt.moved(s['output_before'], s['output_after'])}"
 
 
+def _commons_headline(s: dict[str, Any]) -> str:
+    boats, best = fmt.words(s["boats"]), fmt.words(s["best_boats"])
+    return f"{boats} boats and {fmt.words(s['fish'])} t of fish; {best} boats would be best"
+
+
+def _phillips_headline(s: dict[str, Any]) -> str:
+    then = fmt.words(s["inflation_long"])
+    return (
+        f"Unemployment {fmt.words(s['unemployment_short'])}%, inflation "
+        f"{fmt.moved(s['inflation_before'], s['inflation_short'])}%, {then}% in the long run"
+    )
+
+
 EXTERNALITIES = kit_entry(
     externalities,
     ExternalitiesRequest,
@@ -103,6 +129,10 @@ MONETARY_POLICY = kit_entry(
     MonetaryPolicyInputs,
     MonetaryPolicyResponse,
     _monetary_policy_headline,
+)
+COMMONS = kit_entry(commons, CommonsRequest, CommonsInputs, CommonsResponse, _commons_headline)
+PHILLIPS = kit_entry(
+    phillips, PhillipsRequest, PhillipsInputs, PhillipsResponse, _phillips_headline
 )
 GDP = kit_entry(gdp, GdpRequest, GdpInputs, GdpResponse, _gdp_headline)
 
@@ -173,3 +203,23 @@ async def simulate_monetary_policy(
     request: MonetaryPolicyRequest, repo: Repository
 ) -> MonetaryPolicyResponse:
     return await execute(MONETARY_POLICY, request, repo, save=request.save_experiment)
+
+
+@router.get("/commons/info")
+def commons_info() -> ModelInfo:
+    return commons.MODEL_INFO
+
+
+@router.post("/commons/simulate")
+async def simulate_commons(request: CommonsRequest, repo: Repository) -> CommonsResponse:
+    return await execute(COMMONS, request, repo, save=request.save_experiment)
+
+
+@router.get("/phillips/info")
+def phillips_info() -> ModelInfo:
+    return phillips.MODEL_INFO
+
+
+@router.post("/phillips/simulate")
+async def simulate_phillips(request: PhillipsRequest, repo: Repository) -> PhillipsResponse:
+    return await execute(PHILLIPS, request, repo, save=request.save_experiment)

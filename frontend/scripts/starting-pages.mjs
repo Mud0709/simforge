@@ -99,5 +99,11 @@ export const PAGES = [
   page("physics.foundations.fluid", "/foundations/physics/fluid", "Run"),
   page("physics.foundations.resistance", "/foundations/physics/resistance", "Run"),
   page("physics.foundations.background", "/foundations/physics/background", "Run"),
+  page("economy.foundations.commons", "/foundations/economy/commons", "Run"),
+  page("economy.foundations.phillips", "/foundations/economy/phillips", "Run"),
+  page("quant.foundations.expected_value", "/foundations/quant/expected-value", "Run"),
+  page("quant.foundations.sampling", "/foundations/quant/sampling", "Run"),
+  page("physics.foundations.charges", "/foundations/physics/charges", "Run"),
+  page("physics.foundations.deflection", "/foundations/physics/deflection", "Run"),
   page("quant.foundations.probability", "/foundations/quant/probability", "Run"),
 ];

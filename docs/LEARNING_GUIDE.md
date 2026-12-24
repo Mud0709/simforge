@@ -148,6 +148,8 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part F18 — IB Foundations: falling through a fluid](#part-f18--ib-foundations-falling-through-a-fluid)
 - [Part F19 — IB Foundations: resistance of wires and sensors](#part-f19--ib-foundations-resistance-of-wires-and-sensors)
 - [Part F20 — IB Foundations: background count and decay chains](#part-f20--ib-foundations-background-count-and-decay-chains)
+- [Part F21 — IB Foundations: the electric field of two charges](#part-f21--ib-foundations-the-electric-field-of-two-charges)
+- [Part F22 — IB Foundations: a charge between two plates](#part-f22--ib-foundations-a-charge-between-two-plates)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -2087,9 +2089,9 @@ It splits on commas and spaces, then rejects non-numbers, non-positive values, v
 (`steps.ts:7-13` reads `openapi.json`), so the frontend and backend can't disagree about
 what's allowed.
 
-### [2] Sending it: `frontend/src/lib/api/client.ts:338-372`
+### [2] Sending it: `frontend/src/lib/api/client.ts:343-378`
 
-<!-- src: frontend/src/lib/api/client.ts:342-353 -->
+<!-- src: frontend/src/lib/api/client.ts:343-354 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (init?.method !== "POST") return send(path, init);
@@ -2110,7 +2112,7 @@ flag the browser watches: raise it and the request is dropped. `finally` runs ei
 as over. `request<T>` has a *type parameter*: `T` is "whatever type the caller expects back". The sending
 itself is the next function:
 
-<!-- src: frontend/src/lib/api/client.ts:355-376 -->
+<!-- src: frontend/src/lib/api/client.ts:356-378 -->
 ```ts
 async function send<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -2127,6 +2129,7 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
         : "Could not reach the SimForge API. Is the backend running on :8000?",
     );
   }
+  if (res.ok) noteAnswer();
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { detail?: FastApiDetail };
     throw new ApiError(res.status, describeError(body.detail, res.status));
@@ -2138,6 +2141,7 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
 
 - `fetch` sends an HTTP request to `/api/v1` + `path`; the header says the body is JSON.
 - `catch`: the network itself failed (server not running), so say that in plain words.
+- `noteAnswer` remembers that the server is awake (12.4).
 - `!res.ok`: status 400 or above means the server refused. `describeError` turns its JSON `detail`
   into a readable message.
 - Status 204 means "done, and there is nothing to send back": the answer to deleting a run.
@@ -2931,6 +2935,14 @@ that makes them work. On a slow connection you can type in between. The box then
 while the code, arriving late, still believed 20, and ran that. Now a tiny script comes with the first
 part. It notes what you did and repeats it when the code is there (`lib/early.ts`).
 
+**A server that falls asleep.** The public site's server is a shop that shuts when nobody has come in for
+a few minutes. The next customer waits while the lights go on: Python has to load its libraries, and on
+the live site that took about 8 s (**observed**), against 0.2 s for the run itself. Three things help.
+The page knocks as soon as you open it, so the server starts while you are still reading
+(`lib/api/waking.ts`). It has less to load, because the big data libraries now wait until a run needs
+them. And if you do have to wait, the page says how long it has been and why. *Check yourself:* why does
+the second run after a break feel so much faster than the first, when the physics is the same?
+
 **Smooth orbits.** Halley's comet is stored at equal steps of *time*, and it moves about 60 times faster
 near the Sun than far away. So the points were furthest apart where the path bends most, and the
 curve had corners. The page now adds points between the samples, on the exact ellipse, for drawing
@@ -3318,7 +3330,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:300-312 -->
+<!-- src: backend/src/simforge/api/outputs.py:318-330 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -6751,7 +6763,7 @@ disc collides, every prediction involving it is now wrong, but rather than searc
 them, the engine just notes that the counter moved on: a popped prediction whose counters do not
 match is **stale** and skipped.
 
-<!-- src: backend/src/simforge/physics/kinetic/engine_gas.py:183-191 -->
+<!-- src: backend/src/simforge/physics/kinetic/engine_gas.py:219-227 -->
 ```python
     def _valid(self, e: _Entry) -> bool:
         _, _, _, i, j, _, ci, cj = e
@@ -6763,6 +6775,11 @@ match is **stale** and skipped.
             if self._valid(e):
                 return e
 ```
+
+Most of a run is one small calculation, "when will these two discs touch?", done millions of times. Calling
+Part 25's function for it cost more than the arithmetic inside, so the engine has that formula written out in
+its loop, and pairs that are moving apart leave before any square root. The run takes about half as long and every
+number is the same to the last digit (**tested**).
 
 How do we know the new engine is right? It is **cross-checked** against Part 25's engine, an
 independent implementation of the same rules: the same next event over 1,000 random states
@@ -8025,6 +8042,96 @@ def _made(first: float, second: float, t: float) -> float:
 - **EF20.1** A count falls from 340 to 190 a minute in 8 minutes. The background is 40. What is the half-life?
 - **EF20.2** If the daughter's half-life is much shorter than the parent's, compare the two activities later on.
 
+## Part F21 — IB Foundations: the electric field of two charges
+
+`/foundations/physics/charges`, model `physics.foundations.charges` v1.0.0.
+
+### F21.1 Force and field **[IB D.2]**
+Two charges push each other apart if they have the same sign and pull together if not. **Coulomb's law** says how
+hard: `F = k q₁q₂ / r²`, with `k` = 8.99 × 10⁹ N m²/C². It has the same shape as Newton's law of gravitation. Twice
+as far away means a quarter of the force. Both charges feel the same force, also when one is four times as large.
+
+The **field** is that force shared out per coulomb: `E = F/q`. It is there whether or not a second charge comes to
+feel it. Field lines point the way a *positive* charge is pushed, so out of + and into −, and they are close
+together where the field is strong.
+
+### F21.2 Where the field is zero **[IB D.2]**
+Two fields add as arrows. They leave nothing where they are equally long and point opposite ways. Between two
+charges of the same sign they do point opposite ways. With 4 nC and 1 nC the lengths match where one distance is
+twice the other, because the distance is squared: `4/r₁² = 1/r₂²` gives `r₁ = 2r₂`. So 4 cm and 2 cm.
+
+With opposite signs both arrows point the same way between the charges. They only oppose each other outside, and
+there the smaller charge can only match the larger one from closer by. So the place lies beyond the smaller
+charge. If the charges are equal and opposite there is no such place.
+
+<!-- src: backend/src/simforge/foundations/physics/charges/model.py:79-85 -->
+```python
+    # The fields are equally strong where r₁/r₂ = √|q₁/q₂|: between equal signs, outside otherwise.
+    a, b = math.sqrt(abs(q1)), math.sqrt(abs(q2))
+    same = (q1 > 0) == (q2 > 0)
+    if same:
+        zero: float | None = d * a / (a + b)
+    else:
+        zero = None if a == b else d * a / (a - b)
+```
+
+### F21.3 Potential **[IB D.2, HL]**
+The **potential** `V = kq₁/r₁ + kq₂/r₂` is the energy per coulomb that it takes to bring a charge there from far
+away. It is a number, not an arrow, so it simply adds. The field is how steeply the potential falls, `E = −ΔV/Δr`.
+That is why the field lines cross the lines of equal potential at right angles.
+
+Zero field does not mean zero potential. Halfway between equal charges the field is 0 and the potential is not.
+Halfway between equal and opposite charges it is the other way round.
+
+**Checkpoint:** you double only charge 1. What happens to the force on charge 1, and on charge 2?
+
+### F21.4 Exercises (no solutions)
+- **EF21.1** Charges of 9 nC and −4 nC are 5 cm apart. Where is the field zero? Work it out, then check it.
+- **EF21.2** On the page, find a place where the potential is zero but the field is not.
+
+## Part F22 — IB Foundations: a charge between two plates
+
+`/foundations/physics/deflection`, model `physics.foundations.deflection` v1.0.0.
+
+### F22.1 A thrown ball, sideways **[IB D.3]**
+Between two charged plates the field is the same everywhere: `E = V/d`. So the force `qE` is constant, and a
+particle that flies in from the side moves like a thrown ball. Along the plates nothing pushes it, so that speed
+stays. Across them it speeds up steadily, with `a = qE/m`. The path is a parabola.
+
+The electron on the page spends 6 cm ÷ 20 million m/s = 3 ns between the plates. In that time it moves
+`½at²` = 0.79 cm, which is less than the 1 cm to the plate. So it gets through.
+
+A proton feels the same force the other way, but it is 1836 times heavier, so it hardly moves aside.
+
+### F22.2 A magnetic field **[IB D.3]**
+A magnetic field pushes a moving charge with `F = qvB`, always at right angles to its motion. So it turns the
+particle and never changes its speed. Alone it makes a circle, `r = mv/(qB)`.
+
+<!-- src: backend/src/simforge/foundations/physics/deflection/model.py:94-95 -->
+```python
+    push, spin = q * field / mass, q * b / mass
+    first = push - spin * v  # the acceleration as it enters
+```
+
+`push` is the electric part of the acceleration and `spin` how fast the magnetic field turns the particle. `first`
+is what is left of both as it enters. If that is 0, the particle goes straight.
+
+### F22.3 Choosing one speed **[IB D.3]**
+The two forces cancel when `qE = qvB`, so when `v = E/B`. The charge and the mass have dropped out: electrons and
+alpha particles of that speed both fly straight on. Slower ones are bent by the electric field and faster ones by
+the magnetic field. That makes a filter for speeds, used in front of many instruments that weigh particles.
+
+### F22.4 What this page leaves out
+Real fields bulge out a little at the ends of the plates. Gravity is far too weak to matter here. At 30 million m/s,
+a tenth of the speed of light, relativity would change the numbers by about half a percent, so no particle enters faster than that.
+
+**Checkpoint:** the electron leaves the electric field faster than it entered. Where does that energy come from?
+
+### F22.5 Exercises (no solutions)
+- **EF22.1** From which voltage on does the electron hit the plate? Work it out from the 0.79 cm at 200 V.
+- **EF22.2** Set the voltage to 0 and type in a magnetic field of 25 mT. The electron comes back out. Predict how far below
+  the entrance it comes out.
+
 ## Appendix — Symbol table
 
 | Symbol | Meaning | Units | Code name |
@@ -8120,6 +8227,9 @@ def _made(first: float, second: float, t: float) -> float:
 **Added with the rest of the IB physics pages (2026-12-23):** Parts F7 to F13 (slope, energy,
 standing waves, Doppler, heating, gas laws, circuits), and F14 (a moving trolley, a collision in a
 plane, the map of a gravitational field).
+
+**Added with the faster public site (2026-12-24):** "A server that falls asleep" in 12.4, and in 28.7 why
+the gas engine writes one formula out in its loop.
 
 **Earlier (cancelling and accessibility):**
 - **Added 12.4** (stopping a run, describing a graph in words, keeping the keyboard's place, smooth

@@ -827,6 +827,16 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { situation: "launch", spring_constant: 73, mass: 0.37, squeeze: 6.1 },
   ],
   [
+    "physics.foundations.charges (opposite)",
+    "/foundations/physics/charges/simulate",
+    { charge_1: 3.7, charge_2: -1.3, distance: 7.1, point_x: 2.9, point_y: -3.3 },
+  ],
+  [
+    "physics.foundations.deflection (alpha)",
+    "/foundations/physics/deflection/simulate",
+    { particle: "alpha", speed: 1.7, voltage: 730, gap: 3.1, length: 8.3, magnetic: 13 },
+  ],
+  [
     "physics.foundations.fluid (rises)",
     "/foundations/physics/fluid/simulate",
     { radius: 0.7, ball_density: 710, fluid_density: 1310, viscosity: 2.3 },
@@ -845,6 +855,26 @@ const CASES: [string, string, Record<string, unknown>][] = [
     "economy.foundations.monetary_policy (more money)",
     "/foundations/economy/monetary-policy/simulate",
     { policy: "money", money_change: 33, supply_model: "neoclassical", confidence: 71 },
+  ],
+  [
+    "economy.foundations.commons (tax)",
+    "/foundations/economy/commons/simulate",
+    { policy: "tax", tax: 3700, price: 1730, boat_cost: 9100, growth: 37, catch_share: 1.3 },
+  ],
+  [
+    "economy.foundations.phillips (cost)",
+    "/foundations/economy/phillips/simulate",
+    { event: "cost", cost_push: 3.3, unemployment_cost: 6.7, natural: 5.3, slope: 0.7 },
+  ],
+  [
+    "quant.foundations.expected_value",
+    "/foundations/quant/expected-value/simulate",
+    { price: 2.7, chance_1: 0.43, prize_3: 7.5, games: 370, seed: 11 },
+  ],
+  [
+    "quant.foundations.sampling (quota)",
+    "/foundations/quant/sampling/simulate",
+    { method: "quota", sample_size: 30, difference: 0.7, repeats: 60, seed: 5 },
   ],
   [
     "quant.foundations.probability (three sources)",

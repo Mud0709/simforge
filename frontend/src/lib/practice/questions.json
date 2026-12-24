@@ -2936,5 +2936,479 @@
       },
       "read": "result.chain.peak"
     }
+  },
+  {
+    "id": "open-access-fish",
+    "model": "economy.foundations.commons",
+    "ask": "A boat catches 2% of the fish in a bay each year. A tonne sells for $1500 and a boat costs $6000 a year. Anyone may fish. How many tonnes of fish are left when boats stop coming?",
+    "unit": "t",
+    "answer": 200,
+    "steps": [
+      {
+        "say": "Boats stop coming when the catch of one boat only pays for its cost, so find that catch",
+        "calc": "6000 ÷ 1500",
+        "gives": 4,
+        "unit": "t"
+      },
+      {
+        "say": "That catch is 2% of the fish that are left",
+        "calc": "4 ÷ 0.02",
+        "gives": 200,
+        "unit": "t"
+      }
+    ],
+    "slip": {
+      "calc": "6000 ÷ 1500",
+      "value": 4,
+      "says": "That is what one boat catches in a year. It is only 2% of the fish in the bay."
+    },
+    "check": {
+      "run": {
+        "price": 1500,
+        "boat_cost": 6000,
+        "catch_share": 2,
+        "growth": 50,
+        "fish_at_first": 1000
+      },
+      "read": "result.free.fish"
+    }
+  },
+  {
+    "id": "right-tax-on-boats",
+    "model": "economy.foundations.commons",
+    "when": {
+      "parameters.policy": "tax"
+    },
+    "ask": "With the best number of boats on a lake, each boat catches 7 t of fish a year. A tonne sells for $2000 and a boat costs $8000 a year. What tax on each boat makes that number of boats come by itself?",
+    "unit": "$",
+    "answer": 6000,
+    "steps": [
+      {
+        "say": "Find what a boat earns",
+        "calc": "7 × 2000",
+        "gives": 14000,
+        "unit": "$"
+      },
+      {
+        "say": "Take off its cost. No more boats come if the tax takes all that is left",
+        "calc": "14000 − 8000",
+        "gives": 6000,
+        "unit": "$"
+      }
+    ],
+    "slip": {
+      "calc": "7 × 2000",
+      "value": 14000,
+      "says": "That is all a boat earns. It must also pay its own cost of $8000 out of it."
+    },
+    "check": {
+      "run": {
+        "policy": "tax",
+        "price": 2000,
+        "boat_cost": 8000,
+        "catch_share": 1,
+        "growth": 40,
+        "fish_at_first": 1000
+      },
+      "read": "result.best_tax"
+    }
+  },
+  {
+    "id": "short-run-phillips",
+    "model": "economy.foundations.phillips",
+    "when": {
+      "parameters.event": "demand"
+    },
+    "ask": "The natural rate of unemployment is 6% and people expect inflation of 3%. Each point of unemployment below the natural rate adds 0.5 points of inflation. More spending takes unemployment to 4%. What is inflation in the short run?",
+    "unit": "%",
+    "answer": 4,
+    "steps": [
+      {
+        "say": "Find how far unemployment is below its natural rate",
+        "calc": "6 − 4",
+        "gives": 2,
+        "unit": "points"
+      },
+      {
+        "say": "Turn that into extra inflation",
+        "calc": "2 × 0.5",
+        "gives": 1,
+        "unit": "points"
+      },
+      {
+        "say": "Add the inflation people expect",
+        "calc": "3 + 1",
+        "gives": 4,
+        "unit": "%"
+      }
+    ],
+    "slip": {
+      "calc": "2 × 0.5",
+      "value": 1,
+      "says": "That is only the extra inflation. The 3% people expect comes on top."
+    },
+    "check": {
+      "run": {
+        "event": "demand",
+        "natural": 6,
+        "expected_inflation": 3,
+        "slope": 0.5,
+        "unemployment_wanted": 4
+      },
+      "read": "result.short.inflation"
+    }
+  },
+  {
+    "id": "kept-below-natural",
+    "model": "economy.foundations.phillips",
+    "when": {
+      "parameters.event": "demand"
+    },
+    "ask": "People expect the inflation of the year before. It is 2% now, and unemployment is kept so low that inflation is always 1.5 points above what people expect. What is inflation after 4 years?",
+    "unit": "%",
+    "answer": 8,
+    "steps": [
+      {
+        "say": "Each year adds 1.5 points to the year before",
+        "calc": "4 × 1.5",
+        "gives": 6,
+        "unit": "points"
+      },
+      {
+        "say": "Add the 2% it started from",
+        "calc": "2 + 6",
+        "gives": 8,
+        "unit": "%"
+      }
+    ],
+    "slip": {
+      "calc": "2 + 1.5",
+      "value": 3.5,
+      "says": "That is after one year. The next year people expect 3.5%, so it goes up again."
+    },
+    "check": {
+      "run": {
+        "event": "demand",
+        "natural": 5,
+        "expected_inflation": 2,
+        "slope": 1,
+        "unemployment_wanted": 3.5
+      },
+      "read": "result.held.4"
+    }
+  },
+  {
+    "id": "fair-price",
+    "model": "quant.foundations.expected_value",
+    "ask": "A wheel pays $10 with a chance of 0.1, $4 with a chance of 0.25, and nothing otherwise. Which price makes the game fair?",
+    "unit": "$",
+    "answer": 2,
+    "steps": [
+      {
+        "say": "Multiply each prize by its chance",
+        "calc": "10 × 0.1",
+        "gives": 1,
+        "unit": "$"
+      },
+      {
+        "say": "Do the same for the second prize",
+        "calc": "4 × 0.25",
+        "gives": 1,
+        "unit": "$"
+      },
+      {
+        "say": "Add them up: a fair price equals the expected value",
+        "calc": "1 + 1",
+        "gives": 2,
+        "unit": "$"
+      }
+    ],
+    "slip": {
+      "calc": "(10 + 4 + 0) ÷ 3",
+      "value": 4.67,
+      "says": "That treats the three results as equally likely. Weigh each prize by its chance."
+    },
+    "check": {
+      "run": {
+        "price": 2,
+        "prize_1": 10,
+        "chance_1": 0.1,
+        "prize_2": 4,
+        "chance_2": 0.25,
+        "prize_3": 0,
+        "chance_3": 0,
+        "prize_4": 0
+      },
+      "read": "result.expected"
+    }
+  },
+  {
+    "id": "expected-loss",
+    "model": "quant.foundations.expected_value",
+    "ask": "A ticket costs $5. It wins $100 with a chance of 0.02 and $10 with a chance of 0.1. How much do you lose on average with each ticket?",
+    "unit": "$",
+    "answer": 2,
+    "steps": [
+      {
+        "say": "Find the expected prize",
+        "calc": "100 × 0.02 + 10 × 0.1",
+        "gives": 3,
+        "unit": "$"
+      },
+      {
+        "say": "Take it from the price",
+        "calc": "5 − 3",
+        "gives": 2,
+        "unit": "$"
+      }
+    ],
+    "slip": {
+      "calc": "5 − 100 × 0.02",
+      "value": 3,
+      "says": "That leaves out the smaller prize, which gives back another $1 on average."
+    },
+    "check": {
+      "run": {
+        "price": 5,
+        "prize_1": 100,
+        "chance_1": 0.02,
+        "prize_2": 10,
+        "chance_2": 0.1,
+        "prize_3": 0,
+        "chance_3": 0,
+        "prize_4": 0
+      },
+      "read": "result.gain",
+      "scale": -1
+    }
+  },
+  {
+    "id": "stratified-share",
+    "model": "quant.foundations.sampling",
+    "when": {
+      "parameters.method": "stratified"
+    },
+    "ask": "A school has 1000 students, and 300 of them are in the second year. You take a stratified sample of 60. How many students of the second year do you ask?",
+    "unit": "",
+    "answer": 18,
+    "steps": [
+      {
+        "say": "Find the share of the second year",
+        "calc": "300 ÷ 1000",
+        "gives": 0.3,
+        "unit": ""
+      },
+      {
+        "say": "Take the same share of the sample",
+        "calc": "0.3 × 60",
+        "gives": 18,
+        "unit": ""
+      }
+    ],
+    "slip": {
+      "calc": "60 ÷ 4",
+      "value": 15,
+      "says": "That takes the same number from each of the four years. A stratified sample follows their sizes."
+    },
+    "check": {
+      "run": {
+        "method": "stratified",
+        "sample_size": 60
+      },
+      "read": "result.picked_groups.1"
+    }
+  },
+  {
+    "id": "mean-of-the-school",
+    "model": "quant.foundations.sampling",
+    "ask": "In a school 400 students sleep 9 hours on average, 300 sleep 8.5, 200 sleep 8 and 100 sleep 7.5. What is the mean for the whole school?",
+    "unit": "hours",
+    "answer": 8.5,
+    "steps": [
+      {
+        "say": "Add up the hours of all the students",
+        "calc": "400 × 9 + 300 × 8.5 + 200 × 8 + 100 × 7.5",
+        "gives": 8500,
+        "unit": "hours"
+      },
+      {
+        "say": "Divide by the number of students",
+        "calc": "8500 ÷ 1000",
+        "gives": 8.5,
+        "unit": "hours"
+      }
+    ],
+    "slip": {
+      "calc": "(9 + 8.5 + 8 + 7.5) ÷ 4",
+      "value": 8.25,
+      "says": "That counts every year the same. The first year has four times as many students as the last."
+    },
+    "check": {
+      "run": {
+        "difference": 0.5
+      },
+      "read": "result.true_mean"
+    }
+  },
+  {
+    "id": "coulomb-force",
+    "model": "physics.foundations.charges",
+    "ask": "Two charges of 3 nC and 5 nC are 10 cm apart. Take k = 8.99 × 10⁹ N m²/C². How large is the force on each of them?",
+    "unit": "µN",
+    "answer": 13.5,
+    "steps": [
+      {
+        "say": "Multiply the charges, in nC, and k: 10⁹ × 10⁻⁹ × 10⁻⁹ leaves 10⁻⁹",
+        "calc": "8.99 × 3 × 5",
+        "gives": 134.85,
+        "unit": "nN m²"
+      },
+      {
+        "say": "Divide by the distance in metres, squared",
+        "calc": "134.85 ÷ 0.1²",
+        "gives": 13485,
+        "unit": "nN"
+      },
+      {
+        "say": "Turn nanonewtons into micronewtons",
+        "calc": "13485 ÷ 1000",
+        "gives": 13.5,
+        "unit": "µN"
+      }
+    ],
+    "slip": {
+      "calc": "134.85 ÷ 0.1 ÷ 1000",
+      "value": 1.35,
+      "says": "The distance is squared: twice as far away means a quarter of the force."
+    },
+    "check": {
+      "run": {
+        "charge_1": 3,
+        "charge_2": 5,
+        "distance": 10
+      },
+      "read": "result.force",
+      "scale": 1000000.0
+    }
+  },
+  {
+    "id": "zero-field",
+    "model": "physics.foundations.charges",
+    "ask": "A charge of 9 nC and a charge of 1 nC are 20 cm apart. How far from the 9 nC charge is the field zero?",
+    "unit": "cm",
+    "answer": 15,
+    "steps": [
+      {
+        "say": "The fields are equal where the distances are as the roots of the charges",
+        "calc": "√(9) ÷ √(1)",
+        "gives": 3,
+        "unit": "times as far"
+      },
+      {
+        "say": "So the 20 cm is 3 parts and 1 part. Find one part",
+        "calc": "20 ÷ (3 + 1)",
+        "gives": 5,
+        "unit": "cm"
+      },
+      {
+        "say": "Take the 3 parts on the side of the 9 nC charge",
+        "calc": "3 × 5",
+        "gives": 15,
+        "unit": "cm"
+      }
+    ],
+    "slip": {
+      "calc": "20 × 9 ÷ 10",
+      "value": 18,
+      "says": "The field falls with the square of the distance, so use the roots of the charges, 3 and 1, not 9 and 1."
+    },
+    "check": {
+      "run": {
+        "charge_1": 9,
+        "charge_2": 1,
+        "distance": 20
+      },
+      "read": "result.zero_at"
+    }
+  },
+  {
+    "id": "plates-field",
+    "model": "physics.foundations.deflection",
+    "ask": "Two plates are 4 cm apart with 600 V between them. An electron has a charge of 1.6 × 10⁻¹⁹ C. How large is the electric force on it?",
+    "unit": "fN",
+    "answer": 2.4,
+    "steps": [
+      {
+        "say": "Find the field from the voltage and the distance in metres",
+        "calc": "600 ÷ 0.04",
+        "gives": 15000,
+        "unit": "V/m"
+      },
+      {
+        "say": "Multiply by the charge, in units of 10⁻¹⁹ C",
+        "calc": "15000 × 1.6",
+        "gives": 24000,
+        "unit": "× 10⁻¹⁹ N"
+      },
+      {
+        "say": "Turn it into femtonewtons: 1 fN is 10⁻¹⁵ N, or 10 000 of these",
+        "calc": "24000 ÷ 10000",
+        "gives": 2.4,
+        "unit": "fN"
+      }
+    ],
+    "slip": {
+      "calc": "600 × 0.04 × 1.6 ÷ 10000",
+      "value": 0.00384,
+      "says": "The field is the voltage divided by the distance, not multiplied by it."
+    },
+    "check": {
+      "run": {
+        "voltage": 600,
+        "gap": 4
+      },
+      "read": "result.electric_force",
+      "scale": 1000000000000000.0
+    }
+  },
+  {
+    "id": "speed-selector",
+    "model": "physics.foundations.deflection",
+    "ask": "Between two plates 2 cm apart there are 300 V. Which magnetic field lets electrons at 10 million m/s fly straight through?",
+    "unit": "mT",
+    "answer": 1.5,
+    "steps": [
+      {
+        "say": "Find the electric field",
+        "calc": "300 ÷ 0.02",
+        "gives": 15000,
+        "unit": "V/m"
+      },
+      {
+        "say": "The forces cancel when E = vB, so divide by the speed",
+        "calc": "15000 ÷ 10000000",
+        "gives": 0.0015,
+        "unit": "T"
+      },
+      {
+        "say": "Turn teslas into milliteslas",
+        "calc": "0.0015 × 1000",
+        "gives": 1.5,
+        "unit": "mT"
+      }
+    ],
+    "slip": {
+      "calc": "300 ÷ 10000000 × 1000",
+      "value": 0.03,
+      "says": "300 V is the voltage. The force depends on the field, so divide by the 0.02 m between the plates first."
+    },
+    "check": {
+      "run": {
+        "voltage": 300,
+        "gap": 2,
+        "speed": 10
+      },
+      "read": "result.straight_field"
+    }
   }
 ]
