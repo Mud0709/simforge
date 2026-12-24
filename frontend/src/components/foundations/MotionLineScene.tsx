@@ -4,7 +4,9 @@ import { useMemo } from "react";
 import { fitTransform } from "@/lib/animation/timeline";
 import type { FoundationsKinematicsResponse } from "@/lib/api/client";
 import { COLOURS, whole } from "@/lib/foundations/kit/build";
+import { clockText, steady, widestClock } from "@/lib/animation/steady";
 import { AnimationPlayer } from "../animation/AnimationPlayer";
+import { Reading } from "../animation/SceneNote";
 import { Arrow, INK, Ruler, SOFT } from "../animation/stage";
 import { Label, Stage } from "./Stage";
 
@@ -14,6 +16,8 @@ const MARKS = 10;
 export function MotionLineScene({ curves: c }: { curves: Curves }) {
   const tracks = useMemo(() => [{ t: c.t }], [c.t]);
   const last = c.t.length - 1;
+  const metres = useMemo(() => steady(c.s, " m"), [c.s]);
+  const speed = useMemo(() => steady(c.v, " m/s"), [c.v]);
   const fastest = Math.max(...c.v.map(Math.abs));
   const [low, high] = [Math.min(...c.s, 0), Math.max(...c.s, 0)];
   const room = 0.08 * (high - low || 1);
@@ -22,12 +26,21 @@ export function MotionLineScene({ curves: c }: { curves: Curves }) {
   const a = c.a[0] ?? 0;
   return (
     <AnimationPlayer tracks={tracks}>
-      {({ index: k }) => {
+      {({ index: k, read }) => {
         const [s, v] = [c.s[k]!, c.v[k]!];
+        const said = read.index;
         return (
           <Stage
             label="A trolley moving along a straight track"
-            note={`After ${whole(c.t[k]!)} s: displacement ${whole(s)} m, velocity ${whole(v)} m/s. The marks show where it was at equal times.`}
+            live={
+              <>
+                After{" "}
+                <Reading widest={widestClock(c.t)}>{clockText(c.t[said]!, c.t[last]!)}</Reading>:
+                displacement <Reading widest={metres.widest}>{metres.text(c.s[said]!)}</Reading>,
+                velocity <Reading widest={speed.widest}>{speed.text(c.v[said]!)}</Reading>.
+              </>
+            }
+            note="The marks show where it was at equal times."
           >
             {(W, H) => {
               const { toX } = fitTransform(
@@ -72,7 +85,7 @@ export function MotionLineScene({ curves: c }: { curves: Curves }) {
                     colour={COLOURS.blue}
                   />
                   <Label x={x} y={floor - 70} colour={COLOURS.blue}>
-                    v = {whole(v)} m/s
+                    v = {speed.text(c.v[said]!)}
                   </Label>
                   {a !== 0 && (
                     <>

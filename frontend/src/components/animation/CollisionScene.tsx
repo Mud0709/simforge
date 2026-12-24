@@ -8,10 +8,12 @@ import { memo, useMemo } from "react";
 
 import { fitTransform } from "@/lib/animation/timeline";
 import { readingText } from "@/lib/workspace/readings";
+import { clockText, widestClock } from "@/lib/animation/steady";
 import { useSize } from "@/lib/workspace/useSize";
 import { formatSig } from "@/lib/format";
 import { Arrow, BODY_COLOURS, INK, Ruler, SOFT } from "./stage";
 import { AnimationPlayer, type Frame } from "./AnimationPlayer";
+import { Reading, SceneNote } from "./SceneNote";
 
 interface Props {
   t: readonly number[];
@@ -67,6 +69,31 @@ export function countUpTo(times: readonly number[], tau: number): number {
   return lo;
 }
 
+/** The line of readings under blocks and discs: the time, the sample and the collisions so far. */
+export function CollisionCount({
+  t,
+  sample,
+  times,
+  total,
+}: {
+  t: readonly number[];
+  sample: number;
+  /** The listed collision times; fewer than `total` when the list was cut short. */
+  times: readonly number[];
+  total: number;
+}) {
+  const now = t[sample] as number;
+  const seen = countUpTo(times, now);
+  return (
+    <>
+      t = <Reading widest={widestClock(t)}>{clockText(now, t.at(-1) as number)}</Reading> (sample{" "}
+      <Reading widest={String(t.length)}>{String(sample + 1)}</Reading> of {t.length}). Collisions
+      so far: {times.length < total && seen === times.length ? "at least " : ""}
+      <Reading widest={String(times.length)}>{String(seen)}</Reading> of {total}.
+    </>
+  );
+}
+
 function CollisionSceneView({
   t,
   x,
@@ -106,10 +133,8 @@ function CollisionSceneView({
     ).toX;
   }, [x, widths, leftWall, rightWall, W, H]);
 
-  const draw = ({ places }: Frame) => {
+  const draw = ({ places, read }: Frame) => {
     const k = (places[0] as Frame["places"][number]).sample;
-    const now = t[k] as number;
-    const seen = countUpTo(eventTimes, now);
     return (
       <div data-testid="scene">
         <svg
@@ -189,7 +214,11 @@ function CollisionSceneView({
                       fontWeight={600}
                       fill={INK}
                     >
-                      {readingText({ label: "", value: speed, unit: "m/s" })}
+                      {readingText({
+                        label: "",
+                        value: v![j]![read.places[0]!.sample]!,
+                        unit: "m/s",
+                      })}
                     </text>
                   </>
                 )}
@@ -197,18 +226,22 @@ function CollisionSceneView({
             );
           })}
         </svg>
-        <p className="stage-note" data-testid="scene-caption">
-          t = {formatSig(now, 6)} s (sample {k + 1} of {t.length}). Collisions so far:{" "}
-          {eventTimes.length < eventsTotal && seen === eventTimes.length
-            ? `at least ${seen}`
-            : seen}{" "}
-          of {eventsTotal}. Positions to scale, from the exact motion
+        <SceneNote
+          live={
+            <CollisionCount
+              t={t}
+              sample={read.places[0]!.sample}
+              times={eventTimes}
+              total={eventsTotal}
+            />
+          }
+        >
+          Positions to scale, from the exact motion
           {masses && new Set(masses).size > 1 ? "; heavier blocks are taller" : ""}.
           {runsTo !== undefined &&
             ` The picture stops here at ${formatSig(t.at(-1) as number, 3)} s; the run goes on to ${formatSig(runsTo, 3)} s.`}
           {framesSkipCollisions ? " Frames are the even grid only and may skip collisions." : ""}
-          {(places[0] as Frame["places"][number]).ended ? " Ended." : ""}
-        </p>
+        </SceneNote>
       </div>
     );
   };

@@ -7,7 +7,7 @@
 import { memo, useMemo } from "react";
 
 import { fitTransform } from "@/lib/animation/timeline";
-import { readingText } from "@/lib/workspace/readings";
+import { steady } from "@/lib/animation/steady";
 import { useSize } from "@/lib/workspace/useSize";
 import { AnimationPlayer, type Frame } from "./AnimationPlayer";
 import { Arrow, BODY_COLOURS, INK, Ruler, SOFT, px } from "./stage";
@@ -68,7 +68,9 @@ function OscillatorSceneView({
   const top = mid - BLOCK / 2 - 26;
   const span = Math.min(tEnd, (3 * tEnd) / Math.max(cycles, 1e-9));
 
-  const draw = ({ places, index }: Frame) => {
+  const inMetres = useMemo(() => steady(x, " m", 2), [x]);
+
+  const draw = ({ places, index, read }: Frame) => {
     const [num, exact] = places as [Frame["places"][number], Frame["places"][number]];
     const xn = x[num.sample] as number;
     const xe = xExact[exact.sample] as number;
@@ -167,7 +169,7 @@ function OscillatorSceneView({
             strokeWidth={4}
             paintOrder="stroke"
           >
-            x = {readingText({ label: "", value: xn, unit: "m" }, 2)}
+            x = {inMetres.text(x[read.places[0]!.sample] as number)}
           </text>
         </svg>
         <p className="stage-note" data-testid="scene-caption">

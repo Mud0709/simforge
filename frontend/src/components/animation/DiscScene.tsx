@@ -9,10 +9,10 @@ import { memo, useMemo } from "react";
 
 import { fitTransform } from "@/lib/animation/timeline";
 import { useSize } from "@/lib/workspace/useSize";
-import { formatSig } from "@/lib/format";
 import { Arrow, BODY_COLOURS, INK, SOFT } from "./stage";
 import { AnimationPlayer, type Frame } from "./AnimationPlayer";
-import { countUpTo } from "./CollisionScene";
+import { CollisionCount } from "./CollisionScene";
+import { SceneNote } from "./SceneNote";
 
 interface Props {
   t: readonly number[];
@@ -68,10 +68,8 @@ function DiscSceneView({
   );
   const scale = toX(1) - toX(0);
 
-  const draw = ({ places }: Frame) => {
+  const draw = ({ places, read }: Frame) => {
     const k = (places[0] as Frame["places"][number]).sample;
-    const now = t[k] as number;
-    const seen = countUpTo(eventTimes, now);
     return (
       <div data-testid="scene">
         <svg
@@ -125,15 +123,19 @@ function DiscSceneView({
             );
           })}
         </svg>
-        <p className="stage-note" data-testid="scene-caption">
-          t = {formatSig(now, 6)} s (sample {k + 1} of {t.length}). Collisions so far:{" "}
-          {eventTimes.length < eventsTotal && seen === eventTimes.length
-            ? `at least ${seen}`
-            : seen}{" "}
-          of {eventsTotal}. Positions and sizes to scale, from the exact motion.
+        <SceneNote
+          live={
+            <CollisionCount
+              t={t}
+              sample={read.places[0]!.sample}
+              times={eventTimes}
+              total={eventsTotal}
+            />
+          }
+        >
+          Positions and sizes to scale, from the exact motion.
           {framesSkipCollisions ? " Frames are the even grid only and may skip collisions." : ""}
-          {(places[0] as Frame["places"][number]).ended ? " Ended." : ""}
-        </p>
+        </SceneNote>
       </div>
     );
   };

@@ -6,12 +6,17 @@ import { memo, useMemo } from "react";
 
 import type { AdAsResponse } from "@/lib/api/client";
 import { useSize } from "@/lib/workspace/useSize";
+import { widestOf } from "@/lib/animation/steady";
 import { AnimationPlayer, type Frame } from "./AnimationPlayer";
+import { Reading, SceneNote } from "./SceneNote";
 import { SOFT, niceStep, plain, px } from "./stage";
 
 const AD = "#2563eb";
 const SRAS = "#17803d";
 const PATH = "#e4570f";
+
+/** The size of an output gap, to two figures. */
+const share = (v: number) => `${plain(Number(Math.abs(v).toPrecision(2)))}%`;
 
 function AdAsSceneView({ result: r }: { result: AdAsResponse }) {
   const { periods, output_gap: gap, price, ad_position: ad, sras_position: sras } = r;
@@ -82,8 +87,11 @@ function AdAsSceneView({ result: r }: { result: AdAsResponse }) {
     return out.map((v) => (v === 0 ? 0 : v));
   };
 
-  const draw = ({ index: k }: Frame) => {
+  const widestShare = useMemo(() => widestOf(gap.map(share)), [gap]);
+
+  const draw = ({ index: k, read }: Frame) => {
     const [a, s, x, p] = [ad[k]!, sras[k]!, gap[k]!, price[k]!];
+    const said = gap[read.index]!;
     const [a0, s0] = [ad[0]!, sras[0]!];
     const [adMoved, srasMoved] = [a !== a0, s !== s0];
     return (
@@ -200,14 +208,27 @@ function AdAsSceneView({ result: r }: { result: AdAsResponse }) {
           {adMoved && name(a, -1 / eta, 1, "AD", "2", AD)}
           {srasMoved && name(s, kappa, 1, "SRAS", "2", SRAS)}
         </svg>
-        <p className="stage-note" data-testid="scene-caption">
-          Period {periods[k]}: output is{" "}
-          {Math.abs(x) < 0.005
-            ? "at its normal level"
-            : `${plain(Number(Math.abs(x).toPrecision(2)))}% ${x > 0 ? "above" : "below"} normal`}
-          . The orange dot is the economy, where AD and SRAS cross. Dashed lines are where the
-          curves started.
-        </p>
+        <SceneNote
+          live={
+            <>
+              Period{" "}
+              <Reading widest={String(periods.at(-1))}>{String(periods[read.index])}</Reading>:
+              output is{" "}
+              {Math.abs(said) < 0.005 ? (
+                "at its normal level"
+              ) : (
+                <>
+                  <Reading widest={widestShare}>{share(said)}</Reading>{" "}
+                  {said > 0 ? "above" : "below"} normal
+                </>
+              )}
+              .
+            </>
+          }
+        >
+          The orange dot is the economy, where AD and SRAS cross. Dashed lines are where the curves
+          started.
+        </SceneNote>
       </div>
     );
   };

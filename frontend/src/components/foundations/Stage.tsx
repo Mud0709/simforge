@@ -2,16 +2,19 @@
 import type { ReactNode } from "react";
 
 import { useSize } from "@/lib/workspace/useSize";
+import { SceneNote } from "../animation/SceneNote";
 import { INK } from "../animation/stage";
 
-/** `label` says what the picture shows; `note` is the line of text under it. */
+/** `label` says what the picture shows; `note` is the text under it, after a line of `live` readings. */
 export function Stage({
   label,
+  live,
   note,
   id = "scene",
   children,
 }: {
   label: string;
+  live?: ReactNode;
   note: ReactNode | ((width: number, height: number) => ReactNode);
   /** Another test id, for a drawing that sits among the graphs. */
   id?: string;
@@ -30,7 +33,9 @@ export function Stage({
         <rect width={width} height={height} fill="var(--field)" />
         {children(width, height)}
       </svg>
-      <p className="stage-note">{typeof note === "function" ? note(width, height) : note}</p>
+      <SceneNote live={live} testId={`${id}-caption`}>
+        {typeof note === "function" ? note(width, height) : note}
+      </SceneNote>
     </div>
   );
 }

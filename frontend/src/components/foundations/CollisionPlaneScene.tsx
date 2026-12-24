@@ -64,18 +64,21 @@ export function CollisionPlaneScene({ run }: { run: FoundationsCollisionsRespons
   const ys = spots.map((p) => p[1]);
   return (
     <AnimationPlayer tracks={tracks}>
-      {({ tau }) => {
+      {({ tau, read }) => {
         const t = tau - SECONDS;
-        const when = t < 0 ? "Before the collision." : t > 0 ? "After the collision." : "Contact.";
+        const said = read.tau - SECONDS;
+        const when =
+          said < 0 ? "Before the collision." : said > 0 ? "After the collision." : "Contact.";
         return (
           <Stage
             label="Two bodies colliding in a plane"
+            live={possible || changed ? when : null}
             note={
               possible
-                ? `${when} The arrows are velocities. The small dot is the centre of mass, which never changes course. The bodies are drawn as equal discs.`
+                ? `The arrows are velocities. The small dot is the centre of mass, which never changes course. The bodies are drawn as equal discs.`
                 : !changed
                   ? "Neither velocity changed, so these bodies did not collide."
-                  : `${when} With these velocities two smooth round bodies would have to pass through each other, so no such collision could give this result. Momentum is still conserved.`
+                  : `With these velocities two smooth round bodies would have to pass through each other, so no such collision could give this result. Momentum is still conserved.`
             }
           >
             {(W, H) => {

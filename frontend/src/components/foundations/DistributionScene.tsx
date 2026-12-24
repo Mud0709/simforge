@@ -6,6 +6,7 @@ import { OUTSIDE } from "@/lib/foundations/kit/distributions";
 import type { KitResponses } from "@/lib/foundations/kit/types";
 import { count } from "@/lib/workspace/answers/words";
 import { AnimationPlayer } from "../animation/AnimationPlayer";
+import { Reading } from "../animation/SceneNote";
 import { INK, SOFT, niceStep, px } from "../animation/stage";
 import { Label, Stage, evenTimes } from "./Stage";
 
@@ -27,13 +28,20 @@ export function DistributionScene({ run }: { run: R }) {
   const normal = p.kind === "normal";
   return (
     <AnimationPlayer tracks={tracks}>
-      {({ index }) => {
+      {({ index, read }) => {
         const bars = r.film_bars[index]!;
         const n = r.film_tries[index]!;
+        const said = count(r.film_tries[read.index]!, "try", "tries");
         return (
           <Stage
             label={`Results of the tries piling up: ${n} so far`}
-            note={`${count(n, "try", "tries")} so far. The dark outline is what the formula expects.${Math.max(...bars) / n > tallest * 1.04 ? " With so few tries, some bars go off the top." : ""}`}
+            live={
+              <>
+                <Reading widest={count(r.film_tries.at(-1)!, "try", "tries")}>{said}</Reading> so
+                far.
+              </>
+            }
+            note={`The dark outline is what the formula expects.${Math.max(...bars) / n > tallest * 1.04 ? " With so few tries, some bars go off the top." : ""}`}
           >
             {(W, H) => {
               const [left, wide, floor] = [20, W - 40, H - 30];
@@ -88,7 +96,7 @@ export function DistributionScene({ run }: { run: R }) {
                     </text>
                   ))}
                   <Label x={left} y={22} anchor="start">
-                    {count(n, "try", "tries")}
+                    {said}
                   </Label>
                 </>
               );
