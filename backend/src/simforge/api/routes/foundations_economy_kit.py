@@ -1,5 +1,5 @@
-"""IB Foundations Economics over HTTP: E4 externalities, E5 AD-AS, E6 exchange rates, E7 trade
-and E9 measuring GDP and inflation."""
+"""IB Foundations Economics over HTTP: E4 externalities, E5 AD-AS, E6 exchange rates, E7 trade,
+E9 measuring GDP and inflation, and E10 monetary policy."""
 
 from __future__ import annotations
 
@@ -32,6 +32,12 @@ from simforge.foundations.economy.externalities.schemas import (
 )
 from simforge.foundations.economy.gdp import model as gdp
 from simforge.foundations.economy.gdp.schemas import GdpInputs, GdpRequest, GdpResponse
+from simforge.foundations.economy.monetary_policy import model as monetary_policy
+from simforge.foundations.economy.monetary_policy.schemas import (
+    MonetaryPolicyInputs,
+    MonetaryPolicyRequest,
+    MonetaryPolicyResponse,
+)
 from simforge.foundations.economy.trade import model as trade
 from simforge.foundations.economy.trade.schemas import TradeInputs, TradeRequest, TradeResponse
 
@@ -68,6 +74,11 @@ def _gdp_headline(s: dict[str, Any]) -> str:
     )
 
 
+def _monetary_policy_headline(s: dict[str, Any]) -> str:
+    rate = fmt.moved(s["interest_rate_before"], s["interest_rate_after"])
+    return f"Interest rate {rate}%; output {fmt.moved(s['output_before'], s['output_after'])}"
+
+
 EXTERNALITIES = kit_entry(
     externalities,
     ExternalitiesRequest,
@@ -86,6 +97,13 @@ EXCHANGE_RATE = kit_entry(
     _exchange_rate_headline,
 )
 TRADE = kit_entry(trade, TradeRequest, TradeInputs, TradeResponse, _trade_headline)
+MONETARY_POLICY = kit_entry(
+    monetary_policy,
+    MonetaryPolicyRequest,
+    MonetaryPolicyInputs,
+    MonetaryPolicyResponse,
+    _monetary_policy_headline,
+)
 GDP = kit_entry(gdp, GdpRequest, GdpInputs, GdpResponse, _gdp_headline)
 
 
@@ -143,3 +161,15 @@ def gdp_info() -> ModelInfo:
 @router.post("/gdp/simulate")
 async def simulate_gdp(request: GdpRequest, repo: Repository) -> GdpResponse:
     return await execute(GDP, request, repo, save=request.save_experiment)
+
+
+@router.get("/monetary-policy/info")
+def monetary_policy_info() -> ModelInfo:
+    return monetary_policy.MODEL_INFO
+
+
+@router.post("/monetary-policy/simulate")
+async def simulate_monetary_policy(
+    request: MonetaryPolicyRequest, repo: Repository
+) -> MonetaryPolicyResponse:
+    return await execute(MONETARY_POLICY, request, repo, save=request.save_experiment)
