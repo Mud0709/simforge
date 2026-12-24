@@ -448,15 +448,19 @@ describe("springs, fluids, resistance and decay chains", () => {
   it("a ball in a fluid", () => {
     // 2 x 0.001² x 9.81 x 6540/(9 x 1.4) = 1.018 cm/s; ln 100 x 1.238 ms = 5.7 ms.
     expect(say("fluid: default")).toMatch(/^It falls at 1\.02 cm\/s.*99%.*5\.7 ms/);
-    expect(say("fluid: rises")).toMatch(/^It doesn't fall.*rises/);
+    expect(say("fluid: rises")).toMatch(/^It doesn't fall.*rises.*A real ball.*take/);
+    expect(say("fluid: default")).not.toMatch(/real ball/);
     expect(say("fluid: floats")).toMatch(/doesn't fall at all.*balances/);
     expect(say("fluid: too fast")).toMatch(/too fast for Stokes' law.*slower/);
     // 99% is the height of the marked point as well.
     const [[, y]] = marked("fluid: default") as [number[]];
     expect(y! / 1.0184).toBeCloseTo(0.99, 2);
     const adjust = KIT["physics.foundations.fluid"].adjust!;
-    expect(adjust({ viscosity: "0.001" }, "viscosity")).toEqual({ fluid_density: "1000" });
-    expect(adjust({ viscosity: "0.002" }, "viscosity")).toEqual({});
+    expect(adjust({ viscosity: "0.001", fluid_density: "1260" }, "viscosity")).toEqual({
+      fluid_density: "1000",
+    });
+    expect(adjust({ viscosity: "0.001", fluid_density: "1111" }, "viscosity")).toEqual({});
+    expect(adjust({ viscosity: "0.002", fluid_density: "1260" }, "viscosity")).toEqual({});
   });
   it("resistance", () => {
     // 1.1e-6/(π x 0.0002²) = 8.754 ohms, and 6/8.754 = 0.685 A.
@@ -472,10 +476,11 @@ describe("springs, fluids, resistance and decay chains", () => {
       /40 counts.*140 a minute.*100 come.*5\.76 min.*5 min/,
     );
     expect(say("background: none")).toMatch(/nothing else is.*true half-life/);
+    expect(say("background: tiny")).toMatch(/^Hardly anything else is.*0\.001 counts/);
     expect(say("background: drowned")).toMatch(/never even halves/);
     // Half-lives of 5 and 10: the peak is at 10 min, with half of the 1000 as daughters.
     expect(say("background: chain")).toMatch(
-      /largest after 10 min, at 500.*250 parents.*250 stable/,
+      /largest after 10 min, at 500.*on average 250 parents.*250 stable/,
     );
     const [[time, most]] = marked("background: chain") as [[number, number]];
     expect(time).toBeCloseTo(10, 9);

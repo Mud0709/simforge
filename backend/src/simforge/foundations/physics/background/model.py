@@ -66,6 +66,18 @@ def _made(first: float, second: float, t: float) -> float:
     return t * math.exp(-slow * t) * (-math.expm1(-z) / z if z > 0 else 1.0)
 
 
+def _twice(first: float, second: float, t: float) -> float:
+    """The share of the nuclei that has decayed twice, 1 − e^(−at) − a·_made(a, b, t).
+
+    Early on that is a tiny difference of numbers near 1, so its series is used instead. The first
+    term left out is below (a + b)³t³/60 of the answer, under 2 parts in 10¹¹.
+    """
+    a, b = first * t, second * t
+    if a + b < 1e-3:
+        return a * b / 2 * (1 - (a + b) / 3 + (a * a + a * b + b * b) / 12)
+    return max(0.0, -math.expm1(-a) - first * _made(first, second, t))
+
+
 def run(r: BackgroundInputs) -> KitRun[BackgroundResult, BackgroundSummary]:
     start = clock()
     if r.kind == "background":
@@ -151,7 +163,7 @@ def _chain(r: BackgroundInputs, start: float) -> KitRun[BackgroundResult, Backgr
     chain = Chain(
         parent=now[0],
         daughter=now[1],
-        stable=max(0.0, r.nuclei - now[0] - now[1]),
+        stable=r.nuclei * _twice(one, two, r.time),
         parent_activity=one * now[0],
         daughter_activity=two * now[1],
         peak_time=peak_time,
@@ -178,6 +190,8 @@ def _chain(r: BackgroundInputs, start: float) -> KitRun[BackgroundResult, Backgr
     ]
     far = max(3 * (r.half_life + r.daughter_half_life), 1.1 * r.time)
     times = [far * i / POINTS for i in range(POINTS + 1)]
+    if peak_time < 10 * far / POINTS:  # a long look back at an early peak: draw the peak too
+        times = sorted({*times, *(peak_time * i / 20 for i in range(1, 101))})
     counts = [(parent(t), daughter(t)) for t in times]
     lines = [
         Line(id="parent", label="Parent", x=times, y=[a for a, _ in counts]),
@@ -186,7 +200,7 @@ def _chain(r: BackgroundInputs, start: float) -> KitRun[BackgroundResult, Backgr
             id="stable",
             label="Stable",
             x=times,
-            y=[max(0.0, r.nuclei - a - b) for a, b in counts],
+            y=[r.nuclei * _twice(one, two, t) for t in times],
         ),
         Line(id="peak", label="Most daughters", x=[peak_time], y=[chain.peak]),
         Line(id="parent_activity", label="Parent", x=times, y=[one * a for a, _ in counts]),

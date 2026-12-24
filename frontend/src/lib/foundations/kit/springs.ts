@@ -97,7 +97,7 @@ export const springs: KitModule<R> = {
     return [
       {
         tab: "Force",
-        title: "Force against stretch",
+        title: `Force against ${r.parameters.situation === "hang" ? "stretch" : "squeeze"}`,
         data: traces(r.lines, {
           stored: { kind: "area", colour: COLOURS.money },
           force: { kind: "line", colour: COLOURS.blue },

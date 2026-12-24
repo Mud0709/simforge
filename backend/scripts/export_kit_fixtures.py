@@ -192,6 +192,7 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("resistance: light", P + "resistance", {"kind": "light", "measure": "sensor"}),
     ("background: default", P + "background", {}),
     ("background: none", P + "background", {"background_rate": 0}),
+    ("background: tiny", P + "background", {"background_rate": 0.001}),
     ("background: drowned", P + "background", {"source_rate": 40}),
     ("background: chain", P + "background", {"kind": "chain"}),
     ("background: short daughter", P + "background", {"kind": "chain", "daughter_half_life": 0.5}),

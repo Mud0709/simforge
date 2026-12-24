@@ -36,8 +36,8 @@ Merge in this order once CI is green: #90 (`feature/site-header`), #92
 - **#91:** travelling waves (C.2), two-source interference (C.3), monetary policy (Econ 3.5), conditional
   probability (AA 4.6, 4.11, 4.13).
 - **This branch:** springs (A.2, A.3), a ball in a fluid (A.2), resistance of wires and sensors (B.5), background
-  count and decay chains (E.3), and a Sankey diagram on the energy page. A fresh independent review of these four
-  has not run yet.
+  count and decay chains (E.3), and a Sankey diagram on the energy page. An independent review of these four
+  ran, and its findings are fixed.
 - Each page has a moving picture or diagram, a worked formula, practice questions and a guide chapter.
 
 ## Also built: pages that explain themselves (2026-12-24)

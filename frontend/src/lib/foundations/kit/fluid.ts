@@ -14,7 +14,7 @@ const FLUIDS = [
   { label: "Honey", viscosity: 10, density: 1400 },
 ] as const;
 
-function answer({ result: r }: R): string {
+function answer({ parameters: p, result: r }: R): string {
   if (r.direction === "floats")
     return "It doesn't fall at all. The ball is exactly as dense as the fluid, so the buoyancy balances its weight and it stays where you put it.";
   const start =
@@ -26,8 +26,20 @@ function answer({ result: r }: R): string {
       ? "Drag grows with speed until drag and buoyancy together balance the weight"
       : "Drag grows with speed until drag and weight together balance the buoyancy";
   const soon = `${balance}. It is 99% of the way there after ${sized(r.settling_time, times)}.`;
+  // The two ways a real ball differs: extra drag as the flow gets faster (about 10% near a
+  // Reynolds number of 1), and the fluid it has to set moving, half its own volume of it.
+  const slower = r.reynolds >= 0.1;
+  const later = p.fluid_density! > p.ball_density! / 4;
+  const real =
+    slower && later
+      ? " A real ball would be a little slower and take longer to get there."
+      : slower
+        ? " A real ball would be a little slower: Stokes' law is best for very slow flow."
+        : later
+          ? " A real ball takes longer, because it has to set fluid moving too."
+          : "";
   return r.stokes_fits
-    ? start + soon
+    ? start + soon + real
     : `${start}${balance}. But that is too fast for Stokes' law: a real ball would be slower.`;
 }
 
@@ -65,10 +77,11 @@ export const fluid: KitModule<R> = {
       fields: [spec(S, "gravity", "Gravitational field strength", "N/kg", { slider: null })],
     },
   ],
-  // Choosing a fluid by name brings its density along.
+  // Choosing a fluid by name brings its density along, unless the student has set their own.
   adjust: (v, changed) => {
     const known = FLUIDS.find((f) => f.viscosity === Number(v.viscosity));
-    return changed === "viscosity" && known ? { fluid_density: String(known.density) } : {};
+    const own = !FLUIDS.some((f) => f.density === Number(v.fluid_density));
+    return changed === "viscosity" && known && !own ? { fluid_density: String(known.density) } : {};
   },
   tryThis: [
     "Double the radius. How many times faster does the ball fall?",
@@ -150,7 +163,7 @@ export const fluid: KitModule<R> = {
         ["Time to 63% of it (s)", r.time_constant],
         ["Time to 99% of it (s)", r.settling_time],
         ["Reynolds number", r.reynolds],
-        ["Stokes' law fits", r.stokes_fits ? `yes, ${whole(r.reynolds)} is below 1` : "no"],
+        ["Stokes' law fits", r.reynolds < 0.1 ? "yes" : r.reynolds < 1 ? "roughly" : "no"],
       ],
     },
   ],

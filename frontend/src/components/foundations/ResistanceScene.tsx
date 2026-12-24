@@ -28,8 +28,8 @@ export function ResistanceScene({ run }: { run: R }) {
           }
           note={
             wire
-              ? "The dots show which way the charge goes, not how fast. The wire's thickness is only drawn as thin, medium or thick."
-              : "The dots show which way the charge goes, not how fast. The bar shows how the two share the voltage, to scale."
+              ? "The dots show the direction of the current, not its speed. Electrons go the other way. The wire's thickness is only drawn as thin, medium or thick."
+              : "The dots show the direction of the current, not its speed. Electrons go the other way. The bar shows how the two share the voltage, to scale."
           }
         >
           {(W, H) => {

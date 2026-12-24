@@ -1,6 +1,6 @@
 /** IB Foundations P15: background count and decay chains (Physics E.3). */
 import { spec } from "@/lib/fields";
-import { choice, COLOURS, compact, traces, whole } from "./build";
+import { apart, choice, COLOURS, compact, traces, whole } from "./build";
 import type { FormValues, KitModule, KitResponses } from "./types";
 
 type R = KitResponses["physics.foundations.background"];
@@ -14,13 +14,16 @@ function answer({ parameters: p, result: { counting: c, chain: n } }: R): string
   if (c) {
     if (p.background_rate === 0)
       return `Here nothing else is: with no background, all of the ${some(c.measured)} counts a minute after ${whole(p.time!)} min come from the source. The count halves every ${whole(p.half_life!)} min, its true half-life.`;
+    const [seen, own] = apart(c.measured, c.source, compact);
+    if (c.naive_half_life != null && whole(c.naive_half_life) === whole(p.half_life!))
+      return `Hardly anything else is: the background adds only ${some(p.background_rate!)} counts a minute. After ${whole(p.time!)} min, ${own} a minute come from the source. The background is too small to change the half-life you would measure.`;
     const forgot =
       c.naive_half_life == null
         ? "Forget that, and the count never even halves."
         : `Forget that, and the half-life seems to be ${whole(c.naive_half_life)} min instead of ${whole(p.half_life!)} min.`;
-    return `The surroundings are: ${some(p.background_rate!)} counts a minute come from rocks, air and space. After ${whole(p.time!)} min the detector counts ${some(c.measured)} a minute, but only ${some(c.source)} come from the source. ${forgot}`;
+    return `The surroundings are: ${some(p.background_rate!)} counts a minute come from rocks, air and space. After ${whole(p.time!)} min the detector counts ${seen} a minute, but only ${own} come from the source. ${forgot}`;
   }
-  return `The daughter nuclei are. Their number grows at first, and is largest after ${whole(n!.peak_time)} min, at ${some(n!.peak)}. At that moment they decay exactly as fast as they are made. After ${whole(p.time!)} min there are ${some(n!.parent)} parents, ${some(n!.daughter)} daughters and ${some(n!.stable)} stable nuclei.`;
+  return `The daughter nuclei are. Their number grows at first, and is largest after ${whole(n!.peak_time)} min, at ${some(n!.peak)}. At that moment they decay exactly as fast as they are made. After ${whole(p.time!)} min there are on average ${some(n!.parent)} parents, ${some(n!.daughter)} daughters and ${some(n!.stable)} stable nuclei.`;
 }
 
 export const background: KitModule<R> = {

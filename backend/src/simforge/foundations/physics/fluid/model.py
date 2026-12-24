@@ -57,7 +57,10 @@ EQUATIONS = [
         meaning="How it gets there. Beyond the IB formula sheet.",
     ),
 ]
-METHOD_NOTE = "Exact solution of ma = mg − Fb − Fd, rounded only in the last digits."
+METHOD_NOTE = (
+    "Exact solution of ma = mg − Fb − Fd, rounded only in the last digits. The equation itself is "
+    "a model: see the assumptions."
+)
 POINTS = 200
 SPAN = 6  # time constants shown: 99.8% of the terminal speed
 

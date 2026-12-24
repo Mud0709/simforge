@@ -61,7 +61,7 @@ export function NucleiScene({ run }: { run: R }) {
             }
             note={
               chain
-                ? "Each dot stands for 1 in 500 of the nuclei. Which one decays next is up to chance; the shares are the averages."
+                ? "The 500 dots stand for all the nuclei. Which one decays next is up to chance; the shares are the averages."
                 : "Each dot is 1 in 500 of the first minute's counts. A detector can't tell the two colours apart."
             }
           >

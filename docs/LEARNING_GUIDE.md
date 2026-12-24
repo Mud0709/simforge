@@ -7759,8 +7759,11 @@ second. If the ball is less dense than the fluid, the same formula gives how fas
 ### F18.3 When Stokes' law stops working
 The law needs smooth flow. The **Reynolds number** `2rρv/η` measures that, and must stay well below 1. In
 water the same ball would go 14.8 m/s by the formula, with a Reynolds number near 30,000. That is nonsense
-for a real ball, so the page says that the law does not fit there. Below 1 but not far below it, Stokes' law
-is still a few per cent off.
+for a real ball, so the page says that the law does not fit there. Just below 1 the formula is still about 10% too fast; it is best below about 0.1.
+
+The ball also has to set fluid moving as it speeds up, which the page leaves out. For steel that changes
+little, but a light ball takes clearly longer to reach its final speed than the page says. The final speed is
+the same.
 
 **Checkpoint:** why is there a terminal speed at all?
 

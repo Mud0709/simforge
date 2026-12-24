@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 import random
+from decimal import Decimal, getcontext
 from typing import Any
 
 import pytest
@@ -211,6 +212,26 @@ def test_a_chain_by_hand() -> None:
     assert c.peak_time == close(10)
     assert c.peak == close(500)
     assert c.parent_activity == close(c.daughter_activity)
+
+
+def test_the_first_nuclei_to_decay_twice() -> None:
+    # 60-digit decimals: 1 − (b e^(−at) − a e^(−bt))/(b − a). In doubles, early on, nothing is left.
+    getcontext().prec = 60
+    ln2 = Decimal(2).ln()
+    for time, first, second in (("0.001", "1e5", "9e4"), ("0.01", "7", "13"), ("3", "7", "13")):
+        a, b, t = ln2 / Decimal(first), ln2 / Decimal(second), Decimal(time)
+        share = 1 - (b * (-a * t).exp() - a * (-b * t).exp()) / (b - a)
+        c = chain(
+            nuclei=1e30, time=float(time), half_life=float(first), daughter_half_life=float(second)
+        )
+        # Just past the switch from the series, the subtraction leaves about nine digits.
+        assert c.stable == pytest.approx(float(share) * 1e30, rel=1e-8)
+
+
+def test_an_early_peak_is_on_the_drawn_line() -> None:
+    run = background.run(BackgroundInputs(kind="chain", time=1e4))
+    line = next(ln for ln in run.lines if ln.id == "daughter")
+    assert max(line.y) == pytest.approx(500, rel=1e-3)
 
 
 def test_equal_half_lives() -> None:

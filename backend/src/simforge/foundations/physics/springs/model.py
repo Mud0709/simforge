@@ -34,7 +34,8 @@ ASSUMPTIONS = [
     Assumption(
         id="hooke",
         statement="The spring obeys Hooke's law however far it is stretched or squeezed. A real "
-        "one stops doing so past its limit of proportionality, and then stays bent.",
+        "one stops doing so past its limit of proportionality. Stretched further, it "
+        "never gets its old length back.",
     ),
     Assumption(id="light", statement="The spring has no mass of its own."),
     Assumption(

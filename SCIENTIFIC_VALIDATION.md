@@ -5112,8 +5112,9 @@ Models `physics.foundations.{springs,fluid,resistance,background}`, all v1.0.0. 
 `test_golden_digests.py`; page text in `frontend/src/lib/foundations/kit/kit.test.ts`.
 
 **Status of the claims.** Closed forms of ideal school models, right to rounding. **Not exact physics:** Stokes'
-law is the limit of very slow flow; the page flags a Reynolds number of 1 or more, and just below 1 the law is still a few per cent
-off. The thermistor and light-sensor curves are typical fits with typical starting numbers.
+law is the limit of very slow flow; the page flags a Reynolds number of 1 or more, and just below 1 the speed is still
+about 10% too high (estimated from the Schiller-Naumann drag fit). Leaving out the fluid that is set moving makes
+the time to the terminal speed too short, about 2 times for wood in glycerol; the answer says so. The thermistor and light-sensor curves are typical fits with typical starting numbers.
 
 ### Formulas
 | Module | Formulas |
@@ -5139,7 +5140,10 @@ off. The thermistor and light-sensor curves are typical fits with typical starti
 | Resistance | `end_to_end` and `side_by_side` (a hundred pieces, a hundred strands); `loop` and `reading` with a sensor |
 | Background | `one_half_life`, `looks_halved`; `peak` and `two_halves` for a chain |
 
+Most of these are consistency checks: the same quantity by a second route, which catches a coding or rounding error
+but not a wrong assumption. The equation solvers in the tests are the independent evidence.
+
 ### Known limitations
 A spring without mass or friction that obeys Hooke's law at any stretch; a smooth ball far from walls, without
 the extra fluid it has to set in motion; a wire at one temperature, ideal meter and supply; averages without the
-scatter of real counts, and a detector that misses nothing. The syllabus references come from secondary sources.
+scatter of real counts, and a detector that catches the same share throughout. The syllabus references come from secondary sources.
