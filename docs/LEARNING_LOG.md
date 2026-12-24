@@ -14,6 +14,44 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
 
 ---
 
+## Faults from the second whole-site review (DRAFT, awaiting the author)
+- **Merged:** PR #88 (2026-12-24, `2d4a789`).
+- **What changed:** the Run button no longer disappears when a picture has nothing to play. The IB AD-AS page says
+  whether wages rise or fall in the long run, the kinematics headline uses the range with drag when drag is on, and
+  every page starts from values its model accepts. No model's numbers changed.
+- **Key concepts:** a control must not live inside something that can vanish; wrong words around a right number
+  are still a fault.
+- **Where to look:** `ARCHITECTURE.md` decision 11.
+
+## Moving pictures, real data and the remaining IB pages (DRAFT, awaiting the author)
+- **Merged:** PR #82 (2026-12-24, `0f36ad1`), which also brought in PRs #79, #81, #83 and #84.
+- **What changed:** four physics pages (pendulum at any swing, π from colliding blocks, a charge in a magnetic
+  field, two kinds of drag), CO₂ and oil price data, four countries on the inequality page, the remaining IB
+  pages, and discs that come to rest against a wall. Every page opens on a real run and asks for a guess first.
+- **Key concepts:** a pendulum's period does depend on its swing, and the school formula is its small-swing limit;
+  a formula and a step-by-step picture of the same thing check each other.
+- **Decisions and trade-offs:** `orbits.integrators` and the discs model became v1.1.0, because their results
+  changed; older disc runs can be opened but not rerun.
+- **Where to look:** `SCIENTIFIC_VALIDATION.md` ("Four pages with moving pictures"), `ARCHITECTURE.md` decision 39.
+
+## Accessibility, and runs that can be cancelled (DRAFT, awaiting the author)
+- **Merged:** PR #79 (2026-12-24, inside `0f36ad1`).
+- **What changed:** "Cancel run" stops the calculation on the server too. Every graph has a description in words,
+  the keyboard focus stays where it was, and all pages fit a 320 px screen. `true` is no longer accepted where a
+  number is expected.
+- **Key concepts:** closing a page does not stop work on a server unless the server checks; accessibility is
+  mostly structure (headings, labels, focus), not decoration.
+- **Where to look:** `ARCHITECTURE.md` decision 38, Learning Guide 12.4.
+
+## One simulator layout on every page (DRAFT, awaiting the author)
+- **Merged:** PR #75 (2026-12-23, `d2b10e3`).
+- **What changed:** settings on the left; the moving scene, one graph at a time and the key numbers on the right;
+  the rest folded below. Each page's subtitle is a question that the run answers, with letters A, B, C tying the
+  answer to places on the graph. Fourteen studies got a page of their own. No model changed.
+- **Key concepts:** a cause is named only when exactly one setting changed, the same rule as a fair test; a
+  letter is read from the drawn line, so the words and the graph can't disagree.
+- **Where to look:** `ARCHITECTURE.md` decision 11, Learning Guide 12.3.
+
 ## Bug hunts two and three, and a safer Next.js (DRAFT, awaiting the author)
 - **Merged:** PR #73 (2026-12-22, `12a18cf`), PR #74 (2026-12-23, `8305d05`) and PR #76
   (2026-12-23, `86a6766`).

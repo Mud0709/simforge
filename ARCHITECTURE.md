@@ -1336,7 +1336,26 @@ file's profile and change how it is read.
 - The names of the samples are kept in the frontend, so the list needs no request; a browser test compares
   them with the server's.
 
-### 44. A lesson runs on the simulator, and a letter keeps one colour
+### 44. Moving between pages is animated by the browser, inside each page
+**Decision (2026-12-24).** `PageTransition` goes round what a page draws: the old page fades out as
+the new one rises 12 px, in about 0.3 s. A question chosen from a list travels to its place under the
+new page's title (`CarriedQuestion`), and a lab's drawing to the top of its own page. It uses React's
+`ViewTransition` and the browser's View Transitions, so there is no new dependency; a browser without them
+changes page at once, as before.
+- **Results do not wait for it.** The new page loads under the animation. React holds a page's
+  effects, and so the request for its first result, until an animation ends unless something updates, so
+  `PageTransition` updates at the start. Measured on a production build on one machine (median of 7),
+  the first result came 42 to 49 ms after the click, against 35 to 48 ms with no animation and 370 to
+  391 ms without that update.
+- **It sits in each page, not in the root layout.** Swapping pages from the layout also remade the
+  layouts between, and the Quant layout keeps the file someone has opened, which was lost.
+- **Clicks:** the browser gives the arriving page no clicks until the animation ends, so it is kept short.
+- **Back and Forward** get a plain fade, because React leaves them out; a phone's own swipe gets none.
+- **Reduced motion** turns all of it off.
+**Rejected:** an animation library (a new dependency for the same effect), and sliding whole pages
+sideways, which suggests an order that the pages don't have.
+
+### 45. A lesson runs on the simulator, and a letter keeps one colour
 Built 2026-12-24 on the kinematics page first; the other pages follow.
 - **A step is data** (`lib/lessons/`): the settings it starts from, one idea, one change to make, a
   test for that change and a reply from the run's numbers. `progress` answers only if the asked
@@ -1407,15 +1426,23 @@ starts by itself (someone who knows the topic would have to close it every time)
 | GET, POST | `/api/v1/foundations/economy/exchange-rate/info`, `.../simulate` | IB Foundations E6: a floating or fixed rate after shifts, and what goods cost |
 | GET, POST | `/api/v1/foundations/economy/trade/info`, `.../simulate` | IB Foundations E7: no trade, free trade and a tariff, quota or subsidy |
 | GET, POST | `/api/v1/foundations/economy/gdp/info`, `.../simulate` | IB Foundations E9: nominal, real and per-person growth, and a weighted price index |
+| GET, POST | `/api/v1/foundations/economy/monetary-policy/info`, `.../simulate` | IB Foundations E10: an interest rate or money supply change, traced to output and prices |
 | GET, POST | `/api/v1/foundations/physics/slope/info`, `.../simulate` | IB Foundations P2: forces on a block on a slope, whether it slides, and the pushes that hold or move it |
 | GET, POST | `/api/v1/foundations/physics/energy/info`, `.../simulate` | IB Foundations P4: energy along a track with resistance, or the efficiency of a motor |
 | GET, POST | `/api/v1/foundations/physics/standing-waves/info`, `.../simulate` | IB Foundations P6: harmonics of a string, an open or a closed pipe |
 | GET, POST | `/api/v1/foundations/physics/doppler/info`, `.../simulate` | IB Foundations P6: a moving source or listener of sound, or light |
+| GET, POST | `/api/v1/foundations/physics/waves/info`, `.../simulate` | IB Foundations P6: a travelling wave and one watched point |
+| GET, POST | `/api/v1/foundations/physics/interference/info`, `.../simulate` | IB Foundations P6: two slits or two speakers, exact path lengths and the pattern |
 | GET, POST | `/api/v1/foundations/physics/heating/info`, `.../simulate` | IB Foundations P7: temperature and phase of a heated sample over time |
 | GET, POST | `/api/v1/foundations/physics/gas-laws/info`, `.../simulate` | IB Foundations P7: an ideal gas before and after one change |
 | GET, POST | `/api/v1/foundations/physics/circuits/info`, `.../simulate` | IB Foundations P8: three resistors on a real cell, in series, parallel or both |
+| GET, POST | `/api/v1/foundations/physics/springs/info`, `.../simulate` | IB Foundations P12: a hung load or a launched trolley, force and stored energy |
+| GET, POST | `/api/v1/foundations/physics/fluid/info`, `.../simulate` | IB Foundations P13: a ball in a fluid with weight, buoyancy and Stokes drag |
+| GET, POST | `/api/v1/foundations/physics/resistance/info`, `.../simulate` | IB Foundations P14: a wire from its resistivity, or a sensor in a potential divider |
+| GET, POST | `/api/v1/foundations/physics/background/info`, `.../simulate` | IB Foundations P15: a count with background, or a decay chain of two |
 | GET, POST | `/api/v1/foundations/quant/correlation/info`, `.../simulate` | IB Foundations Q2: Pearson's r, both regression lines and a prediction, from two lists of numbers |
 | GET, POST | `/api/v1/foundations/quant/distributions/info`, `.../simulate` | IB Foundations Q3: seeded binomial or normal tries beside the exact chances |
+| GET, POST | `/api/v1/foundations/quant/probability/info`, `.../simulate` | IB Foundations Q4: conditional probability from a test, a table or three sources |
 | POST | `/api/v1/foundations/physics/shm/simulate` | IB Foundations P5: SHM of a spring or a small-angle pendulum over two periods (x, v, a, energies), the 2.3 engine's x, the pendulum's exact period, and per-run checks |
 | GET | `/api/v1/foundations/physics/uncertainty/info`, `.../presets` | IB Foundations P11: model metadata and presets |
 | POST | `/api/v1/foundations/physics/uncertainty/simulate` | IB Foundations P11: two measurements combined by +, −, ×, ÷ or a power: the IB rule, the true worst case, the quadrature spread, a seeded sample and per-run checks |
@@ -1461,7 +1488,7 @@ starts by itself (someone who knows the topic would have to close it every time)
    `execute(entry, ...)` from the endpoint, and add the entry to `api/registry.py`. The
    registry test then checks that stored inputs rebuild the same computation.
 4. Run `make api-types`, then build the UI in `frontend/src/components/` inside `Workspace`
-   (a study: inside `Bench`), with its route in `src/app/` and its entry in
+   (a study: inside `Bench`), in a `ModelPage` (it brings the page transition), with its route in `src/app/` and its entry in
    `lib/nav/menus.ts` (a new topic also needs a drawing in `LabFigure.tsx`), with form fields declared through `spec()` in `lib/fields.ts`. Add the model to the
    response union in `api/outputs.py` and `lib/api/models.ts`, give it CSV tables
    (`lib/export/tables.ts`), reference curves (`lib/reference/overlay.ts`) and its stored

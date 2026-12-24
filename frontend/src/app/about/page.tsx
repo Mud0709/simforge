@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageTransition } from "@/components/PageTransition";
 import { LabPicture } from "@/components/LabPicture";
 import { ThemeImage } from "@/components/ThemeImage";
 
@@ -43,7 +44,7 @@ const AUTHOR = [
 
 export default function AboutPage() {
   return (
-    <div className="site-page">
+    <PageTransition className="site-page">
       <section className="about-top">
         <div>
           <h1>About SimForge</h1>
@@ -114,6 +115,6 @@ export default function AboutPage() {
           </p>
         </div>
       </section>
-    </div>
+    </PageTransition>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageTransition } from "@/components/PageTransition";
 import { QuestionList } from "@/components/QuestionList";
 import { LabPicture } from "@/components/LabPicture";
 import { ThemeImage } from "@/components/ThemeImage";
@@ -93,7 +94,7 @@ const IB = [
 
 export default function GuidePage() {
   return (
-    <div className="site-page">
+    <PageTransition className="site-page">
       <header className="page-header">
         <h1>How to use SimForge</h1>
         <p>
@@ -288,6 +289,6 @@ export default function GuidePage() {
       <p>
         Still stuck? Try the <Link href="/faq">questions page</Link>.
       </p>
-    </div>
+    </PageTransition>
   );
 }

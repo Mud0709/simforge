@@ -307,6 +307,18 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
   groupings only (5, 10, 20 groups of 100 people), since non-nested groupings have no order.
   Tax bands, with average and marginal rates that differ, were added 2026-12-23.
 
+#### E10. Monetary policy (cost S)
+**Status: built (2026-12-24)** as `economy.foundations.monetary_policy`, page
+`/foundations/economy/monetary-policy`.
+- **Syllabus (from secondary sources, not the official guide):** Econ 3.5: real and nominal interest
+  rates, expansionary and contractionary policy to close a gap, its limits (rates near zero, low
+  confidence); the money market (HL).
+- **Model:** the interest rate is set, or found where money demand meets a changed supply. Each
+  percentage point moves consumption and investment by a chosen amount, and the AD-AS page's own
+  engine (E5) does the rest. The rate stops at 0.
+- **Not built:** money creation by banks and the money multiplier, the central bank's separate tools
+  (HL), the exchange-rate channel.
+
 #### E9. Measuring economic activity (cost S, lower priority)
 **Status: built (2026-12-23)** as `economy.foundations.gdp`, page
 `/foundations/economy/gdp`. Nominal, real and per-person GDP and GNI, and a weighted price index.
@@ -322,7 +334,7 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 **Status: built (2026-12-05)** as `physics.foundations.kinematics`, page
 `/foundations/physics/kinematics` (validation in `SCIENTIFIC_VALIDATION.md`; brief
 `docs/briefs/A-P1.md`). The moving trolley and the shared time cursor were added 2026-12-23, and
-a short lesson for newcomers 2026-12-24 (`ARCHITECTURE.md`, decision 44). Not
+a short lesson for newcomers 2026-12-24 (`ARCHITECTURE.md`, decision 45). Not
 built from the plan below: the "acceleration" control for projectiles; the drag comparison uses the main lab's linear drag.
 Syllabus lines re-checked 2026-12-05 against the Physics guide (first assessment 2025).
 - **Syllabus:** Physics A.1 Kinematics (SL and HL; no additional HL content): the equations of
@@ -414,8 +426,8 @@ revision of 2026-12-05). The moving picture of the plane collision was added 202
 
 #### P4. Work, energy, power and efficiency (cost M)
 **Status: built (2026-12-23)** as `physics.foundations.energy`, page
-`/foundations/physics/energy`. Not built: elastic energy, Sankey diagrams and fuels
-(extensions).
+`/foundations/physics/energy`. A Sankey diagram of the motor was added
+2026-12-24, and elastic energy is P12. Not built: fuels (extension).
 - **Syllabus:** Physics A.3 Work, energy and power (SL and HL): `W = Fs cos θ`, Sankey diagrams,
   conservation of mechanical energy without resistive forces, the change in mechanical energy
   as the work of non-conservative forces, `P = Fv`, efficiency, energy density of fuels.
@@ -450,8 +462,12 @@ x = x₀ sin(ωt + φ) rather than the cosine form below.
 
 #### P6. Waves, superposition, standing waves and the Doppler effect (cost M-L)
 **Status: C.4 and C.5 built (2026-12-23)** as `physics.foundations.standing_waves` and
-`physics.foundations.doppler`, pages `/foundations/physics/standing-waves` and `.../doppler`. Not built: a
-travelling-wave page and two-source interference (C.2, C.3; extensions).
+`physics.foundations.doppler`, pages `/foundations/physics/standing-waves` and `.../doppler`. **C.2 and
+the interference part of C.3 built (2026-12-24)** as `physics.foundations.waves` and
+`physics.foundations.interference`, pages `.../waves` and `.../interference`: a travelling wave with
+phase difference; two slits or two speakers with exact path lengths, `s = λD/d` beside them, and the
+width of the slits (HL). Not built: refraction and Snell's law, diffraction by one slit on its own page,
+gratings (HL).
 - **Syllabus:** Physics C.2 Wave model, C.3 Wave phenomena, C.4 Standing waves and resonance,
   C.5 Doppler effect.
 - **Objective:** see `v = fλ`, superposition, standing-wave harmonics in strings and pipes,
@@ -474,8 +490,8 @@ travelling-wave page and two-source interference (C.2, C.3; extensions).
 
 #### P8. Electric circuits (cost M)
 **Status: built (2026-12-23)** as `physics.foundations.circuits`, page
-`/foundations/physics/circuits`. Not built: resistivity, variable resistors and thermistors
-(extensions).
+`/foundations/physics/circuits`. Resistivity, thermistors and light sensors are P14. Not built: variable
+resistors (extension).
 - **Syllabus:** Physics B.5 Current and circuits (all students; detailed lines: verify).
 - **Validation:** Kirchhoff's laws checked on every circuit; power delivered equals power
   dissipated.
@@ -495,8 +511,8 @@ travelling-wave page and two-source interference (C.2, C.3; extensions).
 #### P10. Radioactive decay as a random process (cost S-M)
 **Status: built (2026-12-14)** as `physics.foundations.decay`, page `/foundations/physics/decay`
 (plan `docs/plans/TRACK_A_P10_PLAN.md`; validation in `SCIENTIFIC_VALIDATION.md`; brief
-`docs/briefs/A-P10.md`). **Not covered, so E.3 is not claimed complete:** background count,
-detectors and count rate, decay chains, α/β/γ properties and nuclear stability; the model
+`docs/briefs/A-P10.md`). Background count and decay chains are P15. **Not covered, so E.3 is
+not claimed complete:** how detectors work, α/β/γ properties and nuclear stability; the model
 shows that decay is random but cannot show that it is spontaneous.
 - **Syllabus:** Physics E.3 Radioactive decay (all students plus additional HL content;
   detailed lines: verify).
@@ -509,6 +525,32 @@ shows that decay is random but cannot show that it is spontaneous.
   variance. These are statistical tests and are labelled as such.
 - **Track B link:** the first seeded Monte Carlo model; feeds the Quant Lab's statistics
   thinking.
+
+#### P12. Springs and elastic energy (cost S)
+**Status: built (2026-12-24)** as `physics.foundations.springs`, page `/foundations/physics/springs`. Not built:
+springs in series or parallel, and stretching past the limit of proportionality.
+- **Syllabus:** Physics A.2 (Hooke's law) and A.3 (elastic potential energy).
+- **Equations:** `F = kx`, `E = ½kx²`, `v = x√(k/m)`.
+- **Validation:** hand-worked cases; the launch against a numerical solution of Newton's second law.
+
+#### P13. Buoyancy and viscous drag (cost S)
+**Status: built (2026-12-24)** as `physics.foundations.fluid`, page `/foundations/physics/fluid`. Not built:
+turbulent drag (the projectile pages of Track B have it).
+- **Syllabus:** Physics A.2: `Fb = ρVg`, `Fd = 6πηrv`, terminal speed.
+- **Validation:** hand-worked case; the fall against a numerical solution of Newton's second law; a Reynolds number of
+  1 or more is flagged, because Stokes' law no longer fits.
+
+#### P14. Resistivity and sensors (cost S)
+**Status: built (2026-12-24)** as `physics.foundations.resistance`, page `/foundations/physics/resistance`. Not
+built: a wire that warms up.
+- **Syllabus:** Physics B.5: `ρ = RA/L`, thermistors, light-dependent resistors, potential dividers.
+- **Validation:** hand-worked cases. The sensor curves are typical fits, not laws, and say so.
+
+#### P15. Background count and decay chains (cost S)
+**Status: built (2026-12-24)** as `physics.foundations.background`, page `/foundations/physics/background`. Averages
+only: P10 shows the randomness.
+- **Syllabus:** Physics E.3: background radiation, count rate, and a daughter that decays too.
+- **Validation:** hand-worked cases; chains against an equation solver; the peak against a search.
 
 #### P11. Measurement uncertainty and graphing (cost M; high IA value)
 **Status: built (2026-12-15)** as `physics.foundations.uncertainty` and
@@ -592,8 +634,18 @@ are marked "verify" until checked against the author's copy of the guide. Module
   such, for the tries.
 - **Decision (2026-12-23):** no shared random engine with P10. Each needs two library calls and its own
   exact law, so there is nothing to share.
-- **Not built:** general discrete distributions and expected value (4.7), Bayes' theorem (4.13),
-  finding μ or σ from given chances.
+- **Not built:** general discrete distributions and expected value (4.7), finding μ or σ from given
+  chances. Bayes' theorem (4.13) is in Q4.
+
+#### Q4. Conditional probability, independence and Bayes (cost S)
+**Status: built (2026-12-24)** as `quant.foundations.probability`, page
+`/foundations/quant/probability`.
+- **Syllabus (from secondary sources, not the official guide):** AA SL 4.6 and 4.11 (Venn and two-way
+  tables, conditional probability, independence); HL 4.13 (Bayes' theorem, at most three events).
+- **Three situations:** a test for an illness, a table of counts, three sources. A crowd of dots is
+  sorted by the clue, so P(A|B) is a share that can be seen.
+- **Validation:** exact fractions of the typed decimals; every outcome of two dice counted; a simulation.
+- **Not built:** drawing without replacement, counting (4.10 HL).
 
 ---
 
@@ -610,7 +662,7 @@ and reuse of existing code.
 | 4 | **P1 + P2** Kinematics graphs and slope forces | A.1-A.2; P1 reuses the projectile engine | S-M | projectile engine |
 | 5 | **P11** Uncertainty and graphing | Useful across the whole course and the IA; precursor to Quant | M | none yet |
 
-Every module of this catalogue is built (2026-12-23). What each one leaves out is listed under it.
+Every module of this catalogue is built (2026-12-24). What each one leaves out is listed under it.
 
 ## How the two tracks coexist
 - **Track B is the primary sequence.** It proceeds in its own order (the remaining steps of
