@@ -38,6 +38,7 @@ function Nk3SceneView({ result: r }: { result: Nk3Response }) {
     () => ({
       output: widestOf(r.output_gap.map(size)),
       inflation: widestOf(r.inflation_gap.map(size)),
+      rate: widestOf(r.rate_gap.map(size)),
       period: String(periods.at(-1)),
     }),
     [r, periods],
@@ -131,8 +132,9 @@ function Nk3SceneView({ result: r }: { result: Nk3Response }) {
         live={
           <>
             Period <Reading widest={widest.period}>{String(periods[read.index])}</Reading>: output
-            is {gap(r.output_gap[read.index]!, "%", widest.output, "normal")} and inflation is{" "}
-            {gap(r.inflation_gap[read.index]!, " points", widest.inflation, "target")}.
+            is {gap(r.output_gap[read.index]!, "%", widest.output, "normal")}, inflation is{" "}
+            {gap(r.inflation_gap[read.index]!, " points", widest.inflation, "target")} and the
+            interest rate is {gap(r.rate_gap[read.index]!, " points", widest.rate, "normal")}.
           </>
         }
       >

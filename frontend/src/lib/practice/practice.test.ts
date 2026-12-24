@@ -58,10 +58,15 @@ describe("readAnswer", () => {
     ["$400", 400],
     ["39.2%", 39.2],
     [".3", 0.3],
+    ["$7,670", 7670],
+    ["£1,200.50", 1200.5],
+    ["−$5", -5],
+    ["-£2,100", -2100],
   ])("%s", (text, value) => expect(readAnswer(text)).toBeCloseTo(value, 10));
 
-  it.each(["", "abc", "7,67", "1.2.3", "5 m", "NaN", "Infinity"])("can't read %s", (text) =>
-    expect(readAnswer(text)).toBeNull(),
+  it.each(["", "abc", "5 × 100", "7,67", "1.2.3", "5 m", "NaN", "Infinity"])(
+    "can't read %s",
+    (text) => expect(readAnswer(text)).toBeNull(),
   );
 });
 

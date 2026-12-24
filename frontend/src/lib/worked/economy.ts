@@ -235,10 +235,11 @@ export const economy: Formulas = {
     },
     {
       finds: "Inflation from the price index",
-      formula: "each weight × its price change, added up",
+      formula: "each weight × its price change, added up, ÷ all the weights",
       numbers: (n) =>
         `(${n(p.food_weight!)} × ${n(p.food_rise!)} + ${n(p.housing_weight!)} × ${n(p.housing_rise!)} + ` +
-        `${n(p.transport_weight!)} × ${n(p.transport_rise!)} + ${n(p.other_weight!)} × ${n(p.other_rise!)}) ÷ 100`,
+        `${n(p.transport_weight!)} × ${n(p.transport_rise!)} + ${n(p.other_weight!)} × ${n(p.other_rise!)}) ÷ ` +
+        n(p.food_weight! + p.housing_weight! + p.transport_weight! + p.other_weight!),
       value: r.inflation * 100,
       unit: "%",
     },

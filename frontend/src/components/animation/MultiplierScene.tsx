@@ -37,7 +37,7 @@ function MultiplierSceneView({ result: r }: { result: MultiplierResponse }) {
   const parts = useMemo(() => spendingParts(r), [r]);
 
   const view = useMemo(() => {
-    const all = [0, ...parts.flatMap((p) => [p.total, p.again])];
+    const all = [0, ...parts.flatMap((p) => [p.total, p.again, p.change])];
     const [lo, hi] = [Math.min(...all), Math.max(...all)];
     const room = 0.08 * (hi - lo || 1);
     return { lo: lo < 0 ? lo - room : 0, hi: hi > 0 || lo === 0 ? hi + room : 0 };
@@ -113,10 +113,21 @@ function MultiplierSceneView({ result: r }: { result: MultiplierResponse }) {
                   data-testid={i === k ? id : undefined}
                 />
               );
+            // When the parts pull opposite ways each has its own side of 0, and a line marks the total.
+            const against = p.again * p.change < 0;
+            const from = against ? 0 : p.again;
             return (
               <g key={i} opacity={i === k ? 1 : 0.55}>
                 {piece(0, p.again, AGAIN, "again")}
-                {piece(p.again, p.again + p.change, CHANGE, "change")}
+                {piece(from, from + p.change, CHANGE, "change")}
+                {against && (
+                  <path
+                    d={`M${px(x - 2)} ${toY(p.total)}h${px(w + 4)}`}
+                    stroke={INK}
+                    strokeWidth={3}
+                    data-testid={i === k ? "total" : undefined}
+                  />
+                )}
               </g>
             );
           })}
@@ -142,6 +153,8 @@ function MultiplierSceneView({ result: r }: { result: MultiplierResponse }) {
         >
           <b style={{ color: CHANGE }}>Orange</b> is the change itself.{" "}
           <b style={{ color: AGAIN }}>Blue</b> is last period&apos;s extra income being spent again.
+          {parts.some((p) => p.again * p.change < 0) &&
+            " Where they pull opposite ways, the thick line is the total."}
         </SceneNote>
       </div>
     );

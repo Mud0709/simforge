@@ -22,6 +22,8 @@ export interface Reading {
   /** A number to round for display, or text shown as it is. */
   value: number | string | null | undefined;
   unit?: string;
+  /** The value before a unit was picked for it, so runs shown in two units can be compared. */
+  si?: number;
 }
 
 /** A setting as a sentence names it. */
@@ -117,7 +119,15 @@ export function readings(r: ModelResponse): Readings | null {
         ...(steady == null && { damping_coefficient: SWING_SIZE }),
       },
       spoken: [
-        { label: DRIVEN, value: steady ?? "none without a drive", unit: "m" },
+        {
+          label: DRIVEN,
+          value:
+            steady ??
+            (r.parameters.drive_amplitude
+              ? "no steady swing, because nothing damps it"
+              : "none without a drive"),
+          unit: "m",
+        },
         ...(steady == null
           ? [
               {
@@ -653,6 +663,8 @@ function movement(before: Reading, now: Reading): string {
   if (units && typeof now.value === "string" && before.value === now.value)
     return `is the same as before: ${now.value}`;
   if (units && before.value === now.value) return `stayed at ${readingText(now)}`;
+  if (!units && before.si !== undefined && now.si !== undefined)
+    return `went ${now.si > before.si ? "up" : "down"} from ${readingText(before)} to ${readingText(now)}`;
   if (!units || typeof before.value !== "number" || typeof now.value !== "number")
     return `went from ${readingText(before)} to ${readingText(now)}`;
   const way = now.value > before.value ? "up" : "down";

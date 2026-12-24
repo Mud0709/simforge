@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import type { ModelResponse } from "@/lib/api/client";
+import { guessTopic, wayOf } from "./guess";
 import { changeSentence } from "./readings";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -109,5 +110,36 @@ describe("changeSentence, on settings beside the headline", () => {
         for (const p of r.pairs) Object.assign(p.pearson, { interval_low: 0.5, interval_high: 1 });
       }),
     ).toMatch(/The width of the interval for r went up from [\d.]+ to 0\.5\./);
+  });
+
+  it("oscillator: a push without damping never settles", () => {
+    expect(
+      after("physics.oscillator", (r) => {
+        r.parameters.damping_coefficient = 0;
+        r.parameters.drive_amplitude = 1;
+      }),
+    ).not.toContain("none without a drive.");
+  });
+
+  it("orbits: compares runs whose numbers read best in different units", () => {
+    const { response } = JSON.parse(
+      readFileSync("public/starting/physics.orbits.two_body.json", "utf8"),
+    );
+    const next = structuredClone(response);
+    const longer = after("physics.orbits.two_body", (r) => {
+      r.vy0 = 41000;
+      r.elements.period *= 19.3;
+    });
+    expect(longer).toContain("Period went up from 365 days to 19.3 years.");
+    next.elements.period *= 19.3;
+    expect(wayOf("Period", response, next)).toBe("up");
+    expect(wayOf("Period", next, response)).toBe("down");
+  });
+
+  it("asks for a guess about the first number the sentence will name", () => {
+    const { response } = JSON.parse(
+      readFileSync("public/starting/physics.foundations.gravity.json", "utf8"),
+    );
+    expect(guessTopic(response, "radius")?.label).toBe("Field strength at the surface");
   });
 });

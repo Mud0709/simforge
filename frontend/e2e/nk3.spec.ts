@@ -301,6 +301,7 @@ test("save, reopen from ?run=, pin as the reference run, and export CSV", async 
   await expect(page.getByLabel(/^Output response φ_x/)).toHaveValue("0.35");
   await expect(page.getByLabel(/^Okun coefficient β/)).toHaveValue("2.2");
   await expect(page.getByLabel(/^Horizon/)).toHaveValue("33");
+  await unfold(region(page, "Parameters"), "All settings");
   await expect(page.getByRole("group", { name: /^Shock \d+$/ })).toHaveCount(1);
   await expect(page.getByRole("status").filter({ hasText: "Showing run" })).toHaveCount(0);
 

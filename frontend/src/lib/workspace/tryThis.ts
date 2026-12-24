@@ -113,7 +113,7 @@ export const TRY_THIS = {
   nk3: [
     "Slide the bank all the way to tough. Does the economy settle sooner?",
     "Make firms' costs jump. Can the bank fix inflation without hurting output?",
-    "Open all settings and set the shock's persistence to 1, so it never fades. Does inflation still get back to target?",
+    "Pick “People spend more”, open all settings and set the persistence to 1, so the shock never fades. Does inflation still get back to target?",
   ],
   impulse: [
     "Pick a one-off cost-push shock. Which takes longer to fade, output or inflation?",
