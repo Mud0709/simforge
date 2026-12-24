@@ -1212,6 +1212,13 @@ its old place to its new one (`slide` on `PlotlyChart`, `lib/charts/slide.ts`), 
 is drawn first, the note says the places between are not computed, and `prefers-reduced-motion`
 turns it off.
 
+The words beside a playing picture do not follow every frame. The player hands each scene two
+moments: the one to draw, and `read`, which changes at most four times a second. A caption takes
+all its numbers from `read`, so they belong to one computed sample; paused or ended, both moments
+are the same. Changing readings sit on their own line (`SceneNote`), each in a space as wide as its
+widest text (`Reading`, `lib/animation/steady.ts`), so nothing beside them moves.
+**Rejected:** hiding the readings until the run ends, which would hide the numbers people watch for.
+
 Four pages have settings that are a plain list of numbers. They share `SettingsLab`: each gives its
 fields, scene, graphs and table, and nothing else. A page with cases, editors or files keeps its own
 lab. **Rejected:** moving the older labs onto it now, which would change tested pages for no gain.

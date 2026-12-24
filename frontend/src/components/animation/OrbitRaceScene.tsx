@@ -84,10 +84,10 @@ function OrbitRaceSceneView({ result }: { result: OrbitIntegratorResponse }) {
     [exact, perOrbit, toX, toY],
   );
 
-  const draw = ({ index: k }: Frame) => {
+  const draw = ({ index: k, read }: Frame) => {
     // The last orbit of each planet's path, never across the skip.
     const from = Math.max(k - perOrbit, skip > 0 && k >= skip ? skip : 0);
-    const shown = runs.map((p) => {
+    const place = (p: (typeof runs)[number], k: number) => {
       const last = p.run.planet.x.length - 1;
       const i = Math.min(k, last);
       const gone = k > last && p.run.stop_reason;
@@ -95,7 +95,8 @@ function OrbitRaceSceneView({ result }: { result: OrbitIntegratorResponse }) {
       const [x, y] = at(p.run.planet, i);
       const out = x < 0 || x > W || y < 0 || y > H;
       return { ...p, i, gone, out, away: Math.hypot(dx, dy) / result.orbit.a };
-    });
+    };
+    const shown = runs.map((p) => place(p, k));
     const [ex, ey] = at(exact, k);
     return (
       <div data-testid="scene">
@@ -158,14 +159,16 @@ function OrbitRaceSceneView({ result }: { result: OrbitIntegratorResponse }) {
           <li>
             <i style={{ borderColor: TRUE }} className="ring" /> Where the planet really is
           </li>
-          {shown.map((p) => (
-            <li key={p.method} data-testid={`away-${p.method}`}>
-              <i style={{ background: p.colour }} /> {p.name}:{" "}
-              {p.gone
-                ? `${STOPPED[p.gone]} in orbit ${Math.floor(p.run.n_completed / steps) + 1}`
-                : `${share(p.away)} away${p.out ? ", off the picture" : ""}`}
-            </li>
-          ))}
+          {runs
+            .map((r) => place(r, read.index))
+            .map((p) => (
+              <li key={p.method} data-testid={`away-${p.method}`}>
+                <i style={{ background: p.colour }} /> {p.name}:{" "}
+                {p.gone
+                  ? `${STOPPED[p.gone]} in orbit ${Math.floor(p.run.n_completed / steps) + 1}`
+                  : `${share(p.away)} away${p.out ? ", off the picture" : ""}`}
+              </li>
+            ))}
         </ul>
         <p className="stage-note" data-testid="scene-caption">
           Distances are from the true planet, as a share of the orbit&apos;s size

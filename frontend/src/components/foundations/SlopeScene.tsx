@@ -3,7 +3,9 @@ import { useMemo } from "react";
 
 import { COLOURS, whole } from "@/lib/foundations/kit/build";
 import type { KitResponses } from "@/lib/foundations/kit/types";
+import { clockText, steady, widestClock } from "@/lib/animation/steady";
 import { AnimationPlayer } from "../animation/AnimationPlayer";
+import { Reading } from "../animation/SceneNote";
 import { Arrow, INK, SOFT, px } from "../animation/stage";
 import { Label, Stage, evenTimes } from "./Stage";
 
@@ -27,14 +29,42 @@ export function SlopeScene({ run }: { run: R }) {
   // Up the slope counts as positive. The block starts where it has room to move.
   const start = r.state === "slides_up" ? -TRAVEL / 2 : moving ? TRAVEL / 2 + 0.1 : 0;
 
-  const draw = (t: number) => {
+  const times = tracks[0]!.t;
+  const distance = useMemo(
+    () =>
+      steady(
+        times.map((s) => 0.5 * a * s * s),
+        " m",
+      ),
+    [times, a],
+  );
+  const speed = useMemo(
+    () =>
+      steady(
+        times.map((s) => a * s),
+        " m/s",
+      ),
+    [times, a],
+  );
+
+  /** The picture at time t; its words at time `said`. */
+  const draw = (t: number, said: number) => {
     const moved = 0.5 * a * t * t;
     const place = start + moved;
+    const live = moving && (
+      <>
+        After{" "}
+        <Reading widest={widestClock(times)}>{clockText(said, times.at(-1) as number)}</Reading> it
+        has moved{" "}
+        <Reading widest={distance.widest}>{distance.text(Math.abs(0.5 * a * said * said))}</Reading>{" "}
+        and is going at <Reading widest={speed.widest}>{speed.text(Math.abs(a) * said)}</Reading>.
+      </>
+    );
     const note = moving
-      ? `After ${whole(t, 2)} s it has moved ${whole(Math.abs(moved), 2)} m and is going at ${whole(Math.abs(a) * t, 2)} m/s. Arrows are to scale.`
+      ? "Arrows are to scale."
       : "The forces balance, so the block stays where it is. Arrows are to scale.";
     return (
-      <Stage label="Block on a slope with the forces on it" note={note}>
+      <Stage label="Block on a slope with the forces on it" live={live} note={note}>
         {(W, H) => {
           const deepest = H - 34;
           const scale = Math.min(
@@ -143,8 +173,8 @@ export function SlopeScene({ run }: { run: R }) {
     );
   };
   return moving ? (
-    <AnimationPlayer tracks={tracks}>{({ tau }) => draw(tau)}</AnimationPlayer>
+    <AnimationPlayer tracks={tracks}>{({ tau, read }) => draw(tau, read.tau)}</AnimationPlayer>
   ) : (
-    draw(0)
+    draw(0, 0)
   );
 }

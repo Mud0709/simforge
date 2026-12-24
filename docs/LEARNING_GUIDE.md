@@ -5493,6 +5493,10 @@ An animation therefore has one honest rule and one honest choice:
   entry until the next one is due ("sample-and-hold", 23.3). The alternative, drawing a point on a
   straight line between the two, looks smoother but is a position nobody computed.
 
+The words follow a slower clock. A screen draws about 60 frames a second, but nobody can read 60
+numbers a second. So while a run plays, the caption stays on one computed sample for a quarter of a
+second, then jumps to the newest one. Pause, and it matches the picture exactly.
+
 Why care? Because the whole project labels every number "exact", "numerical" or "formula"
 (Standards in `CLAUDE.md`). A smooth, invented in-between frame would be a fourth, unlabelled kind
 of number on the very page that is meant to show the physics.

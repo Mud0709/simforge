@@ -102,6 +102,35 @@ describe("AnimationPlayer", () => {
     expect(c.pendingCount()).toBe(0); // the loop has ended; nothing left scheduled
   });
 
+  it("holds the words for a quarter of a second while the picture moves, then stops on the sample shown", async () => {
+    const user = userEvent.setup();
+    const c = fakeClock();
+    const t = Array.from({ length: 101 }, (_, i) => i / 20); // 20 samples a second, 5 s at 1x
+    render(
+      <AnimationPlayer tracks={[{ t }]} clock={c.clock} matchMedia={fakeMedia(false).matchMedia}>
+        {({ index, places, read }) => (
+          <span data-testid="scene">
+            {`${index} ${places[0]!.sample} ${read.index} ${read.places[0]!.sample} ${read.tau}`}
+          </span>
+        )}
+      </AnimationPlayer>,
+    );
+    const at = () => screen.getByTestId("scene").textContent;
+    await user.click(screen.getByRole("button", { name: "Play" }));
+    c.advance(0.11);
+    expect(at()).toBe("2 2 2 2 0.1");
+    c.advance(0.1); // 0.21 s in, 0.1 s after the words changed: only the picture moves
+    expect(at()).toBe("4 4 2 2 0.1");
+    c.advance(0.16); // 0.37 s in, 0.26 s after: both move
+    expect(at()).toBe("7 7 7 7 0.35");
+    c.advance(0.1);
+    expect(at()).toBe("9 9 7 7 0.35");
+    await user.click(screen.getByRole("button", { name: "Pause" }));
+    expect(at()).toBe("9 9 9 9 0.45");
+    fireEvent.keyDown(slider(), { key: "ArrowRight" });
+    expect(at()).toBe("10 10 10 10 0.5");
+  });
+
   it("Play at the end restarts from sample 0", async () => {
     const user = userEvent.setup();
     const { c } = setup();

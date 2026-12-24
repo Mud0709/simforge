@@ -9,7 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge the pull request of `fix/second-review-faults` into `main` once its CI is green. PR #82 (which
+Merge the pull request of `fix/second-review-faults` into `main` once its CI is green. Then merge
+the one of `fix/steady-scene-captions`, which contains it. PR #82 (which
 held #79, #81, #83 and #84) and PR #87 are merged. After that, choose which new features and IB
 topics from the second review to build.
 
@@ -27,6 +28,10 @@ topics from the second review to build.
   without required checks is unchanged; the gas page's default run takes 10 s or more on purpose.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
+
+## Also built: readable words during playback (2026-12-24)
+- Captions, labels and the clock change at most four times a second while a run plays, and nothing
+  beside them moves (ARCHITECTURE decision 39). Kept at full speed: the big counter on the π page.
 
 ## Last task: faults found by the second whole-site review (2026-12-24)
 - **Run button:** pages whose picture stands still (slope, Doppler, gravity, energy) lost it after a

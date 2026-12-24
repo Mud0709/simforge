@@ -212,7 +212,7 @@ describe("CollisionScene (roadmap 4.1: blocks on a line, a caption that counts c
     render(<CollisionScene {...base} />);
     expect(num(block(1), "data-x")).toBe(CX[0]![0]);
     expect(num(block(2), "data-x")).toBe(CX[1]![0]);
-    expect(caption()).toHaveTextContent("t = 0 s (sample 1 of 4). Collisions so far: 0 of 2.");
+    expect(caption()).toHaveTextContent("t = 0.00 s (sample 1 of 4). Collisions so far: 0 of 2.");
   });
 
   it("at End shows the last sample and the full collision count", () => {
@@ -220,19 +220,19 @@ describe("CollisionScene (roadmap 4.1: blocks on a line, a caption that counts c
     fireEvent.keyDown(slider(), { key: "End" });
     expect(num(block(1), "data-x")).toBe(CX[0]![3]);
     expect(num(block(2), "data-x")).toBe(CX[1]![3]);
-    expect(caption()).toHaveTextContent("t = 3 s (sample 4 of 4). Collisions so far: 2 of 2.");
+    expect(caption()).toHaveTextContent("t = 3.00 s (sample 4 of 4). Collisions so far: 2 of 2.");
   });
 
   it("counts a collision that falls between two frames once the frame passes it (stepping)", async () => {
     render(<CollisionScene {...base} />);
     const forward = () => userEvent.click(screen.getByRole("button", { name: "Step forward" }));
     await forward(); // t = 1: both collision times (1.5 and 2) are still ahead
-    expect(caption()).toHaveTextContent("t = 1 s (sample 2 of 4). Collisions so far: 0 of 2.");
+    expect(caption()).toHaveTextContent("t = 1.00 s (sample 2 of 4). Collisions so far: 0 of 2.");
     expect(num(block(1), "data-x")).toBe(CX[0]![1]);
     await forward(); // t = 2: 1.5 is passed (it was never a frame) and 2 is reached (<=)
-    expect(caption()).toHaveTextContent("t = 2 s (sample 3 of 4). Collisions so far: 2 of 2.");
+    expect(caption()).toHaveTextContent("t = 2.00 s (sample 3 of 4). Collisions so far: 2 of 2.");
     await userEvent.click(screen.getByRole("button", { name: "Step back" }));
-    expect(caption()).toHaveTextContent("t = 1 s (sample 2 of 4). Collisions so far: 0 of 2.");
+    expect(caption()).toHaveTextContent("t = 1.00 s (sample 2 of 4). Collisions so far: 0 of 2.");
   });
 
   it("counts the one collision between frames at t = 1 and t = 2 as soon as t = 2 is shown", async () => {
@@ -331,7 +331,7 @@ describe("DiscScene (roadmap 4.2: discs in a box, equal aspect, a caption that c
       expect(num(dsc(j + 1), "data-x")).toBe(DX[j]![0]);
       expect(num(dsc(j + 1), "data-y")).toBe(DY[j]![0]);
     }
-    expect(caption()).toHaveTextContent("t = 0 s (sample 1 of 4). Collisions so far: 0 of 2.");
+    expect(caption()).toHaveTextContent("t = 0.00 s (sample 1 of 4). Collisions so far: 0 of 2.");
   });
 
   it("at End shows the last sample and the full collision count", () => {
@@ -341,18 +341,18 @@ describe("DiscScene (roadmap 4.2: discs in a box, equal aspect, a caption that c
       expect(num(dsc(j + 1), "data-x")).toBe(DX[j]![3]);
       expect(num(dsc(j + 1), "data-y")).toBe(DY[j]![3]);
     }
-    expect(caption()).toHaveTextContent("t = 3 s (sample 4 of 4). Collisions so far: 2 of 2.");
+    expect(caption()).toHaveTextContent("t = 3.00 s (sample 4 of 4). Collisions so far: 2 of 2.");
   });
 
   it("counts a collision that falls between two frames once the frame passes it (stepping)", async () => {
     render(<DiscScene {...base} />);
     await forward(); // t = 1: both collision times (1.5 and 2) are still ahead
-    expect(caption()).toHaveTextContent("t = 1 s (sample 2 of 4). Collisions so far: 0 of 2.");
+    expect(caption()).toHaveTextContent("t = 1.00 s (sample 2 of 4). Collisions so far: 0 of 2.");
     expect(num(dsc(1), "data-y")).toBe(DY[0]![1]);
     await forward(); // t = 2: 1.5 is passed (it was never a frame) and 2 is reached (<=)
-    expect(caption()).toHaveTextContent("t = 2 s (sample 3 of 4). Collisions so far: 2 of 2.");
+    expect(caption()).toHaveTextContent("t = 2.00 s (sample 3 of 4). Collisions so far: 2 of 2.");
     await userEvent.click(screen.getByRole("button", { name: "Step back" }));
-    expect(caption()).toHaveTextContent("t = 1 s (sample 2 of 4). Collisions so far: 0 of 2.");
+    expect(caption()).toHaveTextContent("t = 1.00 s (sample 2 of 4). Collisions so far: 0 of 2.");
   });
 
   it("says 'at least' when only some of the collision times are known", () => {
@@ -437,7 +437,7 @@ describe("OrbitScene (roadmap 4.3: two bodies about the barycentre, equal aspect
     expect(num(body(1), "data-y")).toBe(Y1[0]);
     expect(num(body(2), "data-x")).toBe(X2[0]);
     expect(num(body(2), "data-y")).toBe(Y2[0]);
-    expect(caption()).toHaveTextContent("t = 0 s = 0 hours (sample 1 of 4)");
+    expect(caption()).toHaveTextContent("t = 0.00 s = 0 hours (sample 1 of 4)");
   });
 
   it("at End shows the last sample, and each trail holds every point so far", () => {
@@ -448,7 +448,7 @@ describe("OrbitScene (roadmap 4.3: two bodies about the barycentre, equal aspect
     expect(num(body(1), "data-y")).toBe(Y1[3]);
     expect(trailPoints(1)).toBe(4);
     expect(trailPoints(2)).toBe(4);
-    expect(caption()).toHaveTextContent("t = 3 s = 8.333e-4 hours (sample 4 of 4)");
+    expect(caption()).toHaveTextContent("t = 3.00 s = 0.0008333 hours (sample 4 of 4)");
   });
 
   it("uses one scale on both axes: pixels per metre agree for x and for y", () => {

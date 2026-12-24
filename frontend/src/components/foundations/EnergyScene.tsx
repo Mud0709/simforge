@@ -3,7 +3,9 @@ import { useMemo } from "react";
 
 import { COLOURS, whole } from "@/lib/foundations/kit/build";
 import type { KitResponses } from "@/lib/foundations/kit/types";
+import { clockText, steady, widestClock, type Steady } from "@/lib/animation/steady";
 import { AnimationPlayer } from "../animation/AnimationPlayer";
+import { Reading } from "../animation/SceneNote";
 import { INK, SOFT, px } from "../animation/stage";
 import { Label, Stage, evenTimes } from "./Stage";
 
@@ -12,6 +14,8 @@ type R = KitResponses["physics.foundations.energy"];
 interface Bar {
   name: string;
   value: number;
+  /** The value its label says, which waits long enough to be read. */
+  said: number;
   colour: string;
 }
 
@@ -22,7 +26,9 @@ function Bars({
   x,
   y,
   height,
+  joules,
 }: {
+  joules: Steady;
   bars: Bar[];
   full: number;
   x: number;
@@ -37,7 +43,7 @@ function Bars({
         <rect x={left} y={y - height} width={40} height={height} fill="var(--surface)" />
         <rect x={left} y={y - h} width={40} height={h} fill={b.colour} />
         <Label x={left + 20} y={Math.max(16, y - h - 6)} size={12}>
-          {whole(b.value)} J
+          {joules.text(b.said)}
         </Label>
         <Label x={left + 20} y={y + 16} size={12} colour={b.colour}>
           {b.name}
@@ -65,21 +71,37 @@ function TrackScene({ run }: { run: R }) {
   const track = line("track")!;
   const highest = Math.max(...track.y);
 
-  const draw = (i: number) => {
+  const along = useMemo(() => steady(ride.distances, " m"), [ride]);
+  const up = useMemo(() => steady(ride.heights, " m"), [ride]);
+  const joules = useMemo(() => steady([ride.start_energy], " J"), [ride]);
+  /** Height, motion and heat at sample i. */
+  const energies = (i: number) => {
+    const x = ride.distances[i]!;
+    const [potential, heat] = [read(line("potential"), x), read(line("thermal"), x)];
+    return [potential, Math.max(0, ride.start_energy - potential - heat), heat] as const;
+  };
+
+  /** The picture at sample i; its words at sample `said`. */
+  const draw = (i: number, said: number) => {
     const [x, y] = [ride.distances[i]!, ride.heights[i]!];
     const last = i === ride.distances.length - 1;
-    const [potential, heat] = [read(line("potential"), x), read(line("thermal"), x)];
-    const kinetic = Math.max(0, ride.start_energy - potential - heat);
+    const [now, words] = [energies(i), energies(said)];
     const bars = [
-      { name: "Height", value: potential, colour: COLOURS.green },
-      { name: "Moving", value: kinetic, colour: COLOURS.blue },
-      { name: "Heat", value: heat, colour: COLOURS.orange },
+      { name: "Height", value: now[0], said: words[0], colour: COLOURS.green },
+      { name: "Moving", value: now[1], said: words[1], colour: COLOURS.blue },
+      { name: "Heat", value: now[2], said: words[2], colour: COLOURS.orange },
     ];
+    const stopped = last && ride.outcome === "stops";
+    const live = !still && (
+      <>
+        {stopped && "It stops "}
+        <Reading widest={along.widest}>{along.text(ride.distances[said]!)}</Reading> along,{" "}
+        <Reading widest={up.widest}>{up.text(ride.heights[said]!)}</Reading> up.
+      </>
+    );
     const note = still
       ? "The resistance holds it at the start."
-      : last && ride.outcome === "stops"
-        ? `It stops ${whole(x)} m along, ${whole(y)} m up.`
-        : `${whole(x)} m along, ${whole(y)} m up. The three bars always add up to ${whole(ride.start_energy)} J.`;
+      : `The three bars always add up to ${whole(ride.start_energy)} J.`;
     const scales = (W: number, H: number) => {
       const sx = (W - 250) / p.length!;
       return [sx, Math.min(sx * 1.6, (H - 70) / highest)] as const;
@@ -91,6 +113,7 @@ function TrackScene({ run }: { run: R }) {
     return (
       <Stage
         label="Ball on a track with its energy as bars"
+        live={live}
         note={(W, H) =>
           uneven(W, H) ? `${note} Heights and lengths are drawn to different scales.` : note
         }
@@ -114,6 +137,7 @@ function TrackScene({ run }: { run: R }) {
               <circle cx={bx} cy={by - 11} r={11} fill="#e4570f" data-testid="ball" />
               <Bars
                 bars={bars}
+                joules={joules}
                 full={ride.start_energy}
                 x={W - room + 14}
                 y={floor}
@@ -126,9 +150,11 @@ function TrackScene({ run }: { run: R }) {
     );
   };
   return still ? (
-    draw(0)
+    draw(0, 0)
   ) : (
-    <AnimationPlayer tracks={tracks}>{({ index }) => draw(index)}</AnimationPlayer>
+    <AnimationPlayer tracks={tracks}>
+      {({ index, read }) => draw(index, read.index)}
+    </AnimationPlayer>
   );
 }
 
@@ -136,14 +162,30 @@ function MotorScene({ run }: { run: R }) {
   const p = run.parameters;
   const m = run.result.motor!;
   const tracks = useMemo(() => [{ t: evenTimes(p.time!) }], [p.time]);
+  const height = steady([p.height!], " m");
   return (
     <AnimationPlayer tracks={tracks}>
-      {({ tau }) => {
+      {({ tau, read }) => {
         const part = tau / p.time!;
+        const said = read.tau / p.time!;
+        const bar = (name: string, energy: number, colour: string) => ({
+          name,
+          value: energy * part,
+          said: energy * said,
+          colour,
+        });
         return (
           <Stage
             label="Motor lifting a load with its energy as bars"
-            note={`After ${whole(tau)} s the load is ${whole(p.height! * part)} m up.`}
+            live={
+              <>
+                After{" "}
+                <Reading widest={widestClock(tracks[0]!.t)}>{clockText(read.tau, p.time!)}</Reading>{" "}
+                the load is{" "}
+                <Reading widest={height.widest}>{height.text(p.height! * said)}</Reading> up.
+              </>
+            }
+            note={null}
           >
             {(W, H) => {
               const floor = H - 30;
@@ -175,10 +217,11 @@ function MotorScene({ run }: { run: R }) {
                   />
                   <Bars
                     bars={[
-                      { name: "Taken in", value: m.input_energy * part, colour: COLOURS.purple },
-                      { name: "Useful", value: m.useful_energy * part, colour: COLOURS.blue },
-                      { name: "Wasted", value: m.wasted_energy * part, colour: COLOURS.orange },
+                      bar("Taken in", m.input_energy, COLOURS.purple),
+                      bar("Useful", m.useful_energy, COLOURS.blue),
+                      bar("Wasted", m.wasted_energy, COLOURS.orange),
                     ]}
+                    joules={steady([m.input_energy], " J")}
                     full={m.input_energy}
                     x={W - 196}
                     y={floor}

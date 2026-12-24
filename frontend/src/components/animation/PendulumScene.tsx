@@ -6,6 +6,7 @@ import { memo, useMemo } from "react";
 
 import { useSize } from "@/lib/workspace/useSize";
 import { AnimationPlayer, type Frame } from "./AnimationPlayer";
+import { Reading, SceneNote } from "./SceneNote";
 import { Arrow, INK, SOFT, plain, px } from "./stage";
 
 interface Props {
@@ -44,7 +45,7 @@ function PendulumSceneView({ t, theta, speed, other, caption }: Props) {
     return `M${a[0]} ${a[1]}A${px(r)} ${px(r)} 0 ${large} ${to > from ? 0 : 1} ${b[0]} ${b[1]}`;
   };
 
-  const draw = ({ index: k }: Frame) => {
+  const draw = ({ index: k, read }: Frame) => {
     const now = theta[k]!;
     const [x, y] = at(now);
     const ghost = other && at(other.theta[k]!);
@@ -89,7 +90,7 @@ function PendulumSceneView({ t, theta, speed, other, caption }: Props) {
                 strokeWidth={4}
                 paintOrder="stroke"
               >
-                {Math.round(Math.abs(now))}°
+                {Math.round(Math.abs(theta[read.index]!))}°
               </text>
             </>
           )}
@@ -121,11 +122,19 @@ function PendulumSceneView({ t, theta, speed, other, caption }: Props) {
           <circle cx={x} cy={y} r={17} fill={BOB} data-testid="bob" data-angle={now} />
           <circle cx={cx} cy={cy} r={6} fill={INK} />
         </svg>
-        <p className="stage-note" data-testid="scene-caption">
+        <SceneNote>
           {caption}
-          {other &&
-            ` The dashed bob is ${other.label}: now at ${plain(Math.round(other.theta[k]!))}°.`}
-        </p>
+          {other && (
+            <>
+              {" "}
+              The dashed bob is {other.label}: now at{" "}
+              <Reading widest={widest >= 99.5 ? "−100°" : "−10°"}>
+                {`${plain(Math.round(other.theta[read.index]!))}°`}
+              </Reading>
+              .
+            </>
+          )}
+        </SceneNote>
       </div>
     );
   };

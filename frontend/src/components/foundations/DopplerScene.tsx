@@ -4,7 +4,9 @@ import { useMemo } from "react";
 import { COLOURS, whole } from "@/lib/foundations/kit/build";
 import type { KitResponses } from "@/lib/foundations/kit/types";
 import { count } from "@/lib/workspace/answers/words";
+import { clockText, widestClock } from "@/lib/animation/steady";
 import { AnimationPlayer } from "../animation/AnimationPlayer";
+import { Reading } from "../animation/SceneNote";
 import { INK, SOFT, px } from "../animation/stage";
 import { Label, Stage, evenTimes } from "./Stage";
 
@@ -43,17 +45,31 @@ function SoundScene({ run }: { run: R }) {
 
   return (
     <AnimationPlayer tracks={tracks}>
-      {({ tau }) => {
+      {({ tau, read }) => {
         const n = tau / period;
-        const heard = Math.floor((r.received_frequency / r.sent_frequency) * n + 1e-9);
-        const sent = Math.floor(n + 1e-9);
+        const said = read.tau / period;
+        const heardBy = (n: number) =>
+          Math.floor((r.received_frequency / r.sent_frequency) * n + 1e-9);
+        const heard = heardBy(said);
+        const sent = Math.floor(said + 1e-9);
         // Ahead of a fast source the waves fall behind it only slowly, so older ones still show.
         const oldest = Math.ceil(n - (span + 4) / Math.min(1, gap));
         const step = Math.ceil((n - oldest) / 200);
         return (
           <Stage
             label="Sound waves spreading from a source to a listener"
-            note={`In ${whole(tau * 1000)} ms the source has sent ${count(sent, "wave")} and the listener has met ${heard}. Distances are to scale; one gap is ${whole(length)} m when nothing moves.${step > 1 ? ` Only one wave in ${step} is drawn.` : ""}`}
+            live={
+              <>
+                In{" "}
+                <Reading widest={widestClock(tracks[0]!.t)}>
+                  {clockText(read.tau, SENT * period)}
+                </Reading>{" "}
+                the source has sent{" "}
+                <Reading widest={`${SENT} waves`}>{count(sent, "wave")}</Reading> and the listener
+                has met <Reading widest={String(heardBy(SENT))}>{String(heard)}</Reading>.
+              </>
+            }
+            note={`Distances are to scale; one gap is ${whole(length)} m when nothing moves.${step > 1 ? ` Only one wave in ${step} is drawn.` : ""}`}
           >
             {(W, H) => {
               const scale = (W - 60) / span;

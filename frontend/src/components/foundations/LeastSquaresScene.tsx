@@ -4,7 +4,9 @@ import { useMemo } from "react";
 import { COLOURS, compact } from "@/lib/foundations/kit/build";
 import { roles } from "@/lib/foundations/kit/regression";
 import type { KitResponses } from "@/lib/foundations/kit/types";
+import { steady } from "@/lib/animation/steady";
 import { AnimationPlayer } from "../animation/AnimationPlayer";
+import { Reading } from "../animation/SceneNote";
 import { INK, px } from "../animation/stage";
 import { Label, Stage, evenTimes } from "./Stage";
 
@@ -44,23 +46,33 @@ export function LeastSquaresScene({ run }: { run: R }) {
   const smallest = r.n * r.typical_miss ** 2;
   // Below this a total is only the rounding of points that lie on the line.
   const nothing = 1e-12 * squares(run, 0);
+  const gradientAt = (tau: number) => line.gradient * turned(tau / SECONDS);
+  const totalAt = (tau: number) => {
+    const found = squares(run, gradientAt(tau));
+    return found > nothing ? found : 0;
+  };
+  // The line turns towards the best one, so no total is larger than the first.
+  const totals = steady([totalAt(0)]);
   return (
     <AnimationPlayer tracks={tracks}>
-      {({ tau, index }) => {
-        const gradient = line.gradient * turned(tau / SECONDS);
-        const found = squares(run, gradient);
-        const total = found > nothing ? found : 0;
+      {({ tau, index, read }) => {
+        const gradient = gradientAt(tau);
         const done = index === 240;
-        const says =
-          line.gradient === 0
-            ? "The best line is flat."
-            : done
-              ? `The best line: the squares add up to ${compact(total)}, the smallest total there is.`
-              : `The squares on the misses add up to ${compact(total)}. The best line makes this ${compact(smallest)}.`;
+        const flat = line.gradient === 0;
+        const live = flat ? null : done ? (
+          `The best line: the squares add up to ${compact(totalAt(tau))}, the smallest total there is.`
+        ) : (
+          <>
+            The squares on the misses add up to{" "}
+            <Reading widest={totals.widest}>{totals.text(totalAt(read.tau))}</Reading>. The best
+            line makes this {compact(smallest)}.
+          </>
+        );
         return (
           <Stage
             label={`A line turning until it fits the points best, for predicting ${wanted}`}
-            note={says}
+            live={live}
+            note={flat ? "The best line is flat." : null}
           >
             {(W, H) => {
               const toX = (v: number) => px(24 + ((v - x0) / (x1 - x0)) * (W - 48));

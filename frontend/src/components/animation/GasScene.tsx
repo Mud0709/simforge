@@ -8,8 +8,9 @@ import { memo, useMemo } from "react";
 
 import { fitTransform } from "@/lib/animation/timeline";
 import { useSize } from "@/lib/workspace/useSize";
-import { formatSig } from "@/lib/format";
+import { clockText, widestClock } from "@/lib/animation/steady";
 import { AnimationPlayer, type Frame } from "./AnimationPlayer";
+import { Reading, SceneNote } from "./SceneNote";
 
 interface Props {
   t: readonly number[];
@@ -49,9 +50,8 @@ function GasSceneView({ t, x, y, species, radius, boxWidth, boxHeight, events }:
       ? "Positions and sizes to scale."
       : "Positions to scale; the discs are drawn larger than scale (too small to see).";
 
-  const draw = ({ places }: Frame) => {
-    const place = places[0] as Frame["places"][number];
-    const k = place.sample;
+  const draw = ({ places, read }: Frame) => {
+    const k = places[0]!.sample;
     const xs = x[k] ?? [];
     const ys = y[k] ?? [];
     return (
@@ -91,12 +91,20 @@ function GasSceneView({ t, x, y, species, radius, boxWidth, boxHeight, events }:
             );
           })}
         </svg>
-        <p className="stage-note" data-testid="scene-caption">
-          t = {formatSig(t[k] as number, 4)} s (frame {k + 1} of {t.length}), {xs.length} discs,{" "}
-          {events} events in the run. {sizes} The frames skip collisions: many happen between two
-          frames and are not drawn.
-          {place.ended ? " Ended." : ""}
-        </p>
+        <SceneNote
+          live={
+            <>
+              t ={" "}
+              <Reading widest={widestClock(t)}>
+                {clockText(t[read.index] as number, t.at(-1) as number)}
+              </Reading>{" "}
+              (frame <Reading widest={String(t.length)}>{String(read.index + 1)}</Reading> of{" "}
+              {t.length}), {xs.length} discs, {events} events in the run.
+            </>
+          }
+        >
+          {sizes} The frames skip collisions: many happen between two frames and are not drawn.
+        </SceneNote>
       </div>
     );
   };
