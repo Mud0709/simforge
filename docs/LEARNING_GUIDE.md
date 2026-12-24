@@ -2904,6 +2904,20 @@ near the Sun than far away. So the points were furthest apart where the path ben
 curve had corners. The page now adds points between the samples, on the exact ellipse, for drawing
 only. The results, the table and the export still hold the computed samples (`lib/orbits/path.ts`).
 
+### 12.4a Pages that check their own explanations
+An explanation can be wrong even when the model is right. Suppose a page prints `2.05 × 3 = 6.17`. The
+model may have used 2.0567, but a reader with a calculator gets 6.15. So `lib/worked/` works out the
+line **as it is printed**, and adds digits until the printed sum gives the printed answer. If that never
+happens the line is left out.
+
+The practice questions follow the same idea. Each one is stored with its numbers, and a test runs the
+real model on them. If someone changes a question and forgets the answer, the test fails.
+
+Units need the opposite care. The Sun's mass reads better as 1 than as 1.98841e30, but the form keeps the
+SI number, because saved runs are compared by their exact inputs. Only the box on screen is converted.
+
+**Checkpoint.** Why would rounding the stored number to match the box break the replay of an old run?
+
 ### 12.5 Checkpoint
 The physics integrators had a *discretisation* error that shrank with the step size. Why does
 the Solow model have none, even though it is also computed one step at a time? (Hint:

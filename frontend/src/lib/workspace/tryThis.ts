@@ -111,9 +111,9 @@ export const TRY_THIS = {
     "Raise κ to 2. Does output get back to normal sooner or later?",
   ],
   nk3: [
-    "Set the persistence to 1, so the shock never fades. Does inflation still get back to target?",
-    "Change the shock to cost-push. Can the bank fix inflation without hurting output?",
-    "Raise φ_π to 3. Does the page still let you run it, and why?",
+    "Slide the bank all the way to tough. Does the economy settle sooner?",
+    "Make firms' costs jump. Can the bank fix inflation without hurting output?",
+    "Open all settings and set the shock's persistence to 1, so it never fades. Does inflation still get back to target?",
   ],
   impulse: [
     "Pick a one-off cost-push shock. Which takes longer to fade, output or inflation?",

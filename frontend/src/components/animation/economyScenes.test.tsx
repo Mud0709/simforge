@@ -30,7 +30,7 @@ describe("Nk3Scene", () => {
     expect(caption).toHaveTextContent("Period 0: output is normal and inflation is on target.");
     forward();
     expect(caption).toHaveTextContent(
-      "Period 1: output is 1% above normal and inflation is 0.5 points above target.",
+      "Period 1: output is 1.00% above normal and inflation is 0.50 points above target.",
     );
     forward();
     expect(caption).toHaveTextContent("Period 2: output is 0.75% below normal");

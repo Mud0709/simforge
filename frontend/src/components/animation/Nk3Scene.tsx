@@ -17,7 +17,8 @@ const BARS = [
   { key: "rate_gap", name: "Interest rate", colour: "#17803d" },
 ] as const;
 
-const size = (v: number) => plain(Number(Math.abs(v).toPrecision(2)));
+/** Always two decimals, so the numbers keep their width while it plays. */
+const size = (v: number) => Math.abs(v).toFixed(2);
 /** Too small to read as a gap: under a hundredth of a point. */
 const level = (v: number) => Math.abs(v) < 0.005;
 

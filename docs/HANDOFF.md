@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, second review's faults fixed on `fix/second-review-faults`
+Last updated: 2026-12-24, pages that explain themselves on `feature/pages-explain-themselves`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,10 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge the pull request of `fix/second-review-faults` into `main` once its CI is green. Then merge
-the one of `fix/steady-scene-captions`, which contains it. PR #82 (which
-held #79, #81, #83 and #84) and PR #87 are merged. After that, choose which new features and IB
-topics from the second review to build.
+Merge in this order once CI is green: the pull requests of `fix/second-review-faults` (#88),
+`fix/steady-scene-captions` (#89, contains it) and `feature/pages-explain-themselves` (contains both).
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
@@ -29,28 +27,20 @@ topics from the second review to build.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## Also built: readable words during playback (2026-12-24)
-- Captions, labels and the clock change at most four times a second while a run plays, and nothing
-  beside them moves (ARCHITECTURE decision 39). Kept at full speed: the big counter on the π page.
+## Last task: pages that explain themselves (2026-12-24)
+- **IB pages:** the formula with this run's numbers, and a practice question with working (58 questions,
+  each checked against the model). A new IB page needs both (ARCHITECTURE decision 41).
+- **Units:** orbits and gas can be typed in Sun masses, AU, km/s, days and u; requests stay SI.
+- **New Keynesian:** opens on one event and one "how tough is the bank" slider; the rest is folded. The
+  zigzag and every symbol are explained.
+- **Playing through time:** New Keynesian, Multiplier and Solow, besides AD-AS (decision 39).
+- **After a run:** settings that only changed a side number now get an answer about that number.
+- No model changed, so versions and stored runs are the same.
 
-## Last task: faults found by the second whole-site review (2026-12-24)
-- **Run button:** pages whose picture stands still (slope, Doppler, gravity, energy) lost it after a
-  run; the workspace now adds one whenever the picture brings none.
-- **Wrong or clashing words:** AD-AS says whether wages rise or fall in the long run, and calls the gap
-  at full employment unmet demand; Kinematics reports the range with drag when drag is on.
-- **Refused choices:** a closed pipe and a cost-push shock now start from values the models accept;
-  server limits are said in plain words.
-- **Smaller:** a level temperature is drawn level, wrong addresses get a page, each lab has an index
-  page, captions sit under their own graph, and a comma between digits in a CSV is explained.
-- No model's numbers changed, only words, so versions stay the same.
-
-## Before that: moving pictures, real data and the rest of the IB track (2026-12-23)
-- Pendulum, π collisions, charged particle and drag comparison pages (ARCHITECTURE decision 39); 14
-  IB pages on one kit (decision 40); real CO₂, oil price and income data with sources.
-- `orbits.integrators` is version 1.1.0; its older runs are view-only.
+## Before that (2026-12-24)
+- Faults of the second whole-site review fixed (#88); captions stay readable during playback (#89).
 
 ## Learning handoff
-- **What it is:** one place that guarantees the run button, instead of trusting every picture to.
-- **Key concept:** a rule that each new part must remember will be forgotten; a rule the frame checks
-  can't be.
-- **Trade-off:** the frame has to count the bars after drawing, which is a little more machinery.
+- **What it is:** explanations that are checked against the model instead of being typed beside it.
+- **Key concept:** a printed sum must give the printed answer, so the page works out its own line.
+- **Trade-off:** a line whose rounding can't be made to agree is left out rather than shown wrong.

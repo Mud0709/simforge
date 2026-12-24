@@ -29,7 +29,7 @@ export const WORDS = {
     "How much output falls, in percent, one period after the real interest rate goes up by 1 point.",
   ],
   nkGaps: [
-    "x, π̃, r̃ and ũ",
+    "Gaps x · π̃ · r̃ · ũ",
     "How far output, inflation, the real interest rate and unemployment are from normal. All four are 0 when nothing has happened.",
   ],
   persistence: [

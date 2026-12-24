@@ -600,6 +600,18 @@ main:focus {
   gap: 28px 40px;
 }
 
+/* On a model page the list has a heading above it, and the words themselves make the columns. */
+section.words {
+  display: block;
+}
+
+section.words dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 20px 40px;
+  margin: 0;
+}
+
 .keep dt,
 .words dt {
   font-weight: 600;
@@ -958,8 +970,18 @@ legend {
   margin-bottom: 12px;
 }
 
+/* With a list of units there is no room left beside the box, so the name goes above. */
 .field.number:has(> .unit-choice) {
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 4px;
+}
+
+.field.number:has(> .unit-choice) > label {
+  grid-column: 1 / -1;
+}
+
+.field.number:has(> .unit-choice) > input[type="text"] {
+  min-width: 100%;
 }
 
 .field.number > .unit-choice {
@@ -1488,6 +1510,12 @@ td.num {
 
 .practice input {
   width: 9em;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--field);
+  color: var(--fg);
+  font: inherit;
 }
 
 .practice .marked {
