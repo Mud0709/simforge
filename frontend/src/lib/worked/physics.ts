@@ -1,0 +1,531 @@
+/** The main formulas of the IB Physics pages, with the numbers of the run on screen. */
+import { raised } from "./arithmetic";
+import type { Formula, Formulas } from "./types";
+
+const G = 6.6743e-11;
+const SIGNS = "Forward is positive.";
+
+export const physics: Formulas = {
+  "physics.foundations.kinematics": ({ line, projectile: p, setup }) => {
+    if (line && setup.kind === "line") {
+      const [u, a, t] = [setup.u!, setup.a!, setup.duration!];
+      return [
+        {
+          finds: "Final velocity",
+          formula: "v = u + at",
+          numbers: (n) => `${n(u)} + ${n(a)} × ${n(t)}`,
+          value: line.v_end,
+          unit: "m/s",
+        },
+        {
+          finds: "Displacement",
+          formula: "s = ut + ½at²",
+          numbers: (n) => `${n(u)} × ${n(t)} + 0.5 × ${n(a)} × ${n(t)}²`,
+          value: line.s_end,
+          unit: "m",
+        },
+      ];
+    }
+    if (!p || setup.kind !== "projectile") return [];
+    const [v, angle, g, h] = [setup.speed!, setup.angle_deg!, setup.g!, setup.height!];
+    const air = p.drag_range != null ? ", with no air" : "";
+    return [
+      {
+        finds: "Vertical part of the launch velocity",
+        formula: "uy = u sin θ",
+        numbers: (n) => `${n(v)} × sin(${n(angle)}°)`,
+        value: p.uy,
+        unit: "m/s",
+      },
+      {
+        finds: `Time of flight${air}`,
+        formula: h === 0 ? "t = 2uy ÷ g" : "t = (uy + √(uy² + 2gh)) ÷ g",
+        numbers: (n) =>
+          h === 0
+            ? `2 × ${n(p.uy)} ÷ ${n(g)}`
+            : `(${n(p.uy)} + √(${n(p.uy)}² + 2 × ${n(g)} × ${n(h)})) ÷ ${n(g)}`,
+        value: p.time_of_flight,
+        unit: "s",
+      },
+      {
+        finds: `Range${air}`,
+        formula: "R = u cos θ × t",
+        numbers: (n) => `${n(v)} × cos(${n(angle)}°) × ${n(p.time_of_flight)}`,
+        value: p.range,
+        unit: "m",
+      },
+    ];
+  },
+
+  "physics.foundations.shm": ({ setup, shm: s }) => {
+    const spring = setup.kind === "spring";
+    return [
+      spring
+        ? {
+            finds: "Period",
+            formula: "T = 2π√(m ÷ k)",
+            numbers: (n) => `2 × π × √(${n(setup.m!)} ÷ ${n(setup.k!)})`,
+            value: s.period,
+            unit: "s",
+          }
+        : {
+            finds: "Period, for a small swing",
+            formula: "T = 2π√(l ÷ g)",
+            numbers: (n) =>
+              "length" in setup ? `2 × π × √(${n(setup.length!)} ÷ ${n(setup.g!)})` : "0",
+            value: s.period,
+            unit: "s",
+          },
+      {
+        finds: "Largest speed",
+        formula: "vmax = ωx₀, with ω = 2π ÷ T",
+        numbers: (n) => `2 × π ÷ ${n(s.period)} × ${n(s.amplitude)}`,
+        value: s.max_speed,
+        unit: "m/s",
+        where: "x₀ is the amplitude, the furthest it gets from the middle.",
+      },
+    ];
+  },
+
+  "physics.foundations.gravity": ({ orbit: o, line: l, setup }) => {
+    if (o && setup.kind === "circular_orbit") {
+      const [M, r] = [setup.big_m!, setup.r!];
+      return [
+        {
+          finds: "Field strength at the orbit",
+          formula: "g = GM ÷ r²",
+          numbers: (n) => `${n(G)} × ${n(M)} ÷ ${n(r)}²`,
+          value: o.g_orbit,
+          unit: "N/kg",
+          where: "r is measured from the centre of the planet, not from its surface.",
+        },
+        {
+          finds: "Orbital speed",
+          formula: "v = √(GM ÷ r)",
+          numbers: (n) => `√(${n(G)} × ${n(M)} ÷ ${n(r)})`,
+          value: o.speed,
+          unit: "m/s",
+        },
+        {
+          finds: "Period",
+          formula: "T = 2πr ÷ v",
+          numbers: (n) => `2 × π × ${n(r)} ÷ ${n(o.speed)} ÷ 3600`,
+          value: o.period / 3600,
+          unit: "hours",
+          where: "Dividing by 3600 turns seconds into hours.",
+        },
+      ];
+    }
+    if (!l || setup.kind !== "field_on_line") return [];
+    const [m1, m2, d, r1] = [setup.m1!, setup.m2!, setup.d!, setup.r1!];
+    return [
+      {
+        finds: "Where the two pulls cancel, from body 1",
+        formula: "Gm₁ ÷ x² = Gm₂ ÷ (d − x)², so x = d ÷ (1 + √(m₂ ÷ m₁))",
+        numbers: (n) => `${n(d)} ÷ (1 + √(${n(m2)} ÷ ${n(m1)}))`,
+        value: l.null_point,
+        unit: "m",
+        where: "d is the distance between the two centres.",
+      },
+      {
+        finds: "Field at body 1's surface",
+        formula: "g = Gm₁ ÷ r₁²",
+        numbers: (n) => `${n(G)} × ${n(m1)} ÷ ${n(r1)}²`,
+        value: l.g_surface_1,
+        unit: "N/kg",
+        where: "This is body 1 on its own.",
+      },
+    ];
+  },
+
+  "physics.foundations.collisions": ({ bodies, setup, p_after, impulse_magnitude, ...r }) => {
+    const [one, two] = bodies;
+    if (!one || !two) return [];
+    const flat = setup.kind === "collision_2d";
+    return [
+      {
+        finds: `Total momentum after${flat ? ", along x" : ""}`,
+        formula: "p = m₁v₁ + m₂v₂",
+        numbers: (n) => `${n(one.mass)} × ${n(one.v[0]!)} + ${n(two.mass)} × ${n(two.v[0]!)}`,
+        value: p_after[0]!,
+        unit: "kg m/s",
+        where: `It is the same before. ${flat ? "" : SIGNS}`.trim(),
+      },
+      ...(flat
+        ? []
+        : [
+            {
+              finds: "Impulse on body 2",
+              formula: "J = m₂(v₂ − u₂)",
+              numbers: (n) => `${n(two.mass)} × (${n(two.v[0]!)} − ${n(two.u[0]!)})`,
+              value: two.impulse[0]!,
+              unit: "N s",
+            } satisfies Formula,
+          ]),
+      {
+        finds: "Average force",
+        formula: "F = J ÷ Δt",
+        numbers: (n) => `${n(impulse_magnitude)} ÷ ${n(r.contact_time)}`,
+        value: r.pulse.average_force,
+        unit: "N",
+        where: "J is the size of the impulse on either body, and Δt is the contact time.",
+      },
+    ];
+  },
+
+  "physics.foundations.decay": ({ decay: d, parameters: p }) => [
+    {
+      finds: "Decay constant",
+      formula: "λ = ln 2 ÷ T½",
+      numbers: (n) => `ln(2) ÷ ${n(p.half_life!)}`,
+      value: d.decay_constant,
+      where: "The chance that one nucleus decays in one unit of time, when that time is short.",
+    },
+    ...(Number.isInteger(p.half_lives)
+      ? [
+          {
+            finds: `Expected number left after ${p.half_lives} half-lives`,
+            formula: "N = N₀ × (½)ⁿ",
+            numbers: (n) => `${n(p.n0!)} × 0.5${raised(p.half_lives!)}`,
+            value: d.expected_final,
+          } satisfies Formula,
+        ]
+      : []),
+  ],
+
+  "physics.foundations.uncertainty": ({ parameters: p, result: u }) => {
+    const share = u.ib_fractional;
+    const [a, da, b, db] = [p.a!, p.delta_a!, p.b!, p.delta_b!];
+    if (p.operation === "add" || p.operation === "subtract")
+      return [
+        {
+          finds: "Uncertainty of the result",
+          formula: "Δy = Δa + Δb",
+          numbers: (n) => `${n(da)} + ${n(db)}`,
+          value: u.ib_absolute,
+          where: "The uncertainties add, even when the values are subtracted.",
+        },
+      ];
+    // The result is 0, so it has no percentage uncertainty.
+    if (share === null) return [];
+    if (p.operation === "power") {
+      const size = Math.abs(p.exponent!);
+      return [
+        {
+          finds: "Percentage uncertainty of the result",
+          formula: "Δy ÷ y = |n| × Δa ÷ a",
+          numbers: (n) => `${n(size)} × ${n(da)} ÷ ${n(Math.abs(a))} × 100`,
+          value: share * 100,
+          unit: "%",
+        },
+      ];
+    }
+    return [
+      {
+        finds: "Percentage uncertainty of the result",
+        formula: "Δy ÷ y = Δa ÷ a + Δb ÷ b",
+        numbers: (n) => `(${n(da)} ÷ ${n(Math.abs(a))} + ${n(db)} ÷ ${n(Math.abs(b))}) × 100`,
+        value: share * 100,
+        unit: "%",
+      },
+      {
+        finds: "Uncertainty of the result",
+        formula: "Δy = y × (Δy ÷ y)",
+        numbers: (n) => `${n(Math.abs(u.value))} × ${n(share)}`,
+        value: u.ib_absolute,
+      },
+    ];
+  },
+
+  "physics.foundations.graphing": ({ result: g }) => {
+    const [max, min] = [g.max_line, g.min_line];
+    if (!max || !min) return [];
+    return [
+      {
+        finds: "Uncertainty of the gradient",
+        formula: "Δm = (mmax − mmin) ÷ 2",
+        numbers: (n) => `(${n(max.gradient)} − ${n(min.gradient)}) ÷ 2`,
+        value: g.gradient_uncertainty!,
+        where: "mmax and mmin are the steepest and shallowest lines that pass through every bar.",
+      },
+    ];
+  },
+
+  "physics.foundations.slope": ({ parameters: p, result: r }) => {
+    const sliding = r.state !== "rests";
+    const weight = (n: (v: number) => string) => `${n(p.mass!)} × ${n(p.gravity!)}`;
+    const lift = p.push! > 0 && p.push_angle! > 0;
+    return [
+      {
+        finds: "Pull of the weight down the slope",
+        formula: "F = mg sin θ",
+        numbers: (n) => `${weight(n)} × sin(${n(p.slope_angle!)}°)`,
+        value: r.weight_down_slope,
+        unit: "N",
+      },
+      {
+        finds: sliding ? "Friction while it slides" : "The most static friction can hold",
+        formula: `F = ${sliding ? "μd" : "μs"} N, with N = mg cos θ${lift ? " − P sin α" : ""}`,
+        numbers: (n) => {
+          const normal = `${weight(n)} × cos(${n(p.slope_angle!)}°)`;
+          return (
+            `${n(sliding ? p.dynamic_friction! : p.static_friction!)} × ` +
+            (lift ? `(${normal} − ${n(p.push!)} × sin(${n(p.push_angle!)}°))` : normal)
+          );
+        },
+        value: sliding ? Math.abs(r.friction) : r.friction_limit,
+        unit: "N",
+        where: lift ? "P is the push and α its angle above the slope." : undefined,
+      },
+      ...(sliding
+        ? [
+            {
+              finds: "Acceleration",
+              formula: "a = F ÷ m",
+              numbers: (n) => `${n(r.net_force)} ÷ ${n(p.mass!)}`,
+              value: r.acceleration,
+              unit: "m/s²",
+              where: "F is the net force. Up the slope is positive.",
+            } satisfies Formula,
+          ]
+        : []),
+    ];
+  },
+
+  "physics.foundations.energy": ({ parameters: p, result: { track: t, motor: m } }) => {
+    if (m)
+      return [
+        {
+          finds: "Useful energy",
+          formula: "Ep = mgh",
+          numbers: (n) => `${n(p.mass!)} × ${n(p.gravity!)} × ${n(p.height!)}`,
+          value: m.useful_energy,
+          unit: "J",
+        },
+        {
+          finds: "Efficiency",
+          formula: "η = useful energy ÷ (power in × time)",
+          numbers: (n) => `${n(m.useful_energy)} ÷ (${n(p.input_power!)} × ${n(p.time!)}) × 100`,
+          value: m.efficiency * 100,
+          unit: "%",
+        },
+      ];
+    if (!t || t.outcome === "never_starts") return [];
+    const start: Formula = {
+      finds: "Energy at the start",
+      formula: p.start_speed! > 0 ? "E = mgh + ½mu²" : "E = mgh",
+      numbers: (n) =>
+        `${n(p.mass!)} × ${n(p.gravity!)} × ${n(p.height!)}` +
+        (p.start_speed! > 0 ? ` + 0.5 × ${n(p.mass!)} × ${n(p.start_speed!)}²` : ""),
+      value: t.start_energy,
+      unit: "J",
+    };
+    const lost: Formula = {
+      finds: "Turned into heat and sound",
+      formula: "W = Fs",
+      numbers: (n) => `${n(p.resistance!)} × ${n(t.path_length)}`,
+      value: t.thermal,
+      unit: "J",
+      where: "F is the resistive force and s the distance along the track.",
+    };
+    if (t.outcome === "stops") return [start, lost];
+    return [
+      start,
+      ...(p.resistance! > 0 ? [lost] : []),
+      {
+        finds: "Speed at the end",
+        formula: "½mv² = Ek, so v = √(2Ek ÷ m)",
+        numbers: (n) =>
+          `√(2 × (${n(t.start_energy)}${p.resistance! > 0 ? ` − ${n(t.thermal)}` : ""}) ÷ ${n(p.mass!)})`,
+        value: t.end_speed,
+        unit: "m/s",
+      },
+    ];
+  },
+
+  "physics.foundations.standing_waves": ({ parameters: p, result: r }) => {
+    const closed = p.medium === "closed_pipe";
+    return [
+      {
+        finds: "Wavelength",
+        formula: closed ? "λ = 4L ÷ n" : "λ = 2L ÷ n",
+        numbers: (n) => `${closed ? 4 : 2} × ${n(p.length!)} ÷ ${n(p.harmonic!)}`,
+        value: r.wavelength,
+        unit: "m",
+        where: "n is the harmonic number.",
+      },
+      {
+        finds: "Frequency",
+        formula: "f = v ÷ λ",
+        numbers: (n) => `${n(p.wave_speed!)} ÷ ${n(r.wavelength)}`,
+        value: r.frequency,
+        unit: "Hz",
+      },
+    ];
+  },
+
+  "physics.foundations.doppler": ({ parameters: p, result: r }) => {
+    const nearer = p.direction === "towards";
+    if (p.case === "light")
+      return [
+        {
+          finds: "Wavelength received, by the IB formula",
+          formula: `Δλ ÷ λ ≈ v ÷ c, so λ′ ≈ λ(1 ${nearer ? "−" : "+"} v ÷ c)`,
+          numbers: (n) =>
+            `${n(p.wavelength!)} × (1 ${nearer ? "−" : "+"} ${n(p.light_speed!)} ÷ 299792.458)`,
+          value: r.simple_wavelength!,
+          unit: "nm",
+          where:
+            "c is the speed of light, here in km/s like v. The rule is only for v far below c.",
+        },
+      ];
+    if (p.case === "source")
+      return [
+        {
+          finds: "Frequency heard",
+          formula: `f′ = f × v ÷ (v ${nearer ? "−" : "+"} us)`,
+          numbers: (n) =>
+            `${n(p.frequency!)} × ${n(p.wave_speed!)} ÷ (${n(p.wave_speed!)} ${nearer ? "−" : "+"} ${n(p.speed!)})`,
+          value: r.received_frequency,
+          unit: "Hz",
+          where: "v is the speed of the waves and us the speed of the source.",
+        },
+      ];
+    return [
+      {
+        finds: "Frequency heard",
+        formula: `f′ = f × (v ${nearer ? "+" : "−"} uo) ÷ v`,
+        numbers: (n) =>
+          `${n(p.frequency!)} × (${n(p.wave_speed!)} ${nearer ? "+" : "−"} ${n(p.speed!)}) ÷ ${n(p.wave_speed!)}`,
+        value: r.received_frequency,
+        unit: "Hz",
+        where: "v is the speed of the waves and uo the speed of the listener.",
+      },
+    ];
+  },
+
+  "physics.foundations.heating": ({ parameters: p, result: r }) => {
+    const supplied: Formula = {
+      finds: "Energy supplied",
+      formula: "Q = Pt",
+      numbers: (n) => `${n(p.power!)} × ${n(p.time!)} ÷ 1000`,
+      value: r.energy / 1000,
+      unit: "kJ",
+      where: "Dividing by 1000 turns joules into kilojoules.",
+    };
+    const at = r.stages.findIndex((s) => s.phase === r.phase);
+    const stage = r.stages[at];
+    if (!stage) return [supplied];
+    const time = p.time! - stage.starts;
+    if (r.phase === "melting" || r.phase === "boiling") {
+      const [name, latent] =
+        r.phase === "melting" ? ["melted", p.fusion_heat!] : ["boiled away", p.vaporisation_heat!];
+      return [
+        supplied,
+        {
+          finds: `Share that has ${name}`,
+          formula: "Q = mL, so share = Pt ÷ (mL)",
+          numbers: (n) => `${n(p.power!)} × ${n(time)} ÷ (${n(p.mass!)} × ${n(latent)}) × 100`,
+          value: r.changed! * 100,
+          unit: "%",
+          where: `t is the time since ${r.phase} began.`,
+        },
+      ];
+    }
+    const [capacity, from] = {
+      solid: [p.solid_capacity!, p.start_temperature!],
+      liquid: [p.liquid_capacity!, at === 0 ? p.start_temperature! : p.melting_point!],
+      gas: [p.gas_capacity!, at === 0 ? p.start_temperature! : p.boiling_point!],
+    }[r.phase as "solid" | "liquid" | "gas"] as [number, number];
+    return [
+      supplied,
+      {
+        finds: "Temperature at the end",
+        formula: "Q = mcΔT, so T = T₀ + Pt ÷ (mc)",
+        numbers: (n) =>
+          `${n(from)} + ${n(p.power!)} × ${n(time)} ÷ (${n(p.mass!)} × ${n(capacity)})`,
+        value: r.temperature,
+        unit: "°C",
+        where: `t is the time spent as a ${r.phase}, and T₀ the temperature that stage started from.`,
+      },
+    ];
+  },
+
+  "physics.foundations.gas_laws": ({ parameters: p, result: { before: b, after: a, moles } }) => [
+    p.keep === "temperature"
+      ? {
+          finds: "Pressure after",
+          formula: "p₁V₁ = p₂V₂, so p₂ = p₁V₁ ÷ V₂",
+          numbers: (n) => `${n(b.pressure)} × ${n(b.volume)} ÷ ${n(a.volume)}`,
+          value: a.pressure,
+          unit: "kPa",
+        }
+      : p.keep === "pressure"
+        ? {
+            finds: "Temperature after",
+            formula: "V₁ ÷ T₁ = V₂ ÷ T₂, so T₂ = T₁V₂ ÷ V₁",
+            numbers: (n) => `${n(b.temperature)} × ${n(a.volume)} ÷ ${n(b.volume)}`,
+            value: a.temperature,
+            unit: "K",
+            where: "T must be in kelvin.",
+          }
+        : {
+            finds: "Pressure after",
+            formula: "p₁ ÷ T₁ = p₂ ÷ T₂, so p₂ = p₁T₂ ÷ T₁",
+            numbers: (n) => `${n(b.pressure)} × ${n(a.temperature)} ÷ ${n(b.temperature)}`,
+            value: a.pressure,
+            unit: "kPa",
+            where: "T must be in kelvin.",
+          },
+    {
+      finds: "Amount of gas",
+      formula: "pV = nRT, so n = pV ÷ (RT)",
+      numbers: (n) => `${n(b.pressure)} × ${n(b.volume)} ÷ (8.314463 × ${n(b.temperature)})`,
+      value: moles,
+      unit: "mol",
+      where: "Kilopascals times litres are joules, so these units need no change.",
+    },
+  ],
+
+  "physics.foundations.circuits": ({ parameters: p, result: r }) => {
+    const [a, b, c] = [p.resistance_1!, p.resistance_2!, p.resistance_3!];
+    const total: Formula = {
+      finds: "The three resistors together",
+      ...{
+        series: {
+          formula: "R = R₁ + R₂ + R₃",
+          numbers: (n: (v: number) => string) => `${n(a)} + ${n(b)} + ${n(c)}`,
+        },
+        parallel: {
+          formula: "1 ÷ R = 1 ÷ R₁ + 1 ÷ R₂ + 1 ÷ R₃",
+          numbers: (n: (v: number) => string) => `1 ÷ (1 ÷ ${n(a)} + 1 ÷ ${n(b)} + 1 ÷ ${n(c)})`,
+        },
+        mixed: {
+          formula: "R = R₁ + R₂₃, with 1 ÷ R₂₃ = 1 ÷ R₂ + 1 ÷ R₃",
+          numbers: (n: (v: number) => string) => `${n(a)} + 1 ÷ (1 ÷ ${n(b)} + 1 ÷ ${n(c)})`,
+        },
+      }[p.layout!],
+      value: r.external_resistance,
+      unit: "Ω",
+    };
+    return [
+      total,
+      {
+        finds: "Current from the cell",
+        formula: "ε = I(R + r), so I = ε ÷ (R + r)",
+        numbers: (n) =>
+          `${n(p.emf!)} ÷ (${n(r.external_resistance)} + ${n(p.internal_resistance!)})`,
+        value: r.current,
+        unit: "A",
+        where: "ε is the emf and r the internal resistance of the cell.",
+      },
+      {
+        finds: "Voltage across its terminals",
+        formula: "V = ε − Ir",
+        numbers: (n) => `${n(p.emf!)} − ${n(r.current)} × ${n(p.internal_resistance!)}`,
+        value: r.terminal_voltage,
+        unit: "V",
+      },
+    ];
+  },
+};

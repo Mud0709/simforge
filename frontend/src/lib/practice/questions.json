@@ -1,0 +1,2305 @@
+[
+  {
+    "id": "braking-car",
+    "model": "physics.foundations.kinematics",
+    "when": {
+      "setup.kind": "line"
+    },
+    "ask": "A car moving at 25 m/s brakes at a steady 5 m/s². How far does it go in the first 4 s?",
+    "unit": "m",
+    "answer": 60,
+    "steps": [
+      {
+        "say": "Braking makes the acceleration −5 m/s². Use s = ut + ½at²",
+        "calc": "25 × 4 + 0.5 × (−5) × 4²",
+        "gives": 60,
+        "unit": "m"
+      }
+    ],
+    "slip": {
+      "calc": "25 × 4 + 0.5 × 5 × 4²",
+      "value": 140,
+      "says": "That is the distance if it sped up. It is slowing down, so a is negative."
+    },
+    "check": {
+      "run": {
+        "setup": {
+          "kind": "line",
+          "u": 25,
+          "a": -5,
+          "duration": 4
+        }
+      },
+      "read": "line.s_end"
+    }
+  },
+  {
+    "id": "thrown-ball",
+    "model": "physics.foundations.kinematics",
+    "when": {
+      "setup.kind": "projectile"
+    },
+    "ask": "A ball is kicked from level ground at 15 m/s, 40° above the horizontal. How far away does it land? Ignore air resistance and use g = 9.81 m/s².",
+    "unit": "m",
+    "answer": 22.6,
+    "steps": [
+      {
+        "say": "Vertical part of the velocity, u sin θ",
+        "calc": "15 × sin(40°)",
+        "gives": 9.642,
+        "unit": "m/s"
+      },
+      {
+        "say": "Time in the air, 2uy ÷ g",
+        "calc": "2 × 9.642 ÷ 9.81",
+        "gives": 1.966,
+        "unit": "s"
+      },
+      {
+        "say": "Range, u cos θ × t",
+        "calc": "15 × cos(40°) × 1.966",
+        "gives": 22.6,
+        "unit": "m"
+      }
+    ],
+    "slip": {
+      "calc": "15 × cos(40°) × 1.966 ÷ 2",
+      "value": 11.3,
+      "says": "That is where it is highest. It goes just as far again on the way down."
+    },
+    "check": {
+      "run": {
+        "setup": {
+          "kind": "projectile",
+          "speed": 15,
+          "angle_deg": 40,
+          "height": 0,
+          "g": 9.81,
+          "drag_coefficient": 0,
+          "mass": 0.5
+        }
+      },
+      "read": "projectile.range"
+    }
+  },
+  {
+    "id": "spring-period",
+    "model": "physics.foundations.shm",
+    "when": {
+      "setup.kind": "spring"
+    },
+    "ask": "A 0.25 kg mass hangs on a spring with k = 40 N/m. What is the period of its swing?",
+    "unit": "s",
+    "answer": 0.497,
+    "steps": [
+      {
+        "say": "Use T = 2π√(m ÷ k)",
+        "calc": "2 × π × √(0.25 ÷ 40)",
+        "gives": 0.497,
+        "unit": "s"
+      }
+    ],
+    "slip": {
+      "calc": "2 × π × 0.25 ÷ 40",
+      "value": 0.0393,
+      "says": "Take the square root of m ÷ k before you multiply by 2π."
+    },
+    "check": {
+      "run": {
+        "setup": {
+          "kind": "spring",
+          "m": 0.25,
+          "k": 40,
+          "x0": 0.1,
+          "phi": 0
+        }
+      },
+      "read": "shm.period"
+    }
+  },
+  {
+    "id": "pendulum-period",
+    "model": "physics.foundations.shm",
+    "when": {
+      "setup.kind": "pendulum"
+    },
+    "ask": "A pendulum 0.60 m long makes small swings. What is its period? Use g = 9.81 m/s².",
+    "unit": "s",
+    "answer": 1.55,
+    "steps": [
+      {
+        "say": "Use T = 2π√(l ÷ g)",
+        "calc": "2 × π × √(0.6 ÷ 9.81)",
+        "gives": 1.55,
+        "unit": "s"
+      }
+    ],
+    "slip": {
+      "calc": "2 × π × √(9.81 ÷ 0.6)",
+      "value": 25.4,
+      "says": "The length goes on top and g underneath: a longer pendulum swings more slowly."
+    },
+    "check": {
+      "run": {
+        "setup": {
+          "kind": "pendulum",
+          "m": 0.2,
+          "length": 0.6,
+          "g": 9.81,
+          "theta0_deg": 5,
+          "phi": 0
+        }
+      },
+      "read": "shm.period"
+    }
+  },
+  {
+    "id": "low-orbit",
+    "model": "physics.foundations.gravity",
+    "when": {
+      "setup.kind": "circular_orbit"
+    },
+    "ask": "A satellite circles the Earth 400 km above the ground. The Earth has mass 5.97 × 10²⁴ kg and radius 6.37 × 10⁶ m, and G = 6.67 × 10⁻¹¹ N m²/kg². How fast does it move?",
+    "unit": "m/s",
+    "answer": 7669,
+    "steps": [
+      {
+        "say": "Distance from the Earth’s centre, radius + height",
+        "calc": "6.37 × 10⁶ + 4 × 10⁵",
+        "gives": 6770000,
+        "unit": "m"
+      },
+      {
+        "say": "Use v = √(GM ÷ r)",
+        "calc": "√(6.67 × 10⁻¹¹ × 5.97 × 10²⁴ ÷ (6.77 × 10⁶))",
+        "gives": 7669,
+        "unit": "m/s"
+      }
+    ],
+    "slip": {
+      "calc": "√(6.67 × 10⁻¹¹ × 5.97 × 10²⁴ ÷ (4 × 10⁵))",
+      "value": 31552,
+      "says": "That uses the height above the ground. Add the Earth’s radius, because r is measured from its centre."
+    },
+    "check": {
+      "run": {
+        "setup": {
+          "kind": "circular_orbit",
+          "big_m": 5.97e24,
+          "radius": 6370000.0,
+          "m": 1000,
+          "r": 6770000.0,
+          "r_new": 42000000.0
+        }
+      },
+      "read": "orbit.speed"
+    }
+  },
+  {
+    "id": "moon-surface",
+    "model": "physics.foundations.gravity",
+    "when": {
+      "setup.kind": "field_on_line"
+    },
+    "ask": "The Moon has mass 7.35 × 10²² kg and radius 1.74 × 10⁶ m. What is the field strength at its surface? Use G = 6.67 × 10⁻¹¹ N m²/kg².",
+    "unit": "N/kg",
+    "answer": 1.62,
+    "steps": [
+      {
+        "say": "Use g = GM ÷ r²",
+        "calc": "6.67 × 10⁻¹¹ × 7.35 × 10²² ÷ (1.74 × 10⁶)²",
+        "gives": 1.62,
+        "unit": "N/kg"
+      }
+    ],
+    "slip": {
+      "calc": "6.67 × 10⁻¹¹ × 7.35 × 10²² ÷ (1.74 × 10⁶)",
+      "value": 2820000,
+      "says": "The distance has to be squared: that was GM ÷ r."
+    },
+    "check": {
+      "run": {
+        "setup": {
+          "kind": "field_on_line",
+          "m1": 5.97e24,
+          "m2": 7.35e22,
+          "d": 384000000.0,
+          "r1": 6370000.0,
+          "r2": 1740000.0
+        }
+      },
+      "read": "line.g_surface_2"
+    }
+  },
+  {
+    "id": "trolleys-stick",
+    "model": "physics.foundations.collisions",
+    "when": {
+      "setup.kind": "collision_1d"
+    },
+    "ask": "A 2 kg trolley moving at 3 m/s hits a 4 kg trolley at rest and they stick together. How fast do they move afterwards?",
+    "unit": "m/s",
+    "answer": 1,
+    "steps": [
+      {
+        "say": "Momentum before",
+        "calc": "2 × 3 + 4 × 0",
+        "gives": 6,
+        "unit": "kg m/s"
+      },
+      {
+        "say": "It is the same after, shared by both masses",
+        "calc": "6 ÷ (2 + 4)",
+        "gives": 1,
+        "unit": "m/s"
+      }
+    ],
+    "slip": {
+      "calc": "6 ÷ 4",
+      "value": 1.5,
+      "says": "Both trolleys move, so divide the momentum by both masses."
+    },
+    "check": {
+      "run": {
+        "setup": {
+          "kind": "collision_1d",
+          "m1": 2,
+          "m2": 4,
+          "u1": 3,
+          "u2": 0,
+          "e": 0
+        },
+        "contact_time": 0.1
+      },
+      "read": "bodies.1.v.0"
+    }
+  },
+  {
+    "id": "spring-apart",
+    "model": "physics.foundations.collisions",
+    "when": {
+      "setup.kind": "explosion_1d"
+    },
+    "ask": "Two trolleys at rest are pushed apart by a spring. The 1 kg one leaves at 6 m/s. How fast does the 2 kg one leave?",
+    "unit": "m/s",
+    "answer": 3,
+    "steps": [
+      {
+        "say": "The total momentum stays 0, so the two momenta are the same size",
+        "calc": "1 × 6",
+        "gives": 6,
+        "unit": "kg m/s"
+      },
+      {
+        "say": "Divide by the other mass",
+        "calc": "6 ÷ 2",
+        "gives": 3,
+        "unit": "m/s"
+      }
+    ],
+    "slip": {
+      "calc": "6",
+      "value": 6,
+      "says": "It is the momenta that match, not the speeds. The heavier trolley is slower."
+    },
+    "check": {
+      "run": {
+        "setup": {
+          "kind": "explosion_1d",
+          "m1": 1,
+          "m2": 2,
+          "u": 0,
+          "v1": -6
+        },
+        "contact_time": 0.1
+      },
+      "read": "bodies.1.v.0"
+    }
+  },
+  {
+    "id": "two-pucks",
+    "model": "physics.foundations.collisions",
+    "when": {
+      "setup.kind": "collision_2d"
+    },
+    "ask": "A 1 kg puck moving at 5 m/s along x hits another 1 kg puck at rest. Afterwards the first one has velocity 3.2 m/s along x and 2.4 m/s along y. What is the kinetic energy of the second puck?",
+    "unit": "J",
+    "answer": 4.5,
+    "steps": [
+      {
+        "say": "Its velocity along x, from momentum along x",
+        "calc": "(1 × 5 − 1 × 3.2) ÷ 1",
+        "gives": 1.8,
+        "unit": "m/s"
+      },
+      {
+        "say": "Its velocity along y: the two y momenta cancel",
+        "calc": "(0 − 1 × 2.4) ÷ 1",
+        "gives": -2.4,
+        "unit": "m/s"
+      },
+      {
+        "say": "Use Ek = ½m(vx² + vy²)",
+        "calc": "0.5 × 1 × (1.8² + 2.4²)",
+        "gives": 4.5,
+        "unit": "J"
+      }
+    ],
+    "slip": {
+      "calc": "0.5 × 1 × 1.8²",
+      "value": 1.62,
+      "says": "The second puck moves along y too, so its kinetic energy needs both parts."
+    },
+    "check": {
+      "run": {
+        "setup": {
+          "kind": "collision_2d",
+          "m1": 1,
+          "m2": 1,
+          "u1x": 5,
+          "u1y": 0,
+          "u2x": 0,
+          "u2y": 0,
+          "v1x": 3.2,
+          "v1y": 2.4
+        },
+        "contact_time": 0.1
+      },
+      "read": "bodies.1.ke_after"
+    }
+  },
+  {
+    "id": "four-half-lives",
+    "model": "physics.foundations.decay",
+    "ask": "A sample has 8000 undecayed nuclei and a half-life of 6 hours. How many do you expect to be left after 24 hours?",
+    "unit": "nuclei",
+    "answer": 500,
+    "steps": [
+      {
+        "say": "Number of half-lives",
+        "calc": "24 ÷ 6",
+        "gives": 4,
+        "unit": ""
+      },
+      {
+        "say": "Halve the number that many times",
+        "calc": "8000 × 0.5⁴",
+        "gives": 500,
+        "unit": "nuclei"
+      }
+    ],
+    "slip": {
+      "calc": "8000 ÷ 4",
+      "value": 2000,
+      "says": "Four half-lives means halving four times, not dividing by 4."
+    },
+    "check": {
+      "run": {
+        "n0": 8000,
+        "half_life": 6,
+        "half_lives": 4,
+        "steps_per_half_life": 10,
+        "runs": 20,
+        "seed": 1
+      },
+      "read": "decay.expected_final"
+    }
+  },
+  {
+    "id": "decay-constant",
+    "model": "physics.foundations.decay",
+    "ask": "An isotope has a half-life of 12 days. What is its decay constant (HL)?",
+    "unit": "per day",
+    "answer": 0.0578,
+    "steps": [
+      {
+        "say": "Use λ = ln 2 ÷ T½",
+        "calc": "ln(2) ÷ 12",
+        "gives": 0.0578,
+        "unit": "per day"
+      }
+    ],
+    "slip": {
+      "calc": "1 ÷ 12",
+      "value": 0.0833,
+      "says": "The decay constant is ln 2 ÷ T½, so there is a 0.693 on top."
+    },
+    "check": {
+      "run": {
+        "n0": 1000,
+        "half_life": 12,
+        "half_lives": 4,
+        "steps_per_half_life": 10,
+        "runs": 20,
+        "seed": 1
+      },
+      "read": "decay.decay_constant"
+    }
+  },
+  {
+    "id": "area-uncertainty",
+    "model": "physics.foundations.uncertainty",
+    "when": {
+      "parameters.operation": "multiply"
+    },
+    "ask": "A rectangle is 4.0 ± 0.1 cm by 2.5 ± 0.1 cm. What is the percentage uncertainty in its area?",
+    "unit": "%",
+    "answer": 6.5,
+    "steps": [
+      {
+        "say": "Percentage uncertainty of the length",
+        "calc": "0.1 ÷ 4 × 100",
+        "gives": 2.5,
+        "unit": "%"
+      },
+      {
+        "say": "Percentage uncertainty of the width",
+        "calc": "0.1 ÷ 2.5 × 100",
+        "gives": 4,
+        "unit": "%"
+      },
+      {
+        "say": "For a product, the percentages add",
+        "calc": "2.5 + 4",
+        "gives": 6.5,
+        "unit": "%"
+      }
+    ],
+    "slip": {
+      "calc": "√(2.5² + 4²)",
+      "value": 4.72,
+      "says": "That adds the squares. The IB rule adds the percentages themselves."
+    },
+    "check": {
+      "run": {
+        "samples": 10000,
+        "seed": 1,
+        "error_shape": "uniform",
+        "exponent": 2,
+        "operation": "multiply",
+        "a": 4,
+        "delta_a": 0.1,
+        "b": 2.5,
+        "delta_b": 0.1
+      },
+      "read": "result.ib_fractional",
+      "scale": 100
+    }
+  },
+  {
+    "id": "speed-uncertainty",
+    "model": "physics.foundations.uncertainty",
+    "when": {
+      "parameters.operation": "divide"
+    },
+    "ask": "A toy car goes 2.00 ± 0.02 m in 1.6 ± 0.1 s. What is the percentage uncertainty in its speed?",
+    "unit": "%",
+    "answer": 7.25,
+    "steps": [
+      {
+        "say": "Percentage uncertainty of the distance",
+        "calc": "0.02 ÷ 2 × 100",
+        "gives": 1,
+        "unit": "%"
+      },
+      {
+        "say": "Percentage uncertainty of the time",
+        "calc": "0.1 ÷ 1.6 × 100",
+        "gives": 6.25,
+        "unit": "%"
+      },
+      {
+        "say": "For a quotient, the percentages add",
+        "calc": "1 + 6.25",
+        "gives": 7.25,
+        "unit": "%"
+      }
+    ],
+    "slip": {
+      "calc": "6.25 − 1",
+      "value": 5.25,
+      "says": "Percentage uncertainties add when you divide. They never cancel."
+    },
+    "check": {
+      "run": {
+        "samples": 10000,
+        "seed": 1,
+        "error_shape": "uniform",
+        "exponent": 2,
+        "operation": "divide",
+        "a": 2,
+        "delta_a": 0.02,
+        "b": 1.6,
+        "delta_b": 0.1
+      },
+      "read": "result.ib_fractional",
+      "scale": 100
+    }
+  },
+  {
+    "id": "extension-uncertainty",
+    "model": "physics.foundations.uncertainty",
+    "when": {
+      "parameters.operation": "subtract"
+    },
+    "ask": "A spring stretches from 4.1 ± 0.1 cm to 12.6 ± 0.2 cm. What is the uncertainty in the extension?",
+    "unit": "cm",
+    "answer": 0.3,
+    "steps": [
+      {
+        "say": "For a difference, the uncertainties add",
+        "calc": "0.2 + 0.1",
+        "gives": 0.3,
+        "unit": "cm"
+      }
+    ],
+    "slip": {
+      "calc": "0.2 − 0.1",
+      "value": 0.1,
+      "says": "You subtract the lengths, but the uncertainties still add."
+    },
+    "check": {
+      "run": {
+        "samples": 10000,
+        "seed": 1,
+        "error_shape": "uniform",
+        "exponent": 2,
+        "operation": "subtract",
+        "a": 12.6,
+        "delta_a": 0.2,
+        "b": 4.1,
+        "delta_b": 0.1
+      },
+      "read": "result.ib_absolute"
+    }
+  },
+  {
+    "id": "total-mass-uncertainty",
+    "model": "physics.foundations.uncertainty",
+    "when": {
+      "parameters.operation": "add"
+    },
+    "ask": "A beaker has mass 85.2 ± 0.1 g and the water in it 140 ± 2 g. What is the uncertainty in the total mass?",
+    "unit": "g",
+    "answer": 2.1,
+    "steps": [
+      {
+        "say": "For a sum, the uncertainties add",
+        "calc": "0.1 + 2",
+        "gives": 2.1,
+        "unit": "g"
+      }
+    ],
+    "check": {
+      "run": {
+        "samples": 10000,
+        "seed": 1,
+        "error_shape": "uniform",
+        "exponent": 2,
+        "operation": "add",
+        "a": 85.2,
+        "delta_a": 0.1,
+        "b": 140,
+        "delta_b": 2
+      },
+      "read": "result.ib_absolute"
+    }
+  },
+  {
+    "id": "volume-uncertainty",
+    "model": "physics.foundations.uncertainty",
+    "when": {
+      "parameters.operation": "power"
+    },
+    "ask": "A ball has radius 2.0 ± 0.1 cm. What is the percentage uncertainty in r³?",
+    "unit": "%",
+    "answer": 15,
+    "steps": [
+      {
+        "say": "Percentage uncertainty of the radius",
+        "calc": "0.1 ÷ 2 × 100",
+        "gives": 5,
+        "unit": "%"
+      },
+      {
+        "say": "For a power, multiply by the power",
+        "calc": "3 × 5",
+        "gives": 15,
+        "unit": "%"
+      }
+    ],
+    "slip": {
+      "calc": "0.1 ÷ 2 × 100",
+      "value": 5,
+      "says": "That is the uncertainty in r. Cubing it makes it three times bigger."
+    },
+    "check": {
+      "run": {
+        "samples": 10000,
+        "seed": 1,
+        "error_shape": "uniform",
+        "exponent": 3,
+        "operation": "power",
+        "a": 2,
+        "delta_a": 0.1,
+        "b": 5,
+        "delta_b": 0.2
+      },
+      "read": "result.ib_fractional",
+      "scale": 100
+    }
+  },
+  {
+    "id": "gradient-bars",
+    "model": "physics.foundations.graphing",
+    "ask": "A graph’s points lie on a line from y = 0 ± 1 at x = 0 to y = 20 ± 1 at x = 10. What is the uncertainty in the gradient?",
+    "unit": "",
+    "answer": 0.2,
+    "steps": [
+      {
+        "say": "Steepest line: bottom of the first bar to top of the last",
+        "calc": "(21 − (−1)) ÷ 10",
+        "gives": 2.2,
+        "unit": ""
+      },
+      {
+        "say": "Shallowest line: top of the first bar to bottom of the last",
+        "calc": "(19 − 1) ÷ 10",
+        "gives": 1.8,
+        "unit": ""
+      },
+      {
+        "say": "Half the difference",
+        "calc": "(2.2 − 1.8) ÷ 2",
+        "gives": 0.2,
+        "unit": ""
+      }
+    ],
+    "slip": {
+      "calc": "2.2 − 1.8",
+      "value": 0.4,
+      "says": "That is the whole gap between the two lines. The uncertainty is half of it."
+    },
+    "check": {
+      "run": {
+        "points": [
+          {
+            "x": 0,
+            "y": 0,
+            "delta_y": 1
+          },
+          {
+            "x": 5,
+            "y": 10,
+            "delta_y": 1
+          },
+          {
+            "x": 10,
+            "y": 20,
+            "delta_y": 1
+          }
+        ]
+      },
+      "read": "result.gradient_uncertainty"
+    }
+  },
+  {
+    "id": "sliding-block",
+    "model": "physics.foundations.slope",
+    "ask": "A 5 kg block slides down a 35° slope with dynamic friction 0.25. What is the size of its acceleration? Use g = 9.81 m/s².",
+    "unit": "m/s²",
+    "answer": 3.62,
+    "steps": [
+      {
+        "say": "Pull of the weight down the slope, mg sin θ",
+        "calc": "5 × 9.81 × sin(35°)",
+        "gives": 28.13,
+        "unit": "N"
+      },
+      {
+        "say": "Friction, μd mg cos θ",
+        "calc": "0.25 × 5 × 9.81 × cos(35°)",
+        "gives": 10.04,
+        "unit": "N"
+      },
+      {
+        "say": "Net force divided by mass",
+        "calc": "(28.13 − 10.04) ÷ 5",
+        "gives": 3.62,
+        "unit": "m/s²"
+      }
+    ],
+    "size": true,
+    "slip": {
+      "calc": "9.81 × sin(35°)",
+      "value": 5.63,
+      "says": "That is with no friction. Friction pulls back up the slope."
+    },
+    "check": {
+      "run": {
+        "slope_angle": 35,
+        "static_friction": 0.3,
+        "dynamic_friction": 0.25,
+        "mass": 5,
+        "push": 0,
+        "push_angle": 0,
+        "gravity": 9.81
+      },
+      "read": "result.acceleration"
+    }
+  },
+  {
+    "id": "resting-box",
+    "model": "physics.foundations.slope",
+    "ask": "An 8 kg box rests on a 20° slope with static friction 0.5. How large is the friction on it? Use g = 9.81 m/s².",
+    "unit": "N",
+    "answer": 26.8,
+    "steps": [
+      {
+        "say": "At rest, friction balances the pull of the weight down the slope, mg sin θ",
+        "calc": "8 × 9.81 × sin(20°)",
+        "gives": 26.8,
+        "unit": "N"
+      }
+    ],
+    "size": true,
+    "slip": {
+      "calc": "0.5 × 8 × 9.81 × cos(20°)",
+      "value": 36.9,
+      "says": "That is the most friction could be. At rest it is only as large as it needs to be."
+    },
+    "check": {
+      "run": {
+        "slope_angle": 20,
+        "static_friction": 0.5,
+        "dynamic_friction": 0.4,
+        "mass": 8,
+        "push": 0,
+        "push_angle": 0,
+        "gravity": 9.81
+      },
+      "read": "result.friction"
+    }
+  },
+  {
+    "id": "smooth-track",
+    "model": "physics.foundations.energy",
+    "when": {
+      "parameters.situation": "track"
+    },
+    "ask": "A 0.5 kg ball slides from rest down a smooth track, 3 m from top to bottom. How fast is it moving at the bottom? Use g = 9.81 m/s².",
+    "unit": "m/s",
+    "answer": 7.67,
+    "steps": [
+      {
+        "say": "All of mgh becomes ½mv², and the mass cancels: v = √(2gh)",
+        "calc": "√(2 × 9.81 × 3)",
+        "gives": 7.67,
+        "unit": "m/s"
+      }
+    ],
+    "slip": {
+      "calc": "2 × 9.81 × 3",
+      "value": 58.9,
+      "says": "That is v². Take the square root."
+    },
+    "check": {
+      "run": {
+        "situation": "track",
+        "shape": "straight",
+        "mass": 0.5,
+        "height": 3,
+        "resistance": 0,
+        "start_speed": 0,
+        "length": 12,
+        "gravity": 9.81
+      },
+      "read": "result.track.end_speed"
+    }
+  },
+  {
+    "id": "motor-efficiency",
+    "model": "physics.foundations.energy",
+    "when": {
+      "parameters.situation": "motor"
+    },
+    "ask": "A motor takes in 200 W and lifts a 10 kg load by 4 m in 5 s. What is its efficiency? Use g = 9.81 m/s².",
+    "unit": "%",
+    "answer": 39.2,
+    "steps": [
+      {
+        "say": "Useful energy, mgh",
+        "calc": "10 × 9.81 × 4",
+        "gives": 392.4,
+        "unit": "J"
+      },
+      {
+        "say": "Energy taken in, Pt",
+        "calc": "200 × 5",
+        "gives": 1000,
+        "unit": "J"
+      },
+      {
+        "say": "Useful ÷ taken in",
+        "calc": "392.4 ÷ 1000 × 100",
+        "gives": 39.2,
+        "unit": "%"
+      }
+    ],
+    "slip": {
+      "calc": "392.4 ÷ 200 × 100",
+      "value": 196,
+      "says": "That divides energy by power. The energy taken in is 200 W for 5 s."
+    },
+    "check": {
+      "run": {
+        "situation": "motor",
+        "mass": 10,
+        "height": 4,
+        "input_power": 200,
+        "time": 5,
+        "gravity": 9.81
+      },
+      "read": "result.motor.efficiency",
+      "scale": 100
+    }
+  },
+  {
+    "id": "third-harmonic",
+    "model": "physics.foundations.standing_waves",
+    "when": {
+      "parameters.medium": "string"
+    },
+    "ask": "Waves travel at 240 m/s on a string 0.8 m long, fixed at both ends. What is the frequency of its third harmonic?",
+    "unit": "Hz",
+    "answer": 450,
+    "steps": [
+      {
+        "say": "Wavelength, 2L ÷ n",
+        "calc": "2 × 0.8 ÷ 3",
+        "gives": 0.5333,
+        "unit": "m"
+      },
+      {
+        "say": "Use f = v ÷ λ",
+        "calc": "240 ÷ 0.5333",
+        "gives": 450,
+        "unit": "Hz"
+      }
+    ],
+    "slip": {
+      "calc": "240 ÷ 1.6",
+      "value": 150,
+      "says": "That is the first harmonic. The third is three times higher."
+    },
+    "check": {
+      "run": {
+        "medium": "string",
+        "length": 0.8,
+        "wave_speed": 240,
+        "harmonic": 3
+      },
+      "read": "result.frequency"
+    }
+  },
+  {
+    "id": "flute",
+    "model": "physics.foundations.standing_waves",
+    "when": {
+      "parameters.medium": "open_pipe"
+    },
+    "ask": "A flute acts like a pipe 0.65 m long, open at both ends. Sound travels at 340 m/s. What is its lowest note?",
+    "unit": "Hz",
+    "answer": 262,
+    "steps": [
+      {
+        "say": "Longest wavelength, 2L",
+        "calc": "2 × 0.65",
+        "gives": 1.3,
+        "unit": "m"
+      },
+      {
+        "say": "Use f = v ÷ λ",
+        "calc": "340 ÷ 1.3",
+        "gives": 262,
+        "unit": "Hz"
+      }
+    ],
+    "slip": {
+      "calc": "340 ÷ 0.65",
+      "value": 523,
+      "says": "Only half a wave fits in the pipe, so the wavelength is twice its length."
+    },
+    "check": {
+      "run": {
+        "medium": "open_pipe",
+        "length": 0.65,
+        "wave_speed": 340,
+        "harmonic": 1
+      },
+      "read": "result.frequency"
+    }
+  },
+  {
+    "id": "closed-pipe",
+    "model": "physics.foundations.standing_waves",
+    "when": {
+      "parameters.medium": "closed_pipe"
+    },
+    "ask": "A pipe 0.5 m long is closed at one end. Sound travels at 340 m/s. What is its lowest note?",
+    "unit": "Hz",
+    "answer": 170,
+    "steps": [
+      {
+        "say": "Longest wavelength, 4L",
+        "calc": "4 × 0.5",
+        "gives": 2,
+        "unit": "m"
+      },
+      {
+        "say": "Use f = v ÷ λ",
+        "calc": "340 ÷ 2",
+        "gives": 170,
+        "unit": "Hz"
+      }
+    ],
+    "slip": {
+      "calc": "340 ÷ 1",
+      "value": 340,
+      "says": "That is for a pipe open at both ends. With one end closed only a quarter of a wave fits."
+    },
+    "check": {
+      "run": {
+        "medium": "closed_pipe",
+        "length": 0.5,
+        "wave_speed": 340,
+        "harmonic": 1
+      },
+      "read": "result.frequency"
+    }
+  },
+  {
+    "id": "ambulance",
+    "model": "physics.foundations.doppler",
+    "when": {
+      "parameters.case": "source"
+    },
+    "ask": "An ambulance drives away from you at 25 m/s with a 600 Hz siren. Sound travels at 340 m/s. What frequency do you hear?",
+    "unit": "Hz",
+    "answer": 559,
+    "steps": [
+      {
+        "say": "Moving away, the source stretches the waves: f′ = f × v ÷ (v + us)",
+        "calc": "600 × 340 ÷ (340 + 25)",
+        "gives": 559,
+        "unit": "Hz"
+      }
+    ],
+    "slip": {
+      "calc": "600 × 340 ÷ (340 − 25)",
+      "value": 648,
+      "says": "That is for coming towards you. Moving away, the note is lower, so the speeds add."
+    },
+    "check": {
+      "run": {
+        "case": "source",
+        "direction": "away",
+        "speed": 25,
+        "frequency": 600,
+        "wave_speed": 340
+      },
+      "read": "result.received_frequency"
+    }
+  },
+  {
+    "id": "cyclist",
+    "model": "physics.foundations.doppler",
+    "when": {
+      "parameters.case": "observer"
+    },
+    "ask": "You cycle at 10 m/s towards a bell ringing at 800 Hz. Sound travels at 340 m/s. What frequency do you hear?",
+    "unit": "Hz",
+    "answer": 824,
+    "steps": [
+      {
+        "say": "You meet the waves sooner: f′ = f × (v + uo) ÷ v",
+        "calc": "800 × (340 + 10) ÷ 340",
+        "gives": 824,
+        "unit": "Hz"
+      }
+    ],
+    "slip": {
+      "calc": "800 × (340 − 10) ÷ 340",
+      "value": 776,
+      "says": "That is for cycling away. Moving towards the bell, you hear a higher note."
+    },
+    "check": {
+      "run": {
+        "case": "observer",
+        "direction": "towards",
+        "speed": 10,
+        "frequency": 800,
+        "wave_speed": 340
+      },
+      "read": "result.received_frequency"
+    }
+  },
+  {
+    "id": "galaxy",
+    "model": "physics.foundations.doppler",
+    "when": {
+      "parameters.case": "light"
+    },
+    "ask": "A galaxy moves away from us at 6000 km/s. It sends out light of wavelength 656 nm. What wavelength do we receive? Use c = 3.00 × 10⁵ km/s.",
+    "unit": "nm",
+    "answer": 669,
+    "steps": [
+      {
+        "say": "Change in wavelength, λ × v ÷ c",
+        "calc": "656 × 6000 ÷ 300000",
+        "gives": 13.12,
+        "unit": "nm"
+      },
+      {
+        "say": "Moving away makes it longer",
+        "calc": "656 + 13.12",
+        "gives": 669,
+        "unit": "nm"
+      }
+    ],
+    "slip": {
+      "calc": "656 − 13.12",
+      "value": 643,
+      "says": "That is a blue shift. Moving away stretches the light, so add the change."
+    },
+    "check": {
+      "run": {
+        "case": "light",
+        "direction": "away",
+        "light_speed": 6000,
+        "wavelength": 656
+      },
+      "read": "result.simple_wavelength"
+    }
+  },
+  {
+    "id": "kettle",
+    "model": "physics.foundations.heating",
+    "ask": "How long does a 2000 W kettle take to heat 0.8 kg of water from 20 °C to 100 °C? Water’s specific heat capacity is 4200 J/(kg K).",
+    "unit": "s",
+    "answer": 134,
+    "steps": [
+      {
+        "say": "Energy needed, mcΔT",
+        "calc": "0.8 × 4200 × (100 − 20)",
+        "gives": 268800,
+        "unit": "J"
+      },
+      {
+        "say": "Time, Q ÷ P",
+        "calc": "268800 ÷ 2000",
+        "gives": 134,
+        "unit": "s"
+      }
+    ],
+    "slip": {
+      "calc": "0.8 × 4200 × 100 ÷ 2000",
+      "value": 168,
+      "says": "ΔT is the change in temperature: the water starts at 20 °C, not 0 °C."
+    },
+    "check": {
+      "run": {
+        "melting_point": 0,
+        "boiling_point": 100,
+        "solid_capacity": 2100,
+        "liquid_capacity": 4200,
+        "gas_capacity": 2000,
+        "fusion_heat": 334000,
+        "vaporisation_heat": 2260000,
+        "mass": 0.8,
+        "start_temperature": 20,
+        "power": 2000,
+        "time": 200
+      },
+      "read": "result.stages.0.ends"
+    }
+  },
+  {
+    "id": "melting-ice",
+    "model": "physics.foundations.heating",
+    "ask": "A 500 W heater warms 0.3 kg of ice from −10 °C. How long until it has all melted? Use c = 2100 J/(kg K) for ice and L = 334 000 J/kg.",
+    "unit": "s",
+    "answer": 213,
+    "steps": [
+      {
+        "say": "Warming the ice to 0 °C, mcΔT",
+        "calc": "0.3 × 2100 × 10",
+        "gives": 6300,
+        "unit": "J"
+      },
+      {
+        "say": "Melting it, mL",
+        "calc": "0.3 × 334000",
+        "gives": 100200,
+        "unit": "J"
+      },
+      {
+        "say": "Total energy ÷ power",
+        "calc": "(6300 + 100200) ÷ 500",
+        "gives": 213,
+        "unit": "s"
+      }
+    ],
+    "slip": {
+      "calc": "0.3 × 334000 ÷ 500",
+      "value": 200,
+      "says": "That is only the melting. The ice has to warm up to 0 °C first."
+    },
+    "check": {
+      "run": {
+        "melting_point": 0,
+        "boiling_point": 100,
+        "solid_capacity": 2100,
+        "liquid_capacity": 4200,
+        "gas_capacity": 2000,
+        "fusion_heat": 334000,
+        "vaporisation_heat": 2260000,
+        "mass": 0.3,
+        "start_temperature": -10,
+        "power": 500,
+        "time": 300
+      },
+      "read": "result.stages.1.ends"
+    }
+  },
+  {
+    "id": "squeezed-gas",
+    "model": "physics.foundations.gas_laws",
+    "when": {
+      "parameters.keep": "temperature"
+    },
+    "ask": "A gas at 100 kPa fills 3 litres. It is squeezed to 1.2 litres at a steady temperature. What is its pressure now?",
+    "unit": "kPa",
+    "answer": 250,
+    "steps": [
+      {
+        "say": "Use p₁V₁ = p₂V₂",
+        "calc": "100 × 3 ÷ 1.2",
+        "gives": 250,
+        "unit": "kPa"
+      }
+    ],
+    "slip": {
+      "calc": "100 × 1.2 ÷ 3",
+      "value": 40,
+      "says": "Squeezing a gas raises its pressure. The volumes are the wrong way round."
+    },
+    "check": {
+      "run": {
+        "keep": "temperature",
+        "pressure": 100,
+        "volume": 3,
+        "temperature": 300,
+        "new_volume": 1.2
+      },
+      "read": "result.after.pressure"
+    }
+  },
+  {
+    "id": "rigid-tank",
+    "model": "physics.foundations.gas_laws",
+    "when": {
+      "parameters.keep": "volume"
+    },
+    "ask": "A gas in a rigid tank is at 120 kPa and 27 °C. It is heated to 127 °C. What is its pressure now?",
+    "unit": "kPa",
+    "answer": 160,
+    "steps": [
+      {
+        "say": "Temperature before, in kelvin",
+        "calc": "27 + 273",
+        "gives": 300,
+        "unit": "K"
+      },
+      {
+        "say": "Temperature after, in kelvin",
+        "calc": "127 + 273",
+        "gives": 400,
+        "unit": "K"
+      },
+      {
+        "say": "Use p₁ ÷ T₁ = p₂ ÷ T₂",
+        "calc": "120 × 400 ÷ 300",
+        "gives": 160,
+        "unit": "kPa"
+      }
+    ],
+    "slip": {
+      "calc": "120 × 127 ÷ 27",
+      "value": 564,
+      "says": "The temperatures have to be in kelvin."
+    },
+    "check": {
+      "run": {
+        "keep": "volume",
+        "pressure": 120,
+        "volume": 2,
+        "temperature": 300,
+        "new_temperature": 400
+      },
+      "read": "result.after.pressure"
+    }
+  },
+  {
+    "id": "warm-balloon",
+    "model": "physics.foundations.gas_laws",
+    "when": {
+      "parameters.keep": "pressure"
+    },
+    "ask": "A balloon holds 2 litres of air at 300 K. The sun warms it at a steady pressure until it holds 2.2 litres. What is its temperature now?",
+    "unit": "K",
+    "answer": 330,
+    "steps": [
+      {
+        "say": "Use V₁ ÷ T₁ = V₂ ÷ T₂, so T₂ = T₁V₂ ÷ V₁",
+        "calc": "300 × 2.2 ÷ 2",
+        "gives": 330,
+        "unit": "K"
+      }
+    ],
+    "slip": {
+      "calc": "300 × 2 ÷ 2.2",
+      "value": 273,
+      "says": "It got bigger, so it must be hotter. The volumes are the wrong way round."
+    },
+    "check": {
+      "run": {
+        "keep": "pressure",
+        "pressure": 100,
+        "volume": 2,
+        "temperature": 300,
+        "new_volume": 2.2
+      },
+      "read": "result.after.temperature"
+    }
+  },
+  {
+    "id": "parallel-three",
+    "model": "physics.foundations.circuits",
+    "when": {
+      "parameters.layout": "parallel"
+    },
+    "ask": "Resistors of 6 Ω, 6 Ω and 3 Ω are connected in parallel. What is their total resistance?",
+    "unit": "Ω",
+    "answer": 1.5,
+    "steps": [
+      {
+        "say": "Add 1 ÷ R for each",
+        "calc": "1 ÷ 6 + 1 ÷ 6 + 1 ÷ 3",
+        "gives": 0.6667,
+        "unit": ""
+      },
+      {
+        "say": "Turn it upside down",
+        "calc": "1 ÷ 0.6667",
+        "gives": 1.5,
+        "unit": "Ω"
+      }
+    ],
+    "slip": {
+      "calc": "1 ÷ 6 + 1 ÷ 6 + 1 ÷ 3",
+      "value": 0.667,
+      "says": "That is 1 ÷ R. Turn it upside down to get R."
+    },
+    "check": {
+      "run": {
+        "layout": "parallel",
+        "resistance_1": 6,
+        "resistance_2": 6,
+        "resistance_3": 3,
+        "emf": 12,
+        "internal_resistance": 1
+      },
+      "read": "result.external_resistance"
+    }
+  },
+  {
+    "id": "terminal-voltage",
+    "model": "physics.foundations.circuits",
+    "when": {
+      "parameters.layout": "series"
+    },
+    "ask": "A 9 V cell with internal resistance 0.5 Ω drives 2 Ω, 3 Ω and 5 Ω in series. What is the voltage across the cell’s terminals?",
+    "unit": "V",
+    "answer": 8.57,
+    "steps": [
+      {
+        "say": "Total resistance, with the cell’s own",
+        "calc": "2 + 3 + 5 + 0.5",
+        "gives": 10.5,
+        "unit": "Ω"
+      },
+      {
+        "say": "Current, ε ÷ total",
+        "calc": "9 ÷ 10.5",
+        "gives": 0.8571,
+        "unit": "A"
+      },
+      {
+        "say": "Use V = ε − Ir",
+        "calc": "9 − 0.8571 × 0.5",
+        "gives": 8.57,
+        "unit": "V"
+      }
+    ],
+    "slip": {
+      "calc": "9",
+      "value": 9,
+      "says": "That is the emf. Some of it is lost inside the cell while a current flows."
+    },
+    "check": {
+      "run": {
+        "layout": "series",
+        "resistance_1": 2,
+        "resistance_2": 3,
+        "resistance_3": 5,
+        "emf": 9,
+        "internal_resistance": 0.5
+      },
+      "read": "result.terminal_voltage"
+    }
+  },
+  {
+    "id": "mixed-circuit",
+    "model": "physics.foundations.circuits",
+    "when": {
+      "parameters.layout": "mixed"
+    },
+    "ask": "A 12 V cell with no internal resistance drives a 2 Ω resistor in series with a pair of 8 Ω resistors in parallel. What current leaves the cell?",
+    "unit": "A",
+    "answer": 2,
+    "steps": [
+      {
+        "say": "The parallel pair",
+        "calc": "1 ÷ (1 ÷ 8 + 1 ÷ 8)",
+        "gives": 4,
+        "unit": "Ω"
+      },
+      {
+        "say": "Add the 2 Ω",
+        "calc": "2 + 4",
+        "gives": 6,
+        "unit": "Ω"
+      },
+      {
+        "say": "Use I = V ÷ R",
+        "calc": "12 ÷ 6",
+        "gives": 2,
+        "unit": "A"
+      }
+    ],
+    "slip": {
+      "calc": "12 ÷ (2 + 8 + 8)",
+      "value": 0.667,
+      "says": "That treats all three as in series. The two 8 Ω resistors share the current."
+    },
+    "check": {
+      "run": {
+        "layout": "mixed",
+        "resistance_1": 2,
+        "resistance_2": 8,
+        "resistance_3": 8,
+        "emf": 12,
+        "internal_resistance": 0
+      },
+      "read": "result.current"
+    }
+  },
+  {
+    "id": "equilibrium-price",
+    "model": "economy.foundations.market",
+    "ask": "Demand is Qd = 1200 − 40P and supply is Qs = −150 + 50P. What is the equilibrium price?",
+    "unit": "$",
+    "answer": 15,
+    "steps": [
+      {
+        "say": "Set Qd = Qs, so 1200 + 150 = 50P + 40P",
+        "calc": "(1200 + 150) ÷ (50 + 40)",
+        "gives": 15,
+        "unit": "$"
+      }
+    ],
+    "slip": {
+      "calc": "(1200 − 150) ÷ (50 + 40)",
+      "value": 11.7,
+      "says": "Moving −150 to the other side turns it into +150."
+    },
+    "check": {
+      "run": {
+        "demand_shift": 0,
+        "supply_shift": 0,
+        "price_gap": 0,
+        "income": 2000,
+        "income_effect": 0.1,
+        "income_change_pct": 10,
+        "price_change_pct": 10,
+        "demand_intercept": 1200,
+        "demand_slope": 40,
+        "supply_intercept": -150,
+        "supply_slope": 50
+      },
+      "read": "after.equilibrium_price"
+    }
+  },
+  {
+    "id": "ped",
+    "model": "economy.foundations.market",
+    "ask": "The price of a good rises from $10 to $12 and the quantity demanded falls from 500 to 420. What is its price elasticity of demand?",
+    "unit": "",
+    "answer": -0.8,
+    "steps": [
+      {
+        "say": "Percentage change in quantity",
+        "calc": "(420 − 500) ÷ 500 × 100",
+        "gives": -16,
+        "unit": "%"
+      },
+      {
+        "say": "Percentage change in price",
+        "calc": "(12 − 10) ÷ 10 × 100",
+        "gives": 20,
+        "unit": "%"
+      },
+      {
+        "say": "PED is the first divided by the second",
+        "calc": "−16 ÷ 20",
+        "gives": -0.8,
+        "unit": ""
+      }
+    ],
+    "size": true,
+    "slip": {
+      "calc": "20 ÷ 16",
+      "value": 1.25,
+      "says": "That is upside down. Quantity goes on top and price underneath."
+    },
+    "check": {
+      "run": {
+        "demand_shift": 0,
+        "supply_shift": 0,
+        "price_gap": 0,
+        "income": 2000,
+        "income_effect": 0.1,
+        "income_change_pct": 10,
+        "price_change_pct": 20,
+        "demand_intercept": 900,
+        "demand_slope": 40,
+        "supply_intercept": 0,
+        "supply_slope": 50
+      },
+      "read": "demand_elasticity.ped_ib"
+    }
+  },
+  {
+    "id": "tax-triangle",
+    "model": "economy.foundations.intervention",
+    "when": {
+      "parameters.intervention.kind": "tax"
+    },
+    "ask": "A tax of $4 per unit cuts sales from 900 to 700 units. Demand and supply are straight lines. How much welfare is lost?",
+    "unit": "$",
+    "answer": 400,
+    "steps": [
+      {
+        "say": "Units no longer sold",
+        "calc": "900 − 700",
+        "gives": 200,
+        "unit": "units"
+      },
+      {
+        "say": "Area of the triangle, ½ × tax × change in quantity",
+        "calc": "0.5 × 4 × 200",
+        "gives": 400,
+        "unit": "$"
+      }
+    ],
+    "slip": {
+      "calc": "4 × 200",
+      "value": 800,
+      "says": "The lost area is a triangle, so it is half of that."
+    },
+    "check": {
+      "run": {
+        "demand_intercept": 1800,
+        "demand_slope": 100,
+        "supply_intercept": 0,
+        "supply_slope": 100,
+        "intervention": {
+          "kind": "tax",
+          "per_unit": 4,
+          "levied_on": "sellers"
+        }
+      },
+      "read": "after.deadweight_loss"
+    }
+  },
+  {
+    "id": "percentage-tax",
+    "model": "economy.foundations.intervention",
+    "when": {
+      "parameters.intervention.kind": "percentage_tax"
+    },
+    "ask": "A tax adds 25% to the price sellers get. Sellers get $8 a unit and 400 units are sold. How much tax is collected?",
+    "unit": "$",
+    "answer": 800,
+    "steps": [
+      {
+        "say": "Tax on each unit",
+        "calc": "0.25 × 8",
+        "gives": 2,
+        "unit": "$"
+      },
+      {
+        "say": "Times the units sold",
+        "calc": "2 × 400",
+        "gives": 800,
+        "unit": "$"
+      }
+    ],
+    "slip": {
+      "calc": "0.25 × 10 × 400",
+      "value": 1000,
+      "says": "The 25% is of the $8 sellers get, not of the $10 buyers pay."
+    },
+    "check": {
+      "run": {
+        "demand_intercept": 900,
+        "demand_slope": 50,
+        "supply_intercept": 0,
+        "supply_slope": 50,
+        "intervention": {
+          "kind": "percentage_tax",
+          "percent": 25
+        }
+      },
+      "read": "after.government_balance"
+    }
+  },
+  {
+    "id": "subsidy-cost",
+    "model": "economy.foundations.intervention",
+    "when": {
+      "parameters.intervention.kind": "subsidy"
+    },
+    "ask": "A subsidy of $3 per unit raises sales from 600 to 700 units. How much does it cost the government?",
+    "unit": "$",
+    "answer": 2100,
+    "steps": [
+      {
+        "say": "The subsidy is paid on every unit sold",
+        "calc": "3 × 700",
+        "gives": 2100,
+        "unit": "$"
+      }
+    ],
+    "size": true,
+    "slip": {
+      "calc": "3 × 100",
+      "value": 300,
+      "says": "The government pays for every unit sold, not only the extra ones."
+    },
+    "check": {
+      "run": {
+        "demand_intercept": 1000,
+        "demand_slope": 50,
+        "supply_intercept": -200,
+        "supply_slope": 100,
+        "intervention": {
+          "kind": "subsidy",
+          "per_unit": 3,
+          "levied_on": "sellers"
+        }
+      },
+      "read": "after.government_balance"
+    }
+  },
+  {
+    "id": "price-ceiling",
+    "model": "economy.foundations.intervention",
+    "when": {
+      "parameters.intervention.kind": "price_ceiling"
+    },
+    "ask": "Demand is Qd = 1000 − 50P and supply is Qs = −200 + 100P. The government sets a maximum price of $5. How large is the shortage?",
+    "unit": "units",
+    "answer": 450,
+    "steps": [
+      {
+        "say": "Quantity demanded at $5",
+        "calc": "1000 − 50 × 5",
+        "gives": 750,
+        "unit": "units"
+      },
+      {
+        "say": "Quantity supplied at $5",
+        "calc": "−200 + 100 × 5",
+        "gives": 300,
+        "unit": "units"
+      },
+      {
+        "say": "Shortage",
+        "calc": "750 − 300",
+        "gives": 450,
+        "unit": "units"
+      }
+    ],
+    "slip": {
+      "calc": "600 − 300",
+      "value": 300,
+      "says": "That compares with the free-market quantity. At the lower price people want more than that."
+    },
+    "check": {
+      "run": {
+        "demand_intercept": 1000,
+        "demand_slope": 50,
+        "supply_intercept": -200,
+        "supply_slope": 100,
+        "intervention": {
+          "kind": "price_ceiling",
+          "price": 5
+        }
+      },
+      "read": "after.excess_demand"
+    }
+  },
+  {
+    "id": "price-floor",
+    "model": "economy.foundations.intervention",
+    "when": {
+      "parameters.intervention.kind": "price_floor"
+    },
+    "ask": "Demand is Qd = 1000 − 50P and supply is Qs = −200 + 100P. The government sets a minimum price of $10 and buys the surplus. How much does it spend?",
+    "unit": "$",
+    "answer": 3000,
+    "steps": [
+      {
+        "say": "Quantity demanded at $10",
+        "calc": "1000 − 50 × 10",
+        "gives": 500,
+        "unit": "units"
+      },
+      {
+        "say": "Quantity supplied at $10",
+        "calc": "−200 + 100 × 10",
+        "gives": 800,
+        "unit": "units"
+      },
+      {
+        "say": "Surplus × price",
+        "calc": "(800 − 500) × 10",
+        "gives": 3000,
+        "unit": "$"
+      }
+    ],
+    "size": true,
+    "slip": {
+      "calc": "800 × 10",
+      "value": 8000,
+      "says": "The government buys only the units nobody else wants."
+    },
+    "check": {
+      "run": {
+        "demand_intercept": 1000,
+        "demand_slope": 50,
+        "supply_intercept": -200,
+        "supply_slope": 100,
+        "intervention": {
+          "kind": "price_floor",
+          "price": 10
+        }
+      },
+      "read": "after.government_balance"
+    }
+  },
+  {
+    "id": "minimum-wage",
+    "model": "economy.foundations.intervention",
+    "when": {
+      "parameters.intervention.kind": "minimum_wage"
+    },
+    "ask": "Firms want 1000 − 50W workers and −200 + 100W people want to work, where W is the wage. The minimum wage is $10. How many people can’t find a job?",
+    "unit": "people",
+    "answer": 300,
+    "steps": [
+      {
+        "say": "Workers firms want at $10",
+        "calc": "1000 − 50 × 10",
+        "gives": 500,
+        "unit": "people"
+      },
+      {
+        "say": "People who want to work at $10",
+        "calc": "−200 + 100 × 10",
+        "gives": 800,
+        "unit": "people"
+      },
+      {
+        "say": "The difference",
+        "calc": "800 − 500",
+        "gives": 300,
+        "unit": "people"
+      }
+    ],
+    "size": true,
+    "slip": {
+      "calc": "600 − 500",
+      "value": 100,
+      "says": "Those are the jobs lost. The higher wage also brings more people looking for work."
+    },
+    "check": {
+      "run": {
+        "demand_intercept": 1000,
+        "demand_slope": 50,
+        "supply_intercept": -200,
+        "supply_slope": 100,
+        "intervention": {
+          "kind": "minimum_wage",
+          "wage": 10
+        }
+      },
+      "read": "after.excess_demand"
+    }
+  },
+  {
+    "id": "gini-from-area",
+    "model": "economy.foundations.inequality",
+    "ask": "The area between the line of equality and a Lorenz curve is 0.15, on axes from 0 to 1. What is the Gini coefficient?",
+    "unit": "",
+    "answer": 0.3,
+    "steps": [
+      {
+        "say": "The whole triangle under the line of equality, A + B",
+        "calc": "0.5 × 1 × 1",
+        "gives": 0.5,
+        "unit": ""
+      },
+      {
+        "say": "Use G = A ÷ (A + B)",
+        "calc": "0.15 ÷ 0.5",
+        "gives": 0.3,
+        "unit": ""
+      }
+    ],
+    "slip": {
+      "calc": "0.15",
+      "value": 0.15,
+      "says": "That is area A. Divide it by the whole triangle, which has area 0.5."
+    },
+    "check": {
+      "run": {
+        "income_shares": [8, 12, 17, 23, 40],
+        "tax_rate": 0.2,
+        "transfer_share": 1
+      },
+      "read": "gini_before"
+    }
+  },
+  {
+    "id": "gini-after-tax",
+    "model": "economy.foundations.inequality",
+    "ask": "A country’s Gini coefficient is 0.3. It taxes all income at 20% and shares the money equally between everyone. What is the Gini coefficient now?",
+    "unit": "",
+    "answer": 0.24,
+    "steps": [
+      {
+        "say": "Equal payments don’t add to any gap, and the tax leaves 80% of each one",
+        "calc": "0.3 × (1 − 0.2)",
+        "gives": 0.24,
+        "unit": ""
+      }
+    ],
+    "slip": {
+      "calc": "0.3 − 0.2",
+      "value": 0.1,
+      "says": "The tax takes 20% of every gap, so multiply by 0.8."
+    },
+    "check": {
+      "run": {
+        "income_shares": [8, 12, 17, 23, 40],
+        "tax_rate": 0.2,
+        "transfer_share": 1
+      },
+      "read": "gini_after"
+    }
+  },
+  {
+    "id": "adding-up-demand",
+    "model": "economy.foundations.ad_as",
+    "ask": "Consumption is $600 billion, investment $150 billion, government spending $250 billion, exports $120 billion and imports $170 billion. What is aggregate demand?",
+    "unit": "$ billion",
+    "answer": 950,
+    "steps": [
+      {
+        "say": "Net exports, X − M",
+        "calc": "120 − 170",
+        "gives": -50,
+        "unit": "$ billion"
+      },
+      {
+        "say": "AD = C + I + G + (X − M)",
+        "calc": "600 + 150 + 250 + (−50)",
+        "gives": 950,
+        "unit": "$ billion"
+      }
+    ],
+    "slip": {
+      "calc": "600 + 150 + 250 + 120 + 170",
+      "value": 1290,
+      "says": "Imports are spending on other countries’ goods, so they are taken away."
+    },
+    "check": {
+      "run": {
+        "supply_model": "keynesian",
+        "consumption": 600,
+        "investment": 150,
+        "government": 250,
+        "net_exports": -50,
+        "government_change": 0
+      },
+      "read": "result.after.spending"
+    }
+  },
+  {
+    "id": "american-book",
+    "model": "economy.foundations.exchange_rate",
+    "ask": "The pound rises from $1.25 to $1.40. What does an American book priced at $70 cost in pounds now?",
+    "unit": "£",
+    "answer": 50,
+    "steps": [
+      {
+        "say": "Divide the dollars by the dollars each pound buys",
+        "calc": "70 ÷ 1.4",
+        "gives": 50,
+        "unit": "£"
+      }
+    ],
+    "slip": {
+      "calc": "70 × 1.4",
+      "value": 98,
+      "says": "One pound buys more than one dollar, so the price in pounds is the smaller number."
+    },
+    "check": {
+      "run": {
+        "demand_intercept": 1500,
+        "demand_slope": 800,
+        "supply_intercept": -100,
+        "supply_slope": 480,
+        "supply_shift": 0,
+        "system": "floating",
+        "export_price": 20,
+        "demand_shift": 192,
+        "import_price": 70
+      },
+      "read": "result.import_price_after"
+    }
+  },
+  {
+    "id": "appreciation",
+    "model": "economy.foundations.exchange_rate",
+    "ask": "The pound rises from $1.25 to $1.40. By what percentage has it appreciated?",
+    "unit": "%",
+    "answer": 12,
+    "steps": [
+      {
+        "say": "Change ÷ the old rate",
+        "calc": "(1.4 − 1.25) ÷ 1.25 × 100",
+        "gives": 12,
+        "unit": "%"
+      }
+    ],
+    "slip": {
+      "calc": "(1.4 − 1.25) ÷ 1.4 × 100",
+      "value": 10.7,
+      "says": "Divide by the old rate, not the new one."
+    },
+    "check": {
+      "run": {
+        "demand_intercept": 1500,
+        "demand_slope": 800,
+        "supply_intercept": -100,
+        "supply_slope": 480,
+        "supply_shift": 0,
+        "system": "floating",
+        "export_price": 20,
+        "demand_shift": 192,
+        "import_price": 70
+      },
+      "read": "result.pound_change",
+      "scale": 100
+    }
+  },
+  {
+    "id": "harm-to-others",
+    "model": "economy.foundations.externalities",
+    "ask": "Each unit of a good does $4 of harm to other people. The market makes 500 units and the best quantity is 420. Demand and supply are straight lines. How much welfare is lost?",
+    "unit": "$",
+    "answer": 160,
+    "steps": [
+      {
+        "say": "Units too many",
+        "calc": "500 − 420",
+        "gives": 80,
+        "unit": "units"
+      },
+      {
+        "say": "Area of the triangle, ½ × harm × extra units",
+        "calc": "0.5 × 4 × 80",
+        "gives": 160,
+        "unit": "$"
+      }
+    ],
+    "slip": {
+      "calc": "4 × 80",
+      "value": 320,
+      "says": "The extra units are still worth something to buyers, so the loss is only half of that."
+    },
+    "check": {
+      "run": {
+        "demand_intercept": 1000,
+        "demand_slope": 40,
+        "supply_intercept": 0,
+        "supply_slope": 40,
+        "externality": "negative_production",
+        "external_amount": 4,
+        "policy": "none"
+      },
+      "read": "result.market.welfare_loss"
+    }
+  },
+  {
+    "id": "imports",
+    "model": "economy.foundations.trade",
+    "ask": "At home, demand is Qd = 1000 − 50P and supply is Qs = −200 + 100P. The world price is $4 and there is free trade. How many units are imported?",
+    "unit": "units",
+    "answer": 600,
+    "steps": [
+      {
+        "say": "Bought at $4",
+        "calc": "1000 − 50 × 4",
+        "gives": 800,
+        "unit": "units"
+      },
+      {
+        "say": "Made at home at $4",
+        "calc": "−200 + 100 × 4",
+        "gives": 200,
+        "unit": "units"
+      },
+      {
+        "say": "The rest is imported",
+        "calc": "800 − 200",
+        "gives": 600,
+        "unit": "units"
+      }
+    ],
+    "slip": {
+      "calc": "800",
+      "value": 800,
+      "says": "That is everything bought. Home firms still make some of it."
+    },
+    "check": {
+      "run": {
+        "demand_intercept": 1000,
+        "demand_slope": 50,
+        "supply_intercept": -200,
+        "supply_slope": 100,
+        "world_price": 4,
+        "policy": "none"
+      },
+      "read": "result.after.imports"
+    }
+  },
+  {
+    "id": "tariff-revenue",
+    "model": "economy.foundations.trade",
+    "ask": "With a tariff of $2 a unit, a country buys 650 units and makes 500 of them at home. How much money does the tariff raise?",
+    "unit": "$",
+    "answer": 300,
+    "steps": [
+      {
+        "say": "Units imported",
+        "calc": "650 − 500",
+        "gives": 150,
+        "unit": "units"
+      },
+      {
+        "say": "Tariff × units imported",
+        "calc": "2 × 150",
+        "gives": 300,
+        "unit": "$"
+      }
+    ],
+    "slip": {
+      "calc": "2 × 650",
+      "value": 1300,
+      "says": "Only imported units pay the tariff."
+    },
+    "check": {
+      "run": {
+        "demand_intercept": 1000,
+        "demand_slope": 50,
+        "supply_intercept": -200,
+        "supply_slope": 100,
+        "world_price": 5,
+        "policy": "tariff",
+        "tariff": 2
+      },
+      "read": "result.after.government"
+    }
+  },
+  {
+    "id": "real-gdp",
+    "model": "economy.foundations.gdp",
+    "ask": "Nominal GDP is $840 billion and the GDP deflator is 120, with year 1 = 100. What is real GDP?",
+    "unit": "$ billion",
+    "answer": 700,
+    "steps": [
+      {
+        "say": "Real GDP = nominal GDP ÷ deflator × 100",
+        "calc": "840 ÷ 120 × 100",
+        "gives": 700,
+        "unit": "$ billion"
+      }
+    ],
+    "slip": {
+      "calc": "840 × 120 ÷ 100",
+      "value": 1008,
+      "says": "Prices have risen, so real GDP is smaller than nominal GDP. Divide by the deflator."
+    },
+    "check": {
+      "run": {
+        "deflator_1": 100,
+        "population_1": 50,
+        "population_2": 50,
+        "income_abroad_1": 0,
+        "income_abroad_2": 0,
+        "nominal_gdp_1": 700,
+        "nominal_gdp_2": 840,
+        "deflator_2": 120
+      },
+      "read": "result.year_2.real_gdp"
+    }
+  },
+  {
+    "id": "real-growth",
+    "model": "economy.foundations.gdp",
+    "ask": "Nominal GDP grows from $500 billion to $540 billion while the deflator goes from 100 to 105. By what percentage does real GDP grow?",
+    "unit": "%",
+    "answer": 2.86,
+    "steps": [
+      {
+        "say": "Real GDP in year 2",
+        "calc": "540 ÷ 105 × 100",
+        "gives": 514.3,
+        "unit": "$ billion"
+      },
+      {
+        "say": "Change ÷ year 1",
+        "calc": "(514.3 − 500) ÷ 500 × 100",
+        "gives": 2.86,
+        "unit": "%"
+      }
+    ],
+    "slip": {
+      "calc": "(540 − 500) ÷ 500 × 100",
+      "value": 8,
+      "says": "That is nominal growth. Part of it is only higher prices."
+    },
+    "check": {
+      "run": {
+        "deflator_1": 100,
+        "population_1": 50,
+        "population_2": 50,
+        "income_abroad_1": 0,
+        "income_abroad_2": 0,
+        "nominal_gdp_1": 500,
+        "nominal_gdp_2": 540,
+        "deflator_2": 105
+      },
+      "read": "result.growth.real_gdp",
+      "scale": 100
+    }
+  },
+  {
+    "id": "standard-deviation",
+    "model": "quant.foundations.descriptive",
+    "ask": "Find the standard deviation σ of 3, 5, 5, 6, 8 and 9.",
+    "unit": "",
+    "answer": 2,
+    "steps": [
+      {
+        "say": "Mean",
+        "calc": "(3 + 5 + 5 + 6 + 8 + 9) ÷ 6",
+        "gives": 6,
+        "unit": ""
+      },
+      {
+        "say": "Add up the squared distances from the mean",
+        "calc": "3² + 1² + 1² + 0² + 2² + 3²",
+        "gives": 24,
+        "unit": ""
+      },
+      {
+        "say": "Divide by n and take the square root",
+        "calc": "√(24 ÷ 6)",
+        "gives": 2,
+        "unit": ""
+      }
+    ],
+    "slip": {
+      "calc": "√(24 ÷ 5)",
+      "value": 2.19,
+      "says": "That divides by n − 1. The IB formula for σ divides by n."
+    },
+    "check": {
+      "run": {
+        "values": [3, 5, 5, 6, 8, 9],
+        "scale": 1,
+        "shift": 0
+      },
+      "read": "ib.standard_deviation"
+    }
+  },
+  {
+    "id": "changed-spread",
+    "model": "quant.foundations.descriptive",
+    "ask": "A set of data has mean 14 and standard deviation 3. Every value is doubled and then 5 is taken away. What is the new standard deviation?",
+    "unit": "",
+    "answer": 6,
+    "steps": [
+      {
+        "say": "Doubling doubles the spread. Taking 5 away moves every value together and changes nothing",
+        "calc": "2 × 3",
+        "gives": 6,
+        "unit": ""
+      }
+    ],
+    "slip": {
+      "calc": "2 × 3 − 5",
+      "value": 1,
+      "says": "Taking 5 from every value moves them all together, so the spread stays the same."
+    },
+    "check": {
+      "run": {
+        "values": [11, 11, 17, 17],
+        "scale": 2,
+        "shift": -5
+      },
+      "read": "transformed.standard_deviation"
+    }
+  },
+  {
+    "id": "predict-from-line",
+    "model": "quant.foundations.regression",
+    "ask": "For x between 3 and 12, the regression line of y on x is y = 2.4x + 15. Predict y when x = 8.",
+    "unit": "",
+    "answer": 34.2,
+    "steps": [
+      {
+        "say": "Put x = 8 into the line",
+        "calc": "2.4 × 8 + 15",
+        "gives": 34.2,
+        "unit": ""
+      }
+    ],
+    "slip": {
+      "calc": "2.4 × (8 + 15)",
+      "value": 55.2,
+      "says": "Multiply x by the gradient first, then add the intercept."
+    },
+    "check": {
+      "run": {
+        "x": [3, 7, 12],
+        "y": [22.2, 31.8, 43.8],
+        "predict": "y",
+        "known": 8
+      },
+      "read": "result.prediction"
+    }
+  },
+  {
+    "id": "two-sixes",
+    "model": "quant.foundations.distributions",
+    "when": {
+      "parameters.kind": "binomial"
+    },
+    "ask": "You roll a fair die 12 times. What is the probability of exactly 2 sixes? Give a decimal.",
+    "unit": "",
+    "answer": 0.296,
+    "steps": [
+      {
+        "say": "Ways to choose which 2 rolls are sixes, C(12, 2)",
+        "calc": "12 × 11 ÷ 2",
+        "gives": 66,
+        "unit": ""
+      },
+      {
+        "say": "C(n, k) × pᵏ × (1 − p)ⁿ⁻ᵏ",
+        "calc": "66 × (1 ÷ 6)² × (5 ÷ 6)¹⁰",
+        "gives": 0.296,
+        "unit": ""
+      }
+    ],
+    "slip": {
+      "calc": "(1 ÷ 6)² × (5 ÷ 6)¹⁰",
+      "value": 0.00449,
+      "says": "That is one particular order. There are 66 ways to place the two sixes."
+    },
+    "check": {
+      "run": {
+        "tries": 100,
+        "seed": 1,
+        "kind": "binomial",
+        "trials": 12,
+        "chance": 0.16666666666666666,
+        "least": 2,
+        "most": 2
+      },
+      "read": "result.probability"
+    }
+  },
+  {
+    "id": "z-score",
+    "model": "quant.foundations.distributions",
+    "when": {
+      "parameters.kind": "normal"
+    },
+    "ask": "Heights have mean 170 cm and standard deviation 8 cm. How many standard deviations above the mean is 182 cm?",
+    "unit": "",
+    "answer": 1.5,
+    "steps": [
+      {
+        "say": "Use z = (x − μ) ÷ σ",
+        "calc": "(182 − 170) ÷ 8",
+        "gives": 1.5,
+        "unit": ""
+      }
+    ],
+    "slip": {
+      "calc": "182 − 170",
+      "value": 12,
+      "says": "That is the distance in centimetres. Divide it by the standard deviation."
+    },
+    "check": {
+      "run": {
+        "tries": 100,
+        "seed": 1,
+        "kind": "normal",
+        "mean": 170,
+        "spread": 8,
+        "low": 162,
+        "high": 182
+      },
+      "read": "result.z_high"
+    }
+  }
+]

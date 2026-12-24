@@ -1405,6 +1405,83 @@ td.num {
   font-weight: 600;
 }
 
+/* The main formula of an IB page, with the numbers of the run on screen. */
+.worked {
+  padding: 14px 20px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 0.95rem;
+}
+
+.worked h2,
+.practice h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.worked dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px 28px;
+  margin: 0;
+}
+
+.worked dt {
+  color: var(--muted);
+}
+
+.worked dd,
+.worked dd p {
+  margin: 0;
+}
+
+.formula {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.worked .formula + .formula {
+  margin-top: 2px;
+}
+
+.worked .note {
+  margin-top: 4px;
+}
+
+.ws-below > .practice {
+  flex: 1 1 100%;
+}
+
+.practice > p {
+  max-width: 80ch;
+  margin: 0 0 10px;
+}
+
+.practice form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.practice input {
+  width: 9em;
+}
+
+.practice .marked {
+  margin: 8px 0;
+  min-height: 1.5em;
+}
+
+.practice .marked-right {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.practice ol {
+  margin: 8px 0;
+  padding-left: 1.4em;
+}
+
 /* The answer goes here; until the run, a guess at it can. */
 .guess {
   display: flex;
