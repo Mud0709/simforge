@@ -15,6 +15,7 @@ import {
 } from "../src/lib/lessons/ibOlder";
 import { KINEMATICS_LESSONS } from "../src/lib/lessons/kinematics";
 import { KIT_LESSONS } from "../src/lib/lessons/kit";
+import * as economy from "../src/lib/lessons/labEconomy";
 import * as physics from "../src/lib/lessons/labPhysics";
 import type { LessonPlan, LessonStep } from "../src/lib/lessons/types";
 import * as units from "../src/lib/units";
@@ -60,6 +61,14 @@ const LESSONS = (
     ["/physics/three-body", physics.FIGURE_EIGHT_LESSON],
     ["/physics/charged-particle", physics.CHARGED_LESSON],
     ["/physics/gas", physics.GAS_LESSON],
+    ["/economy/multiplier", economy.MULTIPLIER_LESSON],
+    ["/economy/ad-as", economy.AD_AS_LESSON],
+    ["/economy/solow", economy.SOLOW_LESSON],
+    ["/economy/nk3", economy.NK3_LESSON],
+    ["/economy/nk3/impulse-responses", economy.IMPULSE_LESSON],
+    ["/economy/nk3/schools", economy.SCHOOLS_LESSON],
+    ["/economy/nk3/monte-carlo", economy.MONTE_CARLO_LESSON],
+    ["/economy/nk3/sensitivity", economy.SENSITIVITY_LESSON],
   ] as [string, LessonPlan<never>, (string | RegExp)?][]
 ).map(([path, plan, tab]) => ({ path, tab, steps: plan.steps as readonly LessonStep<never>[] }));
 
@@ -69,7 +78,8 @@ const UNITS = Object.values(units).flatMap((u) => (Array.isArray(u) ? (u as unit
 /** Gives the setting a step asks for a value, the way its control takes it. */
 async function put(page: Page, value: string) {
   const asked = page.locator(".asked");
-  const field = asked.locator("input[type=text], select:not(.unit-choice), textarea");
+  const box = asked.locator("input[type=text], select:not(.unit-choice), textarea");
+  const field = (await box.count()) ? box : asked.locator("input[type=range]");
   await expect(field).toHaveCount(1);
   // A setting with units is typed in the one on screen.
   const unit = asked.locator(".unit-choice");

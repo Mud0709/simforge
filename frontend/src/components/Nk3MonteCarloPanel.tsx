@@ -14,6 +14,7 @@ import {
 import { type NumericFieldSpec, spec, validateField } from "@/lib/fields";
 import { NK3_TABS } from "@/lib/economy/nk3Fields";
 import { formatSig } from "@/lib/format";
+import { MONTE_CARLO_LESSON } from "@/lib/lessons/labEconomy";
 import { removeRow } from "@/lib/workspace/keepFocus";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Bench, BenchDetails } from "./Bench";
@@ -22,8 +23,11 @@ import { CsvDownloads } from "./CsvDownloads";
 import { EquationsList } from "./EquationsList";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
+import { Setting } from "./Setting";
+import { type FieldsAsText, NO_FIELDS } from "./useFields";
 import { useStartingRun } from "./useStartingRun";
 
 /** One random shock as typed (text), and a reopened run's inputs. */
@@ -51,11 +55,17 @@ const MAX_SEED = 2 ** 53 - 1; // mirrored from the server (JavaScript's safe ran
 const MAX_WORK = 1_000_000; // horizon × paths, mirrored from the server (plan D8)
 const DEFAULT_SHOCK: RandomShockValues = { kind: "demand", persistence: "0.8", sigma: "1" };
 
-const HORIZON = spec("MonteCarloRequest", "horizon", "Horizon", "periods");
-const N_PATHS = spec("MonteCarloRequest", "n_paths", "Number of paths N", "paths");
+const HORIZON = spec("MonteCarloRequest", "horizon", "Horizon", "periods", {
+  plain: "How many periods to follow.",
+});
+const N_PATHS = spec("MonteCarloRequest", "n_paths", "Number of paths N", "paths", {
+  letter: "N",
+  plain: "How many possible futures to work out.",
+});
 const SEED: NumericFieldSpec = {
   name: "seed",
   label: "Seed",
+  plain: "The same number gives the same luck.",
   unit: "",
   description: "The same seed gives the same paths. Whole number from 0 to 2⁵³ − 1.",
   default: 12345,
@@ -65,6 +75,8 @@ const SEED: NumericFieldSpec = {
 const rhoField = (kind: string, i: number): NumericFieldSpec => ({
   name: `persistence-${i}`,
   label: `Persistence ρ (shock ${i + 1})`,
+  letter: "ρ",
+  plain: "How much of each hit is left one period later.",
   unit: "",
   description: "Share of last period's shock still present.",
   default: 0.8,
@@ -74,11 +86,20 @@ const rhoField = (kind: string, i: number): NumericFieldSpec => ({
 const sigmaField = (i: number): NumericFieldSpec => ({
   name: `sigma-${i}`,
   label: `Standard deviation σ (shock ${i + 1})`,
+  letter: "σ",
+  plain: "How big a typical hit is.",
   unit: "units of its kind",
   description: "Size of each period's new random draw (10⁻⁶ to 10).",
   default: 1,
   min: 0.000001,
   max: 10,
+});
+
+/** A shock's settings under the names its fields have. */
+const asRow = (s: RandomShockValues, i: number): Record<string, string> => ({
+  [`kind-${i}`]: s.kind,
+  [`persistence-${i}`]: s.persistence,
+  [`sigma-${i}`]: s.sigma,
 });
 
 const SERIES = [
@@ -104,10 +125,13 @@ export function Nk3MonteCarloPanel({
   parameters,
   initial,
   settings,
+  economy = NO_FIELDS,
 }: {
   parameters: Nk3Parameters;
   /** The fields that edit `parameters`, shown with the other settings. */
   settings?: ReactNode;
+  /** The same fields, for the lesson. */
+  economy?: FieldsAsText;
   initial?: MonteCarloInputs;
 }) {
   const [shocks, setShocks] = useState<RandomShockValues[]>(initial?.shocks ?? [DEFAULT_SHOCK]);
@@ -157,6 +181,40 @@ export function Nk3MonteCarloPanel({
         seed: Number(seed),
       });
 
+  const lesson = useLesson({
+    plan: MONTE_CARLO_LESSON,
+    defaults: {
+      ...asRow(DEFAULT_SHOCK, 0),
+      horizon: String(HORIZON.default),
+      n_paths: String(N_PATHS.default),
+      seed: String(SEED.default),
+      ...economy.defaults,
+    },
+    values: {
+      ...Object.assign({}, ...shocks.map(asRow)),
+      horizon,
+      n_paths: nPaths,
+      seed,
+      ...economy.values,
+    },
+    fill: (v) => {
+      const from = (name: string, usual: string) => v[name] ?? usual;
+      setShocks([
+        {
+          kind: from("kind-0", DEFAULT_SHOCK.kind),
+          persistence: from("persistence-0", DEFAULT_SHOCK.persistence),
+          sigma: from("sigma-0", DEFAULT_SHOCK.sigma),
+        },
+      ]);
+      setHorizon(from("horizon", String(HORIZON.default)));
+      setNPaths(from("n_paths", String(N_PATHS.default)));
+      setSeed(from("seed", String(SEED.default)));
+      economy.fill(v);
+    },
+    result,
+    stale,
+  });
+
   async function run() {
     setTouched(true);
     if (invalid) {
@@ -180,6 +238,7 @@ export function Nk3MonteCarloPanel({
         horizon: Number(horizon),
         n_paths: Number(nPaths),
         seed: Number(seed),
+        ...lesson.unsaved,
       };
       setResult(await runMonteCarlo(body));
     } catch (err) {
@@ -194,6 +253,7 @@ export function Nk3MonteCarloPanel({
       <Bench
         tryThis={TRY_THIS.monteCarlo}
         run={result}
+        lesson={lesson}
         cases={CASES}
         stale={stale}
         empty="Set the random shocks and run. The spread of paths appears here as a fan."
@@ -208,7 +268,7 @@ export function Nk3MonteCarloPanel({
             {shocks.map((s, i) => (
               <fieldset key={i} className="shock-row">
                 <legend>Random shock {i + 1}</legend>
-                <div className="field">
+                <Setting name={`kind-${i}`} plain="What keeps hitting the economy.">
                   <label htmlFor={`mc-kind-${i}`}>Kind (shock {i + 1})</label>
                   <select
                     id={`mc-kind-${i}`}
@@ -221,7 +281,7 @@ export function Nk3MonteCarloPanel({
                       </option>
                     ))}
                   </select>
-                </div>
+                </Setting>
                 <NumberField
                   field={rhoField(s.kind, i)}
                   value={s.persistence}

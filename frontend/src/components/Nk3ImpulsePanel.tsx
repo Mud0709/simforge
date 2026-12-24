@@ -16,6 +16,7 @@ import {
 import { type NumericFieldSpec, spec, validateField } from "@/lib/fields";
 import { NK3_TABS } from "@/lib/economy/nk3Fields";
 import { formatSig } from "@/lib/format";
+import { IMPULSE_LESSON } from "@/lib/lessons/labEconomy";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
@@ -23,8 +24,11 @@ import { CsvDownloads } from "./CsvDownloads";
 import { EquationsList } from "./EquationsList";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
+import { Setting } from "./Setting";
+import { type FieldsAsText, NO_FIELDS } from "./useFields";
 import { useStartingRun } from "./useStartingRun";
 
 /** Inputs a reopened run brings back to the panel (all as typed text, except the preset). */
@@ -44,12 +48,16 @@ const DEFAULT_PRESET = "demand.one_off";
 const COST_PUSH_PERSISTENCE_CAP = 0.9; // 3.3 D3, mirrored from the server
 const PERSISTENCE_CAP = 0.95; // 3.4 D2, mirrored from the server
 
-const HORIZON = spec("ImpulseRequest", "horizon", "Horizon", "periods");
+const HORIZON = spec("ImpulseRequest", "horizon", "Horizon", "periods", {
+  plain: "How many periods to follow.",
+});
 // Built by hand: the contract's persistence has no numeric default (null means "the preset's
 // own"), and its cap depends on the kind, so spec() cannot describe it. The server decides.
 const persistenceField = (kind: string): NumericFieldSpec => ({
   name: "persistence",
   label: "Persistence ρ",
+  letter: "ρ",
+  plain: "How much of the hit is left one period later.",
   unit: "",
   description: "How much of the shock is left the next period (0 to the cap).",
   default: 0.5,
@@ -99,10 +107,13 @@ export function Nk3ImpulsePanel({
   parameters,
   initial,
   settings,
+  economy = NO_FIELDS,
 }: {
   parameters: Nk3Parameters;
   /** The fields that edit `parameters`, shown with the other settings. */
   settings?: ReactNode;
+  /** The same fields, for the lesson. */
+  economy?: FieldsAsText;
   /** A reopened run's preset, persistence and horizon. */
   initial?: ImpulseInputs;
 }) {
@@ -178,6 +189,25 @@ export function Nk3ImpulsePanel({
   );
   const stale = result !== null && resultKey !== bodyKey;
 
+  const lesson = useLesson({
+    plan: IMPULSE_LESSON,
+    defaults: {
+      preset: DEFAULT_PRESET,
+      persistence: "0.5",
+      horizon: String(HORIZON.default),
+      ...economy.defaults,
+    },
+    values: { preset, persistence, horizon, ...economy.values },
+    fill: (v) => {
+      setPreset(v.preset ?? DEFAULT_PRESET);
+      setPersistence(v.persistence ?? "0.5");
+      setHorizon(v.horizon ?? String(HORIZON.default));
+      economy.fill(v);
+    },
+    result,
+    stale,
+  });
+
   async function run() {
     setTouched(true);
     if (!body || pError || hError) return;
@@ -188,7 +218,7 @@ export function Nk3ImpulsePanel({
     setRunning(true);
     setError(null);
     try {
-      setResult(await runImpulseResponses(body));
+      setResult(await runImpulseResponses({ ...body, ...lesson.unsaved }));
       setResultKey(bodyKey);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Unexpected error");
@@ -202,6 +232,7 @@ export function Nk3ImpulsePanel({
       <Bench
         tryThis={TRY_THIS.impulse}
         run={result}
+        lesson={lesson}
         cases={cases}
         stale={stale}
         empty="Pick a shock and run it. The gaps appear here, period by period."
@@ -213,7 +244,7 @@ export function Nk3ImpulsePanel({
         error={error}
         controls={
           <>
-            <div className="field">
+            <Setting name="preset" plain="What hits the economy, in period 0.">
               <label htmlFor="irf-preset">Shock preset</label>
               <select
                 id="irf-preset"
@@ -231,7 +262,7 @@ export function Nk3ImpulsePanel({
                   </optgroup>
                 ))}
               </select>
-            </div>
+            </Setting>
             {entry && <p className="note">{entry.description}</p>}
             {entry?.kind === "fiscal" && (
               <p className="note">

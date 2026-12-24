@@ -2,6 +2,8 @@
 
 import { type FormEvent, useMemo, useState } from "react";
 
+import { NK3_LESSON } from "@/lib/lessons/labEconomy";
+import { flatRows, pick, takeRows } from "@/lib/lessons/rows";
 import {
   ApiError,
   type Nk3Request,
@@ -21,12 +23,14 @@ import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Nk3Scene } from "./animation/Nk3Scene";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { Nk3Simple } from "./Nk3Simple";
 import { Nk3Assumptions, Nk3Charts, Nk3Summary, Nk3Validation } from "./Nk3Results";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { ShockListEditor, type ShockValues } from "./ShockListEditor";
 import { MoreSettings, STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
+import { Asked } from "./asked";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
@@ -36,6 +40,8 @@ type FormValues = Record<string, string>;
 const INITIAL_VALUES: FormValues = Object.fromEntries(
   NK3_FIELDS.map((f) => [f.name, String(f.default)]),
 );
+/** The settings that Nk3Simple shows above the full list. */
+const SIMPLE: readonly string[] = ["shock1-kind", "phi_pi"];
 const PAGE_MODELS = ["economy.nk3"] as const;
 
 /** A form value as a number, or null while it is empty or not a number (nothing is shown then). */
@@ -66,6 +72,11 @@ function StabilityHint({ sides }: { sides: ReturnType<typeof stability> }) {
 }
 
 const SENTENCE_FIELDS = [...NK3_FIELDS, ...NK3_SHOCK_FIELDS];
+
+const flat = (f: { values: FormValues; shocks: ShockValues[] }) => ({
+  ...f.values,
+  ...flatRows("shock", f.shocks),
+});
 
 export function Nk3Lab() {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
@@ -116,6 +127,20 @@ export function Nk3Lab() {
       ),
     );
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: NK3_LESSON,
+    defaults: flat({ values: INITIAL_VALUES, shocks: [NK3_DEFAULT_SHOCK] }),
+    values: flat({ values, shocks }),
+    fill: (v) => {
+      const [rows, rest] = takeRows<ShockValues>("shock", v);
+      setShocks(rows);
+      setValues((prev) => pick(rest, prev));
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -139,6 +164,7 @@ export function Nk3Lab() {
         },
       })),
       horizon: num("horizon"),
+      ...lesson.unsaved,
     };
     const key = currentKey;
     setStatus("running");
@@ -179,35 +205,38 @@ export function Nk3Lab() {
         onPhiPi={(v) => setValues((prev) => ({ ...prev, phi_pi: v }))}
         settles={!sides || sides.lhs < sides.rhs}
       />
-      <MoreSettings title="All settings" invalid={touched && hasErrors}>
-        <fieldset>
-          <legend>Economy, policy rule and horizon</legend>
-          {NK3_FIELDS.map(field)}
-        </fieldset>
-        <ShockListEditor
-          shocks={shocks}
-          onChange={setShocks}
-          kinds={NK3_SHOCK_KINDS}
-          fields={NK3_SHOCK_FIELDS}
-          defaultShock={NK3_DEFAULT_SHOCK}
-          maxShocks={NK3_MAX_SHOCKS}
-          showErrors={touched}
-        />
-        <p className="note">
-          This is a model, not a real economy. Sizes are in log points (demand, fiscal) or
-          percentage points (monetary, cost-push). A shock is present from its start period; its
-          persistence ρ is the share still present next period (1 = permanent, 0 = one-off).
-        </p>
-        <p className="note">
-          Demand and fiscal shifts enter identically here (both move d_t). The label records the
-          cause.
-        </p>
-        <p className="note">
-          Cost-push is an inflation shock: s_t adds to this period&apos;s inflation, so prices rise
-          while output falls. It must fade (persistence at most 0.9).
-        </p>
-        <StabilityHint sides={sides} />
-      </MoreSettings>
+      {/* The two settings above change the same values, and a lesson means those. */}
+      <Asked value={SIMPLE.includes(lesson.asked ?? "") ? null : lesson.asked}>
+        <MoreSettings title="All settings" invalid={touched && hasErrors}>
+          <fieldset>
+            <legend>Economy, policy rule and horizon</legend>
+            {NK3_FIELDS.map(field)}
+          </fieldset>
+          <ShockListEditor
+            shocks={shocks}
+            onChange={setShocks}
+            kinds={NK3_SHOCK_KINDS}
+            fields={NK3_SHOCK_FIELDS}
+            defaultShock={NK3_DEFAULT_SHOCK}
+            maxShocks={NK3_MAX_SHOCKS}
+            showErrors={touched}
+          />
+          <p className="note">
+            This is a model, not a real economy. Sizes are in log points (demand, fiscal) or
+            percentage points (monetary, cost-push). A shock is present from its start period; its
+            persistence ρ is the share still present next period (1 = permanent, 0 = one-off).
+          </p>
+          <p className="note">
+            Demand and fiscal shifts enter identically here (both move d_t). The label records the
+            cause.
+          </p>
+          <p className="note">
+            Cost-push is an inflation shock: s_t adds to this period&apos;s inflation, so prices
+            rise while output falls. It must fade (persistence at most 0.9).
+          </p>
+          <StabilityHint sides={sides} />
+        </MoreSettings>
+      </Asked>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -224,6 +253,7 @@ export function Nk3Lab() {
 
   return (
     <Workspace
+      lesson={lesson}
       tryThis={TRY_THIS.nk3}
       fields={SENTENCE_FIELDS}
       runButton={
@@ -235,7 +265,7 @@ export function Nk3Lab() {
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={PAGE_MODELS} />}
       reference={
         (result || referenceRun.reference) && (

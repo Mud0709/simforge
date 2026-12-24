@@ -4,21 +4,41 @@ import { type NumericFieldSpec, spec } from "@/lib/fields";
 // Rates are fractions per year, exactly as the API takes them (0.02 = 2% per year). The form
 // never converts from percent, so what you type is what is hashed and stored.
 export const ECONOMY_FIELDS = [
-  spec("SolowParameters", "capital_share", "Capital share α", ""),
-  spec("SolowParameters", "depreciation", "Depreciation δ", "per year"),
-  spec("SolowParameters", "population_growth", "Population growth n", "per year"),
-  spec("SolowParameters", "technology_growth", "Technology growth g", "per year"),
+  spec("SolowParameters", "capital_share", "Capital share α", "", {
+    letter: "α",
+    plain: "How much output depends on machines and buildings. The rest depends on work.",
+  }),
+  spec("SolowParameters", "depreciation", "Depreciation δ", "per year", {
+    letter: "δ",
+    plain: "The part of all machines that wears out each year.",
+  }),
+  spec("SolowParameters", "population_growth", "Population growth n", "per year", {
+    letter: "n",
+    plain: "How fast the number of workers grows.",
+  }),
+  spec("SolowParameters", "technology_growth", "Technology growth g", "per year", {
+    letter: "g",
+    plain: "How fast people find better ways of working.",
+  }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 export const START_FIELDS = [
-  spec("SolowParameters", "savings_rate", "Savings rate s₀", "of output"),
-  spec("SolowParameters", "initial_capital_ratio", "Initial capital", "× k*(s₀)"),
+  spec("SolowParameters", "savings_rate", "Savings rate s₀", "of output", {
+    letter: "s₀",
+    plain: "The part of output that is saved and buys new machines.",
+  }),
+  spec("SolowParameters", "initial_capital_ratio", "Initial capital", "× k*(s₀)", {
+    plain: "1 starts with the machines the country will end up with, 0.5 with half of them.",
+  }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 export const POLICY_FIELDS = [
-  spec("SavingsPolicy", "new_savings_rate", "New savings rate s₁", "of output"),
-  spec("SavingsPolicy", "policy_year", "Policy year", "year"),
-  spec("SolowRequest", "horizon_years", "Horizon", "years"),
+  spec("SavingsPolicy", "new_savings_rate", "New savings rate s₁", "of output", {
+    letter: "s₁",
+    plain: "The part saved from the policy year on.",
+  }),
+  spec("SavingsPolicy", "policy_year", "Policy year", "year", { plain: "When saving changes." }),
+  spec("SolowRequest", "horizon_years", "Horizon", "years", { plain: "How many years to follow." }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 const solowParameters = openapi.components.schemas.SolowParameters as {
