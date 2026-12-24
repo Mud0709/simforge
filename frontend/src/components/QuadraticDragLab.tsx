@@ -12,7 +12,8 @@ import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { SOLVER_FIELDS, SOLVER_METHODS } from "@/lib/projectile/fields";
 import {
   QUADRATIC_PARAMETER_FIELDS,
-  toQuadraticDragParameters,
+  QUADRATIC_WIND_FIELD,
+  toQuadraticFlightParameters,
 } from "@/lib/projectile/quadraticFields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { LaunchStage, launchOf } from "./animation/LaunchStage";
@@ -33,7 +34,11 @@ import { useStartingRun } from "./useStartingRun";
 
 type FormValues = Record<string, string>;
 
-const ALL_FIELDS: readonly NumericFieldSpec[] = [...QUADRATIC_PARAMETER_FIELDS, ...SOLVER_FIELDS];
+const ALL_FIELDS: readonly NumericFieldSpec[] = [
+  ...QUADRATIC_PARAMETER_FIELDS,
+  QUADRATIC_WIND_FIELD,
+  ...SOLVER_FIELDS,
+];
 const INITIAL_VALUES: FormValues = Object.fromEntries(
   ALL_FIELDS.map((f) => [f.name, String(f.default)]),
 );
@@ -94,7 +99,7 @@ export function QuadraticDragLab() {
     try {
       setResult(
         await simulateQuadraticDrag({
-          parameters: toQuadraticDragParameters(values),
+          parameters: toQuadraticFlightParameters(values),
           solver: { method, rtol: num("rtol"), atol: num("atol") },
         }),
       );
@@ -129,6 +134,7 @@ export function QuadraticDragLab() {
       <fieldset>
         <legend>Physical parameters</legend>
         {QUADRATIC_PARAMETER_FIELDS.map(field)}
+        {field(QUADRATIC_WIND_FIELD)}
       </fieldset>
       <MoreSettings
         title="Solver settings"
@@ -189,7 +195,7 @@ export function QuadraticDragLab() {
             <LaunchStage
               label="The launcher, aimed with the current settings"
               title="The launcher; drag the arrow or use the settings to aim it"
-              launch={launchOf(toQuadraticDragParameters(values))}
+              launch={launchOf(toQuadraticFlightParameters(values))}
               before={result && flightOf(result)}
               onAim={({ speed, angle }) =>
                 setValues((prev) => ({

@@ -778,6 +778,12 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         {"kind": "three", "share_1": 0.37, "share_2": 0.21, "chance_3": 0.013},
         None,
     ),
+    (
+        "physics.three_body.figure_eight",
+        "/api/v1/physics/three-body/figure-eight/simulate",
+        {"star_mass": 1.7, "size": 2.3, "nudge": 1.5, "mass_ratio": 1.002, "loops": 6},
+        None,
+    ),
 ]
 
 

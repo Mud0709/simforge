@@ -10,11 +10,11 @@ import { KIT, kitModule } from "@/lib/foundations/kit";
 import { readList, startsOf } from "@/lib/foundations/kit/build";
 import { named } from "@/lib/foundations/kit/names";
 import { decimalCommaWarning } from "@/lib/foundations/quant/descriptive";
+import { fieldOf, fieldsOf, shown, textOf, toForm } from "@/lib/foundations/kit/form";
+import type { Placed } from "@/lib/foundations/kit/form";
 import { KIT_PAGES } from "@/lib/foundations/kit/ids";
 import {
-  type FieldGroup,
   type FormValues,
-  type KitField,
   type KitId,
   type KitModule,
   type KitResponse,
@@ -34,23 +34,6 @@ import { MoreSettings, STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun }
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
-
-type Placed = FieldGroup["fields"][number];
-const fieldOf = (p: Placed): KitField => ("field" in p ? p.field : p);
-const shown = (p: Placed, v: FormValues) => !("field" in p) || p.when(v);
-const fieldsOf = (m: KitModule<KitResponse>) => m.groups.flatMap((g) => g.fields);
-
-const textOf = (v: unknown) => (Array.isArray(v) ? v.join(", ") : String(v));
-
-/** Form text for every field: a stored value, or the contract's default. */
-function toForm(m: KitModule<KitResponse>, stored: Record<string, unknown> = {}): FormValues {
-  return Object.fromEntries(
-    fieldsOf(m).map((p) => {
-      const f = fieldOf(p);
-      return [f.name, textOf(stored[f.name] ?? f.default)];
-    }),
-  );
-}
 
 /** The request. A field that is hidden, because the choice above it makes it irrelevant, is sent
  *  at its default, so it can neither block the run nor look like a changed setting. */

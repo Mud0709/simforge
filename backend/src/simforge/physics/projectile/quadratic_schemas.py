@@ -30,15 +30,16 @@ model's; c runs from 0 (vacuum) to 1e6 kg/m. Three combined rules:
 from __future__ import annotations
 
 import math
-from typing import Self
+from typing import Any, Self
 
 import numpy as np
-from pydantic import Field, ValidationError, model_validator
+from pydantic import Field, ValidationError, field_validator, model_validator
 
 from simforge.core.schemas import Assumption, ModelInfo, RunMetadata, StrictModel, ValidationCheck
 from simforge.physics.projectile import quadratic_reference as qr
 from simforge.physics.projectile.schemas import (
     MAX_DRAG_RATE,
+    MAX_WIND,
     MIN_FLIGHT_TIME,
     MIN_MASS,
     MIN_SPEED,
@@ -114,8 +115,32 @@ class QuadraticDragParameters(StrictModel):
             )
 
 
+class WindQuadraticDragParameters(QuadraticDragParameters):
+    """A single flight's settings. The angle sweep keeps ``QuadraticDragParameters``: still air."""
+
+    wind_speed: float = Field(
+        default=0.0,
+        ge=-MAX_WIND,
+        le=MAX_WIND,
+        description="Steady horizontal wind in m/s. Positive blows away from the launcher (a "
+        "tailwind), negative back towards it (a headwind). 0 means still air.",
+    )
+
+    @model_validator(mode="after")
+    def _drag_rate_in_wind(self) -> Self:
+        # The speed through the air is at most max(v0 + |wind|, v_t); v_t is covered above.
+        rate = self.drag_constant / self.mass * (self.initial_speed + abs(self.wind_speed))
+        if rate > MAX_DRAG_RATE:
+            raise ValueError(
+                f"in this wind the drag rate, kappa (v0 + |wind|) = {rate:.3g} s^-1 (kappa = "
+                f"c/m), can pass the {MAX_DRAG_RATE:g} s^-1 limit (drag would act in under 0.1 "
+                "ms); lower drag_constant or wind_speed, or raise mass"
+            )
+        return self
+
+
 class QuadraticDragRequest(StrictModel):
-    parameters: QuadraticDragParameters = Field(default_factory=QuadraticDragParameters)
+    parameters: WindQuadraticDragParameters = Field(default_factory=WindQuadraticDragParameters)
     solver: SolverSettings = Field(default_factory=SolverSettings)
     n_samples: int = Field(
         default=400, ge=10, le=5000, description="Number of points in the resampled series."
@@ -123,6 +148,12 @@ class QuadraticDragRequest(StrictModel):
     save_experiment: bool = Field(
         default=True, description="Record inputs and summary metrics in the experiment log."
     )
+
+    @field_validator("parameters", mode="before")
+    @classmethod
+    def _still_air_settings(cls, value: Any) -> Any:
+        """Settings without a wind (from a study) are the same settings in still air."""
+        return value.model_dump() if type(value) is QuadraticDragParameters else value
 
     @model_validator(mode="after")
     def _resolvable(self) -> Self:
@@ -188,11 +219,13 @@ class QuadraticVerticalReference(StrictModel):
 class QuadraticDiagnostics(StrictModel):
     max_energy_balance_residual: float = Field(
         description="max |KE + PE + W - E0| / E0 over the solver's step nodes, with W the "
-        "work against drag integrated from c|v|^3. Exactly 0 for the true motion."
+        "work against drag integrated from c|v|^3 (in a wind, which can add energy, divided by "
+        "the largest KE + PE). Exactly 0 for the true motion."
     )
     max_invariant_residual: float | None = Field(
         description="max |I - I0| / max(1/vx^2) over the step nodes, for the hodograph "
-        "invariant I (constant for the true motion). Null when I is undefined: a vertical "
+        "invariant I (constant for the true motion), with v measured through the air. Null when "
+        "I is undefined: a vertical "
         "launch (vx = 0), or a run whose vx decayed below the solver's control."
     )
     invariant_note: str
@@ -221,7 +254,7 @@ class QuadraticDragSeries(StrictModel):
 
 class QuadraticDragResponse(StrictModel):
     model: ModelInfo
-    parameters: QuadraticDragParameters
+    parameters: WindQuadraticDragParameters
     solver: SolverSettings
     units: dict[str, str]
     assumptions: list[Assumption]
@@ -233,7 +266,8 @@ class QuadraticDragResponse(StrictModel):
     vacuum: QuadraticVacuumFlight
     vertical_reference: QuadraticVerticalReference | None = Field(
         description="The exact vertical flight and the numerical errors against it; null "
-        "unless the launch angle is exactly 90 degrees (no exact 2-D solution exists)."
+        "unless the motion through the air is vertical: a 90-degree launch in still air, or a "
+        "wind equal to the launch's horizontal speed (no exact 2-D solution exists)."
     )
     diagnostics: QuadraticDiagnostics
     checks: list[ValidationCheck]

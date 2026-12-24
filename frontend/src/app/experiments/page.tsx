@@ -12,8 +12,8 @@ export default function ExperimentsPage() {
         <h1>Experiments</h1>
         <p>
           Your saved runs, newest first. <strong>Open</strong> takes you back to the page with the
-          same settings filled in. <strong>Replay</strong> works the run out again and tells you if
-          the answer is still the same.
+          same settings and the result. <strong>Replay</strong> works the run out again and tells
+          you if the answer is still the same.
           {RUNS_IN_BROWSER && " They're kept in this browser, so nobody else can see them."}
         </p>
       </header>

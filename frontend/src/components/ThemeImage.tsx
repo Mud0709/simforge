@@ -13,18 +13,22 @@ export function ThemeImage({
   /** For a picture at the top of a page, which should not wait. */
   eager?: boolean;
 }) {
+  const img = (file: string, theme: string) => (
+    // eslint-disable-next-line @next/next/no-img-element -- next/image can't choose by theme
+    <img
+      className={theme}
+      src={`/guide/${file}.webp`}
+      width={width}
+      height={height}
+      alt={alt}
+      loading={eager ? "eager" : "lazy"}
+    />
+  );
+  // CSS hides the one that doesn't match, and a hidden lazy picture is never fetched.
   return (
-    <picture>
-      <source srcSet={`/guide/${name}-dark.webp`} media="(prefers-color-scheme: dark)" />
-      {/* next/image has no <picture> source for the dark twin. */}
-      {}
-      <img
-        src={`/guide/${name}.webp`}
-        width={width}
-        height={height}
-        alt={alt}
-        loading={eager ? "eager" : "lazy"}
-      />
-    </picture>
+    <span className="theme-image">
+      {img(name, "in-light")}
+      {img(`${name}-dark`, "in-dark")}
+    </span>
   );
 }

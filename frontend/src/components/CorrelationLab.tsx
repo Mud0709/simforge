@@ -17,6 +17,7 @@ import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { reopenedColumns } from "@/lib/quant/reopen";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
+import { DatasetPicker } from "./DatasetPicker";
 import { Bench, BenchDetails } from "./Bench";
 import { ColumnChecks, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
@@ -216,6 +217,30 @@ function MatrixSection() {
     }
   }
 
+  const picker = (
+    <DatasetPicker
+      testId="correlation-dataset"
+      doing="Correlating"
+      resultKey={resultKey}
+      reopened={reopened}
+      onPick={(d) => {
+        setNames([]);
+        return !d.cleaned && (d.numbers ?? []).length < 2
+          ? "A correlation needs two columns of numbers, and this data has fewer."
+          : "Every column of numbers is compared, up to the first 8.";
+      }}
+    >
+      ,{" "}
+      <Link href="/quant/regression" data-testid="correlation-to-regression">
+        fit a regression
+      </Link>{" "}
+      or{" "}
+      <Link href="/quant/series" data-testid="correlation-to-series">
+        analyse a time series
+      </Link>
+    </DatasetPicker>
+  );
+
   if (!dataset || start.waiting) {
     return (
       <>
@@ -226,7 +251,9 @@ function MatrixSection() {
             testId="correlation-needs-profile"
             sample="lab_measurements"
             title="Lab measurements"
-          />
+          >
+            {picker}
+          </NeedsData>
         </div>
       </>
     );
@@ -248,19 +275,7 @@ function MatrixSection() {
         error={error}
         controls={
           <>
-            <p>
-              Correlating <strong data-testid="correlation-dataset">{dataset.label}</strong>
-              {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
-              <Link href="/quant/datasets">Change the file or the recipe</Link>,{" "}
-              <Link href="/quant/regression" data-testid="correlation-to-regression">
-                fit a regression
-              </Link>{" "}
-              or{" "}
-              <Link href="/quant/series" data-testid="correlation-to-series">
-                analyse a time series
-              </Link>
-              .
-            </p>
+            {picker}
             <ColumnChecks
               label="Columns to compare (2 to 8)"
               columns={columns}

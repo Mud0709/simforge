@@ -113,6 +113,11 @@ twice the speed. *Collisions that count π* (`/physics/collisions/pi`): 3, 31, 3
 collisions, counted one by one. *Two kinds of drag* (`/physics/projectile/drag-comparison`): one
 throw with no air, drag that grows with speed and drag that grows with speed squared.
 
+**Three stars on one path** (`/physics/three-body`, `POST /api/v1/physics/three-body/figure-eight/simulate`).
+Three equal stars follow each other round one figure eight. Move one star or change its mass and the
+eight turns, or falls apart. A run stops where two solutions of different accuracy no longer agree.
+The two projectile pages (linear and quadratic drag) also take a steady wind.
+
 **Kinetic-theory gas** (`/physics/gas`, `POST /api/v1/physics/kinetic/gas/simulate`). Up to 200
 smooth, perfectly elastic discs (one or two species, one radius) in a box, in SI units, run for
 many collisions by an event-driven engine. The page shows each species' speed histogram against the
@@ -380,12 +385,20 @@ and 4.12) piles up as many as 100,000 random tries beside the exact chances.
 
 **Experiment log and replay** (`/experiments`). Every saved run from all three labs, newest
 first and filterable by lab, each under its page's name with a one-line result written by its model. Name a
-run as you save it, or later here. Open one to load its inputs back into its page, add a note, or replay it.
+run as you save it, or later here. Open one to see it on its page again, with its result worked out from the
+stored inputs and checked against the original's fingerprint. Add a note, replay it, or delete it for good.
 Saved runs record their inputs, versions, the git commit and a SHA-256 fingerprint of the
 outputs. `POST /api/v1/experiments/{run_id}/replay` reruns one and says whether the same
 answer came back: **identical** (bit for bit), **within tolerance** (each model declares how
 far each stored value may move, and why) or **differs**. A dataset profile of an uploaded file
 is replayed by sending the same file again; its SHA-256 is checked before it is read.
+
+**One-page report.** Any result prints on one A4 page, or saves as a PDF from the browser's print window:
+the question, the answer, a graph, the key numbers and the settings.
+
+**Your own data on any Quant page.** Each page has a list of the built-in datasets and a button for a CSV file
+of your own. It fills in the columns when there is one sensible choice, says which it took, and asks when
+there isn't. The last result stays on screen until you run the page again.
 
 **Comparison and export.** On any lab page, pin a run as the **reference run**, change the
 inputs and run again: the charts draw the reference's curves faded under the new ones, and a

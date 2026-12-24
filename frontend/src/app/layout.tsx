@@ -7,6 +7,8 @@ import { PageKeyboard } from "@/components/PageKeyboard";
 import { EARLY_SCRIPT } from "@/lib/early";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
+import { ThemeSwitch } from "@/components/ThemeSwitch";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,9 +19,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: EARLY_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + EARLY_SCRIPT }} />
         <a className="skip-link" href="#main">
           Skip to content
         </a>
@@ -29,6 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             SimForge
           </Link>
           <SiteNav />
+          <ThemeSwitch />
         </header>
         <main id="main" tabIndex={-1}>
           {children}

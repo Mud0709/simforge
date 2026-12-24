@@ -31,13 +31,21 @@ const CASES: [string, string, Record<string, unknown>][] = [
   [
     "physics.projectile",
     "/physics/projectile/simulate",
-    { parameters: { drag_coefficient: 0.37, launch_angle_deg: 33 }, n_samples: 57 },
+    {
+      parameters: { drag_coefficient: 0.37, launch_angle_deg: 33, wind_speed: -3.3 },
+      n_samples: 57,
+    },
   ],
   [
     "physics.projectile.quadratic_drag",
     "/physics/projectile/quadratic-drag/simulate",
     {
-      parameters: { drag_constant: 0.0173, launch_angle_deg: 29, launch_height: 1.7 },
+      parameters: {
+        drag_constant: 0.0173,
+        launch_angle_deg: 29,
+        launch_height: 1.7,
+        wind_speed: 4.1,
+      },
       solver: { method: "RK45", rtol: 1e-9, atol: 1e-9 },
       n_samples: 61,
     },
@@ -80,6 +88,11 @@ const CASES: [string, string, Record<string, unknown>][] = [
     "physics.charged_particle",
     "/physics/charged-particle/simulate",
     { charge: -2, mass: 3.7, speed: 412000, field: 0.77 },
+  ],
+  [
+    "physics.three_body.figure_eight",
+    "/physics/three-body/figure-eight/simulate",
+    { star_mass: 1.7, size: 2.3, nudge: 0.8, mass_ratio: 1.02, loops: 3 },
   ],
   ["physics.collisions.pi", "/physics/collisions/pi/simulate", { digits: 2, speed: 1.37 }],
   [

@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 
@@ -86,6 +86,58 @@ describe("ExperimentLog", () => {
     const link = within(row).getByRole("link", { name: "Export JSON" });
     expect(link).toHaveAttribute("href", "/api/v1/experiments/0123abcd-ef/export");
     expect(link).toHaveAttribute("download");
+  });
+
+  it("deletes a run only after a second yes, and moves the focus to the next one", async () => {
+    const calls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string, init?: RequestInit) => {
+        calls.push(`${init?.method ?? "GET"} ${url}`);
+        return Promise.resolve(
+          init?.method === "DELETE"
+            ? new Response(null, { status: 204 })
+            : new Response(JSON.stringify([run(1), run(2)]), {
+                headers: { "Content-Type": "application/json" },
+              }),
+        );
+      }),
+    );
+    const user = userEvent.setup();
+    render(<ExperimentLog />);
+    await screen.findByText("headline 1");
+    await user.click(screen.getAllByRole("button", { name: "Delete" })[0]!);
+    expect(screen.getByRole("button", { name: "Keep it" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(calls).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Delete" })[0]).toHaveFocus();
+    await user.click(screen.getAllByRole("button", { name: "Delete" })[0]!);
+    await user.click(screen.getByRole("button", { name: "Delete run" }));
+    await waitFor(() => expect(screen.queryByText("headline 1")).not.toBeInTheDocument());
+    expect(calls.at(-1)).toBe("DELETE /api/v1/experiments/run-1");
+    expect(screen.getByText("headline 2")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Delete" })).toHaveFocus();
+    expect(screen.getByText("Run run-1 is deleted.")).toBeInTheDocument();
+  });
+
+  it("keeps the run on screen and says why when it could not be deleted", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_: string, init?: RequestInit) =>
+        Promise.resolve(
+          new Response(JSON.stringify(init?.method ? { detail: "No such run" } : [run(1)]), {
+            status: init?.method ? 404 : 200,
+            headers: { "Content-Type": "application/json" },
+          }),
+        ),
+      ),
+    );
+    const user = userEvent.setup();
+    render(<ExperimentLog />);
+    await user.click(await screen.findByRole("button", { name: "Delete" }));
+    await user.click(screen.getByRole("button", { name: "Delete run" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("No such run");
+    expect(screen.getByText("headline 1")).toBeInTheDocument();
   });
 
   it("drops a 'Load more' reply that arrives after another lab was chosen", async () => {

@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, first new IB topics from the second review built on `feature/ib-interference-monetary-probability`
+Last updated: 2026-12-24, four IB pages on `feature/ib-interference-monetary-probability`, with wind and three stars merged in
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,9 +9,9 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge in this order once CI is green: #90 (`feature/site-header`), #92
-(`feature/pages-explain-themselves`), #94 (`feature/saved-runs-and-dataset-picker`), #93
-(`feature/projectile-wind-and-figure-eight`), then #91 (`feature/ib-interference-monetary-probability`).
+Merge #93 (`feature/projectile-wind-and-figure-eight`), then #91
+(`feature/ib-interference-monetary-probability`), which contains it, then #95
+(`feature/ib-springs-fluids-resistance-decay`), which contains both, each once its CI is green.
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
@@ -29,29 +29,34 @@ Merge in this order once CI is green: #90 (`feature/site-header`), #92
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
 ## Last task: four IB pages (2026-12-24)
-Travelling waves (C.2), two-source interference (C.3), monetary policy (Econ 3.5) and conditional
-probability (AA 4.6, 4.11, 4.13), each with a picture or diagram, a worked formula, practice questions and
-a guide chapter. Next from the same list: springs, drag, Sankey diagrams, resistivity, decay chains; common
-pool resources, Phillips curve, expected value, sampling; electric fields.
+- Travelling waves (C.2), two-source interference (C.3), monetary policy (Econ 3.5), conditional
+  probability (AA 4.6, 4.11, 4.13), each with a picture, a worked formula, practice questions and a guide chapter.
 
-## Also built: pages that explain themselves (2026-12-24)
-- **IB pages:** the formula with this run's numbers, and a practice question with working (58 questions,
-  each checked against the model). A new IB page needs both (ARCHITECTURE decision 41).
-- **Units:** orbits and gas can be typed in Sun masses, AU, km/s, days and u; requests stay SI. The playback
-  clock counts a long run in days or years.
-- **New Keynesian:** opens on one event and one "how tough is the bank" slider; the rest is folded. The
-  zigzag and every symbol are explained.
-- **Playing through time:** New Keynesian, Multiplier and Solow, besides AD-AS (decision 39).
-- **After a run:** settings that only changed a side number now get an answer about that number.
-- No model changed, so versions and stored runs are the same.
+## Before that: wind on the projectiles and the figure-eight orbit (2026-12-24)
+- **Wind:** a steady, level wind on both projectile pages. With none, every number is as before, so versions
+  stay. The best-angle, integrator and drag-comparison pages are still air only.
+- **Three stars, one path** (`/physics/three-body`): three equal stars on one figure eight; move one or
+  change its mass and see how long the eight lasts. Runs stop where two accuracies no longer agree.
 
-## Before that (2026-12-24)
+## Also: saved runs, a report and changing the data in place (2026-12-24)
+- **Saved runs** open on their result, worked out again and compared with the original's fingerprint, and
+  can be deleted from the log (ARCHITECTURE decision 42).
+- **One-page report:** any result prints on one A4 page or saves as a PDF, with no new dependency.
+- **Dataset picker** on all nine Quant pages that read a table: columns are filled in when one choice is
+  sensible and asked for when not; the old result stays until the next run (decision 43).
+- Not built: grouping saved runs.
+
+## Earlier the same day
+- **Pages that explain themselves (#92):** each IB page shows its formula with the run's numbers and a
+  practice question checked against the model; a new IB page needs both (decision 41). Orbits and gas
+  take everyday units, and the New Keynesian page opens on two plain settings.
+- **Light and dark:** a button in the header switches the theme; dark styles hang on `:root[data-theme="dark"]`.
+- **The top of the site (#90):** menus open as panels with a drawing per topic, and the home page opens on
+  a full-width scene. A new topic in `lib/nav/menus.ts` needs a drawing in `LabFigure.tsx`.
 - Faults of the second whole-site review fixed (#88); captions stay readable during playback (#89).
-
-- **Top of the site (#90):** full-width menus with a drawing per topic, and the launcher as the home
-  page's opening scene. A new topic in `lib/nav/menus.ts` needs a drawing in `LabFigure.tsx`.
+- No model's numbers changed in any of these, so versions stay the same.
 
 ## Learning handoff
-- **What it is:** explanations that are checked against the model instead of being typed beside it.
-- **Key concept:** a printed sum must give the printed answer, so the page works out its own line.
-- **Trade-off:** a line whose rounding can't be made to agree is left out rather than shown wrong.
+- **What it is:** drag that listens to the air instead of the ground, and an orbit that is exact but fragile.
+- **Key concept:** solve twice at different accuracy; where the two part, stop believing the picture.
+- **Trade-off:** every three-star run costs two solutions, and wild ones stop early.

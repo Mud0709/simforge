@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { type Page, expect, test } from "@playwright/test";
 
-import { drawsGraphs, navLink, showGraph, shownRunId, unfold } from "./helpers";
+import { drawsGraphs, navLink, runSaved, showGraph, shownRunId, unfold } from "./helpers";
 
 // Roadmap 3.3, slice 4, end to end: browser -> Next.js -> FastAPI -> NumPy -> SQLite
 // (docs/plans/ROADMAP_3_3_PLAN.md, D1-D11). The page is /economy/nk3, reached from the nav link
@@ -292,7 +292,7 @@ test("save, reopen from ?run=, pin as the reference run, and export CSV", async 
   await page.getByRole("button", { name: "Run model" }).click();
   const referenceId = await shownRunId(page);
 
-  // Reopen: the stored inputs fill a fresh page, and nothing runs until Run is pressed.
+  // Reopen: the stored inputs fill a fresh page, which shows the saved run again.
   await page.goto(`/economy/nk3?run=${referenceId}`);
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();
   await expect(page.getByLabel(/^Rate sensitivity a/)).toHaveValue("1.15");
@@ -303,10 +303,12 @@ test("save, reopen from ?run=, pin as the reference run, and export CSV", async 
   await expect(page.getByLabel(/^Horizon/)).toHaveValue("33");
   await unfold(region(page, "Parameters"), "All settings");
   await expect(page.getByRole("group", { name: /^Shock \d+$/ })).toHaveCount(1);
-  await expect(page.getByRole("status").filter({ hasText: "Showing run" })).toHaveCount(0);
+  expect(await shownRunId(page)).toBe(referenceId);
 
   await page.getByRole("button", { name: "Run model" }).click();
-  await shownRunId(page);
+  await expect
+    .poll(async () => shownRunId(page), { message: "a new run is shown" })
+    .not.toBe(referenceId);
   const reference = page.getByRole("region", { name: "Reference run" });
   await reference.getByRole("button", { name: "Pin as reference run" }).click();
   await expect(page).toHaveURL(new RegExp(`[?&]ref=${await shownRunId(page)}`));
@@ -365,13 +367,14 @@ test("one event and one slider are enough: a tougher bank swings output more", a
   await expect(page.getByLabel(/^Phillips slope κ/)).toBeHidden();
   await page.getByLabel("What happens?").selectOption("People spend less");
   await page.getByLabel("How tough is the bank on inflation?").fill("1.9");
-  await run(page);
+  // The page opens on a finished run, so wait for this run's own answer before reading the graph.
+  await runSaved(page, page.getByRole("button", { name: "Run model" }));
   // Period 6 by hand: r = 1.9 × (−0.5) + 0.5 × (−1) = −1.45, so x = 1.45 − 0.8 = 0.65.
-  // The line slides from the last run to this one, so read it until it has arrived.
+  // The graph is redrawn a moment after the words change, so ask again until it has the new values.
   await expect(async () => {
     const x = (await traces(page, "Output gap x")).find((t) => t.name === "With the shock")!;
     expect(x.y![5]).toBeCloseTo(-1, 9);
     expect(x.y![6]).toBeCloseTo(0.65, 9);
-  }).toPass();
+  }).toPass({ timeout: 10_000 });
   await expect(page.getByText(/The zigzag is a delay/)).toBeVisible();
 });

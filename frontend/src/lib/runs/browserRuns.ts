@@ -101,6 +101,19 @@ export function labelRun(runId: string, labels: RunLabels): LoggedRun | null {
   return { ...entry.run, name: entry.name, note: entry.note };
 }
 
+/** Remove a run for good. False if it isn't here, or the browser refused. */
+export function removeRun(runId: string): boolean {
+  const entries = read();
+  const left = entries.filter((e) => e.run.run_id !== runId);
+  if (left.length === entries.length) return false;
+  try {
+    write(left);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** The versioned export file GET /experiments/{id}/export would send, as a link. */
 export function exportLink(run: LoggedRun): string {
   const file = { export_version: 1, exported_at: new Date().toISOString(), record: run };
