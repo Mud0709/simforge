@@ -36,6 +36,12 @@ Merge the open pull requests in this order, each once its CI is green and its ba
 - **#105:** the electric field of two charges (D.2) and a charge between two plates (D.3).
 - **#99:** shared resources (Econ 2.8), the Phillips curve (3.3 HL), expected value (AA 4.7) and sampling (AA 4.1).
 
+## Also in review: speed and settings stay (2026-12-24)
+- #103: a new run keeps the page's speed, and a reload brings the last saved run, its settings and the speed back
+  (ARCHITECTURE decisions 23, 42). Not for changes that were never run, lesson runs, or the Quant Lab pages.
+- Open: a report that picking a speed put the settings back to their defaults. Not reproduced in Chromium or
+  WebKitGTK; a reload would have looked the same.
+
 ## Also in review: a faster public site (2026-12-24)
 - A page with models wakes the server when it opens; a run shows a moving line and the reason for a wait; pages
   load a 1.4 MB build of Plotly instead of 4.6 MB (ARCHITECTURE decisions 7, 37).
