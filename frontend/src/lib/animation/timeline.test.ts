@@ -16,6 +16,7 @@
 import {
   clockAt,
   defaultRate,
+  startingRate,
   displayedSamplesPerPeriod,
   fitTransform,
   masterTimeline,
@@ -164,6 +165,29 @@ describe("clockAt (D6: anchored clock)", () => {
     expect(clockAt(second, 110)).toBe(22);
     // And the end is still hit exactly: 7 + 5 * 10 = 57 > 50.
     expect(clockAt(second, 117)).toBe(50);
+  });
+});
+
+describe("startingRate (a page keeps its speed from run to run)", () => {
+  // The defaults used below are worked by hand in the defaultRate tests.
+  it.each([
+    // The page's first run has nothing to keep: 1.5 / 8 = 0.1875, nearest 0.2.
+    ["the first run", 1.5, null, { rate: 0.2, picked: false, replaced: null }],
+    // 1.5 s in real time lasts 1.5 s, inside 1-30 s: no switch to 0.2.
+    ["a slightly short run", 1.5, [1, false], { rate: 1, picked: false, replaced: null }],
+    // 25 s in real time lasts 25 s: no switch to 2.
+    ["a slightly long run", 25, [1, false], { rate: 1, picked: false, replaced: null }],
+    // 0.8 s would be over in 0.8 s: 0.8 / 8 = 0.1.
+    ["a run that would flash by", 0.8, [1, false], { rate: 0.1, picked: false, replaced: 1 }],
+    // 10 s at 0.1 would take 100 s: back to real time.
+    ["a run that would drag on", 10, [0.1, false], { rate: 1, picked: false, replaced: 0.1 }],
+    // The same two runs, with the speed picked by a person.
+    ["a picked speed, short run", 0.8, [1, true], { rate: 1, picked: true, replaced: null }],
+    ["a picked speed, long run", 10, [0.1, true], { rate: 0.1, picked: true, replaced: null }],
+    // 1e6 s plays at 1e5; real time is far outside the rates offered for it (over 100 times off).
+    ["a picked speed off the list", 1e6, [1, true], { rate: 1e5, picked: false, replaced: 1 }],
+  ] as const)("%s", (_, duration, page, expected) => {
+    expect(startingRate(duration, page && { rate: page[0], picked: page[1] })).toEqual(expected);
   });
 });
 
