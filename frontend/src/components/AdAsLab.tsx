@@ -2,6 +2,8 @@
 
 import { type FormEvent, useMemo, useState } from "react";
 
+import { AD_AS_LESSON } from "@/lib/lessons/labEconomy";
+import { flatRows, pick, takeRows } from "@/lib/lessons/rows";
 import {
   type AdAsRequest,
   type AdAsResponse,
@@ -21,6 +23,7 @@ import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AdAsAssumptions, AdAsCharts, AdAsSummary, AdAsValidation } from "./AdAsResults";
 import { AdAsScene } from "./animation/AdAsScene";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { ShockListEditor, type ShockValues } from "./ShockListEditor";
@@ -37,6 +40,11 @@ const INITIAL_VALUES: FormValues = Object.fromEntries(
 const PAGE_MODELS = ["economy.ad_as"] as const;
 
 const SENTENCE_FIELDS = [...AD_AS_FIELDS, ...AD_AS_SHOCK_FIELDS];
+
+const flat = (f: { values: FormValues; shocks: ShockValues[] }) => ({
+  ...f.values,
+  ...flatRows("shock", f.shocks),
+});
 
 export function AdAsLab() {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
@@ -87,6 +95,20 @@ export function AdAsLab() {
       ),
     );
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: AD_AS_LESSON,
+    defaults: flat({ values: INITIAL_VALUES, shocks: [AD_AS_DEFAULT_SHOCK] }),
+    values: flat({ values, shocks }),
+    fill: (v) => {
+      const [rows, rest] = takeRows<ShockValues>("shock", v);
+      setShocks(rows);
+      setValues((prev) => pick(rest, prev));
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -104,6 +126,7 @@ export function AdAsLab() {
         },
       })),
       horizon: num("horizon"),
+      ...lesson.unsaved,
     };
     const key = currentKey;
     setStatus("running");
@@ -178,6 +201,7 @@ export function AdAsLab() {
 
   return (
     <Workspace
+      lesson={lesson}
       tryThis={TRY_THIS.adAs}
       fields={SENTENCE_FIELDS}
       runButton={
@@ -189,7 +213,7 @@ export function AdAsLab() {
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={PAGE_MODELS} />}
       reference={
         (result || referenceRun.reference) && (
