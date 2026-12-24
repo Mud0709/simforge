@@ -26,6 +26,13 @@ from simforge.api.routes.economy import (
     SOLOW,
 )
 from simforge.api.routes.foundations_economy import INEQUALITY, INTERVENTION, MARKET
+from simforge.api.routes.foundations_economy_kit import (
+    EXCHANGE_RATE,
+    EXTERNALITIES,
+    FOUNDATIONS_AD_AS,
+    GDP,
+    TRADE,
+)
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
 from simforge.api.routes.foundations_physics import DECAY as FOUNDATIONS_DECAY
 from simforge.api.routes.foundations_physics import GRAPHING as FOUNDATIONS_GRAPHING
@@ -33,7 +40,17 @@ from simforge.api.routes.foundations_physics import GRAVITY as FOUNDATIONS_GRAVI
 from simforge.api.routes.foundations_physics import KINEMATICS as FOUNDATIONS_KINEMATICS
 from simforge.api.routes.foundations_physics import SHM as FOUNDATIONS_SHM
 from simforge.api.routes.foundations_physics import UNCERTAINTY as FOUNDATIONS_UNCERTAINTY
+from simforge.api.routes.foundations_physics_kit import (
+    CIRCUITS,
+    DOPPLER,
+    ENERGY,
+    GAS_LAWS,
+    HEATING,
+    SLOPE,
+    STANDING_WAVES,
+)
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
+from simforge.api.routes.foundations_quant_kit import DISTRIBUTIONS, FOUNDATIONS_REGRESSION
 from simforge.api.routes.kinetic import GAS
 from simforge.api.routes.orbit_integrators import ORBIT_INTEGRATORS
 from simforge.api.routes.orbits import TWO_BODY
@@ -49,6 +66,7 @@ from simforge.api.routes.physics import (
     QUADRATIC_ANGLE_SWEEP,
     QUADRATIC_DRAG,
 )
+from simforge.api.routes.physics_more import CHARGED, COMPARISON, PENDULUM, PI
 from simforge.api.routes.quant import (
     BACKTEST_OVERFIT,
     BACKTEST_RUN,
@@ -75,19 +93,35 @@ from simforge.economy.nk3_mc.schemas import MonteCarloResponse
 from simforge.economy.nk3_schools.schemas import SchoolsResponse
 from simforge.economy.nk3_sens.schemas import SensitivityResponse
 from simforge.economy.solow.schemas import SolowResponse
+from simforge.foundations.economy.ad_as.schemas import FoundationsAdAsResponse
+from simforge.foundations.economy.exchange_rate.schemas import ExchangeRateResponse
+from simforge.foundations.economy.externalities.schemas import ExternalitiesResponse
+from simforge.foundations.economy.gdp.schemas import GdpResponse
 from simforge.foundations.economy.inequality.schemas import InequalityResponse
 from simforge.foundations.economy.intervention.schemas import InterventionResponse
 from simforge.foundations.economy.market.schemas import MarketResponse
+from simforge.foundations.economy.trade.schemas import TradeResponse
+from simforge.foundations.physics.circuits.schemas import CircuitsResponse
 from simforge.foundations.physics.collisions.schemas import FoundationsCollisionsResponse
 from simforge.foundations.physics.decay.schemas import FoundationsDecayResponse
+from simforge.foundations.physics.doppler.schemas import DopplerResponse
+from simforge.foundations.physics.energy.schemas import EnergyResponse
+from simforge.foundations.physics.gas_laws.schemas import GasLawsResponse
 from simforge.foundations.physics.graphing.schemas import FoundationsGraphingResponse
 from simforge.foundations.physics.gravity.schemas import FoundationsGravityResponse
+from simforge.foundations.physics.heating.schemas import HeatingResponse
 from simforge.foundations.physics.kinematics.schemas import FoundationsKinematicsResponse
 from simforge.foundations.physics.shm.schemas import FoundationsShmResponse
+from simforge.foundations.physics.slope.schemas import SlopeResponse
+from simforge.foundations.physics.standing_waves.schemas import StandingWavesResponse
 from simforge.foundations.physics.uncertainty.schemas import FoundationsUncertaintyResponse
 from simforge.foundations.quant.descriptive.schemas import DescriptiveResponse
+from simforge.foundations.quant.distributions.schemas import DistributionsResponse
+from simforge.foundations.quant.regression.schemas import FoundationsRegressionResponse
 from simforge.persistence.experiments import ExperimentRecord, ExperimentRepository
+from simforge.physics.charged.schemas import ChargedResponse
 from simforge.physics.collisions.discs_schemas import DiscsResponse
+from simforge.physics.collisions.pi_schemas import PiResponse
 from simforge.physics.collisions.schemas import LineResponse
 from simforge.physics.kinetic.gas_schemas import GasResponse
 from simforge.physics.orbits.integrator_schemas import OrbitIntegratorResponse
@@ -95,6 +129,8 @@ from simforge.physics.orbits.schemas import TwoBodyResponse
 from simforge.physics.oscillator.integrator_schemas import OscillatorIntegratorResponse
 from simforge.physics.oscillator.resonance_sweep_schemas import ResonanceSweepResponse
 from simforge.physics.oscillator.schemas import OscillatorResponse
+from simforge.physics.pendulum.schemas import PendulumResponse
+from simforge.physics.projectile.comparison_schemas import DragComparisonResponse
 from simforge.physics.projectile.integrator_schemas import IntegratorStudyResponse
 from simforge.physics.projectile.quadratic_schemas import (
     QuadraticAngleSweepResponse,
@@ -179,7 +215,25 @@ ModelResponse = Annotated[
     | Annotated[FoundationsUncertaintyResponse, Tag(FOUNDATIONS_UNCERTAINTY.info.id)]
     | Annotated[FoundationsGraphingResponse, Tag(FOUNDATIONS_GRAPHING.info.id)]
     | Annotated[InequalityResponse, Tag(INEQUALITY.info.id)]
-    | Annotated[InterventionResponse, Tag(INTERVENTION.info.id)],
+    | Annotated[InterventionResponse, Tag(INTERVENTION.info.id)]
+    | Annotated[PendulumResponse, Tag(PENDULUM.info.id)]
+    | Annotated[ChargedResponse, Tag(CHARGED.info.id)]
+    | Annotated[PiResponse, Tag(PI.info.id)]
+    | Annotated[DragComparisonResponse, Tag(COMPARISON.info.id)]
+    | Annotated[ExternalitiesResponse, Tag(EXTERNALITIES.info.id)]
+    | Annotated[FoundationsAdAsResponse, Tag(FOUNDATIONS_AD_AS.info.id)]
+    | Annotated[ExchangeRateResponse, Tag(EXCHANGE_RATE.info.id)]
+    | Annotated[TradeResponse, Tag(TRADE.info.id)]
+    | Annotated[GdpResponse, Tag(GDP.info.id)]
+    | Annotated[SlopeResponse, Tag(SLOPE.info.id)]
+    | Annotated[EnergyResponse, Tag(ENERGY.info.id)]
+    | Annotated[StandingWavesResponse, Tag(STANDING_WAVES.info.id)]
+    | Annotated[DopplerResponse, Tag(DOPPLER.info.id)]
+    | Annotated[HeatingResponse, Tag(HEATING.info.id)]
+    | Annotated[GasLawsResponse, Tag(GAS_LAWS.info.id)]
+    | Annotated[CircuitsResponse, Tag(CIRCUITS.info.id)]
+    | Annotated[FoundationsRegressionResponse, Tag(FOUNDATIONS_REGRESSION.info.id)]
+    | Annotated[DistributionsResponse, Tag(DISTRIBUTIONS.info.id)],
     Discriminator(_model_id),
 ]
 

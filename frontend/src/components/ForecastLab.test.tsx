@@ -5,7 +5,7 @@ import { vi } from "vitest";
 
 import type { ForecastCoverageResponse, ForecastResponse } from "@/lib/api/client";
 import { type ChosenDataset, QuantDataProvider, useQuantData } from "@/lib/quant/dataset";
-import { ForecastCoverageLab, ForecastLab } from "./ForecastLab";
+import { ForecastCoverageLab, ForecastLab, recent } from "./ForecastLab";
 
 const traces: { title: string; names: string[] }[] = [];
 vi.mock("./PlotlyChart", () => ({
@@ -152,6 +152,9 @@ const RESULT: ForecastResponse = {
 };
 
 const COVERAGE: ForecastCoverageResponse = {
+  first_intervals: [
+    { method: "naive", truth: 0, low: [-1, 0.25], high: [1, 0.5], contains: [true, false] },
+  ],
   model: {
     id: "quant.series.forecast.coverage",
     version: "1.0.0",
@@ -209,13 +212,13 @@ function renderWithData() {
 }
 
 describe("ForecastLab", () => {
-  it("asks for a dataset first", () => {
+  it("asks for a dataset first", async () => {
     render(
       <QuantDataProvider>
         <ForecastLab />
       </QuantDataProvider>,
     );
-    expect(screen.getByTestId("forecast-needs-profile")).toBeInTheDocument();
+    expect(await screen.findByTestId("forecast-needs-profile")).toBeInTheDocument();
   });
 
   it("sends the defaults as null and shows forecasts, accuracy and the AR", async () => {
@@ -224,7 +227,7 @@ describe("ForecastLab", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderWithData();
     expect(await screen.findByTestId("forecast-dataset")).toHaveTextContent("prices.csv");
-    await user.type(screen.getByLabelText(/^Column/), "price");
+    await user.selectOptions(screen.getByLabelText(/^Column/), "price");
     // Seasonal naive needs a period: not offered without one.
     expect(screen.getByLabelText(/^seasonal naive/)).toBeDisabled();
     await user.click(screen.getByRole("button", { name: "Forecast" }));
@@ -259,6 +262,7 @@ describe("ForecastLab", () => {
       "Last value repeated (naive)",
       "From recent values (AR)",
     ]);
+    await user.click(screen.getByText("Full results, checks and assumptions"));
     const table = within(screen.getByTestId("forecast-table"));
     const step1 = within(table.getByRole("row", { name: /^1/ })).getAllByRole("cell");
     expect(step1.map((c) => c.textContent)).toEqual(["8", "7.5"]);
@@ -279,7 +283,7 @@ describe("ForecastLab", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderWithData();
     await screen.findByTestId("forecast-dataset");
-    await user.type(screen.getByLabelText(/^Column/), "price");
+    await user.selectOptions(screen.getByLabelText(/^Column/), "price");
     await user.type(screen.getByLabelText(/^AR order/), "25");
     expect(screen.getByRole("alert")).toHaveTextContent("from 1 to 24");
     expect(screen.getByRole("button", { name: "Forecast" })).toBeDisabled();
@@ -311,7 +315,7 @@ describe("ForecastLab", () => {
     );
     renderWithData();
     await screen.findByTestId("forecast-dataset");
-    await user.type(screen.getByLabelText(/^Column/), "price");
+    await user.selectOptions(screen.getByLabelText(/^Column/), "price");
     await user.click(screen.getByRole("button", { name: "Forecast" }));
     expect(await screen.findByTestId("forecast-table")).toHaveTextContent("medians, from the log");
     const chart = traces.filter((t) => t.title === "price and 2-step forecasts").at(-1)!;
@@ -322,7 +326,7 @@ describe("ForecastLab", () => {
     const user = userEvent.setup();
     renderWithData();
     await screen.findByTestId("forecast-dataset");
-    await user.type(screen.getByLabelText(/^Column/), "price");
+    await user.selectOptions(screen.getByLabelText(/^Column/), "price");
     await user.type(screen.getByLabelText(/^Seasonal period/), "12");
     await user.click(screen.getByLabelText(/^seasonal naive/));
     await user.clear(screen.getByLabelText(/^Seasonal period/));
@@ -358,5 +362,23 @@ describe("ForecastLab", () => {
     const table = within(await screen.findByTestId("forecast-coverage-table"));
     expect(table.getByRole("row", { name: /true σ/ })).toHaveTextContent("95.2%");
     expect(table.getByRole("row", { name: /estimated σ/ })).toHaveTextContent("94.0%");
+  });
+});
+
+describe("where a long forecast graph opens", () => {
+  // 400 values 0, 1, 2, … and two forecasts of 500.
+  const values = Array.from({ length: 400 }, (_, i) => i);
+  const data = [
+    { x: values, y: values },
+    { x: [400, 401], y: [500, 500] },
+  ];
+
+  it("shows the last 60 values and every forecast, with a little room", () => {
+    // From 400 − 60 = 340 to 402; heights 340 to 500, and 5% of 160 is 8.
+    expect(recent(data, 400, 2)).toEqual({ x: [340, 402], y: [332, 508] });
+  });
+
+  it("shows a short series whole", () => {
+    expect(recent(data, 80, 2)).toBeNull();
   });
 });

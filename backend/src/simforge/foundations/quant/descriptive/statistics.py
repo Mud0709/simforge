@@ -14,6 +14,7 @@ import math
 from collections import Counter
 from dataclasses import dataclass
 from fractions import Fraction
+from itertools import accumulate
 
 OUTLIER_FACTOR = Fraction(3, 2)  # the IB's 1.5 x IQR rule
 
@@ -138,6 +139,66 @@ def modes(values: list[Fraction]) -> list[Fraction]:
     if top == 1:
         return []
     return sorted(v for v, c in counts.items() if c == top)
+
+
+@dataclass(frozen=True, slots=True)
+class Grouped:
+    """Equal classes [start + kw, start + (k + 1)w) and how many values fall in each."""
+
+    width: Fraction
+    boundaries: list[Fraction]
+    frequencies: list[int]
+
+    @property
+    def midpoints(self) -> list[Fraction]:
+        return [b + self.width / 2 for b in self.boundaries[:-1]]
+
+    @property
+    def cumulative(self) -> list[int]:
+        return [0, *accumulate(self.frequencies)]
+
+    @property
+    def mean(self) -> Fraction:
+        pairs = zip(self.frequencies, self.midpoints, strict=True)
+        return sum((f * m for f, m in pairs), Fraction(0)) / sum(self.frequencies)
+
+    def read_off(self, p: Fraction) -> Fraction:
+        """The value where the straight-line cumulative frequency graph reaches p of n.
+
+        Where the graph is flat at that height (empty classes), the middle of the flat part.
+        """
+        target = p * sum(self.frequencies)
+        c = self.cumulative
+        if target in c:
+            level = [b for b, k in zip(self.boundaries, c, strict=True) if k == target]
+            return (level[0] + level[-1]) / 2
+        k = next(i for i, below in enumerate(c) if below > target) - 1
+        return self.boundaries[k] + self.width * (target - c[k]) / self.frequencies[k]
+
+
+def round_width(spread: Fraction) -> Fraction:
+    """The smallest of 1, 2, 5 x 10^k that cuts ``spread`` into at most 8 widths."""
+    if spread == 0:
+        return Fraction(1)
+    k = math.floor(math.log10(spread / 8)) - 1  # one below, so rounding in log10 cannot matter
+    while True:
+        for m in (1, 2, 5):
+            width = m * Fraction(10) ** k
+            if 8 * width >= spread:
+                return width
+        k += 1
+
+
+def group(xs: list[Fraction], width: Fraction | None = None) -> Grouped:
+    """Sorts values into classes that start at a multiple of the width."""
+    low, high = min(xs), max(xs)
+    w = round_width(high - low) if width is None else width
+    first = math.floor(low / w)
+    frequencies = [0] * (math.floor(high / w) - first + 1)
+    for x in xs:
+        frequencies[math.floor(x / w) - first] += 1
+    boundaries = [(first + k) * w for k in range(len(frequencies) + 1)]
+    return Grouped(width=w, boundaries=boundaries, frequencies=frequencies)
 
 
 def transform(values: list[Fraction], scale: Fraction, shift: Fraction) -> list[Fraction]:

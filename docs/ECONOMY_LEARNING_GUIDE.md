@@ -51,6 +51,12 @@ give feedback.
 - [Part 16 — Monte Carlo: many random futures, one honest band](#part-16--monte-carlo-many-random-futures-one-honest-band)
 - [Part 17 — Sensitivity: which assumption matters most?](#part-17--sensitivity-which-assumption-matters-most)
 - [Part 20 — IB Foundations: the Lorenz curve and the Gini coefficient](#part-20--ib-foundations-the-lorenz-curve-and-the-gini-coefficient)
+- [Part 21 — IB Foundations: externalities](#part-21--ib-foundations-externalities)
+- [Part 22 — IB Foundations: the AD-AS diagram](#part-22--ib-foundations-the-ad-as-diagram)
+- [Part 23 — IB Foundations: exchange rates](#part-23--ib-foundations-exchange-rates)
+- [Part 24 — IB Foundations: trade and protection](#part-24--ib-foundations-trade-and-protection)
+- [Part 25 — IB Foundations: measuring GDP and inflation](#part-25--ib-foundations-measuring-gdp-and-inflation)
+- [Part 26 — IB Foundations: percentage taxes, a minimum wage and tax bands](#part-26--ib-foundations-percentage-taxes-a-minimum-wage-and-tax-bands)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ---
@@ -2136,7 +2142,7 @@ gives Pc = 10, Pp = 7 and Q = 500.
 
 The code solves exactly that: move one curve by t and find where the lines cross (Part 18.1).
 
-<!-- src: backend/src/simforge/foundations/economy/intervention/model.py:238-242 -->
+<!-- src: backend/src/simforge/foundations/economy/intervention/model.py:271-275 -->
 ```python
     if side == "sellers":
         pc, q = core.equilibrium(a, b, c - d * t, d)
@@ -2270,7 +2276,20 @@ groups); the after-policy Gini equals the closed form above; and income adds up,
 recompute the Gini with exact fractions on 200 random sets of shares and check the lower-bound
 property by grouping 100 made-up people into 5, 10 and 20 groups.
 
-### 20.6 Exercises (no solutions)
+### 20.6 Four real countries
+The buttons **Norway**, **United Kingdom**, **Brazil** and **South Africa** load the real share of
+each fifth of the people (World Bank, 2021 to 2024). Load two in turn and the curve slides from one
+to the other. Three cautions, all useful in an evaluation:
+
+- The shares mostly come *after* taxes and benefits, so the page's 20 % tax is one more on top.
+- Some countries measure income and others measure spending. People save in good years and borrow in
+  bad ones, so spending is usually spread more evenly. Comparing the two kinds is not quite fair.
+- Five groups hide the gaps inside each fifth, so this Gini is a little below the published one:
+  0.495 against 0.541 for South Africa.
+
+### 20.7 Exercises (no solutions)
+0. Which of the four countries has the lowest Gini? What tax rate, paid back equally, would bring
+   South Africa's down to it? Predict with `(1 − t)/(1 − t + s·t)`, then check.
 1. Make up quintile shares with a Gini near 0.25 and another near 0.6. Sketch both Lorenz curves
    before you run them.
 2. Keep t = 0.2 and lower s from 1 to 0 in steps. Describe what happens to the Gini, and explain
@@ -2280,6 +2299,247 @@ property by grouping 100 made-up people into 5, 10 and 20 groups.
 4. **[HL]** For the defaults, find the income at which the net rate is exactly 0.
 5. Evaluate: "A higher tax rate with full transfers always makes a country better off." Use the
    lab for the equity side and your own reasoning for the efficiency side.
+
+## Part 21 — IB Foundations: externalities
+
+Open `/foundations/economy/externalities` and press Run. The market is the one from Part 18:
+`Qd = 1000 − 50P` and `Qs = −200 + 100P`, so P* = 8 and Q* = 600. Model:
+`economy.foundations.externalities` v1.0.0.
+
+### 21.1 Two costs, one market **[IB Econ 2.8]**
+A factory pays for its materials. It does not pay for its smoke, which costs the neighbours $3
+per unit. The seller's cost is the **marginal private cost** (MPC). Add the harm and you have the
+**marginal social cost**, `MSC = MPC + 3`. The market stops where buyers' benefit meets MPC, at
+600. Everyone together does best where benefit meets MSC. Between those two quantities each extra
+unit costs society more than it is worth.
+
+How far apart are they? A gap of $1 between what buyers pay and sellers get moves the quantity by
+`k = bd/(b + d) = 50·100/150 = 33.3` units (the same k as for a tax in Part 19), so $3 moves it by
+100. The best quantity is **500**.
+
+### 21.2 The loss is a triangle **[IB Econ 2.8, HL]**
+At Q = 600 the last unit costs society $3 too much; at 500 the gap is 0. The **welfare loss** is
+`½ × 3 × 100 = $150`. A good that *helps* others is the mirror image: benefit to everyone lies
+above benefit to buyers, the market makes too little, and the best quantity is 700.
+
+### 21.3 Policies **[IB Econ 2.8]**
+- **Tax.** A tax equal to the harm makes sellers feel it, and the market moves to 500 by itself.
+  A tax of $6 overshoots to 400 and loses exactly as much as no tax at all.
+- **Subsidy.** The mirror image, for goods that help others.
+- **Tradable permits or a legal limit.** Fix the quantity and let the permit find its price. With
+  500 permits each is worth $3: the same outcome as the tax, reached from the other side.
+
+**Checkpoint:** why does the $6 tax waste as much as doing nothing? (Compare the two distances
+from 500.)
+
+### 21.4 Exercises (no solutions)
+1. Change the harm to $6. Predict the best quantity and the loss before you run it.
+2. The government can only guess the harm. Is a guess of $4 better or worse than no tax when the
+   true value is $3?
+3. **[HL]** Show that doubling the harm makes the welfare loss four times as big.
+
+## Part 22 — IB Foundations: the AD-AS diagram
+
+`/foundations/economy/ad-as`, model `economy.foundations.ad_as` v1.0.0. This page compares two
+equilibria. The Economics lab's AD-AS page (Part 12) follows the economy through time.
+
+### 22.1 Demand for everything **[IB Econ 3.2]**
+**Aggregate demand** is all spending: `AD = C + I + G + (X − M)`. The defaults add up to 730 at a
+price level of 100. At a lower price level more is bought: here 5 more for each index point.
+
+### 22.2 Two views of supply **[IB Econ 3.2]**
+**Keynesian.** With idle workers firms can make more at the same price: the curve is flat. Close to
+full employment good workers and parts run short: it climbs. At full employment nothing more can
+be made: it is upright. The code is a choice between those three parts:
+
+<!-- src: backend/src/simforge/foundations/economy/ad_as/core.py:38-47 -->
+```python
+    floor = BASE - RISE + kappa
+    start = potential - SPAN
+    flat = spending(total, alpha, floor)
+    if flat <= start:
+        return floor, flat, "spare"
+    if spending(total, alpha, BASE + kappa) >= potential:
+        return long_run_price(total, alpha, potential), potential, "full"
+    slope = alpha * RISE / SPAN
+    output = (flat + slope * start) / (1 + slope)
+    return floor + (output - start) * RISE / SPAN, output, "bottleneck"
+```
+
+By hand: at the flat level 80, spending is `730 + 5 × 20 = 830`. That is below 900, where the climb
+starts, so the economy sits on the flat part. $50 billion more spending gives 880 at the same prices.
+
+**Neoclassical.** Short-run supply slopes up because wages lag behind prices. Once wages catch up,
+output returns to **potential output** (1000), whatever demand is. The same $50 billion now moves
+the price level from 82 to 85.3 and output from 820 to 853 at first, and only prices in the end.
+
+So the answer to "does spending bring output or prices?" is: it depends on how much spare capacity
+there is, and on how long you wait. That is the argument between the two schools in one picture.
+
+### 22.3 Supply shocks **[IB Econ 3.2]**
+Set every spending change to 0 and raise firms' costs by 10. Output falls *and* prices rise
+(stagflation). No shift of AD can fix both at once.
+
+**Checkpoint:** on the Keynesian curve at full employment, a rise in costs of 5 changes nothing.
+Why? (What is setting the price level there?)
+
+### 22.4 Exercises (no solutions)
+1. How much extra government spending takes the Keynesian economy exactly to 900?
+2. Find a change that raises output *and* lowers prices.
+3. The numbers here are made up. Which conclusions would survive different numbers?
+
+## Part 23 — IB Foundations: exchange rates
+
+`/foundations/economy/exchange-rate`, model `economy.foundations.exchange_rate` v1.0.0.
+
+### 23.1 A currency has a price **[IB Econ 4.5]**
+The rate is the price of one pound in dollars. Americans who want British goods or British savings
+**demand** pounds. People in Britain who want American things **supply** them. The two lines cross
+at $1.25. If £128 million more is wanted each day, the rate rises by `128/(800 + 480) = 0.10` to
+$1.35. The pound **appreciates**.
+
+### 23.2 What it does to prices **[IB Econ 4.5]**
+A £20 good cost an American `20 × 1.25 = $25`; now it costs $27. A $50 good cost `50/1.25 = £40` in
+Britain; now it costs £37.04. Exports get dearer abroad and imports cheaper at home.
+
+A trap: the pound rose by 8%, but the dollar did not fall by 8%. It fell by `1 − 1/1.08 = 7.4%`,
+because the two percentages start from different bases.
+
+### 23.3 Fixing the rate **[IB Econ 4.5, HL]**
+To hold $1.25 the central bank must meet the extra £128 million itself. It sells pounds and
+collects $160 million a day in **reserves**. In the other direction it pays out dollars, and
+reserves can run out. That is why a weak fixed currency is the one that gets into trouble.
+
+**Checkpoint:** UK interest rates rise. Which line moves, and which way?
+
+### 23.4 Exercises (no solutions)
+1. British tourists rush to New York. Predict the rate for an extra £128 million offered.
+2. A British firm imports parts and exports the finished good. Is a strong pound good for it?
+
+## Part 24 — IB Foundations: trade and protection
+
+`/foundations/economy/trade`, model `economy.foundations.trade` v1.0.0, on the same home market.
+
+### 24.1 Opening the border **[IB Econ 4.1]**
+At home alone, P = 8. The world sells at 5. Buyers now take 750, home firms make only 300, and 450
+are imported. Buyers gain $2025, firms lose $1350, and the country gains the difference, $675. It
+gains, but not everyone in it does.
+
+### 24.2 Three ways to protect **[IB Econ 4.2; amounts HL]**
+| Policy | Buyers | Home firms | Government | Foreign sellers | Country |
+|---|---|---|---|---|---|
+| $1 tariff | −725 | +350 | +300 | 0 | −75 |
+| Quota of 150 | −1400 | +800 | 0 | +300 | −600 |
+| $1 subsidy | 0 | +350 | −400 | 0 | −50 |
+
+Read each row across: the last column is what is left. The tariff wastes two triangles: units
+people no longer buy ($25) and units made at home for more than they cost abroad ($50). The subsidy
+wastes only the second, because the price buyers pay does not move. A quota also hands the higher
+price to foreign sellers (**quota rent**).
+
+**Checkpoint:** which quota gives the same price as the $1 tariff, and who is worse off under it?
+
+### 24.3 Exercises (no solutions)
+1. Raise the world price to 10. Who wants free trade now?
+2. **[HL]** At what tariff do imports stop? What does the government collect just below it?
+3. The model leaves out jobs and new industries. Use one of them to argue for a tariff, then
+   against it.
+
+## Part 25 — IB Foundations: measuring GDP and inflation
+
+`/foundations/economy/gdp`, model `economy.foundations.gdp` v1.0.0.
+
+### 25.1 Peeling a number **[IB Econ 3.1]**
+GDP rose from $500 billion to $530 billion: 6%. Prices rose 4%, so in year 1 prices the country
+made `530/1.04 = 509.6`: 1.9% more. The population rose 3%, so **real GDP per person** went from
+$10,000 to $9895. A country can grow while its average person has less.
+
+Growth rates multiply; they do not subtract: `1.06 = 1.04 × 1.03 × 0.9895`. Each run checks that.
+**GNI** adds the income residents earn abroad and takes away what foreigners earn here.
+
+### 25.2 Building an inflation rate **[IB Econ 3.3, HL]**
+A **weighted price index** counts each price rise by its share of spending. Housing takes 35% of
+the budget and rises 5%, so it adds 1.75 points. Add up all four and inflation is 3.95%.
+
+**Checkpoint:** petrol doubles in price. What else do you need to know before you can say what that
+does to inflation?
+
+### 25.3 Exercises (no solutions)
+1. Find the GDP growth that leaves the average person exactly as well off as before.
+2. Poor households spend a larger share on food. What does one national index hide from them?
+
+### How we know the numbers in Parts 21-25 are right
+Every formula is worked by hand for the defaults in
+`backend/tests/foundations/economy/test_kit_economy.py`, and compared with exact fractions, a sum of
+thin slices or a search along the curves on hundreds of random markets. Each run repeats two or
+three such checks and shows them. All of this proves the arithmetic of the *model*. None of it is
+evidence that a real market behaves this way.
+
+## Part 26 — IB Foundations: percentage taxes, a minimum wage and tax bands
+
+### 26.1 A tax that grows with the price
+**Intuition.** A tax of $3 per unit lifts the supply curve by the same distance everywhere. A tax of 40%
+takes little from a cheap good and a lot from an expensive one, so the new curve is steeper and turns away
+from the old one.
+
+The tax r is a share of the price sellers keep, Pp. Buyers pay `Pc = (1 + r)Pp`. Put that into demand and set
+it equal to supply:
+
+`a − b(1 + r)Pp = c + dPp`, so `Pp = (a − c)/(b(1 + r) + d)`.
+
+With the starting market and 100%: `Pp = 1200/(100 + 100) = 6`, so buyers pay 12 and 400 units are sold.
+Now look at the tax per unit: 12 − 6 = 6. A fixed tax of $6 gives exactly the same prices. Each run checks
+this by solving that fixed tax separately. The two taxes differ only when the market moves: if demand
+rises, the fixed tax stays at $6 and the percentage takes more.
+
+### 26.2 A minimum wage is a price floor nobody pays for
+In this lab's minimum price the government buys the surplus. In a job market nobody does. The "good" is
+labour, employers are the buyers and the surplus is people who want a job at that wage and cannot find one.
+
+At a wage of 10, employers want 500 workers and 800 people want a job, so 300 go without. The 500 hired earn
+2 more each, but workers as a group gain only 950: the first 500 gain 1000 between them, and the 100 who
+lost their jobs give up 50.
+
+That is the **best case**, because the model gives the jobs to the people willing to work for least. It also
+assumes many employers. One large employer that sets wages (a monopsony) can behave very differently, and
+real studies disagree about how many jobs a minimum wage costs. The page shows a model, not that evidence.
+
+### 26.3 Average and marginal tax rates
+With tax bands, each rate applies only to the part of an income inside its band.
+
+<!-- src: backend/src/simforge/foundations/economy/inequality/core.py:57-63 -->
+```python
+def band_tax(y: float, t: float, allowance: float, higher_from: float, higher: float) -> float:
+    """Tax with bands: nothing up to the allowance, then t, then the higher rate on the rest."""
+    if y <= allowance:
+        return 0.0
+    if y <= higher_from:
+        return t * (y - allowance)
+    return t * (higher_from - allowance) + higher * (y - higher_from)
+```
+
+Take the richest group, with an income of 45: nothing on the first 10, 20% of the next 15 (3) and 40% of the
+last 20 (8). It pays 11. Its **marginal** rate is 40%, the tax on one more unit. Its **average** rate is
+11/45 = 24.4%. A common mistake is to say that moving into a higher band taxes everything at the higher rate.
+
+The average rate rises with income, which is what "progressive" means. So bands narrow the gap even when
+none of the money is paid back, which one rate for everyone never does.
+
+### 26.4 Two new graphs on the market page
+**Surplus** shades what buyers and sellers gain at the equilibrium. **Elasticity** colours the demand line:
+above its middle |PED| is more than 1, below it less than 1. The slope is the same all the way down, but the
+same $1 is a large percentage of a low price and a small one of a high price.
+
+> **Checkpoint 26.** A government doubles a percentage tax from 40% to 80%. Does the tax per unit double?
+> Decide first, using what happens to the price sellers keep.
+
+### Exercises (no solutions)
+1. Find the fixed tax that matches a 40% tax in the starting market, by hand, then check it.
+2. Set a wage of 12, then make demand for labour less sensitive to it (b = 20). Do more or fewer people lose out? Why?
+3. Set the tax bands so that every group pays the same average rate. What do you have to do to the tax-free
+   income?
+
+---
 
 ## Appendix — Symbol table
 

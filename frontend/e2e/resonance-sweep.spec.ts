@@ -19,6 +19,14 @@ async function setInputs(page: Page, inputs: Record<string, string>) {
   }
 }
 
+/** The new sweep is on screen: until then the page shows the run it opened on, marked as old. */
+async function swept(page: Page) {
+  await expect(page.getByText("For the previous settings. Run again to update.")).toHaveCount(0, {
+    timeout: 30_000,
+  });
+  await expect(page.getByTestId("peak-frequency")).toBeVisible();
+}
+
 /** The number at the start of a test id's text (units and words ignored). */
 async function numberOf(page: Page, testId: string): Promise<number> {
   return Number.parseFloat((await page.getByTestId(testId).textContent())!);
@@ -50,8 +58,8 @@ test("sweep the drive frequency, compare with the formulas, find the run in the 
   await panel(page).getByRole("button", { name: "Sweep drive frequency" }).click();
 
   // Plotly drew the chart: the sweep is on screen once the numbers are.
-  await expect(page.getByTestId("peak-frequency")).toBeVisible({ timeout: 30_000 });
-  const chart = panel(page).getByRole("img", {
+  await swept(page);
+  const chart = panel(page).getByRole("figure", {
     name: "Simulated resonance curve: amplitude against drive frequency",
   });
   await expect(chart.locator(".main-svg").first()).toBeVisible();
@@ -113,7 +121,7 @@ test("zeta above 1/sqrt 2 has no exact peak: w_r and A_max are absent and the be
     "Number of frequencies": "9",
   });
   await panel(page).getByRole("button", { name: "Sweep drive frequency" }).click();
-  await expect(page.getByTestId("peak-frequency")).toBeVisible({ timeout: 30_000 });
+  await swept(page);
   // A(w) = f / sqrt(D(w)), D = (w0^2 - w^2)^2 + (2 gamma w)^2, and D'(w) = 4w (w^2 - w0^2 + 2
   // gamma^2) > 0 for every w > 0 when w0^2 < 2 gamma^2 (zeta > 1/sqrt 2), so A decreases and
   // its maximum over [1, 12] is at w = 1, the lowest frequency: an edge, where no uncertainty
@@ -125,14 +133,14 @@ test("zeta above 1/sqrt 2 has no exact peak: w_r and A_max are absent and the be
   // The curve and the checks are still there.
   await expect(
     panel(page)
-      .getByRole("img", { name: "Simulated resonance curve: amplitude against drive frequency" })
+      .getByRole("figure", { name: "Simulated resonance curve: amplitude against drive frequency" })
       .locator(".main-svg")
       .first(),
   ).toBeVisible();
   await expect(page.getByTestId("check-lock_in_amplitude")).toContainText("Pass");
 });
 
-test("the server's reason is shown when the range is empty, and no result appears", async ({
+test("the server's reason is shown when the range is empty, and the old result is marked as old", async ({
   page,
 }) => {
   await page.goto("/physics/oscillator/resonance");
@@ -140,5 +148,7 @@ test("the server's reason is shown when the range is empty, and no result appear
   await setInputs(page, { "Lowest drive frequency": "9", "Highest drive frequency": "4" });
   await panel(page).getByRole("button", { name: "Sweep drive frequency" }).click();
   await expect(panel(page).getByRole("alert")).toContainText("must be below omega max");
-  await expect(page.getByTestId("peak-frequency")).toHaveCount(0);
+  await expect(
+    page.getByText("For the previous settings. Run again to update.").first(),
+  ).toBeVisible();
 });

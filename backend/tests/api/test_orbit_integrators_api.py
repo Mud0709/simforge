@@ -171,7 +171,7 @@ def test_info_endpoint(client: TestClient) -> None:
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["id"] == MODEL_ID
-    assert body["version"] == "1.0.0"
+    assert body["version"] == "1.1.0"
     assert body["name"].strip()
 
 
@@ -229,7 +229,7 @@ def test_the_inputs_are_echoed_and_the_orbit_matches_the_closed_forms(client: Te
     body = binary()
     out = post(client, body)
     assert out["model"]["id"] == MODEL_ID
-    assert out["model"]["version"] == "1.0.0"
+    assert out["model"]["version"] == "1.1.0"
     for k in ORBIT_FIELDS:
         assert out[k] == body[k], k
     cf = closed_form(body)

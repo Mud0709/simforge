@@ -60,6 +60,8 @@ def _response(
         assumptions=model.ASSUMPTIONS,
         orbit=model.orbit_out(el),
         exact_path=model.exact_path(el),
+        frames=model.frames(request.orbits).tolist(),
+        exact_planet=model.exact_planet(el, request.orbits),
         runs=r.runs,
         checks=r.computation.checks,
         metadata=metadata,

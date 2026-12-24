@@ -27,7 +27,8 @@ MODEL_INFO = ModelInfo(
     version="1.0.0",
     name="Lorenz curve and Gini coefficient (IB Foundations)",
     description="Income shares of equal-sized groups: the Lorenz curve, the grouped Gini "
-    "coefficient, and how a proportional tax with an equal lump-sum transfer changes both. "
+    "coefficient, and how an income tax (one rate or bands) with an equal lump-sum transfer "
+    "changes both. "
     "Every number is a closed form.",
 )
 
@@ -35,7 +36,7 @@ ULP_OF_ONE = 2.0**-52
 ALLOWANCE = 64 * ULP_OF_ONE  # ≈ 1.4e-14; the measured worst case is under 2 ulp (plan D5)
 
 UNITS: dict[str, str] = {
-    "income": "currency units per period (any scale: only shares of the total matter)",
+    "income": "currency units per period (any scale; tax bands are on the same scale)",
     "share": "fraction of total income (0 to 1)",
     "population": "cumulative fraction of households (0 to 1)",
     "gini": "dimensionless, 0 (perfect equality) to 1; the Gini index is G × 100",
@@ -58,8 +59,8 @@ ASSUMPTIONS: list[Assumption] = [
     ),
     Assumption(
         id="one_tax",
-        statement="One proportional income tax and one equal lump-sum cash transfer. "
-        "Progressive tax bands, regressive (often indirect) taxes and in-kind "
+        statement="One income tax, either proportional or in three bands, and one equal lump-sum "
+        "cash transfer. Regressive (often indirect) taxes and in-kind "
         "provision such as merit goods are not modelled.",
     ),
 ]
@@ -86,6 +87,12 @@ EQUATIONS: list[Equation] = [
         meaning="The same for every group: the tax is proportional (HL).",
     ),
     Equation(
+        id="bands",
+        text="tax = t·(y − A) for A < y ≤ B;  t·(B − A) + t₂·(y − B) above B",
+        meaning="With bands: no tax on the first A, the rate t up to B and t₂ on the rest. The "
+        "marginal rate is the rate on the last unit, so it is above the average rate.",
+    ),
+    Equation(
         id="net_rate",
         text="net rate = (t·y − T)/y",
         meaning="Tax paid minus transfer received, as a fraction of pre-tax income.",
@@ -106,7 +113,7 @@ class InequalityComputation:
     lorenz: LorenzCurve
     gini_before: float
     gini_after: float
-    gini_after_closed_form: float
+    gini_after_closed_form: float | None
     area_a_before: float
     area_b_before: float
     max_gini: float
@@ -150,6 +157,30 @@ def _policy_note(t: float, s: float, g: float, g2: float, equal: bool) -> str:
     )
 
 
+def _bands_note(changed: bool, equal: bool, progressive: bool, g: float, g2: float) -> str:
+    if equal:
+        return "Every group has the same income, so the Gini is 0 before and after."
+    if not changed:
+        return "These bands change no group's share of income, so the Gini stays the same."
+    if not progressive:
+        return (
+            "These bands take the same fraction of every income, so the tax is proportional here "
+            f"and the equal transfer does the work. The Gini goes from {g:.3g} to {g2:.3g}."
+        )
+    return (
+        "The bands make the tax progressive: the average rate rises with income, because only "
+        "the part of an income inside a band is taxed at that band's rate. The Gini goes from "
+        f"{g:.3g} to {g2:.3g}."
+    )
+
+
+def _rates_differ(y: list[float], taxes: list[float]) -> bool:
+    """Whether some group pays a larger fraction of its income than another. Exact comparisons
+    would be at the mercy of rounding, so the average rates are compared to 1e-12."""
+    rates = [tax / income for tax, income in zip(taxes, y, strict=True) if income > 0]
+    return max(rates) - min(rates) > 1e-12
+
+
 def run(request: InequalityInputs) -> InequalityComputation:
     start = time.perf_counter()
     given = list(request.income_shares)
@@ -167,18 +198,38 @@ def run(request: InequalityInputs) -> InequalityComputation:
     cum_before = core.lorenz(y)
     equal = y[0] == y[-1]  # sorted: every group has the same income
     g = _gini(cum_before, equal)
-    y_after, revenue, transfer = core.after_policy(y, t, s)
+    bands = request.bands
+    if bands is None:
+        taxes = [t * v for v in y]
+        y_after, revenue, transfer = core.after_policy(y, t, s)
+    else:
+        rule = (t, bands.allowance, bands.higher_from, bands.higher_rate)
+        taxes = [core.band_tax(v, *rule) for v in y]
+        y_after, revenue, transfer = core.after_taxes(y, taxes, s)
     total_after = core.total(y_after)
     cum_after = core.lorenz(y_after)
     g2 = _gini(cum_after, y_after[0] == y_after[-1])
-    g2_closed = core.gini_after_closed_form(g, t, s)
+    g2_closed = core.gini_after_closed_form(g, t, s) if bands is None else None
+    if bands is None:
+        changed = t > 0 and s > 0 and not equal
+    else:
+        changed = not equal and any(taxes) and (s > 0 or _rates_differ(y, taxes))
 
     groups = []
     undefined = False
     for k in range(n):
-        tax = t * y[k]
+        tax = taxes[k]
+        marginal = t
+        if bands is not None:
+            marginal = (
+                0.0
+                if y[k] < bands.allowance
+                else t
+                if y[k] < bands.higher_from
+                else bands.higher_rate
+            )
         if y[k] > 0:
-            avg: float | None = t
+            avg: float | None = t if bands is None else tax / y[k]
             net: float | None = (tax - transfer) / y[k]
         else:
             avg = net = None
@@ -194,7 +245,7 @@ def run(request: InequalityInputs) -> InequalityComputation:
                 transfer_received=transfer,
                 average_tax_rate=avg,
                 net_rate=net,
-                marginal_tax_rate=t,
+                marginal_tax_rate=marginal,
             )
         )
     rate_note = (
@@ -204,8 +255,12 @@ def run(request: InequalityInputs) -> InequalityComputation:
     )
     checks = [
         _mean_difference_check(g, y),
-        _closed_form_check(g2, g2_closed),
-        _conservation_check(total_before, total_after, t, s),
+        _closed_form_check(g2, g2_closed)
+        if g2_closed is not None
+        else _mean_difference_check(g2, y_after, after=True),
+        _conservation_check(total_before, total_after, t, s)
+        if bands is None
+        else _band_conservation_check(total_before, total_after, taxes, s),
     ]
     summary = InequalitySummary(
         n_groups=n,
@@ -235,19 +290,23 @@ def run(request: InequalityInputs) -> InequalityComputation:
         transfer_per_group=transfer,
         sorted_note=sorted_note,
         rate_note=rate_note,
-        shares_change=t > 0 and s > 0 and not equal,
-        policy_note=_policy_note(t, s, g, g2, equal),
+        shares_change=changed,
+        policy_note=_policy_note(t, s, g, g2, equal)
+        if bands is None
+        else _bands_note(changed, equal, _rates_differ(y, taxes), g, g2),
         summary=summary,
         checks=checks,
         elapsed_ms=(time.perf_counter() - start) * 1000.0,
     )
 
 
-def _mean_difference_check(g: float, y: list[float]) -> ValidationCheck:
+def _mean_difference_check(g: float, y: list[float], after: bool = False) -> ValidationCheck:
     gap = abs(g - core.gini_mean_difference(y))
     return ValidationCheck(
-        id="gini_mean_difference",
-        label="C1 trapezium Gini = mean-difference Gini",
+        id="gini_after_mean_difference" if after else "gini_mean_difference",
+        label="C2 the same for the Gini after taxes and transfers"
+        if after
+        else "C1 trapezium Gini = mean-difference Gini",
         value=gap,
         threshold=ALLOWANCE,
         passed=gap <= ALLOWANCE,
@@ -283,4 +342,21 @@ def _conservation_check(before: float, after: float, t: float, s: float) -> Vali
         kind="exact_identity",
         note="Disposable income adds up to pre-tax income minus the revenue not returned "
         "(relative gap; threshold 64 ulp, for rounding only).",
+    )
+
+
+def _band_conservation_check(
+    before: float, after: float, taxes: list[float], s: float
+) -> ValidationCheck:
+    kept = (1.0 - s) * core.total(taxes)  # revenue spent outside the model
+    gap = abs(after + kept - before) / before
+    return ValidationCheck(
+        id="income_conserved",
+        label="C3 Σy′ + revenue not returned = Σy",
+        value=gap,
+        threshold=ALLOWANCE,
+        passed=gap <= ALLOWANCE,
+        kind="exact_identity",
+        note="Everything taken in tax is either paid back or spent outside the model (relative "
+        "gap; threshold 64 ulp, for rounding only).",
     )

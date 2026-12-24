@@ -2,7 +2,7 @@
  * Every Quant page reopens its saved runs, keeps the settings while the user visits the dataset
  * page to choose the file again, and treats two files of one name as different.
  */
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type ComponentType, useState } from "react";
 import { vi } from "vitest";
@@ -76,6 +76,23 @@ function Pages({ Lab, dataset }: { Lab: ComponentType; dataset: ChosenDataset })
   );
 }
 
+/** The server: `run` is the saved run, `profile` what profiling a dataset answers. */
+function mockRun(run: object, profile: object = {}) {
+  const asked: { profile?: unknown } = {};
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string, init?: RequestInit) => {
+      const profiling = url.endsWith("/datasets/profile");
+      if (profiling) asked.profile = JSON.parse(String(init?.body));
+      const body = profiling ? profile : /\/experiments\/[^/?]+$/.test(url) ? run : [];
+      return Promise.resolve(
+        new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } }),
+      );
+    }),
+  );
+  return asked;
+}
+
 async function reopenThenChoose(
   Lab: ComponentType,
   run: ReturnType<typeof record>,
@@ -110,6 +127,12 @@ afterEach(() => {
   window.history.pushState({}, "", "/");
 });
 
+/** The columns ticked in the page's list. */
+const ticked = () =>
+  within(screen.getByRole("group", { name: /^Columns to/ }))
+    .queryAllByRole("checkbox", { checked: true })
+    .map((c) => c.closest("label")?.textContent);
+
 describe("reopening a saved run", () => {
   it("fills Explore", async () => {
     const note = await reopenThenChoose(
@@ -118,7 +141,7 @@ describe("reopening a saved run", () => {
       "explore-reopened",
     );
     expect(note).toHaveTextContent("its columns are filled in");
-    expect(screen.getByLabelText(/Numeric columns/)).toHaveValue("price\nGDP, US$");
+    expect(ticked()).toEqual(["price", "GDP, US$"]);
     expect(screen.getByLabelText(/Date column/)).toHaveValue("day");
   });
 
@@ -128,7 +151,7 @@ describe("reopening a saved run", () => {
       record("quant.stats.correlation", { columns: [1, 2], confidence: 0.99 }),
       "correlation-reopened",
     );
-    expect(screen.getByLabelText(/Numeric columns/)).toHaveValue("price\nGDP, US$");
+    expect(ticked()).toEqual(["price", "GDP, US$"]);
     expect(screen.getAllByLabelText("Confidence level")[0]).toHaveValue("0.99");
   });
 
@@ -146,7 +169,7 @@ describe("reopening a saved run", () => {
       "regression-reopened",
     );
     expect(screen.getByLabelText(/^Response/)).toHaveValue("GDP, US$");
-    expect(screen.getByLabelText(/^Predictors/)).toHaveValue("price");
+    expect(screen.getByRole("checkbox", { name: "price" })).toBeChecked();
     expect(screen.getByLabelText(/Fit an intercept/)).not.toBeChecked();
     expect(screen.getByLabelText("HC0")).toBeChecked();
     expect(screen.getByLabelText(/HC3/)).not.toBeChecked();
@@ -241,6 +264,68 @@ describe("reopening a saved run", () => {
     }
   });
 
+  it("keeps what the user changed since, on top of the run's own settings", async () => {
+    const run = record("quant.backtest.run", {
+      direction: "long_short",
+      cost_bps: 25,
+      periods_per_year: 252,
+      column: 1,
+      time_column: 0,
+      strategy: { kind: "momentum", lookback: 33 },
+    });
+    mockRun(run);
+    window.history.pushState({}, "", `/quant/lab?run=${run.run_id}`);
+    render(
+      <QuantDataProvider>
+        <Pages Lab={BacktestLab} dataset={DATASET} />
+      </QuantDataProvider>,
+    );
+    await screen.findByTestId("backtest-reopened");
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "to the dataset page" }));
+    await user.click(screen.getByRole("button", { name: "choose and return" }));
+    await screen.findByTestId("backtest-reopened");
+    const cost = () => screen.getByLabelText(/[Cc]ost/);
+    await user.clear(cost());
+    await user.type(cost(), "40");
+    for (const visit of ["first", "second"]) {
+      await user.click(screen.getByRole("button", { name: "to the dataset page" }));
+      await user.click(screen.getByRole("button", { name: "choose and return" }));
+      await screen.findByTestId("backtest-reopened");
+      expect(cost(), visit).toHaveValue("40");
+      // Not changed by the user, so these still come from the run and the chosen file.
+      expect(screen.getByLabelText(/[Ll]ookback/), visit).toHaveValue("33");
+      expect(screen.getByLabelText(/Price column/), visit).toHaveValue("price");
+    }
+  });
+
+  it("loads the built-in sample a run used, so there is nothing to choose", async () => {
+    const run = record("quant.data.explore", { columns: [1, 2], time_column: 0 });
+    const onSample = { ...run, summary: { source: "sample", sample_id: "lab_measurements" } };
+    const asked = mockRun(onSample, {
+      dataset: { sha256: SHA },
+      columns: DATASET.columns.map((name) => ({ name })),
+    });
+    window.history.pushState({}, "", `/quant/lab?run=${run.run_id}`);
+    render(
+      <QuantDataProvider>
+        <ExploreLab />
+      </QuantDataProvider>,
+    );
+    expect(await screen.findByTestId("explore-reopened")).toHaveTextContent(
+      "The sample it used is loaded, and its columns are filled in.",
+    );
+    for (const name of ["price", "GDP, US$"])
+      expect(screen.getByRole("checkbox", { name })).toBeChecked();
+    expect(screen.queryByRole("button", { name: "Use the sample" })).not.toBeInTheDocument();
+    // Read with the run's own settings, and not saved as a run of its own.
+    expect(asked.profile).toMatchObject({
+      source: { kind: "sample", sample_id: "lab_measurements" },
+      options: run.inputs.options,
+      save_experiment: false,
+    });
+  });
+
   it("fills the coverage simulations", async () => {
     const seeds = { n: 44, replications: 300, seed: 9 };
     const cases: [ComponentType, string, object, string][] = [
@@ -281,8 +366,8 @@ describe("reopening a saved run", () => {
       { ...DATASET, sha256: "9".repeat(64) },
     );
     expect(note).toHaveTextContent("only positions (column 2, column 3, date column 1)");
-    expect(note).toHaveTextContent("To repeat this run: choose the same file; name its columns.");
-    expect(screen.getByLabelText(/Numeric columns/)).toHaveValue("");
+    expect(note).toHaveTextContent("To repeat this run: choose the same file; choose its columns.");
+    expect(ticked()).toEqual([]);
     cleanup();
     note = await reopenThenChoose(
       ExploreLab,
@@ -290,7 +375,7 @@ describe("reopening a saved run", () => {
       "explore-reopened",
     );
     expect(note).toHaveTextContent("the same 2-step cleaning recipe");
-    expect(screen.getByLabelText(/Numeric columns/)).toHaveValue("");
+    expect(ticked()).toEqual([]);
   });
 
   it("does not fill columns when the file was read with other settings", async () => {
@@ -302,7 +387,7 @@ describe("reopening a saved run", () => {
       "profile it with the saved settings (delimiter comma, missing-value markers -999)",
     );
     expect(note).not.toHaveTextContent("choose the same file");
-    expect(screen.getByLabelText(/Numeric columns/)).toHaveValue("");
+    expect(ticked()).toEqual([]);
   });
 
   it("says why when the chosen file can no longer be read", async () => {

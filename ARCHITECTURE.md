@@ -330,7 +330,23 @@ when those pages' layout changes.
 **Studies have their own pages.** Best angle, resonance, the four NK3 studies, cleaning,
 out-of-sample and the interval simulations used to sit below another model's page. Each now has
 a route and a menu entry. Those that are not a stored-run workspace use `Bench`: settings left,
-result right.
+result right, with the same change sentence, key numbers and guess. `lib/workspace/settings.ts` names
+each setting for the sentence, and its test fails when a setting of a starting run has no name.
+
+**A page opens on a real run.** `public/starting/<model id>.json` holds the request a page's default
+form sends and the server's answer to it. `useStartingRun` shows it when the page opens, and it counts as
+the run before the visitor's first one. It is not saved and has no run id of its own. The files are
+written by `scripts/starting-runs.mjs`, which presses each page's own run button, so the defaults are
+kept in one place. `tests/api/test_starting_runs.py` needs one file per model and computes each one again:
+a model that changes without its file being remade fails there. `e2e/starting-runs.spec.ts` checks
+the other half: that each page's form still sends the stored request. A page opened on a saved run skips it.
+
+**Guess first.** While the settings differ from the result, `GuessFirst` asks whether the headline number
+will go up, down or stay the same. It can be ignored. `lib/workspace/guess.ts` marks the guess from the two
+results, with the same rounding the page shows, so "stayed the same" means the number on screen did.
+
+**Words on this page.** `lib/words.ts` has one plain line for each term a page shows; `ModelPage`
+lists the ones its page uses.
 
 **Real-life scene on top, data below.** The scene carries text labels where they help (the
 cannon: angle, maximum height, range); the graphs mark the start, the highest point and the
@@ -397,6 +413,9 @@ Three bug fixes of 2026-12-22 are exceptions for the same reason (versions kept,
 stored run still replays): an OLS run holding a robust error that was only rounding noise, and any
 run whose recipe forward-filled past an invalid cell, replay as "differs"; a backtest with a price
 move above 10¹²-fold, or a projectile with a drag rate between 0 and 1e-200 s⁻¹, is refused.
+The options added on 2026-12-23 to three IB models (taxes, inequality, describing data) are an
+exception too: no earlier number changes, but the responses gain fields and edited text, so an
+older run replays as "within tolerance" and not "identical".
 Because there is no authentication, the
 experiment log is visible to anyone using the deployment; no stronger isolation is claimed. The
 public site therefore stores no runs (decision 37).
@@ -747,7 +766,9 @@ Plan and decisions D1-D14: `docs/plans/ROADMAP_2_5_PLAN.md`; model
 - **The cost limit is measured, not assumed.** A work budget of 1e6 right-hand-side evaluations
   (charged after each run, so a refusal can overshoot by one run), Q <= 300, 201 frequencies and
   DOP853 or RK45 only were set against the 30 s proxy limit with half of it as margin
-  (decisions 19 and 20's method).
+  (decisions 19 and 20's method). A sweep far over the budget is refused after its first runs, from
+  a projection of the rest (2026-12-23). The projection only refuses above 3 times the budget, so it
+  never turns away a sweep the budget would admit in the cases measured, and changes no result.
 - **The page's panel is separate.** `ResonanceSweepPanel.tsx` has its own form and run button on
   its own page, `/physics/oscillator/resonance`; `AngleSweepPanel`'s `SweepPanel` was not generalised to any swept
   variable (a D13 deviation). No cross-model overlay (decision 17).
@@ -976,7 +997,8 @@ v1.0.0 in `physics/collisions/` (`engine.py`, `schemas.py`, `model.py`), page `/
 
 ### 32. Discs in a box: 2-D events, no position correction, a stable root (roadmap 4.2)
 Plan and decisions D1-D11: `docs/plans/ROADMAP_4_2_PLAN.md`; model `physics.collisions.discs`
-v1.0.0 in `physics/collisions/` (`engine_discs.py`, `discs_schemas.py`, `discs_model.py`), the
+v1.1.0 in `physics/collisions/` (`engine_discs.py`, `resting_contact.py`, `discs_schemas.py`,
+`discs_model.py`), the
 second view ("Discs in a box") of `/physics/collisions`.
 
 - **A second engine beside 4.1's** (plan fork 1): 4.1's validated engine, tests and golden run
@@ -995,9 +1017,24 @@ second view ("Discs in a box") of `/physics/collisions`.
   contact is separating and cannot collide again at once. The deepest overlap is measured
   (check CD-C3) against δ_g = 8ε(L + R_max + V t).
 - **e ≥ 0.01 for discs** (fork 6); e = 0 stays in 4.1, whose stuck-group rules have no 2-D
-  version yet. Without a resting-contact rule, a disc pressed into a wall or a corner by another
-  cascades at one instant when e_w is small, so such a jam can use up the event cap; the page labels
-  it (collapse label and a note).
+  version yet.
+- **Jammed discs come to rest by a modelling rule** (v1.1.0, decided 2026-12-23; plan
+  `docs/plans/DISCS_RESTING_CONTACT_PLAN.md`). A disc pressed into a wall by another cascades at one
+  instant when e_w is small. When the last 10 closing speeds of such a cascade are all below a thousandth
+  of its largest, and the touching group presses on a wall, one perfectly inelastic push on every
+  touching contact replaces the rest (an event of kind `"jam"`). Elastic discs never qualify. `jam_rule: "none"` keeps the old behaviour. At most 100 jams per run.
+  - *Changed from the plan (J4):* "halving closing speeds" also stopped rows of bouncy discs whose
+    collisions end by themselves, so the test is now how little speed is left. While a cascade dies
+    out, "pairs first" can keep a fast contact waiting again and again; from there on, the fastest
+    collides first. Touching means a gap of at most 64 roundings of the coordinates.
+  - *Changed from the plan (J5):* the active-set method solves its small systems in exact fractions, not by
+    QR in floating point. That removes the error at mass ratios of 10⁸ (measured with floats: up to
+    2e-7 of the speed) and keeps every machine's bits the same, in fewer lines. The worst
+    solve measured took 35 ms, so 100 jams add at most a few seconds and the work limit is unchanged.
+  - *Stored v1.0.0 runs* open and fill the form with the rule off; they can't be rerun (409), as for any
+    changed version. The discs golden run is re-pinned.
+  - *Not covered:* a heavy disc squeezing a much lighter one dies out too slowly to trigger the
+    rule, and free discs away from walls are left alone; both can still reach the event cap, labelled.
 - **Checks are engineering bounds**, as in 4.1, and CD-C4 adds the angular momentum about the box's
   centre at each disc-disc event (the impulse acts through both centres, so it has no torque).
 - **One page, two views** (fork 4): a switch mounts only the view shown (the forms share labels),
@@ -1076,6 +1113,55 @@ Plan and decisions D1-D8: `docs/plans/ROADMAP_4_5_PLAN.md`; model `physics.kinet
 - **Own page** (fork 5) `/physics/gas`, with its own scene (`GasScene`: species colours, 100
   frames that skip collisions, labelled so) rather than 4.2's per-event `DiscScene`.
 
+### 37. The public site stores no runs; each browser keeps its own
+Two storage modes, one setting (`SIMFORGE_RUN_STORAGE`, 2026-12-23). `server` is the default and is
+unchanged: one SQLite log. `browser` is for a server that strangers share: `BrowserKeptRuns` stores
+nothing and opens no file, and a saved run comes back in `metadata.saved_run`, which the browser
+keeps (`lib/runs/browserRuns.ts`, newest 200). Replay and recomputed outputs then take the run in
+the body (`record`). It is JSON **text** in both directions, never re-serialised, because
+JavaScript writes 1.0 as 1 and the input hash would no longer match. The server treats it as
+untrusted: hash check, then the same rebuild, limits and refusals as a stored run. A server with
+its own log refuses a sent run. `metadata` is outside the output digest, so no digest changed.
+
+**Hosting.** `vercel.json` deploys both halves as one Vercel project: `/api/*` goes to FastAPI
+(`backend/hosted.py`), everything else to Next.js, so there is still one origin and no CORS. The
+host installs the libraries (about 280 MB) but not SimForge's own package, so `hosted.py` puts `src`
+on the import path. Alternatives: one shared list (strangers could read and rename
+runs) and no saving online. Considered and not chosen: a host that sleeps when idle, and a
+fractional CPU for the ~10 s gas run.
+
+### 38. A run can be cancelled, and every page works without a mouse or sight (roadmap 7.3)
+**Cancelling.** Closing the connection is the signal, so there is no job id and no queue.
+- *Browser:* `lib/api/running.ts` gives every POST an `AbortSignal`. "Cancel run" appears after
+  0.6 s; leaving the page or starting another run there cancels too.
+- *API:* `api/cancellation.py` (plain ASGI middleware) watches for the disconnect and sets a flag.
+- *Models:* long loops call `core/cancellation.py`'s `stop_if_cancelled()`, which only reads
+  the flag, so it cannot change a number. The run ends as status 499 and nothing is recorded.
+- Work inside one library call (a single SciPy solve, a statsmodels fit) can't be interrupted;
+  the run stops at the next check.
+- The proxy waits 120 s instead of Next's 30 s. Runs are still planned to fit 30 s.
+
+**Reading a graph without seeing it.** `PlotlyChart` is a `figure` with a name and a description in
+words, built by `lib/charts/describe.ts` from the drawn data: the axes, then each line's start, end,
+highest and lowest point. It states what is drawn and draws no conclusion. The SVG itself is hidden from
+screen readers; the toolbar is not. Plotly's "Share" button is removed: it uploads the
+chart to another company's site.
+
+**Keyboard.** `PageKeyboard` (once, in the layout) makes a table that overflows its box focusable, so
+the arrow keys scroll it; moves the focus to the first refused field after a submit; and brings an error that
+appears off-screen into view. `removeRow` keeps the focus in the list when a row is deleted.
+
+**Pressed too early.** A page is readable before its code arrives. `lib/early.ts` notes a setting
+typed or a Run pressed in that gap and replays them once the code is there. Before, the page showed the
+new setting but ran the old one, and Run reloaded the page.
+
+**Reopened runs keep later edits.** `useReopenedRun` lays what the reader changed on top of the
+stored inputs, so fetching a file for a Quant run no longer undoes them.
+
+**Checked by** `e2e/accessibility.spec.ts`: every page in the menus has orderly headings and named
+controls and fits 320 px, and a cancelled run is not in the log. The axe-core audit was run by hand; it is
+not in CI, because it would add a dependency.
+
 ### 34. IB Foundations live in their own area, on the same studio core (Track A)
 Track A modules (`docs/IB_FOUNDATIONS.md`) are kept apart from the main labs, for a later UI of
 their own, but use everything the labs use: strict schemas, `ModelEntry` and `execute`, the
@@ -1113,22 +1199,36 @@ registry, the experiment log, replay and the 1.6 wiring.
   0 < |x| < 2.2e-308 (422 naming the field; 0 stays valid). The checks' relative scales
   underflowed to 0 on such inputs and gave false Fails or a 500.
 
-### 37. The public site stores no runs; each browser keeps its own
-Two storage modes, one setting (`SIMFORGE_RUN_STORAGE`, 2026-12-23). `server` is the default and is
-unchanged: one SQLite log. `browser` is for a server that strangers share: `BrowserKeptRuns` stores
-nothing and opens no file, and a saved run comes back in `metadata.saved_run`, which the browser
-keeps (`lib/runs/browserRuns.ts`, newest 200). Replay and recomputed outputs then take the run in
-the body (`record`). It is JSON **text** in both directions, never re-serialised, because
-JavaScript writes 1.0 as 1 and the input hash would no longer match. The server treats it as
-untrusted: hash check, then the same rebuild, limits and refusals as a stored run. A server with
-its own log refuses a sent run. `metadata` is outside the output digest, so no digest changed.
+### 39. Pictures move only through computed values; simple pages share one lab component
+Every moving picture reads the run's own arrays (`AnimationPlayer`), so the scene, the graphs and
+the table cannot disagree. A clock that is not real time says what it counts (`unit`, `say`).
+Economics models compare equilibria and calculate no path between them. There a line may slide from
+its old place to its new one (`slide` on `PlotlyChart`, `lib/charts/slide.ts`), the finished graph
+is drawn first, the note says the places between are not computed, and `prefers-reduced-motion`
+turns it off.
 
-**Hosting.** `vercel.json` deploys both halves as one Vercel project: `/api/*` goes to FastAPI
-(`backend/hosted.py`), everything else to Next.js, so there is still one origin and no CORS. The
-host installs the libraries (about 280 MB) but not SimForge's own package, so `hosted.py` puts `src`
-on the import path. Alternatives: one shared list (strangers could read and rename
-runs) and no saving online. Considered and not chosen: a host that sleeps when idle, and a
-fractional CPU for the ~10 s gas run.
+Four pages have settings that are a plain list of numbers. They share `SettingsLab`: each gives its
+fields, scene, graphs and table, and nothing else. A page with cases, editors or files keeps its own
+lab. **Rejected:** moving the older labs onto it now, which would change tested pages for no gain.
+
+Real datasets are bundled files with a named source and a licence that allows it
+(`samples/README.md`), read like any other sample. **Rejected:** fetching them live, which needs the
+network, changes results from day to day and breaks replay.
+
+### 40. The later IB Foundations modules share one kit (Track A)
+Twelve small modules across all three labs need the same response, form, reopening, comparison and
+export, so these are written once (2026-12-23):
+- **Backend** `foundations/kit.py`: `KitInputs` (strict floats, no subnormals) and one response shape.
+  A module adds typed `parameters`, `result` and `summary`, and gives its graph as named `lines`.
+  `api/routes/foundations_kit.py` builds the registry entry.
+- **Frontend** `lib/foundations/kit/`: one definition per module (fields, "Try this", key numbers,
+  the answer, letters, graphs, tables), drawn by `components/KitLab.tsx`. `names.ts` writes each
+  curve's name (AD₁, MPC, Pw) on the curve itself, clear of the other names and points.
+  A module with a moving picture has it in `components/foundations/`, listed by model id in `SCENES`. `ids.ts` is plain data, so
+  the comparison and the run links can import it without the definitions.
+- **Test data** `kit/fixtures.json` holds real responses, written by
+  `backend/scripts/export_kit_fixtures.py`; expected numbers in the tests are worked by hand.
+- Earlier Foundations modules keep their own components; nothing is moved for its own sake.
 
 ## API endpoints
 
@@ -1180,7 +1280,21 @@ fractional CPU for the ~10 s gas run.
 | POST | `/api/v1/foundations/physics/gravity/simulate` | IB Foundations P9: a circular orbit (g, v, T, Kepler's third law; HL potential, energies, escape speed; the 4.3 engine run) or the field and potential on the line between two bodies, with per-run checks |
 | GET | `/api/v1/foundations/physics/shm/info`, `.../presets` | IB Foundations P5: model metadata and presets |
 | GET | `/api/v1/foundations/economy/inequality/info`, `.../presets` | IB Foundations E8: model metadata and presets |
-| POST | `/api/v1/foundations/economy/inequality/simulate` | IB Foundations E8: Lorenz curve and grouped Gini before and after a proportional tax with an equal lump-sum transfer, per-group average, net and marginal rates, and per-run checks |
+| POST | `/api/v1/foundations/economy/inequality/simulate` | IB Foundations E8: Lorenz curve and grouped Gini before and after a proportional or banded tax with an equal lump-sum transfer, per-group average, net and marginal rates, and per-run checks |
+| GET, POST | `/api/v1/foundations/economy/externalities/info`, `.../simulate` | IB Foundations E4: market, best and policy quantities, welfare loss, permits |
+| GET, POST | `/api/v1/foundations/economy/ad-as/info`, `.../simulate` | IB Foundations E5: AD-AS before and after a change, Keynesian or neoclassical |
+| GET, POST | `/api/v1/foundations/economy/exchange-rate/info`, `.../simulate` | IB Foundations E6: a floating or fixed rate after shifts, and what goods cost |
+| GET, POST | `/api/v1/foundations/economy/trade/info`, `.../simulate` | IB Foundations E7: no trade, free trade and a tariff, quota or subsidy |
+| GET, POST | `/api/v1/foundations/economy/gdp/info`, `.../simulate` | IB Foundations E9: nominal, real and per-person growth, and a weighted price index |
+| GET, POST | `/api/v1/foundations/physics/slope/info`, `.../simulate` | IB Foundations P2: forces on a block on a slope, whether it slides, and the pushes that hold or move it |
+| GET, POST | `/api/v1/foundations/physics/energy/info`, `.../simulate` | IB Foundations P4: energy along a track with resistance, or the efficiency of a motor |
+| GET, POST | `/api/v1/foundations/physics/standing-waves/info`, `.../simulate` | IB Foundations P6: harmonics of a string, an open or a closed pipe |
+| GET, POST | `/api/v1/foundations/physics/doppler/info`, `.../simulate` | IB Foundations P6: a moving source or listener of sound, or light |
+| GET, POST | `/api/v1/foundations/physics/heating/info`, `.../simulate` | IB Foundations P7: temperature and phase of a heated sample over time |
+| GET, POST | `/api/v1/foundations/physics/gas-laws/info`, `.../simulate` | IB Foundations P7: an ideal gas before and after one change |
+| GET, POST | `/api/v1/foundations/physics/circuits/info`, `.../simulate` | IB Foundations P8: three resistors on a real cell, in series, parallel or both |
+| GET, POST | `/api/v1/foundations/quant/correlation/info`, `.../simulate` | IB Foundations Q2: Pearson's r, both regression lines and a prediction, from two lists of numbers |
+| GET, POST | `/api/v1/foundations/quant/distributions/info`, `.../simulate` | IB Foundations Q3: seeded binomial or normal tries beside the exact chances |
 | POST | `/api/v1/foundations/physics/shm/simulate` | IB Foundations P5: SHM of a spring or a small-angle pendulum over two periods (x, v, a, energies), the 2.3 engine's x, the pendulum's exact period, and per-run checks |
 | GET | `/api/v1/foundations/physics/uncertainty/info`, `.../presets` | IB Foundations P11: model metadata and presets |
 | POST | `/api/v1/foundations/physics/uncertainty/simulate` | IB Foundations P11: two measurements combined by +, −, ×, ÷ or a power: the IB rule, the true worst case, the quadrature spread, a seeded sample and per-run checks |
@@ -1203,6 +1317,10 @@ fractional CPU for the ~10 s gas run.
 | POST | `/api/v1/quant/backtest/walk-forward` | A grid of one rule's settings chosen in-sample (holdout or walk-forward) and judged out-of-sample, with Lo, Mertens and stationary-bootstrap intervals for the Sharpe ratio (roadmap 6.2) |
 | POST | `/api/v1/quant/backtest/walk-forward/coverage` | Seeded simulation: how often each Sharpe-ratio interval contains the true value (roadmap 6.2) |
 | POST | `/api/v1/quant/backtest/overfit` | Every setting of one rule in- and out-of-sample, the best's decay, the best expected on noise, a shuffle null with its p-value, PSR and DSR (roadmaps 6.3-6.4) |
+| POST | `/api/v1/physics/pendulum/simulate` | A pendulum released from up to 179°: exact, numerical and small-angle motion |
+| POST | `/api/v1/physics/charged-particle/simulate` | A charged particle circling in a uniform magnetic field |
+| POST | `/api/v1/physics/collisions/pi/simulate` | Two blocks and a wall: collisions counted against the digits of π |
+| POST | `/api/v1/physics/projectile/drag-comparison/simulate` | One throw with no air, linear drag and quadratic drag |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |
 | GET | `/api/v1/experiments?lab=&limit=&offset=` | The log, newest first, with each model's one-line headline |
 | PATCH | `/api/v1/experiments/{run_id}` | Set a run's name and note (nothing else can change) |
@@ -1225,6 +1343,10 @@ fractional CPU for the ~10 s gas run.
    response union in `api/outputs.py` and `lib/api/models.ts`, give it CSV tables
    (`lib/export/tables.ts`), reference curves (`lib/reference/overlay.ts`) and its stored
    fields (`lib/reference/compare.ts`), and add a case to `e2e/stored-fields.spec.ts`.
+   Give it a starting run: a line in `scripts/starting-pages.mjs`, `useStartingRun` in the lab, then
+   `node scripts/starting-runs.mjs <model id>` with the app running. Remake the file whenever the
+   model or the page's defaults change. A `Bench` page also names its settings in
+   `lib/workspace/settings.ts`.
 5. Add a chapter to the lab's learning guide (`docs/`).
 
 ## Deliberately not included (yet)

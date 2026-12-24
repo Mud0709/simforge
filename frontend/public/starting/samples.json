@@ -1,0 +1,58 @@
+{
+  "lab_measurements": {
+    "sha256": "78f4873f95afad908a219eb3e5ad133111b1b3f5c449a987033b09a6b21acd84",
+    "columns": [
+      "trial",
+      "date",
+      "material",
+      "length_cm",
+      "period_s"
+    ]
+  },
+  "unequal_spread": {
+    "sha256": "f63cee8c281d5ea98ea60b376f0276226cd864e4f4c815c6e330518fd300ed82",
+    "columns": [
+      "x",
+      "y"
+    ]
+  },
+  "random_walk_prices": {
+    "sha256": "5b657885266dad54fa1fd64149bad8d5743dde01f73aa6d46674c37f6bf087d8",
+    "columns": [
+      "date",
+      "price"
+    ]
+  },
+  "monthly_season": {
+    "sha256": "c8d621f5f73d5f0245ea4cc79bd2551e639cf611a590bea08e5c6089ba009f5f",
+    "columns": [
+      "month",
+      "value"
+    ]
+  },
+  "momentum_prices": {
+    "sha256": "b4564b8177893663f89ddbd1f0feef3a2c13422a1c1b530166d700d7be58f51d",
+    "columns": [
+      "date",
+      "price"
+    ]
+  },
+  "messy_survey": {
+    "sha256": "a6e388e91d3d69462d01581e0db05cd095828d48cba09546a09283077ba4245a",
+    "columns": [
+      "respondent_id",
+      "age",
+      "country",
+      "income_gbp",
+      "visit_date",
+      "rating"
+    ]
+  },
+  "mauna_loa_co2": {
+    "sha256": "fa56c1e96bf192ac2e5bb2234f2d4f97c4a7b303ab7be541075a1df111ec6e11",
+    "columns": [
+      "month",
+      "co2_ppm"
+    ]
+  }
+}

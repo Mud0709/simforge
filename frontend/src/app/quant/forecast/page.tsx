@@ -10,6 +10,7 @@ export default function ForecastPage() {
   return (
     <ModelPage
       title="Forecasting"
+      words={["mase", "ar", "aic", "ljungBox"]}
       lead="Which method forecasts best?"
       links={<Link href="/quant/forecast/coverage">Can you trust the interval? Test it</Link>}
       about={

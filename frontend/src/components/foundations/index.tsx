@@ -1,0 +1,34 @@
+/** The moving picture of each IB Foundations module that has one. */
+import type { ReactNode } from "react";
+
+import type { KitId, KitResponses } from "@/lib/foundations/kit/types";
+import { CircuitScene } from "./CircuitScene";
+import { DopplerScene } from "./DopplerScene";
+import { DistributionScene } from "./DistributionScene";
+import { EnergyScene } from "./EnergyScene";
+import { GasBoxScene } from "./GasBoxScene";
+import { HeatingScene } from "./HeatingScene";
+import { LeastSquaresScene } from "./LeastSquaresScene";
+import { SlopeScene } from "./SlopeScene";
+import { StandingWaveScene } from "./StandingWaveScene";
+
+type Scenes = { [K in KitId]?: (run: KitResponses[K]) => ReactNode };
+
+/** Keyed by the run, so a new run starts its picture again. */
+export const SCENES: Scenes = {
+  "physics.foundations.slope": (run) => <SlopeScene key={run.metadata.run_id} run={run} />,
+  "physics.foundations.energy": (run) => <EnergyScene key={run.metadata.run_id} run={run} />,
+  "physics.foundations.standing_waves": (run) => (
+    <StandingWaveScene key={run.metadata.run_id} run={run} />
+  ),
+  "physics.foundations.doppler": (run) => <DopplerScene key={run.metadata.run_id} run={run} />,
+  "physics.foundations.heating": (run) => <HeatingScene key={run.metadata.run_id} run={run} />,
+  "physics.foundations.gas_laws": (run) => <GasBoxScene key={run.metadata.run_id} run={run} />,
+  "physics.foundations.circuits": (run) => <CircuitScene key={run.metadata.run_id} run={run} />,
+  "quant.foundations.regression": (run) => (
+    <LeastSquaresScene key={run.metadata.run_id} run={run} />
+  ),
+  "quant.foundations.distributions": (run) => (
+    <DistributionScene key={run.metadata.run_id} run={run} />
+  ),
+};

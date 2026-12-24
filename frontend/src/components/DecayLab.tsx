@@ -20,6 +20,7 @@ import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 const MODELS = ["physics.foundations.decay"] as const;
 type Stored = Parameters<typeof toDecayValues>[0];
@@ -36,6 +37,7 @@ export function DecayLab() {
   const [presets, setPresets] = useState<FoundationsDecayPreset[]>([]);
   const [presetNote, setPresetNote] = useState<string | null>(null);
   const currentKey = JSON.stringify(values);
+  useStartingRun("physics.foundations.decay", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
   const reopened = useReopenedRun(MODELS, (run) => setValues(toDecayValues(run.inputs as Stored)));

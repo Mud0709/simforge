@@ -12,7 +12,8 @@ import {
   listSampleDatasets,
   profileDataset,
 } from "@/lib/api/client";
-import { requestError, useQuantData } from "@/lib/quant/dataset";
+import { requestError, useQuantData, isReal, sampleLabel } from "@/lib/quant/dataset";
+import { isStartingRun } from "@/lib/starting/starting";
 import { fileSizeProblem, fileToBase64, parseMarkers } from "@/lib/quant/upload";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { QuantAssumptions, QuantCharts, QuantSummary, QuantValidation } from "./QuantResults";
@@ -21,6 +22,7 @@ import { SaveRun } from "./RunName";
 import { Workspace, runStatus } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 const PAGE_MODELS = ["quant.dataset_profile"] as const;
 /** Cleaning runs are made on this page too, from the same import settings. */
@@ -65,7 +67,7 @@ export function QuantLab() {
   const [resultSource, setResultSource] = useState<string | null>(null);
   const latestRequest = useRef(0);
   const referenceRun = useReferenceRun();
-  const { setDataset } = useQuantData();
+  const { dataset, setDataset } = useQuantData();
 
   const reopened = useReopenedRun(REOPENED_MODELS, (run) => {
     const inputs = run.inputs as {
@@ -106,12 +108,19 @@ export function QuantLab() {
   const source = sourceKind === "sample" ? `sample:${sampleId}` : `file:${fileVersion}`;
   const markers = parseMarkers(markersText);
   const currentKey = settingsKey(source, delimiter, markers, overrides);
+  // Someone who comes back with a file of their own must not see the sample's profile as its.
+  const [ownData] = useState(dataset !== null && !dataset.starting);
+  useStartingRun("quant.dataset_profile", currentKey, setResult, setResultKey, !ownData);
   const stale = result !== null && resultKey !== currentKey;
   // Overrides refer to column positions of the profiled table, so they only make sense while
   // the same file (or sample) is read with the same delimiter: a different delimiter splits
   // the rows into different columns.
   const sameTable =
-    result !== null && resultSource === source && result.options.delimiter === delimiter;
+    result !== null &&
+    (isStartingRun(result) ? "sample:messy_survey" : resultSource) === source &&
+    result.options.delimiter === delimiter;
+
+  const runLabel = result && !isStartingRun(result) ? "Profile again" : "Profile dataset";
 
   /** Anything that changes which columns exist also discards the overrides. */
   function changeSource(next: () => void) {
@@ -166,8 +175,7 @@ export function QuantLab() {
       reopened.forget();
       setResultSource(requestSource);
       setDataset({
-        label:
-          sourceKind === "upload" && file ? file.name : `sample: ${sampleId.replaceAll("_", " ")}`,
+        label: sourceKind === "upload" && file ? file.name : sampleLabel(sampleId),
         sha256: response.dataset.sha256,
         source:
           sourceKind === "upload" && file
@@ -237,7 +245,8 @@ export function QuantLab() {
               ))}
             </select>
             <p className="note">
-              Invented data. {samples.find((s) => s.id === sampleId)?.description}
+              {isReal(sampleId) ? "Real data." : "Invented data."}{" "}
+              {samples.find((s) => s.id === sampleId)?.description}
             </p>
           </div>
         ) : (
@@ -247,13 +256,22 @@ export function QuantLab() {
               id="file"
               type="file"
               accept=".csv,text/csv,text/plain"
-              onChange={(e) =>
+              // A browser reports no change when the same file is chosen again, which is what
+              // someone does after editing it. Emptying the box first makes it one.
+              onClick={(e) => (e.currentTarget.value = "")}
+              onChange={(e) => {
+                const chosen = e.target.files?.[0];
+                if (!chosen) return; // closed without choosing: the file before stays
                 changeSource(() => {
-                  setFile(e.target.files?.[0] ?? null);
+                  setFile(chosen);
                   setFileVersion((v) => v + 1);
-                })
-              }
+                });
+              }}
+              aria-describedby="file-chosen"
             />
+            <p className="note" id="file-chosen">
+              {file ? `Using ${file.name}.` : "No file chosen yet."}
+            </p>
             <p className="note">
               The file is sent for this profile only and is not stored on the server. It stays in
               this browser tab until you reload or choose another file.
@@ -336,7 +354,7 @@ export function QuantLab() {
       tryThis={TRY_THIS.datasets}
       runButton={
         <button type="submit" form="lab-form" disabled={status === "running"}>
-          {status === "running" ? "Profiling…" : result ? "Profile again" : "Profile dataset"}
+          {status === "running" ? "Profiling…" : runLabel}
         </button>
       }
       parameters={form}
@@ -344,8 +362,8 @@ export function QuantLab() {
       status={runStatus(status, result)}
       staleNote={
         stale
-          ? "The settings or the data have changed since this profile was made. Press " +
-            "\u201cProfile again\u201d to update it; the results below are for the previous settings."
+          ? `The settings or the data have changed since this profile was made. Press “${runLabel}” to ` +
+            "update it; the results below are for the previous settings."
           : null
       }
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={PAGE_MODELS} />}

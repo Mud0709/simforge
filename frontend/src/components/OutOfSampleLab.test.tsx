@@ -163,6 +163,9 @@ const RESULT: WalkForwardResponse = {
 };
 
 const COVERAGE: SharpeCoverageResponse = {
+  first_intervals: [
+    { method: "lo", truth: 0.1, low: [-0.9, 0.35], high: [1.1, 0.6], contains: [true, false] },
+  ],
   model: {
     id: "quant.backtest.walk_forward.coverage",
     version: "1.0.0",
@@ -265,8 +268,8 @@ describe("OutOfSampleLab", () => {
         <OutOfSampleLab />
       </QuantDataProvider>,
     );
-    await user.type(await screen.findByLabelText(/^Price column/), "price");
-    await user.type(screen.getByLabelText(/^Date column/), "date");
+    await user.selectOptions(await screen.findByLabelText(/^Price column/), "price");
+    await user.selectOptions(screen.getByLabelText(/^Date column/), "date");
     expect(screen.getByTestId("oos-grid-size")).toHaveTextContent("5 setting(s)");
     await user.click(screen.getByRole("button", { name: "Run the out-of-sample test" }));
 
@@ -311,8 +314,8 @@ describe("OutOfSampleLab", () => {
         <OutOfSampleLab />
       </QuantDataProvider>,
     );
-    await user.type(await screen.findByLabelText(/^Price column/), "price");
-    await user.type(screen.getByLabelText(/^Date column/), "date");
+    await user.selectOptions(await screen.findByLabelText(/^Price column/), "price");
+    await user.selectOptions(screen.getByLabelText(/^Date column/), "date");
     await user.clear(screen.getByLabelText(/^Train window/));
     await user.type(screen.getByLabelText(/^Train window/), "10");
     expect(screen.getByRole("alert")).toHaveTextContent(/at least 20/);

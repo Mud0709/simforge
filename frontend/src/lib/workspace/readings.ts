@@ -8,7 +8,11 @@ import type { ModelResponse } from "@/lib/api/client";
 import { isModelResponse } from "@/lib/api/models";
 import type { NumericFieldSpec } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
+import { flight } from "@/lib/physics/air";
+import { kitModule } from "@/lib/foundations/kit";
+import { isKit } from "@/lib/foundations/kit/ids";
 import { inputFields } from "@/lib/reference/compare";
+import { benchReadings } from "./benchReadings";
 
 export interface Reading {
   label: string;
@@ -18,6 +22,12 @@ export interface Reading {
   value: number | string | null | undefined;
   unit?: string;
 }
+
+/** A setting as a sentence names it. */
+export type ChangeField = Pick<NumericFieldSpec, "name" | "label" | "unit"> & {
+  /** The setting's value in words, for a choice, a list or a switch; `r` is the run it is from. */
+  say?: (value: unknown, r: ModelResponse) => string;
+};
 
 /** The first reading is the headline: the one the change sentence talks about. */
 export interface Readings {
@@ -105,6 +115,61 @@ export function readings(r: ModelResponse): Readings | null {
           },
         ],
       }),
+    };
+  }
+  if (isModelResponse(r, "physics.pendulum")) {
+    const p = r.pendulum;
+    return {
+      items: [
+        { label: "Time for one swing", value: p.period, unit: "s" },
+        { label: "By the small-swing formula", value: p.small_angle_period, unit: "s" },
+        { label: "Fastest speed", value: p.max_speed, unit: "m/s" },
+        { label: "Pull of the rod at the bottom", value: p.rod_force_bottom, unit: "N" },
+      ],
+      how: "From exact formulas, checked against a numerical solution",
+    };
+  }
+  if (isModelResponse(r, "physics.charged_particle")) {
+    const m = r.motion;
+    return {
+      items: [
+        { label: "Radius of the circle", value: m.radius * 1e3, unit: "mm" },
+        { label: "Time for one circle", value: m.period * 1e9, unit: "ns" },
+        { label: "Magnetic force", value: m.force, unit: "N" },
+        { label: "Way round", value: m.direction },
+      ],
+      how: "From exact formulas, checked against a numerical solution",
+    };
+  }
+  if (isModelResponse(r, "physics.collisions.pi")) {
+    return {
+      items: [
+        { label: "Number of collisions", value: r.collisions.toLocaleString("en") },
+        { label: "Big block's mass ÷ small block's", value: r.mass_ratio.toLocaleString("en") },
+        { label: "Last collision", value: r.last_collision, unit: "s" },
+        { label: "Smallest gap left for the small block", value: r.closest, unit: "m" },
+      ],
+      how: "Counted one by one, from exact motion between collisions",
+    };
+  }
+  if (isModelResponse(r, "physics.projectile.drag_comparison")) {
+    const [none, linear, quadratic] = [
+      flight(r, "none"),
+      flight(r, "linear"),
+      flight(r, "quadratic"),
+    ];
+    return {
+      items: [
+        {
+          label: "Gap between the two landing places",
+          value: Math.abs(quadratic.range - linear.range),
+          unit: "m",
+        },
+        { label: "Range, drag grows with speed", value: linear.range, unit: "m" },
+        { label: "Range, drag grows with speed squared", value: quadratic.range, unit: "m" },
+        { label: "Range with no air", value: none.range, unit: "m" },
+      ],
+      how: "Exact formula for no air and linear drag, numerical solver for squared drag",
     };
   }
   if (isModelResponse(r, "physics.orbits.two_body")) {
@@ -256,6 +321,8 @@ export function readings(r: ModelResponse): Readings | null {
         { label: "Adjustment half-life", value: s.adjustment_half_life, unit: "periods" },
       ],
       how: "From formulas, in log points (the gap at the end is step by step)",
+      // How steep SRAS is changes the first periods; prices end up in the same place.
+      about: { kappa: "First-period output gap" },
     };
   }
   if (isModelResponse(r, "economy.nk3")) {
@@ -399,12 +466,25 @@ export function readings(r: ModelResponse): Readings | null {
         { label: "Old equilibrium price", value: b.equilibrium_price },
         { label: "New quantity", value: a.equilibrium_quantity },
         { label: "Old quantity", value: b.equilibrium_quantity },
+        ...(r.demand_elasticity ? [{ label: "PED", value: r.demand_elasticity.ped_ib }] : []),
+        { label: "Consumer surplus", value: a.consumer_surplus },
+        { label: "Producer surplus", value: a.producer_surplus },
       ],
       how: FORMULA,
     };
   }
   if (isModelResponse(r, "economy.foundations.intervention")) {
     const { before: b, after: a } = r;
+    if (r.summary.kind === "minimum_wage")
+      return {
+        items: [
+          { label: "Workers hired", value: a.quantity_traded },
+          { label: "People without a job", value: Math.max(0, -a.excess_demand) },
+          { label: "Free-market wage", value: b.consumer_price },
+          { label: "Welfare lost", value: a.deadweight_loss },
+        ],
+        how: FORMULA,
+      };
     return {
       items: [
         { label: "Price buyers pay", value: a.consumer_price },
@@ -426,7 +506,8 @@ export function readings(r: ModelResponse): Readings | null {
       how: "From exact formulas for grouped data",
     };
   }
-  return null;
+  if (isKit(r)) return kitModule(r).readings(r);
+  return benchReadings(r);
 }
 
 const RAISED = "⁰¹²³⁴⁵⁶⁷⁸⁹";
@@ -463,8 +544,8 @@ const symbol = (unit: string) => {
 };
 
 /** A label inside a sentence: "launch angle", but "MPC c" and "Phillips slope κ" keep theirs. */
-const inSentence = (label: string) =>
-  /^([A-Z]{2}|[A-Z]\S*\d|Phillips|Okun)/.test(label) || !/^[A-Z][a-z]/.test(label)
+export const inSentence = (label: string) =>
+  /^([A-Z]{2}|[A-Z]\S*\d|Phillips|Okun|Gini|Sharpe)/.test(label) || !/^[A-Z][a-z]/.test(label)
     ? label
     : label.charAt(0).toLowerCase() + label.slice(1);
 
@@ -472,8 +553,15 @@ const inSentence = (label: string) =>
 export function readingText({ value, unit }: Reading, sig = 3): string {
   if (value === null || value === undefined) return "none";
   if (typeof value === "string") return value;
-  return unit ? `${show(value, sig)} ${unit}` : show(value, sig);
+  const number = show(value, sig);
+  if (!unit) return number;
+  if (/^[%°]/.test(unit)) return number + unit;
+  const one = number === "1" && /^(periods|years|days|hours|units|points)$/.test(unit);
+  return `${number} ${one ? unit.slice(0, -1) : unit}`;
 }
+
+/** Whether two readings of one quantity agree to the 6 figures the page can show. */
+export const sameReading = (a: Reading, b: Reading) => readingText(a, 6) === readingText(b, 6);
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -484,11 +572,14 @@ function leaves(value: unknown, path: string, out: Record<string, unknown>) {
   else out[path] = value;
 }
 
+/** The settings that are one list: adding to the middle of it moves all the later items. */
+const WHOLE =
+  /(^|\.)(values|columns|predictors|robust|methods|lookback|fast|slow|window|entry|missing_markers)$/;
+
 const inputs = (r: ModelResponse) => {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(inputFields(r)))
-    // A typed data set is one input: adding a value in the middle moves all the later ones.
-    if (k === "values") out[k] = JSON.stringify(v);
+    if (WHOLE.test(k)) out[k] = v;
     else leaves(v, k, out);
   return out;
 };
@@ -541,12 +632,15 @@ function effectOf(r: ModelResponse, before: Reading, now: Reading): string {
   return `The throw ${b > a ? "went further" : "didn't go as far"}: ${range}.`;
 }
 
-interface Case {
+/** One option of a page's switch; `field` is the setting it belongs to, "kind" unless said. */
+export interface Case {
   kind: string;
   label: string;
+  field?: string;
 }
 
-const what = (r: Reading) => r.id ?? r.label;
+/** What tells one reading from another, whatever its label says in this run. */
+export const readingId = (r: Reading) => r.id ?? r.label;
 
 /**
  * What the run did to the number the changed setting is about, or to the headline. When that
@@ -557,14 +651,15 @@ function effects(previous: ModelResponse, current: ModelResponse, only: string |
   if (!was || !is) return "";
   const old = [...was.items, ...(was.spoken ?? [])];
   const pair = (now: Reading | undefined) => {
-    const before = now && old.find((b) => what(b) === what(now));
+    const before = now && old.find((b) => readingId(b) === readingId(now));
     return now && before && { before, now };
   };
   const topic = only && is.about?.[only];
   const main =
-    pair(topic ? [...is.items, ...(is.spoken ?? [])].find((i) => what(i) === topic) : undefined) ??
-    pair(is.items[0]);
-  if (!main || what(main.now) !== (topic || what(is.items[0]!))) return "";
+    pair(
+      topic ? [...is.items, ...(is.spoken ?? [])].find((i) => readingId(i) === topic) : undefined,
+    ) ?? pair(is.items[0]);
+  if (!main || readingId(main.now) !== (topic || readingId(is.items[0]!))) return "";
   const first = effectOf(current, main.before, main.now);
   if (!only || main.before.value !== main.now.value) return first;
   const moved = is.items.map(pair).find((p) => p && differ(p.before.value, p.now.value));
@@ -585,7 +680,7 @@ const differ = (a: Reading["value"], b: Reading["value"]) =>
 export function changeSentence(
   previous: ModelResponse | null,
   current: ModelResponse,
-  fields: readonly Pick<NumericFieldSpec, "name" | "label" | "unit">[],
+  fields: readonly ChangeField[],
   /** The preset this run came from, and the names of the page's cases. */
   { preset = null, cases = [] }: { preset?: string | null; cases?: readonly Case[] } = {},
 ): string | null {
@@ -594,17 +689,36 @@ export function changeSentence(
   if (!now || current.model.id === "quant.dataset_profile") return null;
   const changed = changedInputs(previous, current);
   if (!previous || !changed) return "Now change one setting and run it again to see what it does.";
-  if (changed.length === 0) return "Same settings as last time, so the same result.";
+  if (changed.length === 0)
+    return "Same settings as last time, so the same result. Change one to see what it does.";
 
   const only = changed.length === 1 ? changed[0]!.key.split(".").at(-1)! : null;
+  if (changed.some((c) => c.key.startsWith("dataset.")))
+    return "This run used different data, so its numbers can't be compared with the last run's.";
   const effect = effects(previous, current, only);
+  // A recipe is stored as its hash and its number of steps.
+  if (changed.every((c) => c.key.startsWith("recipe.")))
+    return `You changed the cleaning steps. ${effect}`.trim();
   if (preset)
     return `You loaded “${preset.charAt(0).toUpperCase()}${preset.slice(1)}”. ${effect}`.trim();
-  const kind = changed.find((c) => c.key.split(".").at(-1) === "kind");
-  const to = kind && cases.find((c) => c.kind === kind.to);
+  const optionOf = (c: { key: string; to: unknown }) => {
+    const name = c.key.split(".").at(-1)!;
+    return cases.find(
+      (o) =>
+        o.kind === c.to &&
+        (o.field ? o.field === name : /^(kind|preset|sweep_parameter)$/.test(name)),
+    );
+  };
+  const kind = changed.find(optionOf);
+  const to = kind && optionOf(kind);
   if (to) {
     // Settings only one of the two cases has come and go with the case.
-    const others = changed.some((c) => c !== kind && c.from != null && c.to != null);
+    // A sweep's range is set to suit the setting it sweeps, so it isn't a choice of its own.
+    const comes = (key: string) =>
+      kind.key.endsWith("sweep_parameter") && /(^|\.)(lower|upper)$/.test(key);
+    const others = changed.some(
+      (c) => c !== kind && c.from != null && c.to != null && !comes(c.key),
+    );
     return `You switched to “${to.label}”${others ? ", and other settings changed too" : ""}. ${effect}`.trim();
   }
 
@@ -615,6 +729,10 @@ export function changeSentence(
     ).trim();
   const { key, from: a, to: b } = changed[0]!;
   const field = fields.find((f) => f.name === key.split(".").at(-1));
+  if (field?.say) {
+    const [was, is] = [field.say(a, previous), field.say(b, current)];
+    return `You changed ${inSentence(field.label)} from ${was} to ${is}. ${effect}`.trim();
+  }
   if (!field || typeof a !== "number" || typeof b !== "number")
     return `You changed one setting. ${effect}`.trim();
   const unit = symbol(field.unit);

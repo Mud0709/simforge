@@ -22,6 +22,9 @@ for (const [url, button, letters] of [
   ["/physics/orbits", /^Run/, ["A", "B"]],
   // Both ends lie on the ground, at the very edge of the graph.
   ["/physics/projectile/quadratic-drag", "Launch", ["A", "B"]],
+  ["/physics/projectile/drag-comparison", /^Run/, ["A", "B"]],
+  ["/physics/charged-particle", /^Run/, ["A"]],
+  ["/physics/collisions/pi", /^Run/, ["A"]],
   // Letters on bars.
   ["/economy/nk3/sensitivity", /^Run/, ["A", "B"]],
 ] as const) {

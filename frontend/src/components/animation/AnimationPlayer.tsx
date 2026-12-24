@@ -56,6 +56,10 @@ interface Props {
   cycles?: number;
   clock?: Clock;
   matchMedia?: MatchMedia;
+  /** What one step of the grid is, when it is not seconds: the clock then counts these. */
+  unit?: string;
+  /** What the clock reads at a sample, where that is not its place on the grid. */
+  say?: (index: number) => string;
   /** A control of this scene's own, at the end of the bar. */
   extra?: ReactNode;
   children: (frame: Frame) => ReactNode;
@@ -72,6 +76,13 @@ const KEY_STEP: Record<string, number> = {
 const fmt = (x: number) => String(Number(x.toPrecision(6)));
 /** The clock on the bar: a steady number of digits for this run's length, so it does not jump. */
 const fmtClock = (tau: number, tEnd: number) =>
+  // A run of a few milliseconds would read 0.00 s from start to end.
+  tEnd < 0.1 && tEnd >= 1e-5
+    ? tEnd < 1e-4
+      ? `${(tau * 1e6).toFixed(1)} µs`
+      : `${(tau * 1e3).toFixed(tEnd < 1e-2 ? 2 : 1)} ms`
+    : fmtSeconds(tau, tEnd);
+const fmtSeconds = (tau: number, tEnd: number) =>
   tEnd >= 1e5 || tEnd < 0.01
     ? `${tau.toExponential(2)} s`
     : `${tau.toFixed(tEnd >= 1000 ? 0 : tEnd >= 100 ? 1 : 2)} s`;
@@ -81,6 +92,8 @@ export function AnimationPlayer({
   cycles,
   clock = browserClock,
   matchMedia = browserMatchMedia,
+  unit,
+  say,
   extra,
   children,
 }: Props) {
@@ -191,13 +204,22 @@ export function AnimationPlayer({
   };
 
   const tau = masterT[index] as number;
-  const text = `t = ${fmt(tau)} s, sample ${index + 1} of ${n}`;
+  const text = say
+    ? say(index)
+    : unit
+      ? `${unit} ${fmt(tau)}`
+      : `t = ${fmt(tau)} s, sample ${index + 1} of ${n}`;
   const resolution =
     cycles === undefined
       ? null
       : displayedSamplesPerPeriod(n, cycles, tEnd / cycles, rate, F_FRAME);
-  const rateLabel =
-    rate === 1 ? "real time (approximate)" : `${String(rate)}× (model seconds per second)`;
+  const rateLabel = unit
+    ? `${fmt(rate)} ${unit}${rate === 1 ? "" : "s"} per second`
+    : say
+      ? `${String(rate)}× playback (not real time)`
+      : rate === 1
+        ? "real time (approximate)"
+        : `${String(rate)}× (model seconds per second)`;
 
   return (
     <div className="player">
@@ -241,7 +263,7 @@ export function AnimationPlayer({
           onBlur={() => setSliderFocused(false)}
         />
         <span className="clock" aria-hidden="true">
-          {fmtClock(tau, tEnd)}
+          {say || unit ? text : fmtClock(tau, tEnd)}
         </span>
         <select
           aria-label="Playback rate"
@@ -251,9 +273,13 @@ export function AnimationPlayer({
         >
           {ratesNear(initial.rate).map((r) => (
             <option key={r} value={String(r)}>
-              {r === 1
-                ? "Real time"
-                : `${r >= 1e4 ? r.toLocaleString("en") : r < 1e-3 ? r.toExponential(0) : String(r)}×`}
+              {unit
+                ? `${fmt(r)} per second`
+                : r === 1
+                  ? say
+                    ? "Normal speed"
+                    : "Real time"
+                  : `${r >= 1e4 ? r.toLocaleString("en") : r < 1e-3 ? r.toExponential(0) : String(r)}×`}
             </option>
           ))}
         </select>

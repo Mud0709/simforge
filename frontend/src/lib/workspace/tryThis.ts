@@ -60,6 +60,28 @@ export const TRY_THIS = {
     "Set the orbits to 100. Which methods' energy errors stop growing?",
     "Use 1000 and 2000 steps per orbit. Which method improves the most?",
   ],
+  pendulum: [
+    "Release it from 10°, then from 20°. Does doubling a small swing change the time?",
+    "At what angle does one swing take twice as long as the small-swing formula says?",
+    "Make the bob ten times heavier. What changes, and what doesn't?",
+    "Release it from 179°. Where does the bob spend most of its time?",
+  ],
+  piCollisions: [
+    "Ask for one more digit. How many times heavier does the big block get?",
+    "Double the speed of the big block. Does the number of collisions change? Guess first.",
+    "Watch the count while the small block is squeezed against the wall. When is it fastest?",
+  ],
+  charged: [
+    "Double the speed. What happens to the circle, and to the time it takes?",
+    "Make the charge negative. What changes on the picture?",
+    "How could you make the circle half as big without touching the particle?",
+    "Does the magnetic force ever speed the particle up? Watch the length of the green arrow.",
+  ],
+  dragComparison: [
+    "Set the drag at launch to 0.05. Can you still tell the three balls apart?",
+    "Throw it at 5 m/s from 100 m up, with drag at launch 0.05. Which kind of drag stops it soonest now?",
+    "Which kind of drag needs the lower launch angle to go furthest?",
+  ],
   gas: [
     "Run the “Dense fluid” preset. How far is its pressure from an ideal gas?",
     "Double the temperature. What happens to the typical speed: does it double too?",
@@ -133,21 +155,18 @@ export const TRY_THIS = {
     "Set the demand shift to 0 and shift supply right. Do price and quantity move the same way?",
     "Make demand steeper by lowering b. Does the same shift move the price more or less?",
   ],
-  intervention: [
-    "Double the tax. Does the welfare lost double too?",
-    "Who pays more of the tax, buyers or sellers? Change a slope and look again.",
-    "Try a maximum price of $6. Do all the buyers gain?",
-    "Set the maximum price above the free-market price. What does it do?",
-  ],
   inequality: [
+    "Load Norway, then South Africa. How much further does the curve bend?",
     "Set the share of revenue returned to 0. Does the tax still close the gap?",
-    "Raise the tax to 0.5. How much of the gap is left?",
+    "Raise the tax to 0.4. How much of the gap is left?",
     "Give every group the same income. What is the Gini coefficient?",
+    "Switch to tax bands. Does the richest group really pay the higher rate on everything?",
   ],
   descriptive: [
     "Change 41 to 400. Which moves more, the mean or the median?",
     "Add 10 to every value. What happens to the standard deviation?",
     "Multiply every value by −1. Which statistics change sign?",
+    "Make the class width 10. How far is the mean from the table from the real mean?",
   ],
   datasets: [
     "Profile the survey. Which columns can't be averaged, and why?",
@@ -187,9 +206,10 @@ export const TRY_THIS = {
   series: [
     "Analyse the random-walk prices, then set Transform to difference. Does the answer change?",
     "Load the AR(1) series. How does its graph differ from the random walk's?",
-    "Load the monthly series and set the seasonal period to 12. How big is the yearly swing?",
+    "Load the CO₂ measured at Mauna Loa and set the seasonal period to 12. How big is the yearly swing?",
   ],
   forecast: [
+    "CO₂ in the air, 10 months ahead: which methods know that it falls every summer?",
     "Load the random-walk prices. Can any method beat repeating the last value by much?",
     "Load the monthly series with a period of 12. How much does knowing the season help?",
     "Change the horizon from 1 to 20. Which method's error grows fastest?",
@@ -201,6 +221,7 @@ export const TRY_THIS = {
   ],
   backtest: [
     "Run momentum on the random-walk prices, then on the prices with momentum. Where does it win?",
+    "Load the real oil prices. Does following the trend beat simply holding, and would you trust it?",
     "Set the cost to 0, then to 50 basis points. How much of the result was the cost?",
     "Set the lookback to 1. What happens to the number of trades?",
   ],
@@ -223,6 +244,35 @@ export const TRY_THIS = {
 
 /** The same, for a page with several cases: a question must be one the chosen case can answer. */
 export const TRY_THIS_BY_CASE = {
+  intervention: {
+    tax: [
+      "Double the tax. Does the welfare lost double too?",
+      "Who pays more of the tax, buyers or sellers? Change a slope and look again.",
+      "Make buyers pay the tax instead of sellers. Who ends up paying more now?",
+    ],
+    percentage_tax: [
+      "Raise demand to 1500. The rate is the same, so is the tax per unit?",
+      "Find a tax per unit that gives the same result as this one.",
+      "Raise the rate from 40% to 80%. Does the government get twice as much?",
+    ],
+    subsidy: [
+      "Double the subsidy. Does the government pay twice as much?",
+      "Who gains more from the subsidy, buyers or sellers? Change a slope and look again.",
+    ],
+    price_ceiling: [
+      "Set the maximum price to $5. Do all the buyers gain?",
+      "Set the maximum price above the free-market price. What does it do?",
+    ],
+    price_floor: [
+      "Raise the minimum price by $2. How much more does the government pay?",
+      "Set the minimum price below the free-market price. What does it do?",
+    ],
+    minimum_wage: [
+      "Raise the minimum wage by $2. How many more people can't find a job?",
+      "Set a wage of $12, then make demand less sensitive to it (b = 20). Do fewer people lose out?",
+      "Set the minimum wage below the free-market wage. What does it do?",
+    ],
+  },
   kinematics: {
     line: [
       "Change the acceleration from −2 to 2. Does the object still turn back?",

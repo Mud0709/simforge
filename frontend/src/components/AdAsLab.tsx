@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useMemo, useState } from "react";
 
 import {
   type AdAsRequest,
@@ -19,12 +19,14 @@ import {
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AdAsAssumptions, AdAsCharts, AdAsSummary, AdAsValidation } from "./AdAsResults";
+import { AdAsScene } from "./animation/AdAsScene";
 import { NumberField } from "./NumberField";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { ShockListEditor, type ShockValues } from "./ShockListEditor";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 type FormValues = Record<string, string>;
 
@@ -45,6 +47,7 @@ export function AdAsLab() {
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify({ values, shocks });
+  useStartingRun("economy.ad_as", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
   const reopened = useReopenedRun(PAGE_MODELS, (run) => {
@@ -164,6 +167,12 @@ export function AdAsLab() {
     </form>
   );
 
+  // Built once per run, so a form edit does not redraw it.
+  const scene = useMemo(
+    () => result && <AdAsScene key={result.metadata.run_id} result={result} />,
+    [result],
+  );
+
   return (
     <Workspace
       tryThis={TRY_THIS.adAs}
@@ -184,6 +193,7 @@ export function AdAsLab() {
           <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
+      scene={scene}
       visualisation={
         result && (
           <AdAsCharts result={result} reference={referenceRun.response} previous={previous} />

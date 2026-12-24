@@ -147,6 +147,7 @@ function makeRun(method: Method, n: number, stop: { reason: string; done: number
         .slice(1)
         .map((i) => (method === "velocity_verlet" ? 5e-7 : Math.max(0, ENERGY_FN[method](i)))),
     },
+    planet: { x: [1.5e11, 0, 1.5e11], y: [0, 1.5e11, 0] },
     last_orbit_path: { x: [1e11, 0, -1e11], y: [0, 1e11, 0] },
     growth: growth(stop !== null && stop.reason === "close_encounter"),
   };
@@ -190,6 +191,8 @@ const SAMPLE = {
     apoapsis: 1.52e11,
   },
   // Five points of a made-up path: x = 1..5 (in 1e11 m), used to test the chart's scale factor.
+  frames: [0, 0.5, 1],
+  exact_planet: { x: [1.5e11, 0, 1.5e11], y: [0, 1.5e11, 0] },
   exact_path: { x: [1e11, 2e11, 3e11, 4e11, 5e11], y: [0, 1e11, 0, -1e11, 0] },
   runs: RUNS,
   checks: [
@@ -451,11 +454,12 @@ describe("IntegratorOrbitsLab: the charts (acceptance 1)", () => {
     expect(yAt(ENERGY, "symplectic_euler", 20)).toBeCloseTo(8e-4, 14);
   });
 
-  it("animates the exact orbit (plan D11 gallery)", async () => {
+  it("shows every method's planet with the true one", async () => {
     mockApi();
     render(<IntegratorOrbitsLab />);
     await runStudy();
-    expect(screen.getByRole("img", { name: "Animated two-body orbit" })).toBeInTheDocument();
+    for (const m of METHODS) expect(screen.getByTestId(`planet-${m}`)).toBeInTheDocument();
+    expect(screen.getByTestId("planet-true")).toBeInTheDocument();
   });
 
   it("a stopped run's curve ends at the orbit it reached (rk4 at 40 steps: orbit 4)", async () => {

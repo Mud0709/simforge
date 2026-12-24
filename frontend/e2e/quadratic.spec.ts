@@ -82,11 +82,11 @@ test("sweep the launch angle with quadratic drag, pin it, find it in the log and
   expect(Number.parseFloat((await best.textContent())!)).toBeLessThan(45);
   await expect(page.getByTestId("vacuum-angle")).toContainText("45.00°");
   await expect(page.getByTestId("peak-count")).toHaveText("1");
-  const chart = page.getByRole("img", { name: "Range against launch angle" });
+  const chart = page.getByRole("figure", { name: "Range against launch angle" });
   await expect(chart.locator(".main-svg").first()).toBeVisible();
 
   const checks = page.getByRole("region", { name: "Angle sweep: checks over every run" });
-  await unfold(page, "Assumptions and checks");
+  await unfold(page, "Full results, checks and assumptions");
   await expect(checks.getByTestId("check-energy_balance")).toContainText("Pass");
   await expect(checks.getByText(/largest value \/ threshold is at/).first()).toBeVisible();
   await expect(

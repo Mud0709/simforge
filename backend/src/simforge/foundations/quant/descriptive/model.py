@@ -18,6 +18,7 @@ from simforge.core.schemas import Assumption, ModelInfo, ValidationCheck
 from simforge.foundations.quant.descriptive import statistics as st
 from simforge.foundations.quant.descriptive.schemas import (
     DescriptiveRequest,
+    GroupedData,
     IbConventions,
     InterpolatedConventions,
     TransformStats,
@@ -71,7 +72,14 @@ ASSUMPTIONS: list[Assumption] = [
         id="values_as_entered",
         statement="Values are used exactly as written, as decimals (0.1 is exactly one tenth, "
         "as on a calculator), with no rounding to significant figures first. Up to 15 "
-        "significant digits are kept as typed. The data are raw values, not grouped.",
+        "significant digits are kept as typed.",
+    ),
+    Assumption(
+        id="classes",
+        statement="The grouped table, histogram and cumulative frequency graph use classes of "
+        "equal width; a value on a boundary goes in the upper class. Estimates from the table "
+        "treat the values in a class as spread evenly through it, so they are approximate even "
+        "though the statistics above are exact.",
     ),
 ]
 
@@ -101,6 +109,7 @@ class DescriptiveComputation:
     range: float
     ib: IbConventions
     interpolated: InterpolatedConventions
+    grouped: GroupedData
     transformed: TransformStats
     predicted: TransformStats
     checks: list[ValidationCheck]
@@ -137,6 +146,37 @@ def _stats(
         q3=float(q3),
         iqr=float(q3 - q1),
         standard_deviation=_sd(var),
+    )
+
+
+def _grouped(g: st.Grouped) -> GroupedData:
+    most = max(g.frequencies)
+    return GroupedData(
+        class_width=float(g.width),
+        boundaries=[float(b) for b in g.boundaries],
+        midpoints=[float(m) for m in g.midpoints],
+        frequencies=g.frequencies,
+        cumulative=g.cumulative,
+        modal_classes=[k for k, f in enumerate(g.frequencies) if f == most],
+        estimated_mean=float(g.mean),
+        estimated_median=float(g.read_off(Fraction(1, 2))),
+        estimated_q1=float(g.read_off(Fraction(1, 4))),
+        estimated_q3=float(g.read_off(Fraction(3, 4))),
+    )
+
+
+def _grouped_check(g: st.Grouped, s: st.ExactSummary) -> ValidationCheck:
+    # QD-C7: every value is within w/2 of its class midpoint, so the two means are too.
+    gap = abs(g.mean - s.mean)
+    return ValidationCheck(
+        id="grouped_mean",
+        label="Mean from the grouped table is within half a class width of the mean",
+        value=float(gap),
+        threshold=float(g.width / 2),
+        passed=gap <= g.width / 2,
+        kind="exact_identity",
+        note="A theorem: no value is further than half a class width from its class midpoint. "
+        "Exact comparison of rational numbers.",
     )
 
 
@@ -267,7 +307,9 @@ def run(request: DescriptiveRequest) -> DescriptiveComputation:
     t = st.summarise(st.transform(exact, a, b))
     lo_q, hi_q = (s.ib_q1, s.ib_q3) if a >= 0 else (s.ib_q3, s.ib_q1)
     modes = st.modes(exact)
-    checks = per_run_checks(xs, s, t, a, b)
+    width = request.class_width
+    g = st.group(exact, None if width is None else st.as_decimal(width))
+    checks = [*per_run_checks(xs, s, t, a, b), _grouped_check(g, s)]
     return DescriptiveComputation(
         n=s.n,
         sorted_values=[float(x) for x in s.sorted_values],
@@ -286,6 +328,7 @@ def run(request: DescriptiveRequest) -> DescriptiveComputation:
             variance=float(s.sample_variance),
             standard_deviation=_sd(s.sample_variance),
         ),
+        grouped=_grouped(g),
         transformed=_stats(t.mean, t.median, t.ib_q1, t.ib_q3, t.population_variance),
         predicted=_stats(
             a * s.mean + b,

@@ -17,6 +17,7 @@ from simforge.foundations.economy.market.schemas import (
 )
 
 MAX_AMOUNT = 1e6
+MAX_PERCENT = 1000.0
 # A per-unit tax or subsidy below this fraction of P* is refused: it would move the prices by
 # less than rounding can resolve, so the incidence would be mostly noise (as A1's MIN_PCT).
 MIN_RELATIVE_AMOUNT = 1e-6
@@ -79,7 +80,34 @@ class PriceFloor(StrictModel):
     )
 
 
-Intervention = Annotated[Tax | Subsidy | PriceCeiling | PriceFloor, Field(discriminator="kind")]
+class PercentageTax(StrictModel):
+    """An ad valorem indirect tax: a percentage of the price before tax."""
+
+    kind: Literal["percentage_tax"] = "percentage_tax"
+    percent: float = Field(
+        default=40.0,
+        gt=0,
+        le=MAX_PERCENT,
+        description="The tax as a percentage of the price sellers keep, handed over by sellers.",
+    )
+
+
+class MinimumWage(StrictModel):
+    """A wage floor: the surplus is workers without jobs, which nobody buys up."""
+
+    kind: Literal["minimum_wage"] = "minimum_wage"
+    wage: float = Field(
+        default=10.0,
+        gt=0,
+        le=MAX_AMOUNT,
+        description="The lowest legal wage. It binds only above the free-market wage.",
+    )
+
+
+Intervention = Annotated[
+    Tax | PercentageTax | Subsidy | PriceCeiling | PriceFloor | MinimumWage,
+    Field(discriminator="kind"),
+]
 
 
 class InterventionInputs(StrictModel):
@@ -112,8 +140,8 @@ class InterventionInputs(StrictModel):
     )
     intervention: Intervention = Field(
         default_factory=lambda: Tax(per_unit=3.0, levied_on="sellers"),
-        description="The government's intervention: a tax, a subsidy, a maximum or a minimum "
-        "price.",
+        description="The government's intervention: a tax, a subsidy, a maximum or minimum price, "
+        "or a minimum wage.",
     )
 
     @model_validator(mode="after")
@@ -155,12 +183,34 @@ class InterventionInputs(StrictModel):
                     f"a subsidy of {iv.per_unit:.6g} per unit would bring the consumers' price "
                     f"to {pc:.6g}, not above 0: use a subsidy below {limit:.6g}"
                 )
+        elif isinstance(iv, PercentageTax):
+            # Sellers keep Pp = (a - c)/(b(1 + r) + d); it must stay above the supply start.
+            pp = core.equilibrium(a, b * (1 + iv.percent / 100), c, d)[0]
+            if not pp > start:
+                limit = 100 * (((a - c) / start - d) / b - 1)
+                raise ValueError(
+                    f"a tax of {iv.percent:.6g}% would leave sellers a price of {pp:.4g}, at or "
+                    f"below the price {start:.6g} where supply starts, so nothing would be sold: "
+                    f"use a tax below {limit:.4g}%"
+                )
+            if pp * iv.percent / 100 < MIN_RELATIVE_AMOUNT * p:
+                raise ValueError(
+                    f"a tax of {iv.percent:.6g}% is too small to resolve: use at least "
+                    f"{200 * MIN_RELATIVE_AMOUNT:.6g}%"
+                )
         elif isinstance(iv, PriceCeiling):
             if not iv.price > start:
                 raise ValueError(
                     f"a price ceiling of {iv.price:.6g} is at or below the price {start:.6g} "
                     f"where supply starts, so nothing would be supplied: use a ceiling above "
                     f"{start:.6g}"
+                )
+        elif isinstance(iv, MinimumWage):
+            choke = core.choke_price(a, b)
+            if not iv.wage < choke:
+                raise ValueError(
+                    f"a minimum wage of {iv.wage:.6g} is at or above {choke:.6g}, the most any "
+                    f"employer would pay, so nobody would be hired: use a wage below {choke:.6g}"
                 )
         else:
             choke = core.choke_price(a, b)
@@ -180,7 +230,10 @@ Allocation = Literal["under", "over", "none"]
 
 
 class OutcomeState(StrictModel):
-    """The market without (before) or with (after) the intervention."""
+    """The market without (before) or with (after) the intervention.
+
+    Under a minimum wage the good is labour: buyers are employers and sellers are workers.
+    """
 
     consumer_price: float = Field(description="Pc: what buyers pay per unit.")
     producer_price: float = Field(description="Pp: what sellers keep per unit.")
@@ -194,7 +247,7 @@ class OutcomeState(StrictModel):
     )
     government_balance: float = Field(
         description="Tax revenue (positive), or subsidy spending or the cost of buying a "
-        "floor's surplus (negative)."
+        "floor's surplus (negative); 0 under a maximum price or a minimum wage."
     )
     consumer_surplus: float
     producer_surplus: float
@@ -237,8 +290,8 @@ class InterventionDiagram(StrictModel):
         "when c > 0)."
     )
     shifted_price: list[float] | None = Field(
-        description="Supply plus the tax, or minus the subsidy (the sellers' view); null for a "
-        "price control."
+        description="Supply plus the tax (a percentage tax turns it, a fixed one shifts it), or "
+        "minus the subsidy: the sellers' view. Null for a price control."
     )
 
 

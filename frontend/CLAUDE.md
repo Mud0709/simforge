@@ -7,7 +7,10 @@
   union (`lib/api/models.ts`, matching `backend/.../api/outputs.py`), CSV tables
   (`lib/export/tables.ts`), reference curves (`lib/reference/overlay.ts`), stored fields
   (`lib/reference/compare.ts`), reopening (`lib/runs/pages.ts`), and a case in
-  `e2e/stored-fields.spec.ts`.
+  `e2e/stored-fields.spec.ts`. Also its starting run (`scripts/starting-pages.mjs`,
+  `useStartingRun`, then `node scripts/starting-runs.mjs <model id>`; in a cloud session set
+  `CHROMIUM=/opt/pw-browsers/chromium`), and on a `Bench` page the setting names in
+  `lib/workspace/settings.ts`.
 - **API types are generated:** after a backend schema change run `make api-types` from the
   root (`npm run gen:api` alone only rebuilds `schema.d.ts` from the existing `openapi.json`);
   never edit `src/lib/api/openapi.json` or `schema.d.ts` by hand.

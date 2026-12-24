@@ -22,6 +22,9 @@ import numpy as np
 import numpy.typing as npt
 from scipy import linalg, stats
 
+from simforge.core.cancellation import stop_if_cancelled
+from simforge.quant.stats.first_intervals import FirstIntervals, first_intervals
+
 Scenario = Literal["equal", "unequal"]
 METHODS = ("classical", "HC0", "HC1", "HC2", "HC3")
 TRUE_SLOPE = 2.0
@@ -29,6 +32,7 @@ TRUE_INTERCEPT = 1.0
 DESIGN_SIGMA = 0.5
 # Values per drawn array, bounding memory (about 8 MB per array).
 CHUNK_VALUES = 1_000_000
+SHOWN_METHODS = ("classical", "HC3")  # drawn one by one: the usual interval and the robust one
 FloatArray = npt.NDArray[np.float64]
 
 
@@ -40,6 +44,7 @@ class OlsCoverageResult:
     x_max: float
     slope_mean: float
     slope_sd: float
+    first: list[FirstIntervals]
 
 
 def design(n: int, rng: np.random.Generator) -> FloatArray:
@@ -68,7 +73,9 @@ def simulate(
     hits = dict.fromkeys(METHODS, 0)
     total = squares = 0.0
     done = 0
+    first: list[FirstIntervals] = []
     while done < replications:
+        stop_if_cancelled()
         m = min(chunk, replications - done)
         y = mean_y + rng.standard_normal((m, n)) * spread
         slope = y @ a
@@ -84,7 +91,13 @@ def simulate(
         }
         se["HC1"] = se["HC0"] * hc1
         for method in METHODS:
-            hits[method] += int(np.sum(miss <= tq * se[method]))
+            half = tq * se[method]
+            inside = miss <= half
+            hits[method] += int(np.sum(inside))
+            if done == 0 and method in SHOWN_METHODS:
+                first.append(
+                    first_intervals(method, TRUE_SLOPE, slope - half, slope + half, inside)
+                )
         shifted = slope - TRUE_SLOPE  # shifted sums: the mean is near 2, so no cancellation
         total += math.fsum(shifted.tolist())
         squares += math.fsum((shifted * shifted).tolist())
@@ -100,4 +113,5 @@ def simulate(
         x_max=float(x[-1]),
         slope_mean=mean,
         slope_sd=math.sqrt(var),
+        first=first,
     )

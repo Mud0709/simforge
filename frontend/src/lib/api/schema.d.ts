@@ -405,6 +405,142 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/economy/ad-as/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Ad As Info */
+    get: operations["ad_as_info_api_v1_foundations_economy_ad_as_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/ad-as/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Foundations Ad As */
+    post: operations["simulate_foundations_ad_as_api_v1_foundations_economy_ad_as_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/exchange-rate/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Exchange Rate Info */
+    get: operations["exchange_rate_info_api_v1_foundations_economy_exchange_rate_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/exchange-rate/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Exchange Rate */
+    post: operations["simulate_exchange_rate_api_v1_foundations_economy_exchange_rate_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/externalities/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Externalities Info */
+    get: operations["externalities_info_api_v1_foundations_economy_externalities_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/externalities/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Externalities */
+    post: operations["simulate_externalities_api_v1_foundations_economy_externalities_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/gdp/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Gdp Info */
+    get: operations["gdp_info_api_v1_foundations_economy_gdp_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/gdp/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Gdp */
+    post: operations["simulate_gdp_api_v1_foundations_economy_gdp_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/economy/inequality/info": {
     parameters: {
       query?: never;
@@ -524,6 +660,74 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/economy/trade/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Trade Info */
+    get: operations["trade_info_api_v1_foundations_economy_trade_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/trade/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Trade */
+    post: operations["simulate_trade_api_v1_foundations_economy_trade_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/circuits/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Circuits Info */
+    get: operations["circuits_info_api_v1_foundations_physics_circuits_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/circuits/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Circuits */
+    post: operations["simulate_circuits_api_v1_foundations_physics_circuits_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/physics/collisions/info": {
     parameters: {
       query?: never;
@@ -620,6 +824,108 @@ export interface paths {
     put?: never;
     /** Simulate Foundations Decay */
     post: operations["simulate_foundations_decay_api_v1_foundations_physics_decay_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/doppler/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Doppler Info */
+    get: operations["doppler_info_api_v1_foundations_physics_doppler_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/doppler/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Doppler */
+    post: operations["simulate_doppler_api_v1_foundations_physics_doppler_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/energy/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Energy Info */
+    get: operations["energy_info_api_v1_foundations_physics_energy_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/energy/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Energy */
+    post: operations["simulate_energy_api_v1_foundations_physics_energy_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/gas-laws/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Gas Laws Info */
+    get: operations["gas_laws_info_api_v1_foundations_physics_gas_laws_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/gas-laws/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Gas Laws */
+    post: operations["simulate_gas_laws_api_v1_foundations_physics_gas_laws_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -728,6 +1034,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/physics/heating/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Heating Info */
+    get: operations["heating_info_api_v1_foundations_physics_heating_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/heating/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Heating */
+    post: operations["simulate_heating_api_v1_foundations_physics_heating_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/physics/kinematics/info": {
     parameters: {
       query?: never;
@@ -830,6 +1170,74 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/physics/slope/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Slope Info */
+    get: operations["slope_info_api_v1_foundations_physics_slope_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/slope/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Slope */
+    post: operations["simulate_slope_api_v1_foundations_physics_slope_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/standing-waves/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Standing Waves Info */
+    get: operations["standing_waves_info_api_v1_foundations_physics_standing_waves_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/standing-waves/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Standing Waves */
+    post: operations["simulate_standing_waves_api_v1_foundations_physics_standing_waves_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/physics/uncertainty/info": {
     parameters: {
       query?: never;
@@ -881,6 +1289,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/quant/correlation/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Correlation Info */
+    get: operations["correlation_info_api_v1_foundations_quant_correlation_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/quant/correlation/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Correlation */
+    post: operations["simulate_correlation_api_v1_foundations_quant_correlation_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/quant/descriptive/info": {
     parameters: {
       query?: never;
@@ -915,6 +1357,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/quant/distributions/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Distributions Info */
+    get: operations["distributions_info_api_v1_foundations_quant_distributions_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/quant/distributions/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Distributions */
+    post: operations["simulate_distributions_api_v1_foundations_quant_distributions_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/health": {
     parameters: {
       query?: never;
@@ -926,6 +1402,57 @@ export interface paths {
     get: operations["health_api_v1_health_get"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/charged-particle/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Charged Info */
+    get: operations["charged_info_api_v1_physics_charged_particle_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/charged-particle/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Charged Presets */
+    get: operations["charged_presets_api_v1_physics_charged_particle_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/charged-particle/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Charged */
+    post: operations["simulate_charged_api_v1_physics_charged_particle_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1028,6 +1555,57 @@ export interface paths {
     put?: never;
     /** Simulate Collisions Line */
     post: operations["simulate_collisions_line_api_v1_physics_collisions_line_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/collisions/pi/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Pi Info */
+    get: operations["pi_info_api_v1_physics_collisions_pi_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/collisions/pi/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Pi Presets */
+    get: operations["pi_presets_api_v1_physics_collisions_pi_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/collisions/pi/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Pi */
+    post: operations["simulate_pi_api_v1_physics_collisions_pi_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1238,6 +1816,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/physics/pendulum/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Pendulum Info */
+    get: operations["pendulum_info_api_v1_physics_pendulum_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/pendulum/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Pendulum Presets */
+    get: operations["pendulum_presets_api_v1_physics_pendulum_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/pendulum/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Pendulum */
+    post: operations["simulate_pendulum_api_v1_physics_pendulum_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/physics/projectile/angle-sweep": {
     parameters: {
       query?: never;
@@ -1249,6 +1878,57 @@ export interface paths {
     put?: never;
     /** Projectile Angle Sweep */
     post: operations["projectile_angle_sweep_api_v1_physics_projectile_angle_sweep_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/projectile/drag-comparison/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Comparison Info */
+    get: operations["comparison_info_api_v1_physics_projectile_drag_comparison_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/projectile/drag-comparison/presets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Comparison Presets */
+    get: operations["comparison_presets_api_v1_physics_projectile_drag_comparison_presets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/physics/projectile/drag-comparison/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Comparison */
+    post: operations["simulate_comparison_api_v1_physics_projectile_drag_comparison_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2311,12 +2991,351 @@ export interface components {
       /** Unique */
       unique: number;
     };
+    /** Category */
+    Category: {
+      /**
+       * Contribution
+       * @description Points it adds to the inflation rate, a fraction.
+       */
+      contribution: number;
+      /** Name */
+      name: string;
+      /**
+       * Price Index
+       * @description Its price in year 2, with year 1 = 100.
+       */
+      price_index: number;
+      /**
+       * Weight
+       * @description Share of spending, as a fraction of the total.
+       */
+      weight: number;
+    };
     /** CategoryCount */
     CategoryCount: {
       /** Count */
       count: number;
       /** Value */
       value: string;
+    };
+    /**
+     * ChargedCurves
+     * @description Two circles. The particle starts at the left edge of its circle's centre line, moving up.
+     */
+    ChargedCurves: {
+      /**
+       * T
+       * @description s
+       */
+      t: number[];
+      /**
+       * Vx
+       * @description m/s
+       */
+      vx: number[];
+      /**
+       * Vy
+       * @description m/s
+       */
+      vy: number[];
+      /**
+       * X
+       * @description Step-by-step solution, in m.
+       */
+      x: number[];
+      /**
+       * X Exact
+       * @description The circle, in m.
+       */
+      x_exact: number[];
+      /**
+       * X Fast
+       * @description The same particle at twice the speed, in m.
+       */
+      x_fast: number[];
+      /**
+       * Y
+       * @description Step-by-step solution, in m.
+       */
+      y: number[];
+      /**
+       * Y Exact
+       * @description The circle, in m.
+       */
+      y_exact: number[];
+      /**
+       * Y Fast
+       * @description The same particle at twice the speed, in m.
+       */
+      y_fast: number[];
+    };
+    /** ChargedOut */
+    ChargedOut: {
+      /**
+       * Acceleration
+       * @description v²/r, in m/s².
+       */
+      acceleration: number;
+      /**
+       * Direction
+       * @enum {string}
+       */
+      direction: "clockwise" | "anticlockwise";
+      /**
+       * Force
+       * @description F = |q|vB, in N.
+       */
+      force: number;
+      /**
+       * Frequency
+       * @description 1/T, in Hz.
+       */
+      frequency: number;
+      /**
+       * Kinetic Energy
+       * @description ½mv², in J.
+       */
+      kinetic_energy: number;
+      /**
+       * Mass Error
+       * @description The share by which Newton's mass is too small at this speed, γ − 1.
+       */
+      mass_error: number;
+      /**
+       * Period
+       * @description T = 2πm/(|q|B), in s.
+       */
+      period: number;
+      /**
+       * Radius
+       * @description r = mv/(|q|B), in m.
+       */
+      radius: number;
+    };
+    /**
+     * ChargedRequest
+     * @description The speed stops at a tenth of the speed of light, where Newton's mass is 0.5% too small.
+     */
+    ChargedRequest: {
+      /**
+       * Charge
+       * @description Charge q, in units of e; not 0.
+       * @default 1
+       */
+      charge?: number;
+      /**
+       * Field
+       * @description Magnetic field B, in T; positive points out of the screen, negative into it; not 0.
+       * @default 0.5
+       */
+      field?: number;
+      /**
+       * Mass
+       * @description Mass m, in atomic mass units u.
+       * @default 1.007276
+       */
+      mass?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Speed
+       * @description Speed v, in m/s.
+       * @default 1000000
+       */
+      speed?: number;
+    };
+    /** ChargedResponse */
+    ChargedResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Charge */
+      charge: number;
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      curves: components["schemas"]["ChargedCurves"];
+      /** Field */
+      field: number;
+      /** Mass */
+      mass: number;
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      motion: components["schemas"]["ChargedOut"];
+      /** Speed */
+      speed: number;
+      speed_curve: components["schemas"]["SpeedCurve"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** CircuitsInputs */
+    CircuitsInputs: {
+      /**
+       * Emf
+       * @description Emf of the cell ε, in V.
+       * @default 12
+       */
+      emf?: number;
+      /**
+       * Internal Resistance
+       * @description Internal resistance of the cell r, in Ω.
+       * @default 1
+       */
+      internal_resistance?: number;
+      /**
+       * Layout
+       * @description Three resistors in series, in parallel, or R₁ in series with R₂ and R₃ in parallel.
+       * @default mixed
+       * @enum {string}
+       */
+      layout?: "series" | "parallel" | "mixed";
+      /**
+       * Resistance 1
+       * @description Resistance of R₁, in Ω.
+       * @default 3
+       */
+      resistance_1?: number;
+      /**
+       * Resistance 2
+       * @description Resistance of R₂, in Ω.
+       * @default 6
+       */
+      resistance_2?: number;
+      /**
+       * Resistance 3
+       * @description Resistance of R₃, in Ω.
+       * @default 12
+       */
+      resistance_3?: number;
+    };
+    /** CircuitsRequest */
+    CircuitsRequest: {
+      /**
+       * Emf
+       * @description Emf of the cell ε, in V.
+       * @default 12
+       */
+      emf?: number;
+      /**
+       * Internal Resistance
+       * @description Internal resistance of the cell r, in Ω.
+       * @default 1
+       */
+      internal_resistance?: number;
+      /**
+       * Layout
+       * @description Three resistors in series, in parallel, or R₁ in series with R₂ and R₃ in parallel.
+       * @default mixed
+       * @enum {string}
+       */
+      layout?: "series" | "parallel" | "mixed";
+      /**
+       * Resistance 1
+       * @description Resistance of R₁, in Ω.
+       * @default 3
+       */
+      resistance_1?: number;
+      /**
+       * Resistance 2
+       * @description Resistance of R₂, in Ω.
+       * @default 6
+       */
+      resistance_2?: number;
+      /**
+       * Resistance 3
+       * @description Resistance of R₃, in Ω.
+       * @default 12
+       */
+      resistance_3?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+    };
+    /** CircuitsResponse */
+    CircuitsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["CircuitsInputs"];
+      result: components["schemas"]["CircuitsResult"];
+      summary: components["schemas"]["CircuitsSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** CircuitsResult */
+    CircuitsResult: {
+      /**
+       * Cell Power
+       * @description εI, in W.
+       */
+      cell_power: number;
+      /**
+       * Current
+       * @description Through the cell, in A.
+       */
+      current: number;
+      /**
+       * External Resistance
+       * @description Of the three resistors together, in Ω.
+       */
+      external_resistance: number;
+      /**
+       * Internal Power
+       * @description Wasted inside the cell, in W.
+       */
+      internal_power: number;
+      /**
+       * Lost Voltage
+       * @description Across the internal resistance, in V.
+       */
+      lost_voltage: number;
+      /** Resistors */
+      resistors: components["schemas"]["Resistor"][];
+      /**
+       * Terminal Voltage
+       * @description Across the cell's terminals, in V.
+       */
+      terminal_voltage: number;
+    };
+    /** CircuitsSummary */
+    CircuitsSummary: {
+      /** Cell Power */
+      cell_power: number;
+      /** Current */
+      current: number;
+      /** Current 1 */
+      current_1: number;
+      /** Current 2 */
+      current_2: number;
+      /** Current 3 */
+      current_3: number;
+      /** External Resistance */
+      external_resistance: number;
+      /** Layout */
+      layout: string;
+      /** Terminal Voltage */
+      terminal_voltage: number;
     };
     /**
      * CircularOrbit
@@ -2777,6 +3796,11 @@ export interface components {
        * @description The Fisher interval's exact coverage under bivariate normality (numerical integration of Hotelling's density); None under t3.
        */
       exact_pearson_coverage: number | null;
+      /**
+       * First Intervals
+       * @description The first 100 intervals of each method, in the order they were drawn.
+       */
+      first_intervals: components["schemas"]["IntervalTrack"][];
       metadata: components["schemas"]["RunMetadata"];
       /** Method Note */
       method_note: string;
@@ -2820,6 +3844,8 @@ export interface components {
             | "monthly_season"
             | "momentum_prices"
             | "mean_reverting_prices"
+            | "mauna_loa_co2"
+            | "brent_oil"
           )
         | null;
       /**
@@ -3125,6 +4151,11 @@ export interface components {
     /** DescriptiveRequest */
     DescriptiveRequest: {
       /**
+       * Class Width
+       * @description Width of the classes of the grouped table and histogram, in the data's unit; left out, a round width giving about 5 to 10 classes is chosen.
+       */
+      class_width?: number | null;
+      /**
        * Save Experiment
        * @default true
        */
@@ -3153,6 +4184,12 @@ export interface components {
       assumptions: components["schemas"]["Assumption"][];
       /** Checks */
       checks: components["schemas"]["ValidationCheck"][];
+      /**
+       * Class Width
+       * @description The class width asked for; null when it was chosen automatically.
+       */
+      class_width: number | null;
+      grouped: components["schemas"]["GroupedData"];
       ib: components["schemas"]["IbConventions"];
       interpolated: components["schemas"]["InterpolatedConventions"];
       /** Max */
@@ -3269,24 +4306,24 @@ export interface components {
       dke: number;
       /**
        * I
-       * @description The first disc of a pair, or the disc at the wall (from 0).
+       * @description The first disc of a pair, the disc at the wall, or the first disc of a jam (from 0).
        */
       i: number;
       /**
        * Impulse
-       * @description Impulse vector on disc i, [x, y] in N s.
+       * @description Impulse vector on disc i, [x, y] in N s; in a jam, the walls' total impulse.
        */
       impulse: number[];
       /**
        * J
-       * @description The second disc of a pair; null at a wall.
+       * @description The second disc of a pair; null at a wall or in a jam.
        */
       j: number | null;
       /**
        * Kind
        * @enum {string}
        */
-      kind: "pair" | "left" | "right" | "bottom" | "top";
+      kind: "pair" | "left" | "right" | "bottom" | "top" | "jam";
       /**
        * Momentum
        * @description Total momentum [px, py] after the event, in kg m/s.
@@ -3353,6 +4390,13 @@ export interface components {
        */
       duration?: number;
       /**
+       * Jam Rule
+       * @description What happens to discs squeezed against a wall: they come to rest against it, or (none) collide on until the event cap.
+       * @default resting_contact
+       * @enum {string}
+       */
+      jam_rule?: "none" | "resting_contact";
+      /**
        * Max Events
        * @description The run stops at this many.
        * @default 1000
@@ -3414,6 +4458,18 @@ export interface components {
       events_total: number;
       /** Frames Skip Collisions */
       frames_skip_collisions: boolean;
+      /**
+       * Jam Events
+       * @description How often the resting-contact rule was used.
+       */
+      jam_events: number;
+      /**
+       * Jam Rule
+       * @enum {string}
+       */
+      jam_rule: "none" | "resting_contact";
+      /** Jams */
+      jams: components["schemas"]["JamRow"][];
       /** Ke0 */
       ke0: number;
       /** Ke End */
@@ -3439,7 +4495,7 @@ export interface components {
        * Stopped Reason
        * @enum {string}
        */
-      stopped_reason: "duration" | "event_cap" | "no_more_events";
+      stopped_reason: "duration" | "event_cap" | "no_more_events" | "jam_cap";
       /** T End */
       t_end: number;
       /** Units */
@@ -3457,6 +4513,550 @@ export interface components {
       wall_impulse_total: number[];
       /** Wall Restitution */
       wall_restitution: number;
+    };
+    /** DistributionsInputs */
+    DistributionsInputs: {
+      /**
+       * Chance
+       * @description p, the chance of success in one trial (binomial).
+       * @default 0.5
+       */
+      chance?: number;
+      /**
+       * High
+       * @description Count values up to here.
+       * @default 178
+       */
+      high?: number;
+      /**
+       * Kind
+       * @description Counting successes, or measuring something.
+       * @default binomial
+       * @enum {string}
+       */
+      kind?: "binomial" | "normal";
+      /**
+       * Least
+       * @description Count from this many successes.
+       * @default 4
+       */
+      least?: number;
+      /**
+       * Low
+       * @description Count values from here (normal).
+       * @default 162
+       */
+      low?: number;
+      /**
+       * Mean
+       * @description The mean μ (normal).
+       * @default 170
+       */
+      mean?: number;
+      /**
+       * Most
+       * @description Count up to this many successes.
+       * @default 6
+       */
+      most?: number;
+      /**
+       * Seed
+       * @description Picks the luck: the same seed repeats it.
+       * @default 1
+       */
+      seed?: number;
+      /**
+       * Share Below
+       * @description Find the value with this share of the values below it (normal).
+       * @default 0.9
+       */
+      share_below?: number;
+      /**
+       * Spread
+       * @description The standard deviation σ (normal).
+       * @default 8
+       */
+      spread?: number;
+      /**
+       * Trials
+       * @description n, the number of trials in each try (binomial).
+       * @default 10
+       */
+      trials?: number;
+      /**
+       * Tries
+       * @description How many times to try: each try is one set of n trials, or one measurement.
+       * @default 1000
+       */
+      tries?: number;
+    };
+    /** DistributionsRequest */
+    DistributionsRequest: {
+      /**
+       * Chance
+       * @description p, the chance of success in one trial (binomial).
+       * @default 0.5
+       */
+      chance?: number;
+      /**
+       * High
+       * @description Count values up to here.
+       * @default 178
+       */
+      high?: number;
+      /**
+       * Kind
+       * @description Counting successes, or measuring something.
+       * @default binomial
+       * @enum {string}
+       */
+      kind?: "binomial" | "normal";
+      /**
+       * Least
+       * @description Count from this many successes.
+       * @default 4
+       */
+      least?: number;
+      /**
+       * Low
+       * @description Count values from here (normal).
+       * @default 162
+       */
+      low?: number;
+      /**
+       * Mean
+       * @description The mean μ (normal).
+       * @default 170
+       */
+      mean?: number;
+      /**
+       * Most
+       * @description Count up to this many successes.
+       * @default 6
+       */
+      most?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Seed
+       * @description Picks the luck: the same seed repeats it.
+       * @default 1
+       */
+      seed?: number;
+      /**
+       * Share Below
+       * @description Find the value with this share of the values below it (normal).
+       * @default 0.9
+       */
+      share_below?: number;
+      /**
+       * Spread
+       * @description The standard deviation σ (normal).
+       * @default 8
+       */
+      spread?: number;
+      /**
+       * Trials
+       * @description n, the number of trials in each try (binomial).
+       * @default 10
+       */
+      trials?: number;
+      /**
+       * Tries
+       * @description How many times to try: each try is one set of n trials, or one measurement.
+       * @default 1000
+       */
+      tries?: number;
+    };
+    /** DistributionsResponse */
+    DistributionsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["DistributionsInputs"];
+      result: components["schemas"]["DistributionsResult"];
+      summary: components["schemas"]["DistributionsSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** DistributionsResult */
+    DistributionsResult: {
+      /** Band High */
+      band_high: number;
+      /**
+       * Band Low
+       * @description With this many tries, the share is between band_low and band_high at least 95% of the time.
+       */
+      band_low: number;
+      /**
+       * Bar Edges
+       * @description The bars' edges in order: one more than there are bars.
+       */
+      bar_edges: number[];
+      /**
+       * Exact Bars
+       * @description Exact chance of each bar.
+       */
+      exact_bars: number[];
+      /**
+       * Film Bars
+       * @description How many tries are in each bar after each of those numbers of tries.
+       */
+      film_bars: number[][];
+      /**
+       * Film Tries
+       * @description Numbers of tries at which the film stops.
+       */
+      film_tries: number[];
+      /**
+       * In Range
+       * @description Whether each bar is in the range; null when bars and range don't line up.
+       */
+      in_range: boolean[] | null;
+      /**
+       * Landed
+       * @description How many tries landed in the range.
+       */
+      landed: number;
+      /**
+       * Mean
+       * @description Exact mean of one try: np, or μ.
+       */
+      mean: number;
+      /**
+       * Probability
+       * @description Exact chance that one try lands in the range.
+       */
+      probability: number;
+      /** Sample Mean */
+      sample_mean: number;
+      /**
+       * Sample Standard Deviation
+       * @description Of these tries, dividing by the number of tries.
+       */
+      sample_standard_deviation: number;
+      /**
+       * Share
+       * @description landed / tries.
+       */
+      share: number;
+      /** Standard Deviation */
+      standard_deviation: number;
+      /**
+       * Value Below
+       * @description The value with the chosen share below it; null for the binomial distribution.
+       */
+      value_below: number | null;
+      /**
+       * Variance
+       * @description Exact variance: np(1 − p), or σ².
+       */
+      variance: number;
+      /** Z High */
+      z_high: number | null;
+      /**
+       * Z Low
+       * @description (low − μ)/σ; null for the binomial distribution.
+       */
+      z_low: number | null;
+    };
+    /** DistributionsSummary */
+    DistributionsSummary: {
+      /** Kind */
+      kind: string;
+      /** Landed */
+      landed: number;
+      /** Probability */
+      probability: number;
+      /** Sample Mean */
+      sample_mean: number;
+      /** Sample Standard Deviation */
+      sample_standard_deviation: number;
+      /** Share */
+      share: number;
+    };
+    /** DopplerInputs */
+    DopplerInputs: {
+      /**
+       * Case
+       * @description A moving source of sound (HL), a moving listener (HL), or light from a moving star or galaxy.
+       * @default source
+       * @enum {string}
+       */
+      case?: "source" | "observer" | "light";
+      /**
+       * Direction
+       * @description Whether the two are getting closer or further apart.
+       * @default towards
+       * @enum {string}
+       */
+      direction?: "towards" | "away";
+      /**
+       * Frequency
+       * @description Sound: frequency sent out, in Hz.
+       * @default 500
+       */
+      frequency?: number;
+      /**
+       * Light Speed
+       * @description Light: speed of the star or galaxy, in km/s.
+       * @default 3000
+       */
+      light_speed?: number;
+      /**
+       * Speed
+       * @description Sound: speed of the source or listener, in m/s.
+       * @default 30
+       */
+      speed?: number;
+      /**
+       * Wave Speed
+       * @description Sound: speed of sound, in m/s.
+       * @default 340
+       */
+      wave_speed?: number;
+      /**
+       * Wavelength
+       * @description Light: wavelength sent out, in nm.
+       * @default 656.3
+       */
+      wavelength?: number;
+    };
+    /** DopplerRequest */
+    DopplerRequest: {
+      /**
+       * Case
+       * @description A moving source of sound (HL), a moving listener (HL), or light from a moving star or galaxy.
+       * @default source
+       * @enum {string}
+       */
+      case?: "source" | "observer" | "light";
+      /**
+       * Direction
+       * @description Whether the two are getting closer or further apart.
+       * @default towards
+       * @enum {string}
+       */
+      direction?: "towards" | "away";
+      /**
+       * Frequency
+       * @description Sound: frequency sent out, in Hz.
+       * @default 500
+       */
+      frequency?: number;
+      /**
+       * Light Speed
+       * @description Light: speed of the star or galaxy, in km/s.
+       * @default 3000
+       */
+      light_speed?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Speed
+       * @description Sound: speed of the source or listener, in m/s.
+       * @default 30
+       */
+      speed?: number;
+      /**
+       * Wave Speed
+       * @description Sound: speed of sound, in m/s.
+       * @default 340
+       */
+      wave_speed?: number;
+      /**
+       * Wavelength
+       * @description Light: wavelength sent out, in nm.
+       * @default 656.3
+       */
+      wavelength?: number;
+    };
+    /** DopplerResponse */
+    DopplerResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["DopplerInputs"];
+      result: components["schemas"]["DopplerResult"];
+      summary: components["schemas"]["DopplerSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** DopplerResult */
+    DopplerResult: {
+      /**
+       * Frequency Change
+       * @description As a fraction of the frequency sent.
+       */
+      frequency_change: number;
+      /**
+       * Other Way Frequency
+       * @description With the motion reversed, in Hz.
+       */
+      other_way_frequency: number;
+      /**
+       * Received Frequency
+       * @description In Hz.
+       */
+      received_frequency: number;
+      /**
+       * Received Wavelength
+       * @description As the receiver measures it.
+       */
+      received_wavelength: number;
+      /**
+       * Sent Frequency
+       * @description In Hz.
+       */
+      sent_frequency: number;
+      /**
+       * Sent Wavelength
+       * @description In m for sound, in nm for light.
+       */
+      sent_wavelength: number;
+      /**
+       * Simple Error
+       * @description Light: how far that is from the exact wavelength, as a fraction of it.
+       */
+      simple_error: number | null;
+      /**
+       * Simple Wavelength
+       * @description Light: λ(1 ± v/c), the IB formula, good when v is far below c.
+       */
+      simple_wavelength: number | null;
+      /**
+       * Wavelength Change
+       * @description As a fraction: Δλ/λ.
+       */
+      wavelength_change: number;
+    };
+    /** DopplerSummary */
+    DopplerSummary: {
+      /** Case */
+      case: string;
+      /** Direction */
+      direction: string;
+      /** Received Frequency */
+      received_frequency: number;
+      /** Received Wavelength */
+      received_wavelength: number;
+      /** Wavelength Change */
+      wavelength_change: number;
+    };
+    /**
+     * DragComparisonRequest
+     * @description The two kinds of drag are matched at launch: there each is ``drag_share`` of the weight.
+     *     The bounds on speed and height also bound the work: below 5 m/s a fall of 100 m would pass
+     *     thousands of drag lengths, and the page solves about 70 throws.
+     */
+    DragComparisonRequest: {
+      /**
+       * Drag Share
+       * @description Air resistance at launch as a multiple of the weight, the same for both kinds of drag.
+       * @default 1
+       */
+      drag_share?: number;
+      /**
+       * Gravity
+       * @description g, in m/s².
+       * @default 9.81
+       */
+      gravity?: number;
+      /**
+       * Initial Speed
+       * @description Launch speed v₀, in m/s.
+       * @default 30
+       */
+      initial_speed?: number;
+      /**
+       * Launch Angle Deg
+       * @description Launch angle above the ground, in °.
+       * @default 45
+       */
+      launch_angle_deg?: number;
+      /**
+       * Launch Height
+       * @description Height h, in m.
+       * @default 0
+       */
+      launch_height?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+    };
+    /** DragComparisonResponse */
+    DragComparisonResponse: {
+      /**
+       * Angles
+       * @description °
+       */
+      angles: number[];
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Drag Share */
+      drag_share: number;
+      /**
+       * Flights
+       * @description No air, linear drag, quadratic drag.
+       */
+      flights: components["schemas"]["Flight"][];
+      force_curve: components["schemas"]["ForceCurve"];
+      /** Gravity */
+      gravity: number;
+      /** Initial Speed */
+      initial_speed: number;
+      /** Launch Angle Deg */
+      launch_angle_deg: number;
+      /** Launch Height */
+      launch_height: number;
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
     };
     /** DropColumns */
     DropColumns: {
@@ -3521,6 +5121,39 @@ export interface components {
       time_column: components["schemas"]["OlsColumn"];
     };
     /**
+     * Economy
+     * @description Where AD meets AS.
+     */
+    Economy: {
+      /**
+       * Long Run Price Level
+       * @description Neoclassical only: the price level once wages have adjusted (AD meets LRAS).
+       */
+      long_run_price_level: number | null;
+      /** Output */
+      output: number;
+      /**
+       * Output Gap
+       * @description Output minus potential output. On the vertical part of the Keynesian curve: spending at the full-employment price level minus potential output.
+       */
+      output_gap: number;
+      /** Potential Output */
+      potential_output: number;
+      /** Price Level */
+      price_level: number;
+      /**
+       * Region
+       * @description The part of the Keynesian curve; 'short_run' for the neoclassical model.
+       * @enum {string}
+       */
+      region: "spare" | "bottleneck" | "full" | "short_run";
+      /**
+       * Spending
+       * @description C + I + G + (X − M) at a price level of 100.
+       */
+      spending: number;
+    };
+    /**
      * EnergyEnvelopeSeries
      * @description Min and max of (E_n - E_0)/E_0 in at most 200 contiguous bins of nodes.
      */
@@ -3539,6 +5172,196 @@ export interface components {
        * @description s
        */
       t_start: number[];
+    };
+    /** EnergyInputs */
+    EnergyInputs: {
+      /**
+       * Gravity
+       * @description Gravitational field strength, in N/kg.
+       * @default 9.81
+       */
+      gravity?: number;
+      /**
+       * Height
+       * @description Height it comes down, or is lifted, in m.
+       * @default 5
+       */
+      height?: number;
+      /**
+       * Input Power
+       * @description Motor: electrical power it takes in, in W.
+       * @default 50
+       */
+      input_power?: number;
+      /**
+       * Length
+       * @description Track: its length along the ground, in m.
+       * @default 12
+       */
+      length?: number;
+      /**
+       * Mass
+       * @description Mass moved, in kg.
+       * @default 2
+       */
+      mass?: number;
+      /**
+       * Resistance
+       * @description Track: friction and drag together, in N.
+       * @default 3
+       */
+      resistance?: number;
+      /**
+       * Shape
+       * @description Track: its shape.
+       * @default dip_and_hill
+       * @enum {string}
+       */
+      shape?: "straight" | "steep_start" | "dip_and_hill";
+      /**
+       * Situation
+       * @description A ride down a track, or a motor.
+       * @default track
+       * @enum {string}
+       */
+      situation?: "track" | "motor";
+      /**
+       * Start Speed
+       * @description Track: speed at the start, in m/s.
+       * @default 0
+       */
+      start_speed?: number;
+      /**
+       * Time
+       * @description Motor: time taken, in s.
+       * @default 4
+       */
+      time?: number;
+    };
+    /** EnergyRequest */
+    EnergyRequest: {
+      /**
+       * Gravity
+       * @description Gravitational field strength, in N/kg.
+       * @default 9.81
+       */
+      gravity?: number;
+      /**
+       * Height
+       * @description Height it comes down, or is lifted, in m.
+       * @default 5
+       */
+      height?: number;
+      /**
+       * Input Power
+       * @description Motor: electrical power it takes in, in W.
+       * @default 50
+       */
+      input_power?: number;
+      /**
+       * Length
+       * @description Track: its length along the ground, in m.
+       * @default 12
+       */
+      length?: number;
+      /**
+       * Mass
+       * @description Mass moved, in kg.
+       * @default 2
+       */
+      mass?: number;
+      /**
+       * Resistance
+       * @description Track: friction and drag together, in N.
+       * @default 3
+       */
+      resistance?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Shape
+       * @description Track: its shape.
+       * @default dip_and_hill
+       * @enum {string}
+       */
+      shape?: "straight" | "steep_start" | "dip_and_hill";
+      /**
+       * Situation
+       * @description A ride down a track, or a motor.
+       * @default track
+       * @enum {string}
+       */
+      situation?: "track" | "motor";
+      /**
+       * Start Speed
+       * @description Track: speed at the start, in m/s.
+       * @default 0
+       */
+      start_speed?: number;
+      /**
+       * Time
+       * @description Motor: time taken, in s.
+       * @default 4
+       */
+      time?: number;
+    };
+    /** EnergyResponse */
+    EnergyResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["EnergyInputs"];
+      result: components["schemas"]["EnergyResult"];
+      summary: components["schemas"]["EnergySummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** EnergyResult */
+    EnergyResult: {
+      motor: components["schemas"]["MotorResult"] | null;
+      track: components["schemas"]["TrackResult"] | null;
+    };
+    /** EnergySummary */
+    EnergySummary: {
+      /** Efficiency */
+      efficiency: number | null;
+      /** End Speed */
+      end_speed: number;
+      /** Outcome */
+      outcome: string;
+      /** Situation */
+      situation: string;
+      /** Start Energy */
+      start_energy: number;
+      /**
+       * Useful Energy
+       * @description Kinetic energy at the end, or energy lifted.
+       */
+      useful_energy: number;
+      /**
+       * Wasted Energy
+       * @description Energy turned into heat and sound.
+       */
+      wasted_energy: number;
     };
     /**
      * EnvelopeSeries
@@ -3756,6 +5579,242 @@ export interface components {
       /** Value */
       value: string;
     };
+    /** ExchangeRateInputs */
+    ExchangeRateInputs: {
+      /**
+       * Demand Intercept
+       * @description a in Qd = a − bR: pounds wanted at a rate of 0, in £ million.
+       * @default 1500
+       */
+      demand_intercept?: number;
+      /**
+       * Demand Shift
+       * @description Extra pounds wanted at every rate: more exports, higher UK interest rates, investment coming in, or speculators expecting a stronger pound. Below 0 for less.
+       * @default 128
+       */
+      demand_shift?: number;
+      /**
+       * Demand Slope
+       * @description b: how many fewer pounds are wanted per $1 on the rate, in £ million.
+       * @default 800
+       */
+      demand_slope?: number;
+      /**
+       * Export Price
+       * @description Price in pounds of a good made at home.
+       * @default 20
+       */
+      export_price?: number;
+      /**
+       * Import Price
+       * @description Price in dollars of a good made abroad.
+       * @default 50
+       */
+      import_price?: number;
+      /**
+       * Supply Intercept
+       * @description c in Qs = c + dR, 0 or below, in £ million.
+       * @default -100
+       */
+      supply_intercept?: number;
+      /**
+       * Supply Shift
+       * @description Extra pounds offered at every rate: more imports, higher US interest rates, investment going out, or speculators expecting a weaker pound. Below 0 for less.
+       * @default 0
+       */
+      supply_shift?: number;
+      /**
+       * Supply Slope
+       * @description d: how many more pounds are offered per $1 on the rate, in £ million.
+       * @default 480
+       */
+      supply_slope?: number;
+      /**
+       * System
+       * @description Floating: the market sets the rate. Fixed (HL): the central bank holds it.
+       * @default floating
+       * @enum {string}
+       */
+      system?: "floating" | "fixed";
+    };
+    /** ExchangeRateRequest */
+    ExchangeRateRequest: {
+      /**
+       * Demand Intercept
+       * @description a in Qd = a − bR: pounds wanted at a rate of 0, in £ million.
+       * @default 1500
+       */
+      demand_intercept?: number;
+      /**
+       * Demand Shift
+       * @description Extra pounds wanted at every rate: more exports, higher UK interest rates, investment coming in, or speculators expecting a stronger pound. Below 0 for less.
+       * @default 128
+       */
+      demand_shift?: number;
+      /**
+       * Demand Slope
+       * @description b: how many fewer pounds are wanted per $1 on the rate, in £ million.
+       * @default 800
+       */
+      demand_slope?: number;
+      /**
+       * Export Price
+       * @description Price in pounds of a good made at home.
+       * @default 20
+       */
+      export_price?: number;
+      /**
+       * Import Price
+       * @description Price in dollars of a good made abroad.
+       * @default 50
+       */
+      import_price?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Supply Intercept
+       * @description c in Qs = c + dR, 0 or below, in £ million.
+       * @default -100
+       */
+      supply_intercept?: number;
+      /**
+       * Supply Shift
+       * @description Extra pounds offered at every rate: more imports, higher US interest rates, investment going out, or speculators expecting a weaker pound. Below 0 for less.
+       * @default 0
+       */
+      supply_shift?: number;
+      /**
+       * Supply Slope
+       * @description d: how many more pounds are offered per $1 on the rate, in £ million.
+       * @default 480
+       */
+      supply_slope?: number;
+      /**
+       * System
+       * @description Floating: the market sets the rate. Fixed (HL): the central bank holds it.
+       * @default floating
+       * @enum {string}
+       */
+      system?: "floating" | "fixed";
+    };
+    /** ExchangeRateResponse */
+    ExchangeRateResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["ExchangeRateInputs"];
+      result: components["schemas"]["ExchangeRateResult"];
+      summary: components["schemas"]["ExchangeRateSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** ExchangeRateResult */
+    ExchangeRateResult: {
+      /**
+       * Bank Buys
+       * @description Fixed only: pounds the central bank buys per day (below 0: sells), £ million.
+       */
+      bank_buys: number;
+      /**
+       * Demand After
+       * @description Pounds wanted by the market at the new rate.
+       */
+      demand_after: number;
+      /**
+       * Dollar Change
+       * @description Change in the dollar's value in pounds, a fraction.
+       */
+      dollar_change: number;
+      /** Export Price After */
+      export_price_after: number;
+      /**
+       * Export Price Before
+       * @description Dollar price of the home good, before.
+       */
+      export_price_before: number;
+      /** Import Price After */
+      import_price_after: number;
+      /**
+       * Import Price Before
+       * @description Pound price of the foreign good, before.
+       */
+      import_price_before: number;
+      /**
+       * Market Rate After
+       * @description Where a floating rate would settle.
+       */
+      market_rate_after: number;
+      /**
+       * Pound Change
+       * @description Change in the pound's value in dollars, a fraction.
+       */
+      pound_change: number;
+      /**
+       * Quantity Before
+       * @description Pounds traded per day, £ million.
+       */
+      quantity_before: number;
+      /**
+       * Rate After
+       * @description Dollars per pound after them (unchanged if fixed).
+       */
+      rate_after: number;
+      /**
+       * Rate Before
+       * @description Dollars per pound before the shifts.
+       */
+      rate_before: number;
+      /**
+       * Reserves Change
+       * @description Fixed only: change in its dollar reserves per day, $ million.
+       */
+      reserves_change: number;
+      /**
+       * Supply After
+       * @description Pounds offered by the market at the new rate.
+       */
+      supply_after: number;
+    };
+    /** ExchangeRateSummary */
+    ExchangeRateSummary: {
+      /** Bank Buys */
+      bank_buys: number;
+      /** Export Price After */
+      export_price_after: number;
+      /** Import Price After */
+      import_price_after: number;
+      /** Market Rate After */
+      market_rate_after: number;
+      /** Pound Change */
+      pound_change: number;
+      /** Rate After */
+      rate_after: number;
+      /** Rate Before */
+      rate_before: number;
+      /** Reserves Change */
+      reserves_change: number;
+      /** System */
+      system: string;
+    };
     /** ExploreColumn */
     ExploreColumn: {
       /**
@@ -3866,6 +5925,219 @@ export interface components {
        * @default -3
        */
       v1?: number;
+    };
+    /** ExternalitiesInputs */
+    ExternalitiesInputs: {
+      /**
+       * Demand Intercept
+       * @description a in Qd = a - bP: the quantity demanded at a price of 0.
+       * @default 1000
+       */
+      demand_intercept?: number;
+      /**
+       * Demand Slope
+       * @description b in Qd = a - bP: how many fewer units are demanded per $1 on the price.
+       * @default 50
+       */
+      demand_slope?: number;
+      /**
+       * External Amount
+       * @description The harm or benefit each unit brings to other people, in $.
+       * @default 3
+       */
+      external_amount?: number;
+      /**
+       * Externality
+       * @description Who causes the side effect, and whether it harms or helps other people.
+       * @default negative_production
+       * @enum {string}
+       */
+      externality?:
+        | "negative_production"
+        | "negative_consumption"
+        | "positive_production"
+        | "positive_consumption";
+      /**
+       * Permit Quantity
+       * @description How many units the permits (or a legal limit) allow.
+       * @default 450
+       */
+      permit_quantity?: number;
+      /**
+       * Policy
+       * @description What the government does.
+       * @default none
+       * @enum {string}
+       */
+      policy?: "none" | "tax" | "subsidy" | "permits";
+      /**
+       * Policy Rate
+       * @description The tax or subsidy on each unit, in $.
+       * @default 3
+       */
+      policy_rate?: number;
+      /**
+       * Supply Intercept
+       * @description c in Qs = c + dP, 0 or below: nothing is supplied until the price passes -c/d.
+       * @default -200
+       */
+      supply_intercept?: number;
+      /**
+       * Supply Slope
+       * @description d in Qs = c + dP: how many more units are supplied per $1 on the price.
+       * @default 100
+       */
+      supply_slope?: number;
+    };
+    /** ExternalitiesRequest */
+    ExternalitiesRequest: {
+      /**
+       * Demand Intercept
+       * @description a in Qd = a - bP: the quantity demanded at a price of 0.
+       * @default 1000
+       */
+      demand_intercept?: number;
+      /**
+       * Demand Slope
+       * @description b in Qd = a - bP: how many fewer units are demanded per $1 on the price.
+       * @default 50
+       */
+      demand_slope?: number;
+      /**
+       * External Amount
+       * @description The harm or benefit each unit brings to other people, in $.
+       * @default 3
+       */
+      external_amount?: number;
+      /**
+       * Externality
+       * @description Who causes the side effect, and whether it harms or helps other people.
+       * @default negative_production
+       * @enum {string}
+       */
+      externality?:
+        | "negative_production"
+        | "negative_consumption"
+        | "positive_production"
+        | "positive_consumption";
+      /**
+       * Permit Quantity
+       * @description How many units the permits (or a legal limit) allow.
+       * @default 450
+       */
+      permit_quantity?: number;
+      /**
+       * Policy
+       * @description What the government does.
+       * @default none
+       * @enum {string}
+       */
+      policy?: "none" | "tax" | "subsidy" | "permits";
+      /**
+       * Policy Rate
+       * @description The tax or subsidy on each unit, in $.
+       * @default 3
+       */
+      policy_rate?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Supply Intercept
+       * @description c in Qs = c + dP, 0 or below: nothing is supplied until the price passes -c/d.
+       * @default -200
+       */
+      supply_intercept?: number;
+      /**
+       * Supply Slope
+       * @description d in Qs = c + dP: how many more units are supplied per $1 on the price.
+       * @default 100
+       */
+      supply_slope?: number;
+    };
+    /** ExternalitiesResponse */
+    ExternalitiesResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["ExternalitiesInputs"];
+      result: components["schemas"]["ExternalitiesResult"];
+      summary: components["schemas"]["ExternalitiesSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** ExternalitiesResult */
+    ExternalitiesResult: {
+      /** @description The market with the policy. */
+      after: components["schemas"]["Outcome"];
+      /** @description The social optimum, where MSB = MSC. */
+      best: components["schemas"]["Outcome"];
+      /**
+       * Best Rate
+       * @description The tax or subsidy that reaches the best quantity.
+       */
+      best_rate: number;
+      /**
+       * Binding
+       * @description False when the policy changes nothing.
+       */
+      binding: boolean;
+      /**
+       * Government Revenue
+       * @description Tax collected; negative for a subsidy paid.
+       */
+      government_revenue: number;
+      /** @description The free market. */
+      market: components["schemas"]["Outcome"];
+      /**
+       * Permit Price
+       * @description What a permit is worth; 0 if the limit is not met.
+       */
+      permit_price: number;
+      /**
+       * Permit Value
+       * @description Permit price × permits used: revenue only if sold.
+       */
+      permit_value: number;
+    };
+    /** ExternalitiesSummary */
+    ExternalitiesSummary: {
+      /** Best Quantity */
+      best_quantity: number;
+      /** Externality */
+      externality: string;
+      /** Government Revenue */
+      government_revenue: number;
+      /** Market Quantity */
+      market_quantity: number;
+      /** Permit Price */
+      permit_price: number;
+      /** Policy */
+      policy: string;
+      /** Quantity After */
+      quantity_after: number;
+      /** Welfare Loss After */
+      welfare_loss_after: number;
+      /** Welfare Loss Before */
+      welfare_loss_before: number;
     };
     /** Extreme */
     Extreme: {
@@ -4047,6 +6319,89 @@ export interface components {
       roundoff_safety_factor: number;
     };
     /**
+     * FittedLine
+     * @description One regression line: the predicted quantity = gradient × the known one + intercept.
+     */
+    FittedLine: {
+      /** Gradient */
+      gradient: number;
+      /** Intercept */
+      intercept: number;
+    };
+    /** Flight */
+    Flight: {
+      /**
+       * Air
+       * @enum {string}
+       */
+      air: "none" | "linear" | "quadratic";
+      /**
+       * Best Angle Deg
+       * @description The angle that throws furthest, in °.
+       */
+      best_angle_deg: number;
+      /**
+       * Best Range
+       * @description m
+       */
+      best_range: number;
+      /**
+       * Drag Rate
+       * @description 0; b/m in 1/s for linear; c/m in 1/m for quadratic.
+       */
+      drag_rate: number;
+      /**
+       * Flight Time
+       * @description s
+       */
+      flight_time: number;
+      /**
+       * Impact Speed
+       * @description m/s
+       */
+      impact_speed: number;
+      /**
+       * Max Height
+       * @description m
+       */
+      max_height: number;
+      /**
+       * Method
+       * @description Exact formula, or numerical (DOP853).
+       */
+      method: string;
+      /**
+       * Range
+       * @description m
+       */
+      range: number;
+      /**
+       * Range By Angle
+       * @description m, at the response's `angles`
+       */
+      range_by_angle: number[];
+      /**
+       * Speed
+       * @description m/s
+       */
+      speed: number[];
+      /**
+       * T
+       * @description s, from launch to landing
+       */
+      t: number[];
+      /**
+       * X
+       * @description m
+       */
+      x: number[];
+      /**
+       * Y
+       * @description m
+       */
+      y: number[];
+    };
+    /**
      * FloorLoss
      * @description The two parts of a binding floor's deadweight loss.
      */
@@ -4095,6 +6450,21 @@ export interface components {
        * @description First train period (series position).
        */
       train_start: number;
+    };
+    /**
+     * ForceCurve
+     * @description Drag as a multiple of the weight; the two meet at the launch speed.
+     */
+    ForceCurve: {
+      /** Linear */
+      linear: number[];
+      /** Quadratic */
+      quadratic: number[];
+      /**
+       * Speed
+       * @description m/s
+       */
+      speed: number[];
     };
     /** ForcePulse */
     ForcePulse: {
@@ -4171,6 +6541,11 @@ export interface components {
       assumptions: components["schemas"]["Assumption"][];
       /** Checks */
       checks: components["schemas"]["ValidationCheck"][];
+      /**
+       * First Intervals
+       * @description The first 100 intervals of each row, measured from the value that came (interval end minus actual), so the truth is 0.
+       */
+      first_intervals: components["schemas"]["IntervalTrack"][];
       /** Horizon */
       horizon: number;
       /** Level */
@@ -4406,6 +6781,243 @@ export interface components {
        * @enum {string}
        */
       op: "forward_fill";
+    };
+    /** FoundationsAdAsInputs */
+    FoundationsAdAsInputs: {
+      /**
+       * Ad Slope
+       * @description How much less is bought per index point on the price level, in $ billion.
+       * @default 5
+       */
+      ad_slope?: number;
+      /**
+       * Consumption
+       * @description Consumption C at a price level of 100, in $ billion.
+       * @default 450
+       */
+      consumption?: number;
+      /**
+       * Consumption Change
+       * @description Change in consumption, in $ billion.
+       * @default 0
+       */
+      consumption_change?: number;
+      /**
+       * Cost Shock
+       * @description How far higher costs lift short-run supply, in index points; below 0 for lower costs.
+       * @default 0
+       */
+      cost_shock?: number;
+      /**
+       * Government
+       * @description Government spending G at a price level of 100, in $ billion.
+       * @default 180
+       */
+      government?: number;
+      /**
+       * Government Change
+       * @description Change in government spending, in $ billion.
+       * @default 50
+       */
+      government_change?: number;
+      /**
+       * Investment
+       * @description Investment I at a price level of 100, in $ billion.
+       * @default 120
+       */
+      investment?: number;
+      /**
+       * Investment Change
+       * @description Change in investment, in $ billion.
+       * @default 0
+       */
+      investment_change?: number;
+      /**
+       * Net Exports
+       * @description Net exports X − M at a price level of 100, in $ billion.
+       * @default -20
+       */
+      net_exports?: number;
+      /**
+       * Net Exports Change
+       * @description Change in net exports, in $ billion.
+       * @default 0
+       */
+      net_exports_change?: number;
+      /**
+       * Potential Change
+       * @description Change in potential output (more or better resources), in $ billion.
+       * @default 0
+       */
+      potential_change?: number;
+      /**
+       * Potential Output
+       * @description Output at full employment, in $ billion.
+       * @default 1000
+       */
+      potential_output?: number;
+      /**
+       * Sras Slope
+       * @description Neoclassical only: how much more firms make in the short run per index point on the price level, in $ billion.
+       * @default 10
+       */
+      sras_slope?: number;
+      /**
+       * Supply Model
+       * @description Which aggregate supply curve to use.
+       * @default keynesian
+       * @enum {string}
+       */
+      supply_model?: "keynesian" | "neoclassical";
+    };
+    /** FoundationsAdAsRequest */
+    FoundationsAdAsRequest: {
+      /**
+       * Ad Slope
+       * @description How much less is bought per index point on the price level, in $ billion.
+       * @default 5
+       */
+      ad_slope?: number;
+      /**
+       * Consumption
+       * @description Consumption C at a price level of 100, in $ billion.
+       * @default 450
+       */
+      consumption?: number;
+      /**
+       * Consumption Change
+       * @description Change in consumption, in $ billion.
+       * @default 0
+       */
+      consumption_change?: number;
+      /**
+       * Cost Shock
+       * @description How far higher costs lift short-run supply, in index points; below 0 for lower costs.
+       * @default 0
+       */
+      cost_shock?: number;
+      /**
+       * Government
+       * @description Government spending G at a price level of 100, in $ billion.
+       * @default 180
+       */
+      government?: number;
+      /**
+       * Government Change
+       * @description Change in government spending, in $ billion.
+       * @default 50
+       */
+      government_change?: number;
+      /**
+       * Investment
+       * @description Investment I at a price level of 100, in $ billion.
+       * @default 120
+       */
+      investment?: number;
+      /**
+       * Investment Change
+       * @description Change in investment, in $ billion.
+       * @default 0
+       */
+      investment_change?: number;
+      /**
+       * Net Exports
+       * @description Net exports X − M at a price level of 100, in $ billion.
+       * @default -20
+       */
+      net_exports?: number;
+      /**
+       * Net Exports Change
+       * @description Change in net exports, in $ billion.
+       * @default 0
+       */
+      net_exports_change?: number;
+      /**
+       * Potential Change
+       * @description Change in potential output (more or better resources), in $ billion.
+       * @default 0
+       */
+      potential_change?: number;
+      /**
+       * Potential Output
+       * @description Output at full employment, in $ billion.
+       * @default 1000
+       */
+      potential_output?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Sras Slope
+       * @description Neoclassical only: how much more firms make in the short run per index point on the price level, in $ billion.
+       * @default 10
+       */
+      sras_slope?: number;
+      /**
+       * Supply Model
+       * @description Which aggregate supply curve to use.
+       * @default keynesian
+       * @enum {string}
+       */
+      supply_model?: "keynesian" | "neoclassical";
+    };
+    /** FoundationsAdAsResponse */
+    FoundationsAdAsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["FoundationsAdAsInputs"];
+      result: components["schemas"]["FoundationsAdAsResult"];
+      summary: components["schemas"]["FoundationsAdAsSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** FoundationsAdAsResult */
+    FoundationsAdAsResult: {
+      after: components["schemas"]["Economy"];
+      before: components["schemas"]["Economy"];
+      /**
+       * Inflation
+       * @description Change in the price level as a fraction of its start.
+       */
+      inflation: number;
+      /** Output Change */
+      output_change: number;
+    };
+    /** FoundationsAdAsSummary */
+    FoundationsAdAsSummary: {
+      /** Long Run Price Level After */
+      long_run_price_level_after: number | null;
+      /** Output After */
+      output_after: number;
+      /** Output Before */
+      output_before: number;
+      /** Output Gap After */
+      output_gap_after: number;
+      /** Price Level After */
+      price_level_after: number;
+      /** Price Level Before */
+      price_level_before: number;
+      /** Supply Model */
+      supply_model: string;
     };
     /** FoundationsCollisionsRequest */
     FoundationsCollisionsRequest: {
@@ -4653,6 +7265,144 @@ export interface components {
         [key: string]: string;
       };
     };
+    /** FoundationsRegressionInputs */
+    FoundationsRegressionInputs: {
+      /**
+       * Known
+       * @description The value you know: of x to predict y, of y to predict x.
+       * @default 5.5
+       */
+      known?: number;
+      /**
+       * Predict
+       * @description Which of the two to predict from the other.
+       * @default y
+       * @enum {string}
+       */
+      predict?: "y" | "x";
+      /**
+       * X
+       * @description The first number of every pair, in order.
+       */
+      x?: number[];
+      /**
+       * Y
+       * @description The second number of every pair, in the same order.
+       */
+      y?: number[];
+    };
+    /** FoundationsRegressionRequest */
+    FoundationsRegressionRequest: {
+      /**
+       * Known
+       * @description The value you know: of x to predict y, of y to predict x.
+       * @default 5.5
+       */
+      known?: number;
+      /**
+       * Predict
+       * @description Which of the two to predict from the other.
+       * @default y
+       * @enum {string}
+       */
+      predict?: "y" | "x";
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * X
+       * @description The first number of every pair, in order.
+       */
+      x?: number[];
+      /**
+       * Y
+       * @description The second number of every pair, in the same order.
+       */
+      y?: number[];
+    };
+    /** FoundationsRegressionResponse */
+    FoundationsRegressionResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["FoundationsRegressionInputs"];
+      result: components["schemas"]["FoundationsRegressionResult"];
+      summary: components["schemas"]["FoundationsRegressionSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** FoundationsRegressionResult */
+    FoundationsRegressionResult: {
+      /**
+       * Inside Data
+       * @description Whether the known value lies within the data's range.
+       */
+      inside_data: boolean;
+      /** Known High */
+      known_high: number;
+      /**
+       * Known Low
+       * @description The smallest value of the known quantity in the data.
+       */
+      known_low: number;
+      /** Mean X */
+      mean_x: number;
+      /** Mean Y */
+      mean_y: number;
+      /** N */
+      n: number;
+      /** Prediction */
+      prediction: number;
+      /**
+       * R
+       * @description Pearson's r; null when every y is the same.
+       */
+      r: number | null;
+      /** R Squared */
+      r_squared: number | null;
+      /**
+       * Typical Miss
+       * @description Root mean square distance of the points from the line used to predict.
+       */
+      typical_miss: number;
+      /** @description x = cy + d: predicts x from y; null when every y is the same. */
+      x_on_y: components["schemas"]["FittedLine"] | null;
+      /** @description y = ax + b: predicts y from x. */
+      y_on_x: components["schemas"]["FittedLine"];
+    };
+    /** FoundationsRegressionSummary */
+    FoundationsRegressionSummary: {
+      /** Gradient */
+      gradient: number;
+      /** Inside Data */
+      inside_data: boolean;
+      /** Intercept */
+      intercept: number;
+      /** Predict */
+      predict: string;
+      /** Prediction */
+      prediction: number;
+      /** R */
+      r: number | null;
+    };
     /** FoundationsShmRequest */
     FoundationsShmRequest: {
       /**
@@ -4824,6 +7574,144 @@ export interface components {
        * @description m, one list per frame
        */
       y: number[][];
+    };
+    /** GasLawsInputs */
+    GasLawsInputs: {
+      /**
+       * Keep
+       * @description What is kept the same during the change.
+       * @default temperature
+       * @enum {string}
+       */
+      keep?: "temperature" | "pressure" | "volume";
+      /**
+       * New Temperature
+       * @description After the change, in K (volume kept).
+       * @default 450
+       */
+      new_temperature?: number;
+      /**
+       * New Volume
+       * @description After the change, in litres (temperature or pressure kept).
+       * @default 1
+       */
+      new_volume?: number;
+      /**
+       * Pressure
+       * @description At the start, in kPa.
+       * @default 100
+       */
+      pressure?: number;
+      /**
+       * Temperature
+       * @description At the start, in K.
+       * @default 300
+       */
+      temperature?: number;
+      /**
+       * Volume
+       * @description At the start, in litres.
+       * @default 2
+       */
+      volume?: number;
+    };
+    /** GasLawsRequest */
+    GasLawsRequest: {
+      /**
+       * Keep
+       * @description What is kept the same during the change.
+       * @default temperature
+       * @enum {string}
+       */
+      keep?: "temperature" | "pressure" | "volume";
+      /**
+       * New Temperature
+       * @description After the change, in K (volume kept).
+       * @default 450
+       */
+      new_temperature?: number;
+      /**
+       * New Volume
+       * @description After the change, in litres (temperature or pressure kept).
+       * @default 1
+       */
+      new_volume?: number;
+      /**
+       * Pressure
+       * @description At the start, in kPa.
+       * @default 100
+       */
+      pressure?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Temperature
+       * @description At the start, in K.
+       * @default 300
+       */
+      temperature?: number;
+      /**
+       * Volume
+       * @description At the start, in litres.
+       * @default 2
+       */
+      volume?: number;
+    };
+    /** GasLawsResponse */
+    GasLawsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["GasLawsInputs"];
+      result: components["schemas"]["GasLawsResult"];
+      summary: components["schemas"]["GasLawsSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** GasLawsResult */
+    GasLawsResult: {
+      after: components["schemas"]["GasState"];
+      before: components["schemas"]["GasState"];
+      /** Moles */
+      moles: number;
+      /** Particles */
+      particles: number;
+    };
+    /** GasLawsSummary */
+    GasLawsSummary: {
+      /** Keep */
+      keep: string;
+      /** Pressure After */
+      pressure_after: number;
+      /** Pressure Before */
+      pressure_before: number;
+      /** Temperature After */
+      temperature_after: number;
+      /** Temperature Before */
+      temperature_before: number;
+      /** Volume After */
+      volume_after: number;
+      /** Volume Before */
+      volume_before: number;
     };
     /** GasRequest */
     GasRequest: {
@@ -4998,6 +7886,294 @@ export interface components {
        */
       mass: number;
     };
+    /** GasState */
+    GasState: {
+      /**
+       * Particle Energy
+       * @description Average kinetic energy of a particle, in J.
+       */
+      particle_energy: number;
+      /**
+       * Pressure
+       * @description In kPa.
+       */
+      pressure: number;
+      /**
+       * Temperature
+       * @description In K.
+       */
+      temperature: number;
+      /**
+       * Volume
+       * @description In litres.
+       */
+      volume: number;
+    };
+    /** GdpInputs */
+    GdpInputs: {
+      /**
+       * Deflator 1
+       * @description GDP deflator in year 1: 100 in the base year.
+       * @default 100
+       */
+      deflator_1?: number;
+      /**
+       * Deflator 2
+       * @description GDP deflator in year 2: 100 in the base year.
+       * @default 104
+       */
+      deflator_2?: number;
+      /**
+       * Food Rise
+       * @description How much the price of food rose from year 1 to year 2, in %.
+       * @default 8
+       */
+      food_rise?: number;
+      /**
+       * Food Weight
+       * @description Share of household spending on food in year 1. Any scale.
+       * @default 20
+       */
+      food_weight?: number;
+      /**
+       * Housing Rise
+       * @description How much the price of housing rose from year 1 to year 2, in %.
+       * @default 5
+       */
+      housing_rise?: number;
+      /**
+       * Housing Weight
+       * @description Share of household spending on housing in year 1. Any scale.
+       * @default 35
+       */
+      housing_weight?: number;
+      /**
+       * Income Abroad 1
+       * @description Income residents earn abroad minus income sent abroad in year 1, $ billion.
+       * @default -10
+       */
+      income_abroad_1?: number;
+      /**
+       * Income Abroad 2
+       * @description Income residents earn abroad minus income sent abroad in year 2, $ billion.
+       * @default -12
+       */
+      income_abroad_2?: number;
+      /**
+       * Nominal Gdp 1
+       * @description Nominal GDP in year 1, in $ billion.
+       * @default 500
+       */
+      nominal_gdp_1?: number;
+      /**
+       * Nominal Gdp 2
+       * @description Nominal GDP in year 2, in $ billion.
+       * @default 530
+       */
+      nominal_gdp_2?: number;
+      /**
+       * Other Rise
+       * @description How much the price of everything else rose from year 1 to year 2, in %.
+       * @default 3
+       */
+      other_rise?: number;
+      /**
+       * Other Weight
+       * @description Share of household spending on everything else in year 1. Any scale.
+       * @default 30
+       */
+      other_weight?: number;
+      /**
+       * Population 1
+       * @description Population in year 1, in millions.
+       * @default 50
+       */
+      population_1?: number;
+      /**
+       * Population 2
+       * @description Population in year 2, in millions.
+       * @default 51.5
+       */
+      population_2?: number;
+      /**
+       * Transport Rise
+       * @description How much the price of transport rose from year 1 to year 2, in %.
+       * @default -2
+       */
+      transport_rise?: number;
+      /**
+       * Transport Weight
+       * @description Share of household spending on transport in year 1. Any scale.
+       * @default 15
+       */
+      transport_weight?: number;
+    };
+    /** GdpRequest */
+    GdpRequest: {
+      /**
+       * Deflator 1
+       * @description GDP deflator in year 1: 100 in the base year.
+       * @default 100
+       */
+      deflator_1?: number;
+      /**
+       * Deflator 2
+       * @description GDP deflator in year 2: 100 in the base year.
+       * @default 104
+       */
+      deflator_2?: number;
+      /**
+       * Food Rise
+       * @description How much the price of food rose from year 1 to year 2, in %.
+       * @default 8
+       */
+      food_rise?: number;
+      /**
+       * Food Weight
+       * @description Share of household spending on food in year 1. Any scale.
+       * @default 20
+       */
+      food_weight?: number;
+      /**
+       * Housing Rise
+       * @description How much the price of housing rose from year 1 to year 2, in %.
+       * @default 5
+       */
+      housing_rise?: number;
+      /**
+       * Housing Weight
+       * @description Share of household spending on housing in year 1. Any scale.
+       * @default 35
+       */
+      housing_weight?: number;
+      /**
+       * Income Abroad 1
+       * @description Income residents earn abroad minus income sent abroad in year 1, $ billion.
+       * @default -10
+       */
+      income_abroad_1?: number;
+      /**
+       * Income Abroad 2
+       * @description Income residents earn abroad minus income sent abroad in year 2, $ billion.
+       * @default -12
+       */
+      income_abroad_2?: number;
+      /**
+       * Nominal Gdp 1
+       * @description Nominal GDP in year 1, in $ billion.
+       * @default 500
+       */
+      nominal_gdp_1?: number;
+      /**
+       * Nominal Gdp 2
+       * @description Nominal GDP in year 2, in $ billion.
+       * @default 530
+       */
+      nominal_gdp_2?: number;
+      /**
+       * Other Rise
+       * @description How much the price of everything else rose from year 1 to year 2, in %.
+       * @default 3
+       */
+      other_rise?: number;
+      /**
+       * Other Weight
+       * @description Share of household spending on everything else in year 1. Any scale.
+       * @default 30
+       */
+      other_weight?: number;
+      /**
+       * Population 1
+       * @description Population in year 1, in millions.
+       * @default 50
+       */
+      population_1?: number;
+      /**
+       * Population 2
+       * @description Population in year 2, in millions.
+       * @default 51.5
+       */
+      population_2?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Transport Rise
+       * @description How much the price of transport rose from year 1 to year 2, in %.
+       * @default -2
+       */
+      transport_rise?: number;
+      /**
+       * Transport Weight
+       * @description Share of household spending on transport in year 1. Any scale.
+       * @default 15
+       */
+      transport_weight?: number;
+    };
+    /** GdpResponse */
+    GdpResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["GdpInputs"];
+      result: components["schemas"]["GdpResult"];
+      summary: components["schemas"]["GdpSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** GdpResult */
+    GdpResult: {
+      /** Categories */
+      categories: components["schemas"]["Category"][];
+      growth: components["schemas"]["Growth"];
+      /**
+       * Inflation
+       * @description (index − 100)/100: the inflation rate.
+       */
+      inflation: number;
+      /**
+       * Price Index
+       * @description Weighted price index in year 2, year 1 = 100 (HL).
+       */
+      price_index: number;
+      year_1: components["schemas"]["Year"];
+      year_2: components["schemas"]["Year"];
+    };
+    /** GdpSummary */
+    GdpSummary: {
+      /** Inflation */
+      inflation: number;
+      /** Nominal Growth */
+      nominal_growth: number;
+      /** Real Gdp Per Person 1 */
+      real_gdp_per_person_1: number;
+      /** Real Gdp Per Person 2 */
+      real_gdp_per_person_2: number;
+      /** Real Gni Per Person 2 */
+      real_gni_per_person_2: number;
+      /** Real Growth */
+      real_growth: number;
+      /** Real Growth Per Person */
+      real_growth_per_person: number;
+    };
     /** GraphPoint */
     GraphPoint: {
       /**
@@ -5030,9 +8206,11 @@ export interface components {
     /** GraphingOut */
     GraphingOut: {
       /** @description When no line fits: the line from the bottom of the first bar to the top of the last (by x), the usual by-eye construction; None otherwise. */
-      fallback_max: components["schemas"]["Line"] | null;
+      fallback_max:
+        components["schemas"]["simforge__foundations__physics__graphing__schemas__Line"] | null;
       /** @description From the top of the first bar to the bottom of the last. */
-      fallback_min: components["schemas"]["Line"] | null;
+      fallback_min:
+        components["schemas"]["simforge__foundations__physics__graphing__schemas__Line"] | null;
       /**
        * Gradient Se
        * @description Standard error of the least-squares gradient from the residuals, √(Σr²/((n − 2)·Sxx)) (extension).
@@ -5059,7 +8237,7 @@ export interface components {
        */
       intercept_uncertainty: number;
       /** @description Ordinary least squares (extension: not in the IB guide). */
-      least_squares: components["schemas"]["Line"];
+      least_squares: components["schemas"]["simforge__foundations__physics__graphing__schemas__Line"];
       /**
        * Line Fits All
        * @description Whether any straight line passes through every error bar.
@@ -5071,9 +8249,11 @@ export interface components {
        */
       ls_fits_all: boolean;
       /** @description The line through every bar with the largest gradient (None when none fits). */
-      max_line: components["schemas"]["Line"] | null;
+      max_line:
+        components["schemas"]["simforge__foundations__physics__graphing__schemas__Line"] | null;
       /** @description The line through every bar with the smallest gradient. */
-      min_line: components["schemas"]["Line"] | null;
+      min_line:
+        components["schemas"]["simforge__foundations__physics__graphing__schemas__Line"] | null;
       /** N Points */
       n_points: number;
     };
@@ -5084,19 +8264,19 @@ export interface components {
     GroupRow: {
       /**
        * Average Tax Rate
-       * @description Tax paid ÷ income = t for every group (proportional); null when income is 0.
+       * @description Tax paid ÷ income: t for every group without bands; null when income is 0.
        */
       average_tax_rate: number | null;
       /**
        * Income After
-       * @description Disposable income (1 − t)y + T.
+       * @description Disposable income: income − tax + T.
        */
       income_after: number;
       /** Income Before */
       income_before: number;
       /**
        * Marginal Tax Rate
-       * @description t: the tax on one more unit of income.
+       * @description The rate on one more unit of income: t without bands.
        */
       marginal_tax_rate: number;
       /**
@@ -5123,6 +8303,71 @@ export interface components {
       tax_paid: number;
       /** Transfer Received */
       transfer_received: number;
+    };
+    /**
+     * GroupedData
+     * @description The same data sorted into classes of equal width, as in a grouped frequency table.
+     */
+    GroupedData: {
+      /**
+       * Boundaries
+       * @description Class k holds boundaries[k] <= x < boundaries[k + 1].
+       */
+      boundaries: number[];
+      /** Class Width */
+      class_width: number;
+      /**
+       * Cumulative
+       * @description How many values lie below each boundary, starting at 0.
+       */
+      cumulative: number[];
+      /**
+       * Estimated Mean
+       * @description sum(frequency x midpoint) / n.
+       */
+      estimated_mean: number;
+      /**
+       * Estimated Median
+       * @description Read off the straight-line cumulative graph at n/2.
+       */
+      estimated_median: number;
+      /**
+       * Estimated Q1
+       * @description Read off the same graph at n/4.
+       */
+      estimated_q1: number;
+      /**
+       * Estimated Q3
+       * @description Read off the same graph at 3n/4.
+       */
+      estimated_q3: number;
+      /** Frequencies */
+      frequencies: number[];
+      /** Midpoints */
+      midpoints: number[];
+      /**
+       * Modal Classes
+       * @description Indices of the classes with most values.
+       */
+      modal_classes: number[];
+    };
+    /**
+     * Growth
+     * @description Changes from year 1 to year 2, as fractions.
+     */
+    Growth: {
+      /** Deflator */
+      deflator: number;
+      /** Nominal Gdp */
+      nominal_gdp: number;
+      /** Population */
+      population: number;
+      /** Real Gdp */
+      real_gdp: number;
+      /** Real Gdp Per Person */
+      real_gdp_per_person: number;
+      /** Real Gni Per Person */
+      real_gni_per_person: number;
     };
     /**
      * GrowthFit
@@ -5175,6 +8420,15 @@ export interface components {
        */
       value: number | null;
     };
+    /** Harmonic */
+    Harmonic: {
+      /** Frequency */
+      frequency: number;
+      /** Harmonic */
+      harmonic: number;
+      /** Wavelength */
+      wavelength: number;
+    };
     /** Health */
     Health: {
       /** Environment */
@@ -5183,6 +8437,212 @@ export interface components {
       };
       /** Status */
       status: string;
+    };
+    /** HeatingInputs */
+    HeatingInputs: {
+      /**
+       * Boiling Point
+       * @description In °C.
+       * @default 100
+       */
+      boiling_point?: number;
+      /**
+       * Fusion Heat
+       * @description Specific latent heat of fusion, in J/kg.
+       * @default 334000
+       */
+      fusion_heat?: number;
+      /**
+       * Gas Capacity
+       * @description Specific heat capacity of the gas, in J/(kg·K).
+       * @default 2000
+       */
+      gas_capacity?: number;
+      /**
+       * Liquid Capacity
+       * @description Specific heat capacity of the liquid, in J/(kg·K).
+       * @default 4200
+       */
+      liquid_capacity?: number;
+      /**
+       * Mass
+       * @description Mass heated, in kg.
+       * @default 0.5
+       */
+      mass?: number;
+      /**
+       * Melting Point
+       * @description In °C.
+       * @default 0
+       */
+      melting_point?: number;
+      /**
+       * Power
+       * @description Heater power, in W.
+       * @default 1000
+       */
+      power?: number;
+      /**
+       * Solid Capacity
+       * @description Specific heat capacity of the solid, in J/(kg·K).
+       * @default 2100
+       */
+      solid_capacity?: number;
+      /**
+       * Start Temperature
+       * @description Temperature at the start, in °C.
+       * @default -20
+       */
+      start_temperature?: number;
+      /**
+       * Time
+       * @description Time heated, in s.
+       * @default 600
+       */
+      time?: number;
+      /**
+       * Vaporisation Heat
+       * @description Specific latent heat of vaporisation, in J/kg.
+       * @default 2260000
+       */
+      vaporisation_heat?: number;
+    };
+    /** HeatingRequest */
+    HeatingRequest: {
+      /**
+       * Boiling Point
+       * @description In °C.
+       * @default 100
+       */
+      boiling_point?: number;
+      /**
+       * Fusion Heat
+       * @description Specific latent heat of fusion, in J/kg.
+       * @default 334000
+       */
+      fusion_heat?: number;
+      /**
+       * Gas Capacity
+       * @description Specific heat capacity of the gas, in J/(kg·K).
+       * @default 2000
+       */
+      gas_capacity?: number;
+      /**
+       * Liquid Capacity
+       * @description Specific heat capacity of the liquid, in J/(kg·K).
+       * @default 4200
+       */
+      liquid_capacity?: number;
+      /**
+       * Mass
+       * @description Mass heated, in kg.
+       * @default 0.5
+       */
+      mass?: number;
+      /**
+       * Melting Point
+       * @description In °C.
+       * @default 0
+       */
+      melting_point?: number;
+      /**
+       * Power
+       * @description Heater power, in W.
+       * @default 1000
+       */
+      power?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Solid Capacity
+       * @description Specific heat capacity of the solid, in J/(kg·K).
+       * @default 2100
+       */
+      solid_capacity?: number;
+      /**
+       * Start Temperature
+       * @description Temperature at the start, in °C.
+       * @default -20
+       */
+      start_temperature?: number;
+      /**
+       * Time
+       * @description Time heated, in s.
+       * @default 600
+       */
+      time?: number;
+      /**
+       * Vaporisation Heat
+       * @description Specific latent heat of vaporisation, in J/kg.
+       * @default 2260000
+       */
+      vaporisation_heat?: number;
+    };
+    /** HeatingResponse */
+    HeatingResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["HeatingInputs"];
+      result: components["schemas"]["HeatingResult"];
+      summary: components["schemas"]["HeatingSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** HeatingResult */
+    HeatingResult: {
+      /**
+       * Changed
+       * @description While melting or boiling: the fraction that has already changed.
+       */
+      changed: number | null;
+      /**
+       * Energy
+       * @description Total energy supplied, in J.
+       */
+      energy: number;
+      /**
+       * Phase
+       * @enum {string}
+       */
+      phase: "solid" | "melting" | "liquid" | "boiling" | "gas";
+      /** Stages */
+      stages: components["schemas"]["Stage"][];
+      /**
+       * Temperature
+       * @description At the end of the heating, in °C.
+       */
+      temperature: number;
+    };
+    /** HeatingSummary */
+    HeatingSummary: {
+      /** Changed */
+      changed: number | null;
+      /** Energy */
+      energy: number;
+      /** Phase */
+      phase: string;
+      /** Temperature */
+      temperature: number;
     };
     /** Histogram */
     Histogram: {
@@ -5449,6 +8909,8 @@ export interface components {
      * @description Every input that determines the numbers (what is stored and replayed).
      */
     InequalityInputs: {
+      /** @description Tax bands. Without them every unit of income is taxed at t. */
+      bands?: components["schemas"]["TaxBands"] | null;
       /**
        * Income Shares
        * @description The income of each equal-sized group (quintiles: 5 groups), poorest first, as percentages or any other scale. Sorted into ascending order if not.
@@ -5469,6 +8931,8 @@ export interface components {
     };
     /** InequalityRequest */
     InequalityRequest: {
+      /** @description Tax bands. Without them every unit of income is taxed at t. */
+      bands?: components["schemas"]["TaxBands"] | null;
       /**
        * Income Shares
        * @description The income of each equal-sized group (quintiles: 5 groups), poorest first, as percentages or any other scale. Sorted into ascending order if not.
@@ -5514,9 +8978,9 @@ export interface components {
       gini_after: number;
       /**
        * Gini After Closed Form
-       * @description G(1 − t)/(1 − t + s t), check C2.
+       * @description G(1 − t)/(1 − t + s t), check C2. Null with bands, which have no such formula.
        */
-      gini_after_closed_form: number;
+      gini_after_closed_form: number | null;
       /** Gini Before */
       gini_before: number;
       /** Groups */
@@ -5544,7 +9008,7 @@ export interface components {
       rate_note: string | null;
       /**
        * Shares Change
-       * @description True when the policy changes the income shares: t > 0, s > 0 and the incomes are not all equal. Otherwise the Lorenz curve is the same after.
+       * @description True when the policy changes the income shares: t > 0, s > 0 and the incomes are not all equal (with bands, also when average rates differ). Otherwise the Lorenz curve is the same after.
        */
       shares_change: boolean;
       /**
@@ -5799,6 +9263,28 @@ export interface components {
       upper: (number | null)[];
     };
     /**
+     * IntervalTrack
+     * @description The first 100 intervals one method gave, each with the yes or no that was counted.
+     */
+    IntervalTrack: {
+      /**
+       * Contains
+       * @description Whether each interval contains the truth.
+       */
+      contains: boolean[];
+      /** High */
+      high: number[];
+      /** Low */
+      low: number[];
+      /** Method */
+      method: string;
+      /**
+       * Truth
+       * @description The value each interval should contain.
+       */
+      truth: number;
+    };
+    /**
      * InterventionDiagram
      * @description Demand, supply and the shifted curve on one quantity grid, for drawing.
      */
@@ -5812,7 +9298,7 @@ export interface components {
       quantity: number[];
       /**
        * Shifted Price
-       * @description Supply plus the tax, or minus the subsidy (the sellers' view); null for a price control.
+       * @description Supply plus the tax (a percentage tax turns it, a fixed one shifts it), or minus the subsidy: the sellers' view. Null for a price control.
        */
       shifted_price: number[] | null;
       /**
@@ -5840,13 +9326,15 @@ export interface components {
       demand_slope?: number;
       /**
        * Intervention
-       * @description The government's intervention: a tax, a subsidy, a maximum or a minimum price.
+       * @description The government's intervention: a tax, a subsidy, a maximum or minimum price, or a minimum wage.
        */
       intervention?:
         | components["schemas"]["Tax"]
+        | components["schemas"]["PercentageTax"]
         | components["schemas"]["Subsidy"]
         | components["schemas"]["PriceCeiling"]
-        | components["schemas"]["PriceFloor"];
+        | components["schemas"]["PriceFloor"]
+        | components["schemas"]["MinimumWage"];
       /**
        * Supply Intercept
        * @description c in Qs = c + dP: negative means nothing is supplied until the price reaches -c/d.
@@ -5876,13 +9364,15 @@ export interface components {
       demand_slope?: number;
       /**
        * Intervention
-       * @description The government's intervention: a tax, a subsidy, a maximum or a minimum price.
+       * @description The government's intervention: a tax, a subsidy, a maximum or minimum price, or a minimum wage.
        */
       intervention?:
         | components["schemas"]["Tax"]
+        | components["schemas"]["PercentageTax"]
         | components["schemas"]["Subsidy"]
         | components["schemas"]["PriceCeiling"]
-        | components["schemas"]["PriceFloor"];
+        | components["schemas"]["PriceFloor"]
+        | components["schemas"]["MinimumWage"];
       /**
        * Save Experiment
        * @default true
@@ -5960,6 +9450,43 @@ export interface components {
       /** Quantity Traded */
       quantity_traded: number;
     };
+    /** JamContactRow */
+    JamContactRow: {
+      /** I */
+      i: number;
+      /** J */
+      j: number | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "pair" | "left" | "right" | "bottom" | "top";
+      /**
+       * Push
+       * @description Impulse along the contact, in N s (≥ 0).
+       */
+      push: number;
+      /**
+       * Separating
+       * @description How fast the contact opens afterwards, in m/s.
+       */
+      separating: number;
+    };
+    /**
+     * JamRow
+     * @description One use of the resting-contact rule.
+     */
+    JamRow: {
+      /** Contacts */
+      contacts: components["schemas"]["JamContactRow"][];
+      /**
+       * Event
+       * @description Its place among all events (from 0).
+       */
+      event: number;
+      /** T */
+      t: number;
+    };
     /**
      * KindCounts
      * @description How the non-missing cells were classified, before any override.
@@ -6006,13 +9533,6 @@ export interface components {
       p_value: number | null;
       /** Statistic */
       statistic: number | null;
-    };
-    /** Line */
-    Line: {
-      /** Gradient */
-      gradient: number;
-      /** Intercept */
-      intercept: number;
     };
     /**
      * LineMotion
@@ -6746,6 +10266,23 @@ export interface components {
       velocity_reference: components["schemas"]["ReferenceLine"] | null;
     };
     /**
+     * MinimumWage
+     * @description A wage floor: the surplus is workers without jobs, which nobody buys up.
+     */
+    MinimumWage: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "minimum_wage";
+      /**
+       * Wage
+       * @description The lowest legal wage. It binds only above the free-market wage.
+       * @default 10
+       */
+      wage?: number;
+    };
+    /**
      * ModelInfo
      * @description Identifies exactly which model (and which version of its equations) produced a result.
      */
@@ -6876,6 +10413,29 @@ export interface components {
       output_gap: components["schemas"]["FinalStats"];
       rate_gap: components["schemas"]["FinalStats"];
       unemployment_gap: components["schemas"]["FinalStats"];
+    };
+    /** MotorResult */
+    MotorResult: {
+      /** Efficiency */
+      efficiency: number;
+      /**
+       * Force
+       * @description Force needed at a steady speed: the weight, in N.
+       */
+      force: number;
+      /** Input Energy */
+      input_energy: number;
+      /**
+       * Speed
+       * @description Steady lifting speed, in m/s.
+       */
+      speed: number;
+      /** Useful Energy */
+      useful_energy: number;
+      /** Useful Power */
+      useful_power: number;
+      /** Wasted Energy */
+      wasted_energy: number;
     };
     /** MultiplierParameters */
     MultiplierParameters: {
@@ -7417,6 +10977,11 @@ export interface components {
       /** Counts */
       counts: components["schemas"]["OlsCoverageCount"][];
       /**
+       * First Intervals
+       * @description The first 100 intervals of the classical and HC3 methods, in the order they were drawn.
+       */
+      first_intervals: components["schemas"]["IntervalTrack"][];
+      /**
        * Max Leverage
        * @description The drawn design's largest leverage.
        */
@@ -7805,6 +11370,13 @@ export interface components {
       checks: components["schemas"]["ValidationCheck"][];
       /** @description The exact orbit over one period, PATH_POINTS nodes */
       exact_path: components["schemas"]["PathSeries"];
+      /** @description The exact orbit at the same frames */
+      exact_planet: components["schemas"]["PlanetTrack"];
+      /**
+       * Frames
+       * @description Orbit number of each picture frame; a long run keeps its first and last orbits only
+       */
+      frames: number[];
       /** M1 */
       m1: number;
       /** M2 */
@@ -7885,6 +11457,7 @@ export interface components {
       orbit_ends: components["schemas"]["OrbitEndSeries"];
       /** Orbits Completed */
       orbits_completed: number;
+      planet: components["schemas"]["PlanetTrack"];
       /** Steps Per Orbit */
       steps_per_orbit: number;
       /** Stop Reason */
@@ -8535,8 +12108,38 @@ export interface components {
       phase_lag: number;
     };
     /**
+     * Outcome
+     * @description The market at one quantity.
+     */
+    Outcome: {
+      /**
+       * Buyers Pay
+       * @description Price buyers pay: marginal private benefit there.
+       */
+      buyers_pay: number;
+      /**
+       * External Total
+       * @description Total harm (negative) or benefit to others.
+       */
+      external_total: number;
+      /** Quantity */
+      quantity: number;
+      /**
+       * Sellers Get
+       * @description Price sellers keep: marginal private cost there.
+       */
+      sellers_get: number;
+      /**
+       * Welfare Loss
+       * @description ½(Q − Q_opt)²/k: the welfare-loss triangle (HL).
+       */
+      welfare_loss: number;
+    };
+    /**
      * OutcomeState
      * @description The market without (before) or with (after) the intervention.
+     *
+     *     Under a minimum wage the good is labour: buyers are employers and sellers are workers.
      */
     OutcomeState: {
       /**
@@ -8563,7 +12166,7 @@ export interface components {
       excess_demand: number;
       /**
        * Government Balance
-       * @description Tax revenue (positive), or subsidy spending or the cost of buying a floor's surplus (negative).
+       * @description Tax revenue (positive), or subsidy spending or the cost of buying a floor's surplus (negative); 0 under a maximum price or a minimum wage.
        */
       government_balance: number;
       /**
@@ -8824,6 +12427,151 @@ export interface components {
        */
       y: number[];
     };
+    /** PendulumCurves */
+    PendulumCurves: {
+      /**
+       * Kinetic
+       * @description ½mv², in J.
+       */
+      kinetic: number[];
+      /**
+       * Potential
+       * @description mgl(1 − cos θ), in J.
+       */
+      potential: number[];
+      /**
+       * Speed
+       * @description Speed of the bob along the arc (signed), in m/s.
+       */
+      speed: number[];
+      /**
+       * T
+       * @description Three exact periods, in s.
+       */
+      t: number[];
+      /**
+       * Theta
+       * @description Exact angle, in °.
+       */
+      theta: number[];
+      /**
+       * Theta Numerical
+       * @description Angle from DOP853, in °.
+       */
+      theta_numerical: number[];
+      /**
+       * Theta Small
+       * @description Small-angle prediction θ₀ cos ω₀t, in °.
+       */
+      theta_small: number[];
+    };
+    /** PendulumOut */
+    PendulumOut: {
+      /**
+       * Energy
+       * @description mgl(1 − cos θ₀), in J, zero at the bottom.
+       */
+      energy: number;
+      /**
+       * Max Height
+       * @description Height of the release above the bottom, in m.
+       */
+      max_height: number;
+      /**
+       * Max Speed
+       * @description Speed at the bottom, √(2gl(1 − cos θ₀)), in m/s.
+       */
+      max_speed: number;
+      /**
+       * Omega0
+       * @description ω₀ = √(g/l), in rad/s.
+       */
+      omega0: number;
+      /**
+       * Period
+       * @description Exact period T, in s.
+       */
+      period: number;
+      /**
+       * Period Ratio
+       * @description T divided by the small-angle period.
+       */
+      period_ratio: number;
+      /**
+       * Rod Force Bottom
+       * @description Pull of the rod at the bottom, in N.
+       */
+      rod_force_bottom: number;
+      /**
+       * Rod Force Release
+       * @description Pull of the rod at release, mg cos θ₀, in N; negative means it pushes.
+       */
+      rod_force_release: number;
+      /**
+       * Small Angle Period
+       * @description 2π√(l/g), in s.
+       */
+      small_angle_period: number;
+    };
+    /**
+     * PendulumRequest
+     * @description Bounds are chosen limits: past 179° a tiny change in the start changes the period a lot.
+     */
+    PendulumRequest: {
+      /**
+       * G
+       * @description Gravitational field strength g, in N/kg.
+       * @default 9.81
+       */
+      g?: number;
+      /**
+       * Length
+       * @description Rod length l, in m.
+       * @default 1
+       */
+      length?: number;
+      /**
+       * Mass
+       * @description Mass of the bob m, in kg.
+       * @default 0.2
+       */
+      mass?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Theta0 Deg
+       * @description Release angle θ₀ from straight down, in °.
+       * @default 120
+       */
+      theta0_deg?: number;
+    };
+    /** PendulumResponse */
+    PendulumResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      curves: components["schemas"]["PendulumCurves"];
+      /** G */
+      g: number;
+      /** Length */
+      length: number;
+      /** Mass */
+      mass: number;
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      pendulum: components["schemas"]["PendulumOut"];
+      period_curve: components["schemas"]["PeriodCurve"];
+      /** Theta0 Deg */
+      theta0_deg: number;
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
     /**
      * PendulumSHM
      * @description A simple pendulum at small angles: ω = √(g/l) (SL); x is the arc length lθ.
@@ -8865,6 +12613,36 @@ export interface components {
        */
       theta0_deg?: number;
     };
+    /**
+     * PercentageTax
+     * @description An ad valorem indirect tax: a percentage of the price before tax.
+     */
+    PercentageTax: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "percentage_tax";
+      /**
+       * Percent
+       * @description The tax as a percentage of the price sellers keep, handed over by sellers.
+       * @default 40
+       */
+      percent?: number;
+    };
+    /** PeriodCurve */
+    PeriodCurve: {
+      /**
+       * Period
+       * @description Exact period for this rod and g, in s.
+       */
+      period: number[];
+      /**
+       * Theta0 Deg
+       * @description Release angle, in °.
+       */
+      theta0_deg: number[];
+    };
     /** PermutationNull */
     PermutationNull: {
       /**
@@ -8896,6 +12674,170 @@ export interface components {
        * @description Best in-sample Sharpe ratio of each shuffle.
        */
       values: number[];
+    };
+    /**
+     * PiCircle
+     * @description The two speeds after each collision, each times the square root of its block's mass and
+     *     divided by the start's, so that keeping the energy means staying on a circle of radius 1.
+     */
+    PiCircle: {
+      /** Big */
+      big: number[];
+      /**
+       * Every
+       * @description Every how many collisions a point is given.
+       */
+      every: number;
+      /** Small */
+      small: number[];
+    };
+    /**
+     * PiFrames
+     * @description The picture's frames. Half are evenly spaced in time and half evenly spaced in collisions,
+     *     so the squeeze, where most collisions happen in an instant, can be watched.
+     */
+    PiFrames: {
+      /**
+       * Count
+       * @description Collisions so far.
+       */
+      count: number[];
+      /**
+       * T
+       * @description s
+       */
+      t: number[];
+      /**
+       * V Big
+       * @description m/s, positive away from the wall
+       */
+      v_big: number[];
+      /**
+       * V Small
+       * @description m/s, positive away from the wall
+       */
+      v_small: number[];
+      /**
+       * X Big
+       * @description Left edge of the big block, in m from the wall.
+       */
+      x_big: number[];
+      /**
+       * X Small
+       * @description Left edge of the small block, in m from the wall.
+       */
+      x_small: number[];
+    };
+    /** PiRequest */
+    PiRequest: {
+      /**
+       * Digits
+       * @description Digits of π to look for: the big block is 100^(digits − 1) times as heavy.
+       * @default 3
+       */
+      digits?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Speed
+       * @description Speed of the big block at the start, in m/s.
+       * @default 1
+       */
+      speed?: number;
+    };
+    /** PiResponse */
+    PiResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /**
+       * Big Width
+       * @description m
+       */
+      big_width: number;
+      /** Block Collisions */
+      block_collisions: number;
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      circle: components["schemas"]["PiCircle"];
+      /**
+       * Closest
+       * @description Smallest distance of the big block from the wall, less the small block's width, in m.
+       */
+      closest: number;
+      /**
+       * Collisions
+       * @description Collisions counted by the simulation.
+       */
+      collisions: number;
+      /** Digits */
+      digits: number;
+      /**
+       * Formula
+       * @description ⌈π/arctan √(m/M)⌉ − 1, the count the geometry predicts.
+       */
+      formula: number;
+      frames: components["schemas"]["PiFrames"];
+      /**
+       * Last Collision
+       * @description Time of the last collision, in s.
+       */
+      last_collision: number;
+      /**
+       * Mass Ratio
+       * @description Big mass divided by small mass.
+       */
+      mass_ratio: number;
+      metadata: components["schemas"]["RunMetadata"];
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Pi Digits
+       * @description The first digits of π, without the point.
+       */
+      pi_digits: string;
+      /**
+       * Small Width
+       * @description m
+       */
+      small_width: number;
+      /** Speed */
+      speed: number;
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+      /**
+       * V Big End
+       * @description m/s
+       */
+      v_big_end: number;
+      /**
+       * V Small End
+       * @description m/s
+       */
+      v_small_end: number;
+      /** Wall Collisions */
+      wall_collisions: number;
+    };
+    /**
+     * PlanetTrack
+     * @description Relative position at the response's ``frames``, to 7 significant figures; shorter than
+     *     ``frames`` when the run stopped early. A frame between two steps is the cubic through their
+     *     positions and velocities, for drawing only.
+     */
+    PlanetTrack: {
+      /**
+       * X
+       * @description m
+       */
+      x: number[];
+      /**
+       * Y
+       * @description m
+       */
+      y: number[];
     };
     /** Preview */
     Preview: {
@@ -9684,7 +13626,25 @@ export interface components {
         | components["schemas"]["FoundationsUncertaintyResponse"]
         | components["schemas"]["FoundationsGraphingResponse"]
         | components["schemas"]["InequalityResponse"]
-        | components["schemas"]["InterventionResponse"];
+        | components["schemas"]["InterventionResponse"]
+        | components["schemas"]["PendulumResponse"]
+        | components["schemas"]["ChargedResponse"]
+        | components["schemas"]["PiResponse"]
+        | components["schemas"]["DragComparisonResponse"]
+        | components["schemas"]["ExternalitiesResponse"]
+        | components["schemas"]["FoundationsAdAsResponse"]
+        | components["schemas"]["ExchangeRateResponse"]
+        | components["schemas"]["TradeResponse"]
+        | components["schemas"]["GdpResponse"]
+        | components["schemas"]["SlopeResponse"]
+        | components["schemas"]["EnergyResponse"]
+        | components["schemas"]["StandingWavesResponse"]
+        | components["schemas"]["DopplerResponse"]
+        | components["schemas"]["HeatingResponse"]
+        | components["schemas"]["GasLawsResponse"]
+        | components["schemas"]["CircuitsResponse"]
+        | components["schemas"]["FoundationsRegressionResponse"]
+        | components["schemas"]["DistributionsResponse"];
     };
     /**
      * ReferenceLine
@@ -9784,6 +13744,28 @@ export interface components {
       x: number[] | null;
       /** Y */
       y: number[];
+    };
+    /** Resistor */
+    Resistor: {
+      /**
+       * Current
+       * @description In A.
+       */
+      current: number;
+      /** Name */
+      name: string;
+      /**
+       * Power
+       * @description In W.
+       */
+      power: number;
+      /** Resistance */
+      resistance: number;
+      /**
+       * Voltage
+       * @description Potential difference across it, in V.
+       */
+      voltage: number;
     };
     /**
      * ResonanceSweepParameters
@@ -10097,7 +14079,9 @@ export interface components {
         | "ar1_series"
         | "monthly_season"
         | "momentum_prices"
-        | "mean_reverting_prices";
+        | "mean_reverting_prices"
+        | "mauna_loa_co2"
+        | "brent_oil";
       /** Title */
       title: string;
     };
@@ -10120,7 +14104,9 @@ export interface components {
         | "ar1_series"
         | "monthly_season"
         | "momentum_prices"
-        | "mean_reverting_prices";
+        | "mean_reverting_prices"
+        | "mauna_loa_co2"
+        | "brent_oil";
     };
     /** Samples */
     Samples: {
@@ -10856,6 +14842,11 @@ export interface components {
       bootstrap_reps: number;
       /** Checks */
       checks: components["schemas"]["ValidationCheck"][];
+      /**
+       * First Intervals
+       * @description The first 100 intervals of the lo and mertens rows, in the order they were drawn.
+       */
+      first_intervals: components["schemas"]["IntervalTrack"][];
       metadata: components["schemas"]["RunMetadata"];
       /** Method Note */
       method_note: string;
@@ -11069,6 +15060,209 @@ export interface components {
        */
       start_period: number;
     };
+    /** SlopeInputs */
+    SlopeInputs: {
+      /**
+       * Dynamic Friction
+       * @description Coefficient of dynamic friction (sliding).
+       * @default 0.3
+       */
+      dynamic_friction?: number;
+      /**
+       * Gravity
+       * @description Gravitational field strength, in N/kg.
+       * @default 9.81
+       */
+      gravity?: number;
+      /**
+       * Mass
+       * @description Mass of the block, in kg.
+       * @default 5
+       */
+      mass?: number;
+      /**
+       * Push
+       * @description Size of the push, in N.
+       * @default 0
+       */
+      push?: number;
+      /**
+       * Push Angle
+       * @description Angle of the push above the up-slope direction, in °.
+       * @default 0
+       */
+      push_angle?: number;
+      /**
+       * Slope Angle
+       * @description Angle of the slope to the horizontal, in °.
+       * @default 30
+       */
+      slope_angle?: number;
+      /**
+       * Static Friction
+       * @description Coefficient of static friction (at rest).
+       * @default 0.4
+       */
+      static_friction?: number;
+    };
+    /** SlopeRequest */
+    SlopeRequest: {
+      /**
+       * Dynamic Friction
+       * @description Coefficient of dynamic friction (sliding).
+       * @default 0.3
+       */
+      dynamic_friction?: number;
+      /**
+       * Gravity
+       * @description Gravitational field strength, in N/kg.
+       * @default 9.81
+       */
+      gravity?: number;
+      /**
+       * Mass
+       * @description Mass of the block, in kg.
+       * @default 5
+       */
+      mass?: number;
+      /**
+       * Push
+       * @description Size of the push, in N.
+       * @default 0
+       */
+      push?: number;
+      /**
+       * Push Angle
+       * @description Angle of the push above the up-slope direction, in °.
+       * @default 0
+       */
+      push_angle?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Slope Angle
+       * @description Angle of the slope to the horizontal, in °.
+       * @default 30
+       */
+      slope_angle?: number;
+      /**
+       * Static Friction
+       * @description Coefficient of static friction (at rest).
+       * @default 0.4
+       */
+      static_friction?: number;
+    };
+    /** SlopeResponse */
+    SlopeResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["SlopeInputs"];
+      result: components["schemas"]["SlopeResult"];
+      summary: components["schemas"]["SlopeSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** SlopeResult */
+    SlopeResult: {
+      /**
+       * Acceleration
+       * @description Up the slope positive, in m/s².
+       */
+      acceleration: number;
+      /**
+       * Friction
+       * @description Friction on the block, up the slope positive, in N.
+       */
+      friction: number;
+      /**
+       * Friction Limit
+       * @description The most static friction can give, μs·N.
+       */
+      friction_limit: number;
+      /**
+       * Net Force
+       * @description Up the slope positive, in N.
+       */
+      net_force: number;
+      /** Normal Force */
+      normal_force: number;
+      /** Push Along Slope */
+      push_along_slope: number;
+      /**
+       * Push To Hold
+       * @description Smallest push that stops it sliding down; null if no push at this angle can.
+       */
+      push_to_hold: number | null;
+      /**
+       * Push To Move Up
+       * @description Push above which it starts up the slope; null if it would lift off first.
+       */
+      push_to_move_up: number | null;
+      /**
+       * Slipping Angle
+       * @description Steepest slope it rests on with no push, in °.
+       */
+      slipping_angle: number;
+      /**
+       * State
+       * @enum {string}
+       */
+      state: "rests" | "slides_down" | "slides_up";
+      /**
+       * Weight
+       * @description mg, in N.
+       */
+      weight: number;
+      /**
+       * Weight Down Slope
+       * @description Part of the weight along the slope, mg sin θ.
+       */
+      weight_down_slope: number;
+      /**
+       * Weight Into Slope
+       * @description Part of the weight into the slope, mg cos θ.
+       */
+      weight_into_slope: number;
+    };
+    /** SlopeSummary */
+    SlopeSummary: {
+      /** Acceleration */
+      acceleration: number;
+      /** Friction */
+      friction: number;
+      /** Friction Limit */
+      friction_limit: number;
+      /** Net Force */
+      net_force: number;
+      /** Normal Force */
+      normal_force: number;
+      /** Push To Move Up */
+      push_to_move_up: number | null;
+      /** Slipping Angle */
+      slipping_angle: number;
+      /** State */
+      state: string;
+    };
     /** SolowParameters */
     SolowParameters: {
       /**
@@ -11258,6 +15452,24 @@ export interface components {
        */
       temperature: number | null;
     };
+    /** SpeedCurve */
+    SpeedCurve: {
+      /**
+       * Period
+       * @description s, the same at every speed
+       */
+      period: number[];
+      /**
+       * Radius
+       * @description m
+       */
+      radius: number[];
+      /**
+       * Speed
+       * @description m/s
+       */
+      speed: number[];
+    };
     /**
      * SpeedHistogram
      * @description Per species: 40 bins of all N speeds at each snapshot, with both laws on the bin
@@ -11310,6 +15522,168 @@ export interface components {
        * @default 0.1
        */
       x0?: number;
+    };
+    /** Stage */
+    Stage: {
+      /**
+       * Ends
+       * @description Time it ends, in s; null for the gas, which has none.
+       */
+      ends: number | null;
+      /**
+       * Energy
+       * @description Energy this stage takes from start to finish, in J.
+       */
+      energy: number;
+      /**
+       * Phase
+       * @enum {string}
+       */
+      phase: "solid" | "melting" | "liquid" | "boiling" | "gas";
+      /**
+       * Starts
+       * @description Time it starts, in s.
+       */
+      starts: number;
+    };
+    /** StandingWavesInputs */
+    StandingWavesInputs: {
+      /**
+       * Harmonic
+       * @description Which harmonic to draw.
+       * @default 2
+       */
+      harmonic?: number;
+      /**
+       * Length
+       * @description Length L, in m.
+       * @default 0.65
+       */
+      length?: number;
+      /**
+       * Medium
+       * @description A string fixed at both ends, a pipe open at both ends, or a pipe closed at one end.
+       * @default string
+       * @enum {string}
+       */
+      medium?: "string" | "open_pipe" | "closed_pipe";
+      /**
+       * Wave Speed
+       * @description Speed of the waves, in m/s: about 340 for sound in air.
+       * @default 286
+       */
+      wave_speed?: number;
+    };
+    /** StandingWavesRequest */
+    StandingWavesRequest: {
+      /**
+       * Harmonic
+       * @description Which harmonic to draw.
+       * @default 2
+       */
+      harmonic?: number;
+      /**
+       * Length
+       * @description Length L, in m.
+       * @default 0.65
+       */
+      length?: number;
+      /**
+       * Medium
+       * @description A string fixed at both ends, a pipe open at both ends, or a pipe closed at one end.
+       * @default string
+       * @enum {string}
+       */
+      medium?: "string" | "open_pipe" | "closed_pipe";
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Wave Speed
+       * @description Speed of the waves, in m/s: about 340 for sound in air.
+       * @default 286
+       */
+      wave_speed?: number;
+    };
+    /** StandingWavesResponse */
+    StandingWavesResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["StandingWavesInputs"];
+      result: components["schemas"]["StandingWavesResult"];
+      summary: components["schemas"]["StandingWavesSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** StandingWavesResult */
+    StandingWavesResult: {
+      /**
+       * Antinodes
+       * @description Where the movement is largest, in m.
+       */
+      antinodes: number[];
+      /**
+       * First Harmonic
+       * @description The lowest frequency that fits, in Hz.
+       */
+      first_harmonic: number;
+      /**
+       * Frequency
+       * @description Of the harmonic drawn, in Hz.
+       */
+      frequency: number;
+      /**
+       * Nodes
+       * @description Where nothing moves, in m from the left end.
+       */
+      nodes: number[];
+      /**
+       * Period
+       * @description In s.
+       */
+      period: number;
+      /**
+       * Series
+       * @description The first six harmonics that fit.
+       */
+      series: components["schemas"]["Harmonic"][];
+      /**
+       * Wavelength
+       * @description Of the harmonic drawn, in m.
+       */
+      wavelength: number;
+    };
+    /** StandingWavesSummary */
+    StandingWavesSummary: {
+      /** First Harmonic */
+      first_harmonic: number;
+      /** Frequency */
+      frequency: number;
+      /** Harmonic */
+      harmonic: number;
+      /** Medium */
+      medium: string;
+      /** Wavelength */
+      wavelength: number;
     };
     /** Stationarity */
     Stationarity: {
@@ -11442,6 +15816,30 @@ export interface components {
        */
       per_unit?: number;
     };
+    /**
+     * TaxBands
+     * @description Income tax in bands: each rate is paid only on the part of an income inside its band.
+     */
+    TaxBands: {
+      /**
+       * Allowance
+       * @description Income up to this is not taxed, on the same scale as the group incomes.
+       * @default 10
+       */
+      allowance?: number;
+      /**
+       * Higher From
+       * @description The higher rate is paid on income above this, on the same scale.
+       * @default 25
+       */
+      higher_from?: number;
+      /**
+       * Higher Rate
+       * @description The rate on income above that; not below the main rate t.
+       * @default 0.4
+       */
+      higher_rate?: number;
+    };
     /** TimeGap */
     TimeGap: {
       /** Days */
@@ -11570,6 +15968,316 @@ export interface components {
       low: number | null;
       /** Swing */
       swing: number | null;
+    };
+    /** TrackResult */
+    TrackResult: {
+      /** Distances */
+      distances: number[];
+      /**
+       * End Distance
+       * @description Along the ground, where the ride ends, in m.
+       */
+      end_distance: number;
+      /** End Height */
+      end_height: number;
+      /** End Speed */
+      end_speed: number;
+      /** Heights */
+      heights: number[];
+      /**
+       * Kinetic
+       * @description At the end of the ride, in J.
+       */
+      kinetic: number;
+      /**
+       * Outcome
+       * @enum {string}
+       */
+      outcome: "reaches_end" | "stops" | "never_starts";
+      /**
+       * Path Length
+       * @description Distance travelled along the track, in m.
+       */
+      path_length: number;
+      /** Potential */
+      potential: number;
+      /**
+       * Rolls Back
+       * @description True if it stops where the slope beats the resistance.
+       */
+      rolls_back: boolean;
+      /**
+       * Speed Without Resistance
+       * @description At the bottom, √(v₀² + 2gH).
+       */
+      speed_without_resistance: number;
+      /**
+       * Start Energy
+       * @description Kinetic + potential energy at the start, in J.
+       */
+      start_energy: number;
+      /**
+       * Thermal
+       * @description Work done against the resistive force, in J.
+       */
+      thermal: number;
+      /**
+       * Times
+       * @description Time at each point of the ride, in s (numerical).
+       */
+      times: number[];
+    };
+    /** TradeInputs */
+    TradeInputs: {
+      /**
+       * Demand Intercept
+       * @description a in Qd = a - bP: the quantity demanded at a price of 0.
+       * @default 1000
+       */
+      demand_intercept?: number;
+      /**
+       * Demand Slope
+       * @description b in Qd = a - bP: how many fewer units are demanded per $1 on the price.
+       * @default 50
+       */
+      demand_slope?: number;
+      /**
+       * Policy
+       * @description How the government protects firms.
+       * @default none
+       * @enum {string}
+       */
+      policy?: "none" | "tariff" | "quota" | "subsidy";
+      /**
+       * Quota
+       * @description The most units that may be imported.
+       * @default 150
+       */
+      quota?: number;
+      /**
+       * Subsidy
+       * @description Paid to home firms for each unit made, in $.
+       * @default 1
+       */
+      subsidy?: number;
+      /**
+       * Supply Intercept
+       * @description c in Qs = c + dP, 0 or below: nothing is supplied until the price passes -c/d.
+       * @default -200
+       */
+      supply_intercept?: number;
+      /**
+       * Supply Slope
+       * @description d in Qs = c + dP: how many more units are supplied per $1 on the price.
+       * @default 100
+       */
+      supply_slope?: number;
+      /**
+       * Tariff
+       * @description Tax on each import, in $.
+       * @default 1
+       */
+      tariff?: number;
+      /**
+       * World Price
+       * @description The price on the world market, in $.
+       * @default 5
+       */
+      world_price?: number;
+    };
+    /** TradeRequest */
+    TradeRequest: {
+      /**
+       * Demand Intercept
+       * @description a in Qd = a - bP: the quantity demanded at a price of 0.
+       * @default 1000
+       */
+      demand_intercept?: number;
+      /**
+       * Demand Slope
+       * @description b in Qd = a - bP: how many fewer units are demanded per $1 on the price.
+       * @default 50
+       */
+      demand_slope?: number;
+      /**
+       * Policy
+       * @description How the government protects firms.
+       * @default none
+       * @enum {string}
+       */
+      policy?: "none" | "tariff" | "quota" | "subsidy";
+      /**
+       * Quota
+       * @description The most units that may be imported.
+       * @default 150
+       */
+      quota?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Subsidy
+       * @description Paid to home firms for each unit made, in $.
+       * @default 1
+       */
+      subsidy?: number;
+      /**
+       * Supply Intercept
+       * @description c in Qs = c + dP, 0 or below: nothing is supplied until the price passes -c/d.
+       * @default -200
+       */
+      supply_intercept?: number;
+      /**
+       * Supply Slope
+       * @description d in Qs = c + dP: how many more units are supplied per $1 on the price.
+       * @default 100
+       */
+      supply_slope?: number;
+      /**
+       * Tariff
+       * @description Tax on each import, in $.
+       * @default 1
+       */
+      tariff?: number;
+      /**
+       * World Price
+       * @description The price on the world market, in $.
+       * @default 5
+       */
+      world_price?: number;
+    };
+    /** TradeResponse */
+    TradeResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["TradeInputs"];
+      result: components["schemas"]["TradeResult"];
+      summary: components["schemas"]["TradeSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** TradeResult */
+    TradeResult: {
+      after: components["schemas"]["TradeState"];
+      /**
+       * Binding
+       * @description False when the policy changes nothing.
+       */
+      binding: boolean;
+      /**
+       * Consumption Loss
+       * @description Welfare lost because less is bought.
+       */
+      consumption_loss: number;
+      /**
+       * Exporter
+       * @description True when the world price is above the home price.
+       */
+      exporter: boolean;
+      free_trade: components["schemas"]["TradeState"];
+      /**
+       * Gain From Trade
+       * @description Free-trade welfare − welfare with no trade.
+       */
+      gain_from_trade: number;
+      no_trade: components["schemas"]["TradeState"];
+      /**
+       * Production Loss
+       * @description Welfare lost making at home what is cheaper abroad.
+       */
+      production_loss: number;
+      /**
+       * Quota Rent
+       * @description The quota's extra price × imports: here foreign sellers keep it.
+       */
+      quota_rent: number;
+    };
+    /**
+     * TradeState
+     * @description The home market in one situation.
+     */
+    TradeState: {
+      /**
+       * Bought
+       * @description Units bought at home.
+       */
+      bought: number;
+      /** Buyers Pay */
+      buyers_pay: number;
+      /** Consumer Surplus */
+      consumer_surplus: number;
+      /**
+       * Firms Get
+       * @description What home firms get per unit, any subsidy included.
+       */
+      firms_get: number;
+      /**
+       * Government
+       * @description Tariff revenue, or minus the subsidy paid.
+       */
+      government: number;
+      /**
+       * Imports
+       * @description Bought − made; below 0 the country exports.
+       */
+      imports: number;
+      /**
+       * Made
+       * @description Units made at home.
+       */
+      made: number;
+      /** Producer Surplus */
+      producer_surplus: number;
+      /**
+       * Trade Value
+       * @description Paid to foreign sellers for imports, or earned from exports (below 0).
+       */
+      trade_value: number;
+      /**
+       * Welfare
+       * @description Consumer + producer surplus + government.
+       */
+      welfare: number;
+    };
+    /** TradeSummary */
+    TradeSummary: {
+      /** Consumer Surplus Change */
+      consumer_surplus_change: number;
+      /** Government */
+      government: number;
+      /** Imports After */
+      imports_after: number;
+      /** Imports Free */
+      imports_free: number;
+      /** Policy */
+      policy: string;
+      /** Price After */
+      price_after: number;
+      /** Price No Trade */
+      price_no_trade: number;
+      /** Producer Surplus Change */
+      producer_surplus_change: number;
+      /** Welfare Change */
+      welfare_change: number;
     };
     /** TrajectorySample */
     TrajectorySample: {
@@ -12109,6 +16817,60 @@ export interface components {
       x: number[];
       /** Y */
       y: number[];
+    };
+    /** Year */
+    Year: {
+      /** Nominal Gdp */
+      nominal_gdp: number;
+      /**
+       * Nominal Gni
+       * @description GDP + net income from abroad.
+       */
+      nominal_gni: number;
+      /**
+       * Real Gdp
+       * @description Nominal GDP ÷ deflator × 100, in base-year prices.
+       */
+      real_gdp: number;
+      /**
+       * Real Gdp Per Person
+       * @description In $ per person.
+       */
+      real_gdp_per_person: number;
+      /** Real Gni */
+      real_gni: number;
+      /**
+       * Real Gni Per Person
+       * @description In $ per person.
+       */
+      real_gni_per_person: number;
+    };
+    /**
+     * Line
+     * @description One line, set of points or outline of an area on a module's graph.
+     */
+    simforge__foundations__kit__Line: {
+      /**
+       * Id
+       * @description Stable name; the page picks the colour and style by it.
+       */
+      id: string;
+      /**
+       * Label
+       * @description What the legend says.
+       */
+      label: string;
+      /** X */
+      x: number[];
+      /** Y */
+      y: number[];
+    };
+    /** Line */
+    simforge__foundations__physics__graphing__schemas__Line: {
+      /** Gradient */
+      gradient: number;
+      /** Intercept */
+      intercept: number;
     };
     /** LineCurves */
     simforge__foundations__physics__gravity__schemas__LineCurves: {
@@ -12971,6 +17733,218 @@ export interface operations {
       };
     };
   };
+  ad_as_info_api_v1_foundations_economy_ad_as_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_foundations_ad_as_api_v1_foundations_economy_ad_as_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FoundationsAdAsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoundationsAdAsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  exchange_rate_info_api_v1_foundations_economy_exchange_rate_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_exchange_rate_api_v1_foundations_economy_exchange_rate_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ExchangeRateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExchangeRateResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  externalities_info_api_v1_foundations_economy_externalities_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_externalities_api_v1_foundations_economy_externalities_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ExternalitiesRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExternalitiesResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  gdp_info_api_v1_foundations_economy_gdp_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_gdp_api_v1_foundations_economy_gdp_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GdpRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GdpResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   inequality_info_api_v1_foundations_economy_inequality_info_get: {
     parameters: {
       query?: never;
@@ -13152,6 +18126,112 @@ export interface operations {
       };
     };
   };
+  trade_info_api_v1_foundations_economy_trade_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_trade_api_v1_foundations_economy_trade_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TradeRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TradeResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  circuits_info_api_v1_foundations_physics_circuits_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_circuits_api_v1_foundations_physics_circuits_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CircuitsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CircuitsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   foundations_collisions_info_api_v1_foundations_physics_collisions_info_get: {
     parameters: {
       query?: never;
@@ -13289,6 +18369,165 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FoundationsDecayResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  doppler_info_api_v1_foundations_physics_doppler_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_doppler_api_v1_foundations_physics_doppler_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DopplerRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DopplerResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  energy_info_api_v1_foundations_physics_energy_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_energy_api_v1_foundations_physics_energy_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EnergyRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EnergyResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  gas_laws_info_api_v1_foundations_physics_gas_laws_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_gas_laws_api_v1_foundations_physics_gas_laws_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GasLawsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GasLawsResponse"];
         };
       };
       /** @description Validation Error */
@@ -13452,6 +18691,59 @@ export interface operations {
       };
     };
   };
+  heating_info_api_v1_foundations_physics_heating_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_heating_api_v1_foundations_physics_heating_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["HeatingRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HeatingResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   foundations_kinematics_info_api_v1_foundations_physics_kinematics_info_get: {
     parameters: {
       query?: never;
@@ -13602,6 +18894,112 @@ export interface operations {
       };
     };
   };
+  slope_info_api_v1_foundations_physics_slope_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_slope_api_v1_foundations_physics_slope_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SlopeRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SlopeResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  standing_waves_info_api_v1_foundations_physics_standing_waves_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_standing_waves_api_v1_foundations_physics_standing_waves_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StandingWavesRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StandingWavesResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   foundations_uncertainty_info_api_v1_foundations_physics_uncertainty_info_get: {
     parameters: {
       query?: never;
@@ -13677,6 +19075,59 @@ export interface operations {
       };
     };
   };
+  correlation_info_api_v1_foundations_quant_correlation_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_correlation_api_v1_foundations_quant_correlation_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FoundationsRegressionRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FoundationsRegressionResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   descriptive_info_api_v1_foundations_quant_descriptive_info_get: {
     parameters: {
       query?: never;
@@ -13730,6 +19181,59 @@ export interface operations {
       };
     };
   };
+  distributions_info_api_v1_foundations_quant_distributions_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_distributions_api_v1_foundations_quant_distributions_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DistributionsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DistributionsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   health_api_v1_health_get: {
     parameters: {
       query?: never;
@@ -13746,6 +19250,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Health"];
+        };
+      };
+    };
+  };
+  charged_info_api_v1_physics_charged_particle_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  charged_presets_api_v1_physics_charged_particle_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_charged_api_v1_physics_charged_particle_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChargedRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChargedResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };
@@ -13887,6 +19466,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["LineResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  pi_info_api_v1_physics_collisions_pi_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  pi_presets_api_v1_physics_collisions_pi_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_pi_api_v1_physics_collisions_pi_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PiRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PiResponse"];
         };
       };
       /** @description Validation Error */
@@ -14224,6 +19878,81 @@ export interface operations {
       };
     };
   };
+  pendulum_info_api_v1_physics_pendulum_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  pendulum_presets_api_v1_physics_pendulum_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_pendulum_api_v1_physics_pendulum_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PendulumRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PendulumResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   projectile_angle_sweep_api_v1_physics_projectile_angle_sweep_post: {
     parameters: {
       query?: never;
@@ -14244,6 +19973,81 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AngleSweepResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  comparison_info_api_v1_physics_projectile_drag_comparison_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  comparison_presets_api_v1_physics_projectile_drag_comparison_presets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: unknown;
+          }[];
+        };
+      };
+    };
+  };
+  simulate_comparison_api_v1_physics_projectile_drag_comparison_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DragComparisonRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DragComparisonResponse"];
         };
       };
       /** @description Validation Error */

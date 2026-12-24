@@ -17,6 +17,9 @@ function settings(o: ParseOptions | undefined): string {
   ]);
 }
 
+/** Whether two sets of import settings read a file the same way. */
+export const sameSettings = (a: ParseOptions, b: ParseOptions) => settings(a) === settings(b);
+
 function describe(o: ParseOptions | undefined): string {
   const markers = o?.missing_markers ?? [];
   const types = (o?.column_types ?? []).map((t) => `column ${t.column + 1} as ${t.type}`);
@@ -30,7 +33,7 @@ function describe(o: ParseOptions | undefined): string {
 /**
  * What a reopened run says about its columns. A run stores the file's SHA-256, the import
  * settings and column positions, never names. When the chosen file is that same file, read the
- * same way and with no cleaning steps on either side, the positions name its columns exactly, so
+ * same way and with no cleaning steps on either side, the positions choose its columns exactly, so
  * they are filled in. Otherwise the note says what still differs from the saved run.
  */
 export function reopenedColumns(
@@ -57,7 +60,10 @@ export function reopenedColumns(
   if (dataset !== null && todo.length === 0) {
     return {
       name: (p) => (p === null ? "" : (dataset.columns[p] ?? "")),
-      note: "The chosen file is the one it used, so its columns are filled in.",
+      note:
+        dataset.source.kind === "sample"
+          ? "The sample it used is loaded, and its columns are filled in."
+          : "The chosen file is the one it used, so its columns are filled in.",
     };
   }
   const used = positions
@@ -68,6 +74,6 @@ export function reopenedColumns(
     name: () => "",
     note:
       `The file and column names are not stored, only positions (${used}). To repeat this run: ` +
-      `${[...todo, "name its columns"].join("; ")}.`,
+      `${[...todo, "choose its columns"].join("; ")}.`,
   };
 }

@@ -27,6 +27,29 @@ MAX_TAX_RATE = 0.95
 StrictFloat = Annotated[float, Field(strict=True)]
 
 
+class TaxBands(StrictModel):
+    """Income tax in bands: each rate is paid only on the part of an income inside its band."""
+
+    allowance: StrictFloat = Field(
+        default=10.0,
+        ge=0.0,
+        le=MAX_INCOME,
+        description="Income up to this is not taxed, on the same scale as the group incomes.",
+    )
+    higher_from: StrictFloat = Field(
+        default=25.0,
+        gt=0.0,
+        le=MAX_INCOME,
+        description="The higher rate is paid on income above this, on the same scale.",
+    )
+    higher_rate: StrictFloat = Field(
+        default=0.4,
+        ge=0.0,
+        le=MAX_TAX_RATE,
+        description="The rate on income above that; not below the main rate t.",
+    )
+
+
 class InequalityInputs(StrictModel):
     """Every input that determines the numbers (what is stored and replayed)."""
 
@@ -49,6 +72,10 @@ class InequalityInputs(StrictModel):
         le=1.0,
         description="s: the fraction of the tax revenue returned as an equal lump-sum transfer "
         "to every group (the rest is spent outside the model).",
+    )
+    bands: TaxBands | None = Field(
+        default=None,
+        description="Tax bands. Without them every unit of income is taxed at t.",
     )
 
     @model_validator(mode="after")
@@ -73,6 +100,17 @@ class InequalityInputs(StrictModel):
                     f"income_shares[{k}] = {y:.3g} is less than {MIN_RELATIVE:.0e} of the total "
                     f"{total:.6g}; use 0 for a group with no income"
                 )
+        if self.bands is not None:
+            if not self.bands.higher_from > self.bands.allowance:
+                raise ValueError(
+                    f"the higher rate starts at {self.bands.higher_from:.6g}, which must be above "
+                    f"the tax-free income {self.bands.allowance:.6g}"
+                )
+            if self.bands.higher_rate < self.tax_rate:
+                raise ValueError(
+                    f"the higher rate {self.bands.higher_rate:.6g} is below the main rate "
+                    f"{self.tax_rate:.6g}: raise it, or lower the main rate"
+                )
         return self
 
 
@@ -82,17 +120,36 @@ class InequalityRequest(InequalityInputs):
 
 PRESETS: dict[str, dict[str, Any]] = {
     "made_up_quintiles": {},
+    "norway": {"income_shares": [9.1, 14.4, 18.0, 22.7, 35.8]},
+    "united_kingdom": {"income_shares": [7.6, 12.5, 17.0, 22.9, 40.0]},
+    "brazil": {"income_shares": [3.9, 8.1, 12.8, 19.8, 55.4]},
+    "south_africa": {"income_shares": [3.7, 6.9, 10.8, 19.1, 59.5]},
     "equal_shares": {"income_shares": [20.0, 20.0, 20.0, 20.0, 20.0]},
     "all_to_top_group": {"income_shares": [0.0, 0.0, 0.0, 0.0, 100.0]},
     "made_up_deciles": {
         "income_shares": [2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 9.0, 11.0, 16.0, 37.0],
     },
     "tax_without_transfer": {"tax_rate": 0.3, "transfer_share": 0.0},
+    "tax_bands": {"bands": {"allowance": 10.0, "higher_from": 25.0, "higher_rate": 0.4}},
 }
+
+# Income or consumption shares of each fifth of the population, mostly after taxes and benefits:
+# World Bank, World Development Indicators, table 1.3 (http://wdi.worldbank.org/table/1.3), from its
+# Poverty and Inequality Platform, CC BY 4.0, retrieved 2026-09-26. The World Bank's own Gini comes
+# from the full survey, so it is a little above the one five groups give.
+_REAL = (
+    "Each fifth's real share of all income or spending, as the World Bank reports it, with most "
+    "taxes and benefits already counted. The 20 % tax here comes on top. "
+    "Source: World Bank."
+)
 
 PRESET_NOTES: dict[str, str] = {
     "made_up_quintiles": "Made-up quintile shares 6, 11, 16, 22, 45 %: G ≈ 0.356 before, "
     "≈ 0.285 after a 20 % tax returned in full.",
+    "norway": f"Norway, 2023. {_REAL}",
+    "united_kingdom": f"United Kingdom, 2021. {_REAL}",
+    "brazil": f"Brazil, 2024. {_REAL}",
+    "south_africa": f"South Africa, 2022. {_REAL}",
     "equal_shares": "Every group has 20 %: the Lorenz curve is the line of perfect equality, "
     "G = 0.",
     "all_to_top_group": "All income in the top fifth: G = 0.8, the largest value five equal "
@@ -100,6 +157,8 @@ PRESET_NOTES: dict[str, str] = {
     "made_up_deciles": "Ten made-up decile shares: finer groups show more of the inequality.",
     "tax_without_transfer": "A 30 % proportional tax with nothing returned: every income "
     "shrinks by the same fraction, so the Gini does not change.",
+    "tax_bands": "No tax on the first 10, 20 % on the part up to 25 and 40 % above it: a richer "
+    "group pays a larger share of its income.",
 }
 
 
@@ -108,18 +167,20 @@ class GroupRow(StrictModel):
 
     rank: int = Field(description="1 = the poorest group.")
     income_before: float
-    income_after: float = Field(description="Disposable income (1 − t)y + T.")
+    income_after: float = Field(description="Disposable income: income − tax + T.")
     share_before: float = Field(description="Fraction of total income before taxes and transfers.")
     share_after: float = Field(description="Fraction of total income after taxes and transfers.")
     tax_paid: float
     transfer_received: float
     average_tax_rate: float | None = Field(
-        description="Tax paid ÷ income = t for every group (proportional); null when income is 0."
+        description="Tax paid ÷ income: t for every group without bands; null when income is 0."
     )
     net_rate: float | None = Field(
         description="(Tax paid − transfer received) ÷ pre-tax income; null when income is 0."
     )
-    marginal_tax_rate: float = Field(description="t: the tax on one more unit of income.")
+    marginal_tax_rate: float = Field(
+        description="The rate on one more unit of income: t without bands."
+    )
 
 
 class LorenzCurve(StrictModel):
@@ -152,7 +213,9 @@ class InequalityResponse(StrictModel):
     lorenz: LorenzCurve
     gini_before: float
     gini_after: float
-    gini_after_closed_form: float = Field(description="G(1 − t)/(1 − t + s t), check C2.")
+    gini_after_closed_form: float | None = Field(
+        description="G(1 − t)/(1 − t + s t), check C2. Null with bands, which have no such formula."
+    )
     area_a_before: float = Field(
         description="Area between the line of perfect equality and the Lorenz curve, before (G/2)."
     )
@@ -164,7 +227,8 @@ class InequalityResponse(StrictModel):
     rate_note: str | None = Field(description="Set when a rate is undefined (a zero income).")
     shares_change: bool = Field(
         description="True when the policy changes the income shares: t > 0, s > 0 and the "
-        "incomes are not all equal. Otherwise the Lorenz curve is the same after."
+        "incomes are not all equal (with bands, also when average rates "
+        "differ). Otherwise the Lorenz curve is the same after."
     )
     policy_note: str
     summary: InequalitySummary

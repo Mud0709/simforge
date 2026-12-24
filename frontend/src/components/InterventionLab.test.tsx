@@ -8,8 +8,8 @@ import { InterventionLab } from "./InterventionLab";
 import { STALE_INPUTS_NOTE } from "./Workspace";
 
 // Plotly needs a real browser; the E2E test draws the chart.
-vi.mock("./PlotlyChart", () => ({
-  PlotlyChart: ({ title }: { title: string }) => <div role="img" aria-label={title} />,
+vi.mock("./PlotlyChart", async () => ({
+  PlotlyChart: (await import("./chartStub.fixture")).ChartStub,
 }));
 
 // A hand-made response (a shape fixture), worked by hand: Qd = 1000 - 50P, Qs = -200 + 100P,

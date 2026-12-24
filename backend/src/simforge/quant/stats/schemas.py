@@ -149,6 +149,16 @@ class CoverageRequest(StrictModel):
         return value
 
 
+class IntervalTrack(StrictModel):
+    """The first 100 intervals one method gave, each with the yes or no that was counted."""
+
+    method: str
+    truth: float = Field(description="The value each interval should contain.")
+    low: list[float]
+    high: list[float]
+    contains: list[bool] = Field(description="Whether each interval contains the truth.")
+
+
 class CoverageCount(StrictModel):
     target: float = Field(description="The true value the interval should contain.")
     hits: int
@@ -177,6 +187,9 @@ class CoverageResponse(StrictModel):
     )
     spearman: CoverageCount | None = Field(description="None under t3 (no closed-form target).")
     perfect_spearman: int = Field(description="Samples with |r_s| = 1: their interval misses.")
+    first_intervals: list[IntervalTrack] = Field(
+        description="The first 100 intervals of each method, in the order they were drawn."
+    )
     assumptions: list[Assumption]
     checks: list[ValidationCheck]
     method_note: str
@@ -419,6 +432,10 @@ class OlsCoverageResponse(StrictModel):
     seed: int
     true_slope: float
     counts: list[OlsCoverageCount]
+    first_intervals: list[IntervalTrack] = Field(
+        description="The first 100 intervals of the classical and HC3 methods, in the "
+        "order they were drawn."
+    )
     nominal_band_low: float = Field(description="99.9 % binomial range of a perfect method.")
     nominal_band_high: float
     max_leverage: float = Field(description="The drawn design's largest leverage.")

@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from simforge import __version__
 from simforge.api.body_limit import BodySizeLimitMiddleware
+from simforge.api.cancellation import CancellationMiddleware
 from simforge.api.dependencies import reject_broken_text
 from simforge.api.errors import register_error_handlers
 from simforge.api.routes import (
@@ -20,14 +21,18 @@ from simforge.api.routes import (
     economy,
     experiments,
     foundations_economy,
+    foundations_economy_kit,
     foundations_physics,
+    foundations_physics_kit,
     foundations_quant,
+    foundations_quant_kit,
     health,
     kinetic,
     orbit_integrators,
     orbits,
     oscillator,
     physics,
+    physics_more,
     quant,
 )
 from simforge.config import Settings
@@ -64,10 +69,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type"],
     )
+    app.add_middleware(CancellationMiddleware)
     register_error_handlers(app)
     for router in (
         health.router,
         physics.router,
+        physics_more.router,
         collisions.router,
         orbits.router,
         kinetic.router,
@@ -78,6 +85,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         quant.router,
         foundations_quant.router,
         foundations_economy.router,
+        foundations_economy_kit.router,
+        foundations_physics_kit.router,
+        foundations_quant_kit.router,
         experiments.router,
     ):
         app.include_router(router, prefix=API_PREFIX, dependencies=[Depends(reject_broken_text)])

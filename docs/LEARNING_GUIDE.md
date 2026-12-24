@@ -90,6 +90,7 @@ Don't read straight through in one sitting. Each stage depends on the one before
   motion, needs Part 1; it is a gentler way into the oscillator parts. Part F4, kinematics and
   motion graphs, needs nothing; it is the gentlest start of all, before Part 1. Part F6,
   uncertainties and graphs with error bars, needs nothing either, and serves every practical.
+  Parts F7 to F14 are short and need only school physics; read them in any order.
 
 If something feels hard, that's a signal to go back one stage, not to push forward.
 
@@ -127,6 +128,14 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part F3 — IB Foundations: simple harmonic motion](#part-f3--ib-foundations-simple-harmonic-motion)
 - [Part F4 — IB Foundations: kinematics and motion graphs](#part-f4--ib-foundations-kinematics-and-motion-graphs)
 - [Part F6 — IB Foundations: uncertainties and graphs with error bars](#part-f6--ib-foundations-uncertainties-and-graphs-with-error-bars)
+- [Part F7 — IB Foundations: forces on a slope](#part-f7--ib-foundations-forces-on-a-slope)
+- [Part F8 — IB Foundations: work, energy and power](#part-f8--ib-foundations-work-energy-and-power)
+- [Part F9 — IB Foundations: standing waves](#part-f9--ib-foundations-standing-waves)
+- [Part F10 — IB Foundations: the Doppler effect](#part-f10--ib-foundations-the-doppler-effect)
+- [Part F11 — IB Foundations: heating and changes of phase](#part-f11--ib-foundations-heating-and-changes-of-phase)
+- [Part F12 — IB Foundations: the gas laws](#part-f12--ib-foundations-the-gas-laws)
+- [Part F13 — IB Foundations: resistors in circuits](#part-f13--ib-foundations-resistors-in-circuits)
+- [Part F14 — IB Foundations: three new pictures on the first pages](#part-f14--ib-foundations-three-new-pictures-on-the-first-pages)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -2010,9 +2019,9 @@ differ from what's committed, so the two sides can't silently drift apart. (Run
 `frontend/src/**/*.test.ts(x)` (UI logic, with the network faked), and `frontend/e2e/`
 (the whole stack in a real browser).
 
-### [1] The form submit handler: `frontend/src/components/IntegratorLab.tsx:85-108`
+### [1] The form submit handler: `frontend/src/components/IntegratorLab.tsx:87-110`
 
-<!-- src: frontend/src/components/IntegratorLab.tsx:85-108 -->
+<!-- src: frontend/src/components/IntegratorLab.tsx:87-110 -->
 ```tsx
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -2060,11 +2069,32 @@ It splits on commas and spaces, then rejects non-numbers, non-positive values, v
 (`steps.ts:7-13` reads `openapi.json`), so the frontend and backend can't disagree about
 what's allowed.
 
-### [2] Sending it: `frontend/src/lib/api/client.ts`
+### [2] Sending it: `frontend/src/lib/api/client.ts:314-317`
 
-<!-- src: frontend/src/lib/api/client.ts:297-317 -->
+<!-- src: frontend/src/lib/api/client.ts:314-325 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (init?.method !== "POST") return send(path, init);
+  const { signal, done } = startRun();
+  try {
+    return await send(path, { ...init, signal });
+  } catch (err) {
+    if (signal.aborted) throw new ApiError(0, "Run cancelled.");
+    throw err;
+  } finally {
+    done();
+  }
+}
+```
+
+A `POST` asks the server to compute, so it can be cancelled (12.4). `startRun` hands out a *signal*, a
+flag the browser watches: raise it and the request is dropped. `finally` runs either way and marks the run
+as over. `request<T>` has a *type parameter*: `T` is "whatever type the caller expects back". The sending
+itself is the next function:
+
+<!-- src: frontend/src/lib/api/client.ts:327-347 -->
+```ts
+async function send<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, {
@@ -2087,23 +2117,20 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 ```
 
-| Line | Meaning |
-|---|---|
-| 73 | A generic helper. `<T>` is a *type parameter*: "whatever type the caller expects back". |
-| 76 | `fetch` sends an HTTP request to `/api/v1` + `path`. |
-| 78 | Tells the server the body is JSON. |
-| 80-81 | If the network itself fails (server not running), throw a friendly error. |
-| 83-85 | HTTP status ≥ 400 means the server refused. Read its JSON `detail` and turn it into a readable message (`describeError`, lines 58-71). |
-| 87 | Success: parse the response JSON. |
+- `fetch` sends an HTTP request to `/api/v1` + `path`; the header says the body is JSON.
+- `catch`: the network itself failed (server not running), so say that in plain words.
+- `!res.ok`: status 400 or above means the server refused. `describeError` turns its JSON `detail`
+  into a readable message.
+- The last line parses the reply.
 
-`runIntegratorStudy` (lines 105-110) calls this with `method: "POST"` and
+`runIntegratorStudy` calls `request` with `method: "POST"` and
 `body: JSON.stringify(body)`, which turns the request object into JSON text. The request
 and response *types* come from `schema.d.ts`, which is **generated** from the backend's
 schemas. Change a backend field without regenerating it, and CI's `api-contract` job fails.
 
-### [3] The proxy: `frontend/next.config.ts`
+### [3] The proxy: `frontend/next.config.ts:6-21`
 
-<!-- src: frontend/next.config.ts:6-19 -->
+<!-- src: frontend/next.config.ts:6-24 -->
 ```ts
 const backendUrl = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
 
@@ -2112,9 +2139,14 @@ const nextConfig: NextConfig = {
   // On the public site the server stores no saved runs (backend/hosted.py), so each visitor's
   // browser keeps its own. VERCEL is set by that host's build.
   env: { NEXT_PUBLIC_RUN_STORAGE: process.env.VERCEL ? "browser" : "server" },
-  // Next.js would otherwise add upgrade instructions for coding agents to AGENTS.md on every
-  // `next dev`. Upgrades here are the author's decision; `npm audit` reports advisories.
-  experimental: { agentUpgrade: false },
+  experimental: {
+    // Next.js would otherwise add upgrade instructions for coding agents to AGENTS.md on every
+    // `next dev`. Upgrades here are the author's decision; `npm audit` reports advisories.
+    agentUpgrade: false,
+    // Milliseconds to wait for the API. Next's own 30 s is what every run is planned to fit on an
+    // ordinary computer; on a slow or busy one the page waits, with Cancel beside it.
+    proxyTimeout: 120_000,
+  },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }];
   },
@@ -2122,8 +2154,9 @@ const nextConfig: NextConfig = {
 ```
 The browser only ever talks to the Next.js server (port 3000). Any request starting with
 `/api/` is forwarded to FastAPI (port 8000). The browser therefore never needs the
-backend's address, and there are no cross-origin (CORS) problems. The `experimental` line only
-stops Next.js from editing a notes file; it has nothing to do with the proxy.
+backend's address, and there are no cross-origin (CORS) problems. Under
+`experimental`, `proxyTimeout` is how long the proxy waits for an answer; the other line only stops
+Next.js from editing a notes file.
 
 ### [4] The endpoint: `backend/src/simforge/api/routes/physics.py:248-252`
 
@@ -2147,7 +2180,7 @@ The endpoint's `execute` hands over to the shared path, `execute_run`
 (`backend/src/simforge/api/runs.py:111-146`). It is the same for all six models, and replay
 (roadmap 1.4, Part 15) uses it too:
 
-<!-- src: backend/src/simforge/api/runs.py:114-152 -->
+<!-- src: backend/src/simforge/api/runs.py:123-161 -->
 ```python
 async def execute_run[Req: StrictModel, Res: StrictModel, Result](
     entry: ModelEntry[Req, Res, Result],
@@ -2599,7 +2632,7 @@ The refinement lives in `numerics/sweep.py` (roadmap 2.5), so every sweep in Sim
 same code: this one, the quadratic-drag sweep (Part 19) and later ones. It knows nothing about
 projectiles: it only sees numbers.
 
-<!-- src: backend/src/simforge/numerics/sweep.py:26-36 -->
+<!-- src: backend/src/simforge/numerics/sweep.py:28-38 -->
 ```python
     n = len(grid)
     i = max(range(n), key=lambda j: values[j])
@@ -2783,6 +2816,17 @@ or you cannot say what did it. A preset button moves several settings in one cli
 page names the preset ("You loaded “Equal shares”.") and doesn't count them. The number it reports is
 the one your setting is about: longer contact time is about the force, not the energy.
 
+**A page is never blank.** A new visitor used to see a form and an empty space. Now every page opens
+on a run of its own default settings, worked out beforehand and stored in `public/starting/`. It is a
+real answer from the server, not a drawing: a script opens each page, presses Run and keeps the reply,
+and a backend test runs the same request again and compares. It also counts as the run before yours,
+so your very first change already gets a "what changed" sentence.
+
+**Guess first.** Change a setting and the page asks whether its main number will go up, go down or stay the
+same. You can ignore it and press Run. If you do guess, the result says whether you were right.
+A wrong guess is the useful kind: it shows you which part of your picture needs fixing, and you only
+notice it if you committed to an answer first (`lib/workspace/guess.ts`).
+
 **The question and its answer.** Under each page's name is the one question it can answer, such as
 "Which angle throws furthest?". After a run the page answers it in the question's own words: "About
 42.5° throws furthest here, reaching 34.2 m." Each answer is a small function that reads the
@@ -2828,13 +2872,50 @@ home page, the guide and the experiment log all read one list (`lib/nav/menus.ts
 `lib/nav/foundations.ts`), and a test opens each page's file to check that the question listed is
 the one the page asks.
 
-### 12.4 Checkpoint
+### 12.4 A run you can stop, and a page everyone can use
+**Stopping a run.** Think of ordering food and then leaving. If nobody tells the kitchen, it keeps
+cooking. SimForge used to be that kitchen: leave the page and the server kept computing for up to
+half a minute. Now leaving, or pressing Cancel, closes the connection, and the server takes that
+as "nobody is waiting".
+
+The catch is that Python can't stop a calculation from outside. The calculation has to ask, now and
+then, "does anyone still want this?" So the long loops do. Asking is cheap (one flag is read) and
+it can't change a number, because the flag never enters the physics. A run that stops this way is
+not saved: half a run is not a result.
+
+**Hearing a graph.** A screen reader reads a page aloud, and all it could say about a graph was its
+title. Now it adds "Across: Time t (s). Up: Displacement x (m)", then where each line starts and
+ends and its highest and lowest points. That is what you would say to someone on the phone. It is
+built from the drawn numbers, so it can't disagree with the picture (`lib/charts/describe.ts`).
+
+**No mouse.** Try it: press Tab and use a page. When the focus is lost you are sent back to the top,
+like losing your place in a book. Two things used to do that: deleting a row, because the button you
+were on is gone, and running, because a disabled button can't hold the focus. The focus now goes to the
+row that took its place, and back to the run button.
+
+**Too fast for the page.** A web page arrives in two parts: first the text and boxes, then the code
+that makes them work. On a slow connection you can type in between. The box then showed your 23 m/s
+while the code, arriving late, still believed 20, and ran that. Now a tiny script comes with the first
+part. It notes what you did and repeats it when the code is there (`lib/early.ts`).
+
+**Smooth orbits.** Halley's comet is stored at equal steps of *time*, and it moves about 60 times faster
+near the Sun than far away. So the points were furthest apart where the path bends most, and the
+curve had corners. The page now adds points between the samples, on the exact ellipse, for drawing
+only. The results, the table and the export still hold the computed samples (`lib/orbits/path.ts`).
+
+### 12.5 Checkpoint
 The physics integrators had a *discretisation* error that shrank with the step size. Why does
 the Solow model have none, even though it is also computed one step at a time? (Hint:
 Economy guide 1.4.)
 
+Try it on the projectile page: raise the mass from 1 kg to 3 kg and guess first. Then set the drag to
+0 and do it again. Why does the answer change?
+
 And for the layout: a run's energy check fails. Where on the page must that be said, and why is
 "it is in the checks table" not good enough?
+
+And for cancelling: why must a cancelled run be left out of the experiment log, even if it was 99 %
+done?
 
 ---
 
@@ -3142,7 +3223,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:217-229 -->
+<!-- src: backend/src/simforge/api/outputs.py:271-283 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -3280,7 +3361,7 @@ For each summary value, with reference value `a` and new value `b`, the table sh
 - the **change** `b − a`, in the value's own units;
 - the **relative change** `(b − a) / |a|`, as a percentage.
 
-<!-- src: frontend/src/lib/reference/compare.ts:1074-1092 -->
+<!-- src: frontend/src/lib/reference/compare.ts:1126-1144 -->
 ```ts
 export function summaryDiff(reference: ModelResponse, current: ModelResponse): SummaryRow[] {
   const [a, b] = [summaryFields(reference), summaryFields(current)];
@@ -5153,7 +5234,7 @@ periods with `2R e^(−γnT) ≤ ε_s·A`**. Solving for `n`:
 
 `n* = ln(2R / (ε_s A)) / (γT)`, then round **up**.
 
-<!-- src: backend/src/simforge/physics/oscillator/resonance_sweep.py:170-181 -->
+<!-- src: backend/src/simforge/physics/oscillator/resonance_sweep.py:177-188 -->
 ```python
 def settle_periods(p: OscillatorInputs, eps_s: float) -> int:
     """The smallest whole n >= 0 with 2 R e^{-gamma n T} <= eps_s A (R5, D7); underdamped,
@@ -5193,7 +5274,7 @@ then `A = √(c² + s²)` and `δ = atan2(s, c)`.
 whole periods. `cos²` averages to `½` and `cos·sin` averages to `0`, so
 `c = 2 · mean(x · cos ωt)` and `s = 2 · mean(x · sin ωt)`.
 
-<!-- src: backend/src/simforge/physics/oscillator/resonance_sweep.py:156-160 -->
+<!-- src: backend/src/simforge/physics/oscillator/resonance_sweep.py:163-167 -->
 ```python
 def lock_in(t: FloatArray, x: FloatArray, omega: float) -> tuple[float, float]:
     """(c, s) = (2/NM) sum x_j (cos w t_j, sin w t_j): (A cos delta, A sin delta) exactly for
@@ -5227,7 +5308,7 @@ over-driven spring `δ` is close to `π` (at `ω = 15 rad/s` the formula gives `
 can push `s` to a tiny negative value: then `atan2` jumps to `−π + …` while the true `δ` is `π − …`.
 A naive `|δ_sim − δ|` would then read `≈ 2π` for a perfect answer. Two conventions fix it:
 
-<!-- src: backend/src/simforge/physics/oscillator/resonance_sweep.py:191-194 -->
+<!-- src: backend/src/simforge/physics/oscillator/resonance_sweep.py:198-201 -->
 ```python
 def wrap_phase(angle: float) -> float:
     """angle wrapped into (-pi, pi] (rad); exact (IEEE remainder)."""
@@ -5327,7 +5408,7 @@ refine it, keep the grid point if it wins". The resonance sweep needed it a thir
 moved it into `numerics/sweep.py`, which knows no physics: the model supplies the grid, the
 objective, units and messages.
 
-<!-- src: backend/src/simforge/numerics/sweep.py:26-36 -->
+<!-- src: backend/src/simforge/numerics/sweep.py:28-38 -->
 ```python
     n = len(grid)
     i = max(range(n), key=lambda j: values[j])
@@ -5704,7 +5785,7 @@ If c > 0 they approach and meet after a time g/c; if c ≤ 0 they never meet (on
 Block 2: m = 3 kg, w = 1 m, left edge at 3 m, v = −1 m/s. Gap g = 3 − (0 + 1) = 2 m; closing speed
 c = 1 − (−1) = 2 m/s; so they meet at t = 2/2 = **1 s**.
 
-<!-- src: backend/src/simforge/physics/collisions/engine.py:150-155 -->
+<!-- src: backend/src/simforge/physics/collisions/engine.py:153-158 -->
 ```python
         for i in range(n - 1):
             c = v[i] - v[i + 1]
@@ -5742,7 +5823,7 @@ J is the **impulse** (N s): the change of momentum each block receives, equal an
 event also records its ΔKE from the formula below, not by subtracting kinetic energies, so the
 bookkeeping check (24.5) compares two different routes.
 
-<!-- src: backend/src/simforge/physics/collisions/engine.py:228-233 -->
+<!-- src: backend/src/simforge/physics/collisions/engine.py:231-236 -->
 ```python
                 mu = m[i] * m[i + 1] / (m[i] + m[i + 1])
                 j_ = (1.0 + e) * mu * c
@@ -5954,7 +6035,7 @@ with μ = mᵢm_j/(mᵢ + m_j) as before. The impulse acts through both centres,
 torque** about any point: momentum and angular momentum are both kept (**proved**, plan R1).
 Walls are simpler: a side wall reverses only vₓ (vₓ′ = −e_w vₓ), the floor and ceiling only v_y.
 
-<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:227-239 -->
+<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:323-335 -->
 ```python
         if j is not None:
             dx, dy = x[j] - x[i], y[j] - y[i]
@@ -5993,7 +6074,7 @@ discriminant in a second form, d = aσ² − (Δ**r** × Δ**v**)², with the 2-
 ΔxΔv_y − ΔyΔvₓ. It equals b² − ac exactly in algebra, but keeps its digits at a **graze** (when
 the discs barely touch and d is tiny).
 
-<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:87-108 -->
+<!-- src: backend/src/simforge/physics/collisions/engine_discs.py:128-149 -->
 ```python
     b = dx * dvx + dy * dvy
     dist = math.sqrt(dx * dx + dy * dy)
@@ -6050,8 +6131,38 @@ off the wall, hits its neighbour, is pushed back, hits the wall again... When th
 restitution is small (with e_w = 0 each round multiplies the speed by about (1 − e)/2), each round
 only shrinks the speeds and the discs never separate, so the true motion is the limit of infinitely many
 collisions at one instant, and the computer keeps going until the speeds underflow (fall below
-the smallest float). Real discs simply come to rest in contact; this model has no
-**resting-contact** rule, so a jam can use up the event cap, and the page labels it.
+the smallest float). Real discs simply come to rest in contact.
+
+**The resting-contact rule** (model 1.1.0) skips to the end of that story. Think of a full lift: the
+last person steps in, and everyone shuffles until nobody is pressing into anyone. The rule asks
+for one push at every touching place, all at once, such that:
+1. pushes only push, they never pull;
+2. afterwards nothing is still moving into anything else;
+3. a contact that opens by itself gets no push.
+
+Exactly one set of velocities fits all three, and it is also the one with the **least kinetic energy**
+that pushes can reach. That is what makes it computable: finding a smallest value is a standard
+problem ("non-negative least squares"). A two-disc example by hand: equal discs, the first resting
+against the left wall, the second arriving straight at it at 1 m/s. The second must stop, so the pair push
+is 1 N s. That push would drive the first into the wall, so the wall pushes back with 1 N s. Both
+rest, and ½ J is gone.
+
+It waits until a wall is touched and almost nothing is left: the last ten closing speeds must all be
+below a thousandth of the largest. Without that patience it would spoil a row of bouncy discs (a
+Newton's cradle), where a long run of collisions at one instant ends by itself. With perfectly
+elastic discs it never acts, because they lose no energy. **It is a modelling rule, not a law:** nobody has proved that it
+always equals the endless collisions. In the 45 jams tested, the two agree to rounding. You can
+switch it off and compare.
+
+It doesn't catch everything. A very heavy disc squeezing a very light one loses speed so slowly that
+the rule never sees it dying out, and such a run can still reach the event cap. The page says so.
+Nor can any check be certain that a run of collisions is endless. Sometimes the rule steps in on one that
+was about to end. By then so little speed is left that the result changes very little: in 144 such cases,
+by 0.005 m/s at most after a hit at 2 m/s.
+
+One engineering choice is worth knowing. With a 1,000,000 kg disc behind a 0.01 kg one, ordinary
+floating-point arithmetic loses about eight digits. So this small calculation uses exact fractions
+(`resting_contact.py`) and rounds once, at the end.
 
 ### 25.6 Why 2-D collisions are chaotic **[Beyond IB, as an idea]**
 Two discs hit at angle φ. A tiny change in where the first disc is when it arrives changes φ, and
@@ -6077,7 +6188,9 @@ in 4b do not need the exact path, only its averages.)
 | The stable root and the cross-product discriminant against 50-digit roots; the textbook root fails a separating case | **tested** |
 | The checks' allowances | **engineering choice**, stated |
 | The worst valid run (8 discs, 20,000 events) takes about 1.5 s | **observed** on the cloud machine |
-| A jam against a wall or in a corner cascades at one instant (no resting-contact rule) | **tested**, labelled on the page |
+| A jam against a wall or in a corner cascades at one instant | **tested**, with the rule off |
+| The resting-contact velocities exist, are unique and never add energy | **proved** (jam plan J1-J2) |
+| They equal the limit of the cascade they replace | **observed and tested** on 45 two-disc jams, not proved |
 
 ### 25.8 Checkpoint **[answer in your own words]**
 1. Why must the engine check every pair of discs, when on a line it checked only neighbours?
@@ -6085,7 +6198,8 @@ in 4b do not need the exact path, only its averages.)
 3. Why does a smooth collision leave the tangential velocity components unchanged?
 4. Explain the 90° rule using the two parts of **v**.
 5. Why is c / (−b + √d) safer to compute than (−b − √d)/a? When do the two agree?
-6. Is "a long 8-disc run follows the true motion" proved, tested, observed or none of these?
+6. Why must the resting-contact rule wait before it acts, and what would go wrong with a cradle?
+7. Is "a long 8-disc run follows the true motion" proved, tested, observed or none of these?
 
 ### 25.9 Exercises (no solutions given)
 - **E25.1** Disc 1 (R = 0.5 m) at (0, 0) moving at (3, 1) m/s; disc 2 (R = 0.5 m) at rest at (4, 2) m.
@@ -6538,7 +6652,7 @@ disc collides, every prediction involving it is now wrong, but rather than searc
 them, the engine just notes that the counter moved on: a popped prediction whose counters do not
 match is **stale** and skipped.
 
-<!-- src: backend/src/simforge/physics/kinetic/engine_gas.py:182-190 -->
+<!-- src: backend/src/simforge/physics/kinetic/engine_gas.py:183-191 -->
 ```python
     def _valid(self, e: _Entry) -> bool:
         _, _, _, i, j, _, ci, cj = e
@@ -6593,6 +6707,124 @@ though no energy is added or lost?
   P A′ = N k_B T for N discs that never meet?
 
 ---
+
+## Part 29 — Four moving pictures: a pendulum, a circle, π, and two kinds of air
+
+These four pages have few settings and one clear question each. The physics is close to the IB
+course; what goes beyond it is marked **[beyond IB]**.
+
+### 29.1 Does a bigger swing take longer? (`/physics/pendulum`)
+**Intuition.** Pull a pendulum further and it has further to go, but it also gets pulled back harder
+and moves faster. For small swings the two almost cancel, so the time stays the same. For big swings
+the pull stops keeping up, and the swing takes longer.
+
+**Why.** Gravity's pull along the arc is `mg sin θ`. The IB formula swaps `sin θ` for `θ`:
+
+| θ | θ in radians | sin θ | the swap is too big by |
+|---|---|---|---|
+| 10° | 0.1745 | 0.1736 | 0.5 % |
+| 60° | 1.047 | 0.866 | 21 % |
+| 120° | 2.094 | 0.866 | 142 % |
+
+With the swap you get simple harmonic motion and `T₀ = 2π√(l/g)`. Without it, Newton's second law is
+`θ″ = −(g/l) sin θ`, and the period is **[beyond IB]**
+
+`T = T₀ · (2/π) · K(sin²(θ₀/2))`,
+
+where `K` is the *complete elliptic integral*, a function you look up or compute, like a sine. What
+matters is what is missing from the bracket: no `l`, no `g`, no `m`. A 90° swing takes 1.18 times
+the small-swing time on Earth, on the Moon, for any rod.
+
+**How we know.** Three routes that share nothing give the same motion: the formula, a step-by-step
+solver that only knows `θ″ = −(g/l) sin θ`, and, in the tests, a sum of cosines from a 19th-century
+series. Near 180° the bob almost balances on top. There a tiny error grows, so the allowance for the
+check grows too, as `1/cos(θ₀/2)`.
+
+### 29.2 What sets the size and time of the circle? (`/physics/charged-particle`)
+The magnetic force `F = qvB` is always at right angles to the velocity. A force at right angles does
+no work, so the speed never changes; it only turns the particle. A force of constant size that is
+always sideways is what circular motion needs:
+
+`qvB = mv²/r`, so `r = mv/(qB)`.
+
+One circle is `2πr` long, so `T = 2πr/v = 2πm/(qB)`. **The speed has cancelled.** A particle twice as
+fast makes a circle twice as big in the same time. That is why the dashed particle on the page always
+comes round together with the solid one, and it is how a cyclotron can use one steady frequency.
+
+The page works in elementary charges and atomic mass units. It leaves out relativity, which would
+make the particle act heavier by `γ − 1`: 0.5 % at a tenth of the speed of light, the page's limit.
+
+### 29.3 How can collisions count the digits of π? (`/physics/collisions/pi`)
+A small block sits between a wall and a big block that slides in. Nothing loses energy. If the big
+one is 100 times heavier they collide 31 times; 10,000 times heavier, 314 times.
+
+**Where the circle comes from.** Kinetic energy stays the same: `½mv² + ½MV² = E`. Call
+`x = √M · V` and `y = √m · v`. Then `x² + y² = 2E`, a circle. Every state of the two blocks is a
+point on it, and every collision jumps to another point:
+
+- hitting the wall flips `v`, so the point jumps straight across the x-axis;
+- hitting each other keeps momentum, `mv + MV = √m·y + √M·x`, which is a straight line, so the point
+  jumps along a line that always has the same slope.
+
+Two fixed directions, back and forth, cut the circle into equal arcs of `2θ`, where
+`tan θ = √(m/M)` (the inscribed-angle theorem). The jumps stop when the big block is moving away
+faster than the small one can follow. So the count is the number of whole `θ`s that fit before `π`:
+
+`N = ⌈π/θ⌉ − 1`.
+
+With `M = 10,000m`, `θ = arctan(1/100) ≈ 0.01`, and `π/0.01 = 314.16`. That is the whole trick.
+
+**Proved and not proved.** The formula is proved. That it gives π's digits needs `arctan(0.01)` to
+be close enough to 0.01, which could only fail if π had a very long run of nines at just the wrong
+place. Nobody has found one, and nobody has proved there isn't one. So the page checks its five
+cases and says no more.
+
+**Watching it.** For five digits, nearly all 31,415 collisions happen in a moment. In real time you
+would see a blur. So half the frames are spread evenly over time and half evenly over the
+collisions, and the clock shows the true time of the frame you are on.
+
+### 29.4 Does it matter which kind of air drag you use? (`/physics/projectile/drag-comparison`)
+To compare two laws fairly you have to decide what "equal" means. Here both have the same drag at
+the launch speed `v₀`: `R` times the weight.
+
+- Grows with speed: `D = R·mg·(v/v₀)`
+- Grows with speed squared: `D = R·mg·(v/v₀)²`
+
+Below `v₀` the fraction `v/v₀` is under 1, and squaring makes it smaller. At half speed the first
+kind is at a half and the second at a quarter. A throw from the ground only slows down, so the
+squared kind takes less off it: 54 m against 45 m for the default throw. Throw slowly from high up
+and the ball falls faster than `v₀`. Now squaring makes the fraction bigger, and the answer can turn
+round. The page's sentence is written from the run, so it turns round too.
+
+**This is a choice, not a fact about air.** Match them at another speed and the paths move. For a
+real ball the squared kind is the one that fits.
+
+### 29.5 A picture is a claim
+Animation is persuasive, so it has rules here:
+
+1. Every position on screen comes from the run, not from the drawing code. When a method's steps are
+   too far apart to look smooth, the server joins them with a curve and the caption says so.
+2. When the clock is not real time, the page says so.
+3. When a model has no path, only a start and an end (a market before and after a tax), the lines may
+   slide so you can see which one moved, but the note says the places between are not calculated.
+
+The code: `frontend/src/components/animation/` has one small file per picture, and
+`frontend/src/components/SettingsLab.tsx` is the page all four share.
+
+### Checkpoint and exercises (no solutions)
+**Checkpoint.** On the charged-particle page, why does doubling the speed leave the time alone, while
+on the pendulum page a bigger swing takes longer?
+
+- **E29.1** Use the pendulum page to find the angle at which a swing takes twice the small-swing time.
+  How would the answer change on the Moon? Predict first.
+- **E29.2** A student times 10 swings from 20° and gets `g` from `T₀ = 2π√(l/g)`. By about how many
+  per cent is their `g` wrong because of the angle alone? Is it too big or too small?
+- **E29.3** A proton and an alpha particle have the same kinetic energy. Work out the ratio of their
+  radii, then check it by setting the speeds.
+- **E29.4** Draw the circle of 29.3 for equal masses. Mark all 4 points and check that 3 collisions
+  is right.
+- **E29.5** Find a throw for which both kinds of drag give the same range within 1 %. Is it one where
+  drag hardly matters, or one where the two effects cancel?
 
 ## Part F1 — IB Foundations: momentum, impulse and collisions
 
@@ -7108,6 +7340,270 @@ line through the origin. The "pendulum, linearised" preset plots T² against L, 
 - **EF6.6** Make up five points where no straight line fits. What does that tell you about the
   experiment?
 
+## Part F7 — IB Foundations: forces on a slope
+
+`/foundations/physics/slope`, model `physics.foundations.slope` v1.0.0.
+
+### F7.1 Splitting the weight **[IB A.2]**
+A 5 kg block weighs `mg = 49.05 N`. On a 30° slope, part of that points along the slope and part
+into it: `mg sin 30° = 24.5 N` down the slope and `mg cos 30° = 42.5 N` into it. The slope pushes back
+with a **normal force** equal to the second part, so the block does not sink in or lift off.
+
+### F7.2 Two kinds of friction **[IB A.2]**
+**Static friction** is a response: it matches whatever tries to move the block, up to a limit of
+`μs·N = 0.4 × 42.5 = 17 N`. Here the pull is 24.5 N, so the block slides. Then **dynamic friction** takes
+over, with one fixed size: `μd·N = 12.7 N`. What is left accelerates it:
+`(24.5 − 12.7)/5 = 2.36 m/s²`.
+
+<!-- src: backend/src/simforge/foundations/physics/slope/core.py:61-65 -->
+```python
+    if abs(drive) <= limit + 1e-12 * (weight + size):
+        return Forces(weight, down, into, along, normal, limit, -drive, 0.0, "rests")
+    friction = -math.copysign(b.dynamic_friction * normal, drive)
+    state: Literal["slides_down", "slides_up"] = "slides_up" if drive > 0 else "slides_down"
+    return Forces(weight, down, into, along, normal, limit, friction, drive + friction, state)
+```
+
+`drive` is the push minus the pull of gravity along the slope. At rest, friction is exactly `-drive`.
+A common mistake is to write `F = μN` for a block at rest: that is only its largest value.
+
+### F7.3 The angle that does not depend on the mass **[IB A.2]**
+It starts to slip when `mg sin θ = μs mg cos θ`, so `tan θ = μs`: 21.8° for 0.4. The mass cancels.
+
+**Checkpoint:** push up the slope with 30 N. The block stays, and friction now points *down* the
+slope. Why?
+
+### F7.4 Exercises (no solutions)
+- **EF7.1** Show that the push that starts it moving up is `mg(sin θ + μs cos θ)`.
+- **EF7.2** Tilt the push 30° above the slope. Why is a smaller push enough at some angles?
+- **EF7.3** At what slope angle does a block with μs = 1 slip?
+
+## Part F8 — IB Foundations: work, energy and power
+
+`/foundations/physics/energy`, model `physics.foundations.energy` v1.0.0.
+
+### F8.1 One budget, three accounts **[IB A.3]**
+A 2 kg ball at 5 m has `mgh = 98.1 J` stored as height. On the way down it turns into movement,
+`½mv²`, and the resistive force turns some into heat and sound: `W = Fs`, force times the distance
+*along the track*. At every point the three add up to 98.1 J.
+
+### F8.2 Why the shape stops mattering **[IB A.3]**
+With no resistance, `½mv² = mgh`, so `v = √(2gh) = 9.90 m/s` on every track, and for every mass. With
+resistance the shape matters, because a longer track loses more. The default dip and hill is 15.4 m
+long, so `3 × 15.4 = 46.3 J` is lost and the ball arrives at 7.20 m/s.
+
+The length of a curved track has no simple formula. The code cuts it into 400 pieces and adds them up
+with Gauss-Legendre points, so that number is a **numerical approximation**, very close to the truth.
+**[Beyond IB]**
+
+### F8.3 Power and efficiency **[IB A.3]**
+A motor takes 50 W for 4 s: 200 J in. Lifting 2 kg by 5 m needs 98.1 J. Efficiency is useful over
+total: 49%. Lift it in the same time with less power and the efficiency rises, but never above 100%:
+the page refuses a motor that would create energy.
+
+**Checkpoint:** the ball stops on the hill with 50.8 J stored. Where are the other 47.3 J?
+
+### F8.4 Exercises (no solutions)
+- **EF8.1** Predict the resistive force that just stops the ball at the top of the hill, then test it.
+- **EF8.2** Show that `P = Fv` gives the same useful power as `mgh/t`.
+- **EF8.3** Double the mass with the same resistance. Why does the ball arrive faster?
+
+## Part F9 — IB Foundations: standing waves
+
+`/foundations/physics/standing-waves`, model `physics.foundations.standing_waves` v1.0.0.
+
+### F9.1 Only some waves fit **[IB C.4]**
+A string is held at both ends, so both ends must stay still: they are **nodes**. A wave has a node
+every half wavelength, so the length must be a whole number of halves: `L = nλ/2`. For a 0.65 m
+guitar string with waves at 286 m/s: `λ₁ = 1.30 m` and `f₁ = v/λ = 220 Hz`. The others are 440, 660, …
+
+### F9.2 Pipes **[IB C.4]**
+At an open end the air moves most (an **antinode**); at a closed end it cannot move (a node). Open at
+both ends, the notes are the same whole multiples. Closed at one end, the length is an odd number of
+quarter wavelengths, so only odd harmonics exist and the lowest note is an octave lower.
+
+In the picture the dots are slices of air. They move *along* the pipe: sound is a longitudinal wave.
+
+### F9.3 Where it comes from **[IB C.4]**
+Two equal waves travelling in opposite directions add up to `2 sin(kx) cos(ωt)`: a shape that stays in
+place while its size changes. Each run checks this sum at a grid of places and times.
+
+**Checkpoint:** a pipe closed at one end plays 100 Hz. Which is its next note?
+
+### F9.4 Exercises (no solutions)
+- **EF9.1** Where should a guitarist press to raise the note by an octave?
+- **EF9.2** How many nodes does harmonic n of a string have? And of an open pipe?
+- **EF9.3** Real open pipes play slightly lower than this model. What does that say about where the
+  antinode really is?
+
+## Part F10 — IB Foundations: the Doppler effect
+
+`/foundations/physics/doppler`, model `physics.foundations.doppler` v1.0.0.
+
+### F10.1 Squeezed waves **[IB C.5]**
+A source sends a crest every `T` seconds. If it moves towards you, each crest starts a little closer
+than the last, so the gaps in the air shrink: `λ' = (v − us)/f`. For 500 Hz at 30 m/s in air at
+340 m/s you hear `500 × 340/310 = 548 Hz`. After it passes, `500 × 340/370 = 459 Hz`.
+
+### F10.2 A moving listener is not the same **[IB C.5, HL]**
+If you move, the waves in the air keep their length; you just meet them more often:
+`f' = f(v + uo)/v = 544 Hz`. Close to 548, but not equal. For sound it matters who moves, because the
+air is a reference.
+
+<!-- src: backend/src/simforge/foundations/physics/doppler/model.py:71-75 -->
+```python
+    if case == "source":
+        return 1 / (1 - beta)
+    if case == "observer":
+        return 1 + beta
+    return math.sqrt((1 + beta) / (1 - beta))
+```
+
+`beta` is the speed as a fraction of the wave's speed, positive when the two get closer.
+
+### F10.3 Light **[IB C.5]**
+The IB formula is `Δλ/λ ≈ v/c`. It is an approximation for speeds far below light's. The exact
+formula, in the last line of code, comes from special relativity **[Beyond IB]**. At 3000 km/s (1% of
+c) they differ by 0.03 nm; at 60,000 km/s the difference is plain on the graph. A galaxy moving away
+is **redshifted**: its lines move to longer wavelengths.
+
+**Checkpoint:** a source moves towards you at a steady speed. Does the note rise as it gets nearer?
+
+### F10.4 Exercises (no solutions)
+- **EF10.1** What happens to `f'` as the source's speed nears the speed of sound?
+- **EF10.2** Find the speed at which the IB formula for light is 1 nm wrong at 656.3 nm.
+- **EF10.3** Count the waves sent and met in the picture. How does the ratio give you `f'/f`?
+
+## Part F11 — IB Foundations: heating and changes of phase
+
+`/foundations/physics/heating`, model `physics.foundations.heating` v1.0.0.
+
+### F11.1 Two things energy can do **[IB B.1]**
+Heat 0.5 kg of ice from −20 °C at 1000 W. First its particles move faster and the temperature rises:
+`Q = mcΔT = 0.5 × 2100 × 20 = 21 kJ`, so 21 s. Then it stops at 0 °C for 167 s, while
+`Q = mL = 0.5 × 334,000 = 167 kJ` pulls the particles apart. Temperature measures the average *kinetic*
+energy; melting changes the *potential* energy.
+
+### F11.2 Reading the graph **[IB B.1]**
+| Stage | Energy | Time at 1000 W |
+|---|---|---|
+| Warm the ice | 21 kJ | 21 s |
+| Melt it | 167 kJ | 167 s |
+| Warm the water | 210 kJ | 210 s |
+| Boil it | 1130 kJ | 1130 s |
+
+On a slope, the gradient is `P/(mc)`: a steep line means a small heat capacity. A flat part's length is
+`mL/P`. Boiling is the longest by far, because every bond has to break, not just loosen.
+
+**Checkpoint:** you double the mass. What happens to the slopes and to the flat parts?
+
+### F11.3 Exercises (no solutions)
+- **EF11.1** A second substance has a slope half as steep. What do you know about its heat capacity?
+- **EF11.2** A real experiment always gives a longer time than this model. Why?
+- **EF11.3** Find the power that boils away exactly half the water in 600 s.
+
+## Part F12 — IB Foundations: the gas laws
+
+`/foundations/physics/gas-laws`, model `physics.foundations.gas_laws` v1.0.0.
+
+### F12.1 Pressure is hits **[IB B.3]**
+A gas pushes on its box because particles keep hitting the walls. Halve the volume at one temperature
+and they reach a wall twice as often: the pressure doubles. `pV` stays the same (Boyle's law).
+
+### F12.2 Always kelvin **[IB B.3]**
+At one volume, `p/T` stays the same, and at one pressure `V/T` does. Both need **kelvin**, which counts
+from the point where the particles would have no more energy to give. From 27 °C to 54 °C is 300 K to
+327 K: 9% more, not double.
+
+### F12.3 One law for all of them **[IB B.3]**
+`pV = nRT`, or `pV = NkT` counting particles. The average kinetic energy of a particle is `(3/2)kT`,
+so it depends on the temperature alone. In the picture both boxes hold the same number of particles,
+and their speeds follow `√T`.
+
+**Checkpoint:** you squeeze a gas to half its volume and it keeps its pressure. What happened to its
+temperature?
+
+### F12.4 Exercises (no solutions)
+- **EF12.1** Show that 100 kPa × 2 litres at 300 K is 0.0802 mol.
+- **EF12.2** Why do the curves for two temperatures never cross?
+- **EF12.3** Compare this page with the gas of hard discs in Part 28. What is assumed here that comes
+  out of the collisions there?
+
+## Part F13 — IB Foundations: resistors in circuits
+
+`/foundations/physics/circuits`, model `physics.foundations.circuits` v1.0.0.
+
+### F13.1 Two rules **[IB B.5]**
+Charge is not used up, so the current into a junction equals the current out. Energy is not lost, so
+the voltages round any loop add up to the emf. Every circuit on the page follows from these two
+(**Kirchhoff's laws**).
+
+### F13.2 Working one out **[IB B.5]**
+R₁ = 3 Ω, then R₂ = 6 Ω beside R₃ = 12 Ω, on a 12 V cell with 1 Ω of its own. In parallel,
+`1/R = 1/6 + 1/12`, so R = 4 Ω. The whole circuit is `1 + 3 + 4 = 8 Ω`, so `I = 12/8 = 1.5 A`. R₁ takes
+4.5 V. The parallel pair has 6 V, so 1 A goes through R₂ and 0.5 A through R₃.
+
+### F13.3 The cell keeps some **[IB B.5]**
+The cell's own resistance takes `Ir = 1.5 V`, so only 10.5 V reach its terminals: `V = ε − Ir`. On the
+"Cell" graph that is the falling line. The circuit settles where it meets the resistors' line.
+
+**Checkpoint:** R₃ breaks, so no current can pass it. Does the current through R₂ rise or fall?
+
+### F13.4 Exercises (no solutions)
+- **EF13.1** Which resistor gets hottest in each connection? Use `P = I²R` or `P = V²/R`.
+- **EF13.2** Show that three equal resistors in parallel have a third of the resistance of one.
+- **EF13.3** Which outside resistance gets the most power out of this cell? Try values near 1 Ω.
+
+### How we know the numbers in Parts F7-F13 are right
+The defaults are worked by hand in `backend/tests/foundations/physics/test_kit_physics.py`. Hundreds of
+random settings must pass their own checks, and many are compared with other methods: SciPy's integrator and root finder for the track, a
+linear solver for the circuits, small steps of energy for the heating curve, and single crests timed
+one by one for the Doppler effect. Each run repeats one to three such checks and shows them. This
+proves the arithmetic of the *models*; how well a real slope or string follows them is a question for
+an experiment.
+
+## Part F14 — IB Foundations: three new pictures on the first pages
+
+### F14.1 A trolley and its graphs
+On the kinematics page the trolley's place is read from the same numbers as the s-t graph, and a line moves
+along the three graphs with it. The marks are where it was at equal times: wide gaps mean fast. In the starting
+run (u = 4 m/s, a = −2 m/s²) it stops for an instant at 2 s. The velocity is 0 there. The acceleration is not.
+
+### F14.2 A collision in a plane
+Before they touch, both bodies move at constant velocity, and again afterwards, so the picture needs no new
+physics. It does need to know how they touch. Smooth round bodies can only push along the line joining their
+centres, so that line is the direction of the impulse:
+
+<!-- src: frontend/src/components/foundations/CollisionPlaneScene.tsx:32-34 -->
+```ts
+  let n: Vec = size > 0 ? [push[0] / size, push[1] / size] : [1, 0];
+  const slack = 1e-9 * fastest;
+  const possible = size > 0 && dot(closing, n) > slack && dot(minus(v1, v2), n) <= slack;
+```
+
+`possible` asks two things: were the bodies closing in along that line before, and are they separating after?
+You choose the first body's final velocity freely, so you can ask for something no such collision could do.
+Momentum is still conserved then, but the page says that the bodies would have to pass through each other.
+The dot is the centre of mass. It moves in a straight line at a steady speed through the whole collision.
+
+### F14.3 The map of a gravitational field
+A **field line** follows the direction of g. An **equipotential** (HL) joins places with the same potential V.
+Moving along one takes no work, so gravity has no part along it: the two kinds of line always cross at right
+angles. The rings round one planet are equal steps of V apart, and they spread out because g = −ΔV/Δr gets
+smaller. Between two bodies there is one place where the pulls cancel, and the field lines bend away from it.
+
+The page finds both kinds of line by small steps and a grid, so their shape is **approximate**. The numbers
+under the picture are not: they come from the formulas.
+
+> **Checkpoint F14.** At the place where the pulls cancel, is the potential zero? Say why before you check.
+
+### Exercises (no solutions)
+1. Choose u and a so that the trolley ends where it started. Which area on the v-t graph tells you so?
+2. For two equal masses, one at rest, find final velocities at 90° that keep the kinetic energy.
+3. Give the two bodies equal masses. Where do the pulls cancel, and what do the lines look like there?
+
+---
+
 ## Appendix — Symbol table
 
 | Symbol | Meaning | Units | Code name |
@@ -7191,10 +7687,26 @@ line through the origin. The "pendulum, linearised" preset plots T² against L, 
 
 ## Changes from the previous version of this guide
 
-**This version (one simulator layout on every page):**
+**This version (moving pictures):**
+- **Added Part 29:** the pendulum at any swing, the circle of a charge in a magnetic field, the
+  collisions that count π, two kinds of drag, and rules for honest animation; exercises
+  E29.1-E29.5.
+
+**Added with the rest of the IB physics pages (2026-12-23):** Parts F7 to F13 (slope, energy,
+standing waves, Doppler, heating, gas laws, circuits), and F14 (a moving trolley, a collision in a
+plane, the map of a gravitational field).
+
+**Earlier (cancelling and accessibility):**
+- **Added 12.4** (stopping a run, describing a graph in words, keeping the keyboard's place, smooth
+  orbit paths) and a question in 12.5; **rewrote** the client and proxy steps in the request walk
+  ([2] and [3]).
+
+- **Extended 25.5** with the resting-contact rule for jammed discs, and a question in 25.8.
+
+**Earlier (one simulator layout on every page):**
 - **Rewrote 12.3** (the layout, the change sentence, lettered points, warnings beside the numbers,
   one clock), added plain headlines (16.1) and naming at save (16.4), and rewrote
-  the layout question in 12.4.
+  the layout question in 12.5.
 - **Updated** 22 and 23 (the resonance page; a run plays when you press Run) and the line numbers
   for `IntegratorLab.tsx` and `timeline.ts`.
 

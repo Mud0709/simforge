@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { type Locator, type Page, expect, test } from "@playwright/test";
 
-import { showGraph, unfold } from "./helpers";
+import { runAndWait, showGraph, unfold } from "./helpers";
 
 // Roadmap 3.7, slice 3, end to end: browser -> Next.js -> FastAPI -> NumPy -> SQLite
 // (docs/plans/ROADMAP_3_7_PLAN.md, D2, D4, D5, R1, R2, R5; slice 3 acceptance). The "Sensitivity"
@@ -57,7 +57,7 @@ const open = async (page: Page) => {
   );
 };
 const runSens = async (page: Page) => {
-  await sens(page).getByRole("button", { name: "Run sensitivity" }).click();
+  await runAndWait(page, sens(page).getByRole("button", { name: "Run sensitivity" }));
   await expect(sens(page).getByTestId("sens-base")).toBeVisible();
   // Wait for Plotly's first draw before reading trace data.
   await expect(sens(page).locator(".chart .main-svg").first()).toBeVisible();

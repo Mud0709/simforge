@@ -1033,7 +1033,7 @@
  },
  {
   "environment": {
-   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
    "numpy_version": "2.5.4",
    "platform": "linux-x86_64",
    "scipy_version": "1.18.1"
@@ -1068,18 +1068,20 @@
     }
    ],
    "duration": 6.5,
+   "jam_rule": "resting_contact",
    "max_events": 400,
    "n_samples": 61,
    "restitution": 0.87,
    "wall_restitution": 0.95
   },
   "model_id": "physics.collisions.discs",
-  "model_version": "1.0.0",
-  "output_digest": "418fccd8fc21c5c83996f720e120960fc91234404dfe26ab3da73efa9af3be97",
+  "model_version": "1.1.0",
+  "output_digest": "a3603833f6799eb791f5fe39f8064c30e47188388d4fe1d10d8cf6c3bedd1d36",
   "summary": {
    "collapse_flag": false,
    "dke_total": -4.660996712020034,
    "events_total": 16,
+   "jam_events": 0,
    "ke_end": 4.231003287979966,
    "p_end": [
     -2.494640703916216,
@@ -1145,7 +1147,7 @@
  },
  {
   "environment": {
-   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
    "numpy_version": "2.5.4",
    "platform": "linux-x86_64",
    "scipy_version": "1.18.1"
@@ -1170,8 +1172,8 @@
    "y0": -11000000.0
   },
   "model_id": "physics.orbits.integrators",
-  "model_version": "1.0.0",
-  "output_digest": "6761860380743cc2d67a30b641be7c75fe9a81233d6992766ef70eca18192b1a",
+  "model_version": "1.1.0",
+  "output_digest": "dfd81b6d446c76fcff06f906bc2248d7a71822f21d7f4d436f513275cb6bc422",
   "summary": {
    "e": 0.5670398183751298,
    "period": 175698.62887462202,
@@ -1307,7 +1309,7 @@
   },
   "model_id": "quant.foundations.descriptive",
   "model_version": "1.0.0",
-  "output_digest": "3c320372f99aa652859dc68b1e4dc044a4efb59fa2eec544d3d7c594e79dcf4c",
+  "output_digest": "e6ff5fc0d9c30346c5429509954251e9aa7c10d80c5f96ff988c69f68ae74c9d",
   "summary": {
    "ib_q1": 0.4,
    "ib_q3": 3.7,
@@ -1645,7 +1647,7 @@
  },
  {
   "environment": {
-   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
    "numpy_version": "2.5.4",
    "platform": "linux-x86_64",
    "scipy_version": "1.18.1"
@@ -1659,8 +1661,8 @@
    "seed": 77
   },
   "model_id": "quant.stats.correlation.coverage",
-  "model_version": "1.0.0",
-  "output_digest": "976eff61e87c643f252fa17b694f0068852bb381cc97fd6e7e4cbc59ac564be7",
+  "model_version": "1.1.0",
+  "output_digest": "2a27bf3b3a52d645e39f1654721b496a843a0d0ccfc42b1e69f80e8ec3b0b474",
   "summary": {
    "pearson_hits": 378,
    "replications": 400,
@@ -1733,8 +1735,8 @@
    "seed": 77
   },
   "model_id": "quant.stats.ols.coverage",
-  "model_version": "1.0.0",
-  "output_digest": "f9e21d8ef7d37fd61e7ec912a52a2f197766990cebb4c82b4e4e0861aebabda6",
+  "model_version": "1.1.0",
+  "output_digest": "dcbf2f74c0c0b7a04e3103b953ef480ebe77331055ce7c846e7bb9794bb75c24",
   "summary": {
    "classical_hits": 203,
    "hc3_hits": 272,
@@ -1854,7 +1856,7 @@
  },
  {
   "environment": {
-   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
    "numpy_version": "2.5.4",
    "platform": "linux-x86_64",
    "scipy_version": "1.18.1"
@@ -1868,8 +1870,8 @@
    "seed": 21
   },
   "model_id": "quant.series.forecast.coverage",
-  "model_version": "1.0.0",
-  "output_digest": "4c8f1aa54e3f1c4507fae409af453c67ccced62f423afc55d59e14d31c52058e",
+  "model_version": "1.1.0",
+  "output_digest": "4771ac41cabe64b1a9acc1c2216b02b791c8a7aee423483eb2980ddd745a533a",
   "summary": {
    "ar1_fitted_hits": 285,
    "ar1_known_parameters_hits": 290,
@@ -2034,8 +2036,8 @@
    "sharpe": 0.1
   },
   "model_id": "quant.backtest.walk_forward.coverage",
-  "model_version": "1.0.0",
-  "output_digest": "289b21315b4259360685c869017b51622dc907cb8fbf69f65a315c4dd8314845",
+  "model_version": "1.1.0",
+  "output_digest": "6194d1c576ec8122fd2c9f46309fe4ceda95bdf656b788948352d2cc718304fa",
   "summary": {
    "bootstrap_hits": 177,
    "lo_hits": 168,
@@ -2217,7 +2219,7 @@
  },
  {
   "environment": {
-   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
    "numpy_version": "2.5.4",
    "platform": "linux-x86_64",
    "scipy_version": "1.18.1"
@@ -2236,7 +2238,7 @@
   },
   "model_id": "economy.foundations.inequality",
   "model_version": "1.0.0",
-  "output_digest": "8af2e0c2cb2fc7d8b5a98c8310c57556469bfadeab47f78fe63a1288f2dab74e",
+  "output_digest": "a1ae497d97bf25eff48badd34bfb323a02ef58e94148b01c1b4286643c902421",
   "summary": {
    "bottom_net_rate": null,
    "bottom_share_before": 0.0,
@@ -2268,7 +2270,7 @@
   },
   "model_id": "economy.foundations.intervention",
   "model_version": "1.0.0",
-  "output_digest": "8de759020fe37ba9e5ee774da17837f077fe93900629733567072ce77183f07a",
+  "output_digest": "d42a37d869c57e3d66123f17f26241b99d5886cb4fcc95c51cafcfefe5567679",
   "summary": {
    "binding": true,
    "consumer_price": 29.5,
@@ -2281,6 +2283,566 @@
    "producer_price": 29.5,
    "producer_surplus": 9856.6875,
    "quantity_traded": 41.875
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "g": 9.79,
+   "length": 1.35,
+   "mass": 0.45,
+   "theta0_deg": 137.5
+  },
+  "model_id": "physics.pendulum",
+  "model_version": "1.0.0",
+  "output_digest": "21c118508e4b08bf9569320d285aff2cf3b9ddad73a67bf6f561ce5725624e39",
+  "summary": {
+   "energy": 10.33232666487795,
+   "max_height": 2.345324404693667,
+   "max_speed": 6.776536862137031,
+   "omega0": 2.6929262618667913,
+   "period": 3.639898014312208,
+   "period_ratio": 1.5600330841838674,
+   "rod_force_bottom": 19.712650614634,
+   "rod_force_release": -3.2480753073170012,
+   "small_angle_period": 2.3332184754379255
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "charge": -2.0,
+   "field": -1.15,
+   "mass": 31.98,
+   "speed": 275000.0
+  },
+  "model_id": "physics.charged_particle",
+  "model_version": "1.0.0",
+  "output_digest": "929fd0095087655819324f623a9f48e1a40153c0a5fdd91c99f9c48ee32f0cc0",
+  "summary": {
+   "acceleration": 1908285569225.1462,
+   "direction": "clockwise",
+   "force": 1.0133767210049999e-13,
+   "frequency": 1104411.2042658662,
+   "kinetic_energy": 2.0079964907223297e-15,
+   "mass_error": 4.2072106795445105e-07,
+   "period": 9.054598469640921e-07,
+   "radius": 0.039629812864280745
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "digits": 4,
+   "speed": 1.7
+  },
+  "model_id": "physics.collisions.pi",
+  "model_version": "1.0.0",
+  "output_digest": "428215ded855097618d24cb7a0d7e7999411071bba55ec4b5d30d0271592c053",
+  "summary": {
+   "collisions": 3141,
+   "formula": 3141,
+   "last_collision": 1.990794411197475,
+   "v_big_end": 1.699999859682767,
+   "v_small_end": 0.6907084127480543,
+   "wall_collisions": 1570
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "drag_share": 0.8,
+   "gravity": 9.81,
+   "initial_speed": 17.5,
+   "launch_angle_deg": 33.0,
+   "launch_height": 12.0
+  },
+  "model_id": "physics.projectile.drag_comparison",
+  "model_version": "1.0.0",
+  "output_digest": "8553498afb8bc0d3408f2c13f24529e5ef6fe1ea5a456bbd07817dd9a9bea1b1",
+  "summary": {
+   "linear": {
+    "best_angle_deg": 22.452752190899968,
+    "flight_time": 2.863646802341356,
+    "impact_speed": 13.791901972312294,
+    "max_height": 15.612079454022963,
+    "range": 23.66614327574728
+   },
+   "none": {
+    "best_angle_deg": 36.939666913342975,
+    "flight_time": 2.812895102613919,
+    "impact_speed": 23.27423468129511,
+    "max_height": 16.630145337870445,
+    "range": 41.28411583240205
+   },
+   "quadratic": {
+    "best_angle_deg": 29.80557460088529,
+    "flight_time": 2.800616637096657,
+    "impact_speed": 15.296103963753719,
+    "max_height": 15.71451831812168,
+    "range": 26.970099550520136
+   }
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "demand_intercept": 1000.0,
+   "demand_slope": 50.0,
+   "external_amount": 2.35,
+   "externality": "positive_consumption",
+   "permit_quantity": 450.0,
+   "policy": "subsidy",
+   "policy_rate": 1.15,
+   "supply_intercept": -130.0,
+   "supply_slope": 100.0
+  },
+  "model_id": "economy.foundations.externalities",
+  "model_version": "1.0.0",
+  "output_digest": "fc4873e4793c86a8bde5f68b75ba28cc6136e4ac2c6db56aa3dce9729051330f",
+  "summary": {
+   "best_quantity": 701.6666666666667,
+   "externality": "positive_consumption",
+   "government_revenue": -760.9166666666667,
+   "market_quantity": 623.3333333333334,
+   "permit_price": 0.0,
+   "policy": "subsidy",
+   "quantity_after": 661.6666666666667,
+   "welfare_loss_after": 24.0,
+   "welfare_loss_before": 92.04166666666674
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "ad_slope": 5.0,
+   "consumption": 450.0,
+   "consumption_change": 0.0,
+   "cost_shock": 6.5,
+   "government": 180.0,
+   "government_change": 50.0,
+   "investment": 120.0,
+   "investment_change": -35.0,
+   "net_exports": -20.0,
+   "net_exports_change": 0.0,
+   "potential_change": 12.0,
+   "potential_output": 1000.0,
+   "sras_slope": 10.0,
+   "supply_model": "neoclassical"
+  },
+  "model_id": "economy.foundations.ad_as",
+  "model_version": "1.0.0",
+  "output_digest": "7962809c778e75fb7ceeb624595803759294332bbae02de885adfc3db454fbe5",
+  "summary": {
+   "long_run_price_level_after": 46.6,
+   "output_after": 812.3333333333334,
+   "output_before": 820.0,
+   "output_gap_after": -199.66666666666663,
+   "price_level_after": 86.53333333333333,
+   "price_level_before": 82.0,
+   "supply_model": "neoclassical"
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "demand_intercept": 1500.0,
+   "demand_shift": -73.0,
+   "demand_slope": 800.0,
+   "export_price": 17.5,
+   "import_price": 50.0,
+   "supply_intercept": -100.0,
+   "supply_shift": 41.0,
+   "supply_slope": 480.0,
+   "system": "fixed"
+  },
+  "model_id": "economy.foundations.exchange_rate",
+  "model_version": "1.0.0",
+  "output_digest": "e993c836e03fee1c64c770ad17a784564e7154e09e6cd7ba381bec9006cf6dc5",
+  "summary": {
+   "bank_buys": 114.0,
+   "export_price_after": 21.875,
+   "import_price_after": 40.0,
+   "market_rate_after": 1.1609375,
+   "pound_change": 0.0,
+   "rate_after": 1.25,
+   "rate_before": 1.25,
+   "reserves_change": -142.5,
+   "system": "fixed"
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "demand_intercept": 1000.0,
+   "demand_slope": 50.0,
+   "policy": "quota",
+   "quota": 215.0,
+   "subsidy": 1.0,
+   "supply_intercept": -200.0,
+   "supply_slope": 100.0,
+   "tariff": 1.0,
+   "world_price": 3.7
+  },
+  "model_id": "economy.foundations.trade",
+  "model_version": "1.0.0",
+  "output_digest": "1dfb38c780fe0a9b9126ae99c8789372f909541f0c7620f00787689854c4d9dd",
+  "summary": {
+   "consumer_surplus_change": -2130.8888888888887,
+   "government": 0.0,
+   "imports_after": 215.0,
+   "imports_free": 645.0,
+   "policy": "quota",
+   "price_after": 6.566666666666666,
+   "price_no_trade": 8.0,
+   "producer_surplus_change": 898.2222222222222,
+   "welfare_change": -1232.666666666666
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "deflator_1": 100.0,
+   "deflator_2": 107.3,
+   "food_rise": 11.5,
+   "food_weight": 20.0,
+   "housing_rise": 5.0,
+   "housing_weight": 35.0,
+   "income_abroad_1": -10.0,
+   "income_abroad_2": -12.0,
+   "nominal_gdp_1": 500.0,
+   "nominal_gdp_2": 561.0,
+   "other_rise": 3.0,
+   "other_weight": 30.0,
+   "population_1": 50.0,
+   "population_2": 50.9,
+   "transport_rise": -2.0,
+   "transport_weight": 15.0
+  },
+  "model_id": "economy.foundations.gdp",
+  "model_version": "1.0.0",
+  "output_digest": "8983fa73fa616556a60dff8bacde52bfa6650b2c672384539521806a1d495c85",
+  "summary": {
+   "inflation": 0.0465,
+   "nominal_growth": 0.122,
+   "real_gdp_per_person_1": 10000.0,
+   "real_gdp_per_person_2": 10271.771670050923,
+   "real_gni_per_person_2": 10052.054628980311,
+   "real_growth": 0.04566635601118378,
+   "real_growth_per_person": 0.02717716700509227
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "dynamic_friction": 0.17,
+   "gravity": 9.81,
+   "mass": 7.3,
+   "push": 4.5,
+   "push_angle": 12.0,
+   "slope_angle": 27.0,
+   "static_friction": 0.21
+  },
+  "model_id": "physics.foundations.slope",
+  "model_version": "1.0.0",
+  "output_digest": "b566ba68627588f93db99c6a6ed1cee7b751b2f9e161135a423e4da455f40d4b",
+  "summary": {
+   "acceleration": -2.3865355289290893,
+   "friction": 10.688248093363685,
+   "friction_limit": 13.20312999768455,
+   "net_force": -17.42170936118235,
+   "normal_force": 62.872047608021674,
+   "push_to_move_up": 44.93131856926218,
+   "slipping_angle": 11.859779120947978,
+   "state": "slides_down"
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "gravity": 9.81,
+   "height": 3.7,
+   "input_power": 50.0,
+   "length": 9.1,
+   "mass": 2.0,
+   "resistance": 1.35,
+   "shape": "steep_start",
+   "situation": "track",
+   "start_speed": 0.8,
+   "time": 4.0
+  },
+  "model_id": "physics.foundations.energy",
+  "model_version": "1.0.0",
+  "output_digest": "51ea4e1695c6614e7a348413fbd3596016dfef427f3502f3c077db1bda64db5c",
+  "summary": {
+   "efficiency": null,
+   "end_speed": 7.726906505512702,
+   "outcome": "reaches_end",
+   "situation": "track",
+   "start_energy": 73.23400000000001,
+   "useful_energy": 59.70508414493452,
+   "wasted_energy": 13.528915855065495
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "harmonic": 5,
+   "length": 0.83,
+   "medium": "closed_pipe",
+   "wave_speed": 341.0
+  },
+  "model_id": "physics.foundations.standing_waves",
+  "model_version": "1.0.0",
+  "output_digest": "15fe32aae38cab1af249787ed22de605dd090679a683218b125028828ba0c1af",
+  "summary": {
+   "first_harmonic": 102.71084337349399,
+   "frequency": 513.5542168674699,
+   "harmonic": 5,
+   "medium": "closed_pipe",
+   "wavelength": 0.6639999999999999
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "case": "light",
+   "direction": "away",
+   "frequency": 500.0,
+   "light_speed": 7350.0,
+   "speed": 30.0,
+   "wave_speed": 340.0,
+   "wavelength": 486.1
+  },
+  "model_id": "physics.foundations.doppler",
+  "model_version": "1.0.0",
+  "output_digest": "55af84bab0b0f9381d4369c8cdd463e59f8d0edf3ae9273dace08786abd426ac",
+  "summary": {
+   "case": "light",
+   "direction": "away",
+   "received_frequency": 601790554411913.0,
+   "received_wavelength": 498.1674368301871,
+   "wavelength_change": 0.024825008908017088
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "boiling_point": 100.0,
+   "fusion_heat": 334000.0,
+   "gas_capacity": 2000.0,
+   "liquid_capacity": 4200.0,
+   "mass": 0.37,
+   "melting_point": 0.0,
+   "power": 640.0,
+   "solid_capacity": 2100.0,
+   "start_temperature": -11.0,
+   "time": 431.0,
+   "vaporisation_heat": 2260000.0
+  },
+  "model_id": "physics.foundations.heating",
+  "model_version": "1.0.0",
+  "output_digest": "230c7857a830b13aad8b93bcb8b99fe2ca0d556e8c120b5e153f0262350b553d",
+  "summary": {
+   "changed": null,
+   "energy": 275840.0,
+   "phase": "liquid",
+   "temperature": 92.47940797940798
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "keep": "pressure",
+   "new_temperature": 450.0,
+   "new_volume": 4.7,
+   "pressure": 87.0,
+   "temperature": 281.0,
+   "volume": 3.1
+  },
+  "model_id": "physics.foundations.gas_laws",
+  "model_version": "1.0.0",
+  "output_digest": "926110843fcb1b02865836aadd19899f0bd9acf4712f855095f3ec6d21bca2c4",
+  "summary": {
+   "keep": "pressure",
+   "pressure_after": 87.0,
+   "pressure_before": 87.0,
+   "temperature_after": 426.03225806451616,
+   "temperature_before": 281.0,
+   "volume_after": 4.7,
+   "volume_before": 3.1
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "emf": 9.4,
+   "internal_resistance": 0.7,
+   "layout": "parallel",
+   "resistance_1": 5.1,
+   "resistance_2": 8.2,
+   "resistance_3": 13.0
+  },
+  "model_id": "physics.foundations.circuits",
+  "model_version": "1.0.0",
+  "output_digest": "fb0240b9ea2b0dd2e9a0be48643319f50090a15db54f372246ddfff856d66eff",
+  "summary": {
+   "cell_power": 27.33954383800889,
+   "current": 2.9084621104264774,
+   "current_1": 1.4439365730787188,
+   "current_2": 0.8980581125245691,
+   "current_3": 0.5664674248231897,
+   "external_resistance": 2.5319485842026825,
+   "layout": "parallel",
+   "terminal_voltage": 7.364076522701466
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "known": 4.4,
+   "predict": "x",
+   "x": [
+    1.3,
+    2.1,
+    4.7,
+    5.2
+   ],
+   "y": [
+    7.7,
+    6.1,
+    5.3,
+    2.9
+   ]
+  },
+  "model_id": "quant.foundations.regression",
+  "model_version": "1.0.0",
+  "output_digest": "194147fae7929a5614d04903a5106b27067cdc52ca053d835b7799a37e450578",
+  "summary": {
+   "gradient": -0.8616666666666667,
+   "inside_data": true,
+   "intercept": 8.064166666666667,
+   "predict": "x",
+   "prediction": 4.272833333333334,
+   "r": -0.8996748262256784
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "chance": 0.31,
+   "high": 178.0,
+   "kind": "binomial",
+   "least": 5,
+   "low": 162.0,
+   "mean": 170.0,
+   "most": 9,
+   "seed": 77,
+   "share_below": 0.9,
+   "spread": 8.0,
+   "trials": 23,
+   "tries": 731
+  },
+  "model_id": "quant.foundations.distributions",
+  "model_version": "1.0.0",
+  "output_digest": "047fbbc75084a0cd0ac8fc8de949288ace881d03f5873e985474a8ccf979d1ba",
+  "summary": {
+   "kind": "binomial",
+   "landed": 548,
+   "probability": 0.7421240956312851,
+   "sample_mean": 7.102599179206567,
+   "sample_standard_deviation": 2.1885490641603984,
+   "share": 0.7496580027359782
   }
  }
 ]

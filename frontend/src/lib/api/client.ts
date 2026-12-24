@@ -7,6 +7,7 @@ import {
   labelRun,
   listRuns,
 } from "@/lib/runs/browserRuns";
+import { startRun } from "./running";
 import type { components } from "./schema";
 
 type Schemas = components["schemas"];
@@ -110,6 +111,20 @@ export interface GasPreset {
 }
 export type DescriptiveRequest = Schemas["DescriptiveRequest"];
 export type DescriptiveResponse = Schemas["DescriptiveResponse"];
+export type PendulumRequest = Schemas["PendulumRequest"];
+export type PendulumResponse = Schemas["PendulumResponse"];
+export type ChargedRequest = Schemas["ChargedRequest"];
+export type ChargedResponse = Schemas["ChargedResponse"];
+export type PiRequest = Schemas["PiRequest"];
+export type PiResponse = Schemas["PiResponse"];
+export type DragComparisonRequest = Schemas["DragComparisonRequest"];
+export type DragComparisonResponse = Schemas["DragComparisonResponse"];
+/** A preset of a page whose settings are a plain list of numbers. */
+export interface SettingsPreset {
+  id: string;
+  note: string;
+  request: Record<string, unknown>;
+}
 export type TwoBodyRequest = Schemas["TwoBodyRequest"];
 export type TwoBodyResponse = Schemas["TwoBodyResponse"];
 export interface TwoBodyPreset {
@@ -211,6 +226,7 @@ export type ExploreResponse = Schemas["ExploreResponse"];
 export type CorrelationRequest = Schemas["CorrelationRequest"];
 export type CorrelationResponse = Schemas["CorrelationResponse"];
 export type CoverageRequest = Schemas["CoverageRequest"];
+export type IntervalTrack = Schemas["IntervalTrack"];
 export type CoverageResponse = Schemas["CoverageResponse"];
 export type OlsRequest = Schemas["OlsRequest"];
 export type OlsResponse = Schemas["OlsResponse"];
@@ -294,7 +310,21 @@ export function describeError(detail: FastApiDetail | undefined, status: number)
   return `Request failed with status ${status}`;
 }
 
+/** Asks the API. A POST computes something, so it can be cancelled (`lib/api/running.ts`). */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (init?.method !== "POST") return send(path, init);
+  const { signal, done } = startRun();
+  try {
+    return await send(path, { ...init, signal });
+  } catch (err) {
+    if (signal.aborted) throw new ApiError(0, "Run cancelled.");
+    throw err;
+  } finally {
+    done();
+  }
+}
+
+async function send<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, {
@@ -518,6 +548,11 @@ export function simulateMarket(body: MarketRequest): Promise<MarketResponse> {
     method: "POST",
     body: JSON.stringify(body),
   });
+}
+
+/** Runs any IB Foundations module of the kit, by its definition's address. */
+export function simulateKit<R>(path: string, body: Record<string, unknown>): Promise<R> {
+  return request(path, { method: "POST", body: JSON.stringify(body) });
 }
 
 export function simulateInequality(body: InequalityRequest): Promise<InequalityResponse> {
@@ -761,4 +796,44 @@ export async function listExperiments(
   });
   if (options.lab) query.set("lab", options.lab);
   return request(`/experiments?${query.toString()}`);
+}
+
+export function simulatePendulum(body: PendulumRequest): Promise<PendulumResponse> {
+  return request("/physics/pendulum/simulate", { method: "POST", body: JSON.stringify(body) });
+}
+
+export function listPendulumPresets(): Promise<SettingsPreset[]> {
+  return request("/physics/pendulum/presets");
+}
+
+export function simulateCharged(body: ChargedRequest): Promise<ChargedResponse> {
+  return request("/physics/charged-particle/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listChargedPresets(): Promise<SettingsPreset[]> {
+  return request("/physics/charged-particle/presets");
+}
+
+export function simulatePi(body: PiRequest): Promise<PiResponse> {
+  return request("/physics/collisions/pi/simulate", { method: "POST", body: JSON.stringify(body) });
+}
+
+export function listPiPresets(): Promise<SettingsPreset[]> {
+  return request("/physics/collisions/pi/presets");
+}
+
+export function simulateDragComparison(
+  body: DragComparisonRequest,
+): Promise<DragComparisonResponse> {
+  return request("/physics/projectile/drag-comparison/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listDragComparisonPresets(): Promise<SettingsPreset[]> {
+  return request("/physics/projectile/drag-comparison/presets");
 }

@@ -35,6 +35,8 @@ SampleId = Literal[
     "monthly_season",
     "momentum_prices",
     "mean_reverting_prices",
+    "mauna_loa_co2",
+    "brent_oil",
 ]
 
 DEFAULT_MISSING_MARKERS = ["N/A", "NA", "NaN", "None", "null"]

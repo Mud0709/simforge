@@ -19,7 +19,7 @@ from simforge.quant.stats.schemas import CoverageCount, CoverageRequest
 
 MODEL_INFO = ModelInfo(
     id="quant.stats.correlation.coverage",
-    version="1.0.0",
+    version="1.1.0",
     name="Coverage of correlation intervals",
     description="Simulates many samples with a known correlation and counts how often the "
     "Pearson and Spearman intervals contain it, beside the exact coverage under normality.",

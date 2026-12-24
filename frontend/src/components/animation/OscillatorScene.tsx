@@ -80,6 +80,8 @@ function OscillatorSceneView({
         `${px(toX(x[i] as number))},${px(top - ((now - (t[i] as number)) / span) * (top - 8))}`,
       );
     const right = at > rest;
+    // Near the edge the label goes above its arrow, where it still fits.
+    const tight = right && at > W - 110;
     return (
       <div data-testid="scene">
         <svg
@@ -155,9 +157,9 @@ function OscillatorSceneView({
           />
           <Arrow from={[rest, top + 13]} to={[at, top + 13]} colour={INK} width={2} />
           <text
-            x={right ? at + 8 : at - 8}
-            y={top + 17}
-            textAnchor={right ? "start" : "end"}
+            x={tight ? at : right ? at + 8 : at - 8}
+            y={tight ? top + 4 : top + 17}
+            textAnchor={right && !tight ? "start" : "end"}
             fontSize={14}
             fontWeight={650}
             fill={INK}

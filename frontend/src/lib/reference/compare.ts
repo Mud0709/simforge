@@ -12,22 +12,11 @@
 
 import type { ModelResponse } from "@/lib/api/client";
 import { isModelResponse } from "@/lib/api/models";
+import { flatten } from "@/lib/export/flatten";
+import { isKit } from "@/lib/foundations/kit/ids";
 
 /** A flattened record: dotted field name → value (numbers, text, booleans, null or a list). */
 export type Fields = Record<string, unknown>;
-
-/** Nested objects become dotted names; lists and other values are kept whole (as `flatten`). */
-function flatten(d: Record<string, unknown>, prefix = ""): Fields {
-  const out: Fields = {};
-  for (const [key, value] of Object.entries(d)) {
-    if (value !== null && typeof value === "object" && !Array.isArray(value)) {
-      Object.assign(out, flatten(value as Record<string, unknown>, `${prefix}${key}.`));
-    } else {
-      out[`${prefix}${key}`] = value;
-    }
-  }
-  return out;
-}
 
 /**
  * Categorical and mixed: the non-missing values come from at least two of three groups
@@ -165,8 +154,10 @@ export function inputFields(r: ModelResponse): Fields {
   }
   if (isModelResponse(r, "economy.foundations.inequality")) {
     // As inputs= in backend/.../routes/foundations_economy.py (INEQUALITY): the request
-    // without save_experiment, echoed as `parameters` (the shares as given, unsorted).
-    return flatten({ ...r.parameters });
+    // without save_experiment, echoed as `parameters` (the shares as given, unsorted). Bands are
+    // stored only when they are used.
+    const { bands, ...rest } = r.parameters;
+    return flatten({ ...rest, ...(bands && { bands }) });
   }
   if (isModelResponse(r, "economy.foundations.intervention")) {
     // As inputs= in backend/.../routes/foundations_economy.py (INTERVENTION): the request
@@ -186,6 +177,25 @@ export function inputFields(r: ModelResponse): Fields {
       orbits: r.orbits,
       steps_per_orbit: r.steps_per_orbit,
       methods: r.methods,
+    });
+  }
+  if (isModelResponse(r, "physics.pendulum")) {
+    // As _inputs in backend/.../routes/physics_more.py: the request without save_experiment.
+    return flatten({ theta0_deg: r.theta0_deg, length: r.length, g: r.g, mass: r.mass });
+  }
+  if (isModelResponse(r, "physics.charged_particle")) {
+    return flatten({ charge: r.charge, mass: r.mass, speed: r.speed, field: r.field });
+  }
+  if (isModelResponse(r, "physics.collisions.pi")) {
+    return flatten({ digits: r.digits, speed: r.speed });
+  }
+  if (isModelResponse(r, "physics.projectile.drag_comparison")) {
+    return flatten({
+      initial_speed: r.initial_speed,
+      launch_angle_deg: r.launch_angle_deg,
+      launch_height: r.launch_height,
+      drag_share: r.drag_share,
+      gravity: r.gravity,
     });
   }
   if (isModelResponse(r, "physics.orbits.two_body")) {
@@ -234,6 +244,7 @@ export function inputFields(r: ModelResponse): Fields {
       duration: r.duration,
       max_events: r.max_events,
       n_samples: r.n_samples,
+      jam_rule: r.jam_rule,
     });
   }
   if (isModelResponse(r, "physics.collisions.line")) {
@@ -427,9 +438,17 @@ export function inputFields(r: ModelResponse): Fields {
     });
   }
   if (isModelResponse(r, "quant.foundations.descriptive")) {
-    // As inputs= in backend/.../routes/foundations_quant.py: the values as sent, a and b.
-    return flatten({ values: r.values, scale: r.scale, shift: r.shift });
+    // As inputs= in backend/.../routes/foundations_quant.py: the values as sent, a and b, and the
+    // class width when one was chosen.
+    return flatten({
+      values: r.values,
+      scale: r.scale,
+      shift: r.shift,
+      ...(r.class_width != null && { class_width: r.class_width }),
+    });
   }
+  // As inputs= in backend/.../routes/foundations_kit.py: every kit module, as stored.
+  if (isKit(r)) return flatten({ ...r.parameters });
   return {};
 }
 
@@ -719,6 +738,36 @@ export function summaryFields(r: ModelResponse): Fields {
       ),
     });
   }
+  if (isModelResponse(r, "physics.pendulum")) return flatten(r.pendulum);
+  if (isModelResponse(r, "physics.charged_particle")) return flatten(r.motion);
+  if (isModelResponse(r, "physics.collisions.pi")) {
+    // As summary= in backend/.../physics/collisions/pi_model.py (run).
+    return flatten({
+      collisions: r.collisions,
+      wall_collisions: r.wall_collisions,
+      formula: r.formula,
+      last_collision: r.last_collision,
+      v_small_end: r.v_small_end,
+      v_big_end: r.v_big_end,
+    });
+  }
+  if (isModelResponse(r, "physics.projectile.drag_comparison")) {
+    // As summary= in backend/.../physics/projectile/comparison.py (run): keyed by kind of air.
+    return flatten(
+      Object.fromEntries(
+        r.flights.map((f) => [
+          f.air,
+          {
+            range: f.range,
+            flight_time: f.flight_time,
+            max_height: f.max_height,
+            impact_speed: f.impact_speed,
+            best_angle_deg: f.best_angle_deg,
+          },
+        ]),
+      ),
+    );
+  }
   if (isModelResponse(r, "physics.orbits.two_body")) {
     // As summary= in backend/.../physics/orbits/model.py (run), rebuilt from the response. The
     // final state is the last sample; omega is not stored (plan O9).
@@ -774,6 +823,7 @@ export function summaryFields(r: ModelResponse): Fields {
     return flatten({
       events_total: r.events_total,
       wall_events: r.wall_events,
+      jam_events: r.jam_events,
       simultaneous_events: r.simultaneous_events,
       stopped_reason: r.stopped_reason,
       t_end: r.t_end,
@@ -1022,6 +1072,8 @@ export function summaryFields(r: ModelResponse): Fields {
       outliers: r.ib.outliers.length,
     };
   }
+  // As summary= in backend/.../routes/foundations_kit.py: every kit module, as stored.
+  if (isKit(r)) return flatten({ ...r.summary });
   return {};
 }
 

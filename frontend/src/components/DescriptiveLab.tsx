@@ -7,6 +7,7 @@ import { validateField } from "@/lib/fields";
 import {
   DATA_PRESETS,
   TRANSFORM_FIELDS,
+  classWidthError,
   formatValues,
   decimalCommaWarning,
   parseValues,
@@ -25,12 +26,16 @@ import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 const MODELS = ["quant.foundations.descriptive"] as const;
 const FIRST = DATA_PRESETS[0]!;
 
 const defaultFields = () =>
-  Object.fromEntries(TRANSFORM_FIELDS.map((f) => [f.name, String(f.default)]));
+  ({
+    ...Object.fromEntries(TRANSFORM_FIELDS.map((f) => [f.name, String(f.default)])),
+    class_width: "",
+  }) as Record<string, string>;
 
 /** IB Foundations Q1: describing a data set with the IB conventions. */
 export function DescriptiveLab() {
@@ -44,12 +49,22 @@ export function DescriptiveLab() {
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([text, fields]);
+  useStartingRun("quant.foundations.descriptive", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
   const reopened = useReopenedRun(MODELS, (run) => {
-    const inputs = run.inputs as { values: number[]; scale: number; shift: number };
+    const inputs = run.inputs as {
+      values: number[];
+      scale: number;
+      shift: number;
+      class_width?: number;
+    };
     setText(formatValues(inputs.values));
-    setFields({ scale: String(inputs.scale), shift: String(inputs.shift) });
+    setFields({
+      scale: String(inputs.scale),
+      shift: String(inputs.shift),
+      class_width: String(inputs.class_width ?? ""),
+    });
     setPresetNote(null);
   });
 
@@ -57,7 +72,9 @@ export function DescriptiveLab() {
   const errors = Object.fromEntries(
     TRANSFORM_FIELDS.map((f) => [f.name, validateField(f, fields[f.name] ?? "")]),
   );
-  const hasErrors = parsed.error !== null || Object.values(errors).some((e) => e !== null);
+  const widthError = classWidthError(fields.class_width ?? "");
+  const hasErrors =
+    parsed.error !== null || widthError !== null || Object.values(errors).some((e) => e !== null);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -124,6 +141,29 @@ export function DescriptiveLab() {
             {parsed.error}
           </p>
         )}
+      </fieldset>
+      <fieldset>
+        <legend>Group the data</legend>
+        <div className="field number">
+          <label htmlFor="class-width">Class width</label>
+          <input
+            id="class-width"
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="auto"
+            value={fields.class_width}
+            style={{ width: "calc(8ch + 14px)" }}
+            aria-invalid={touched && widthError !== null}
+            onChange={(e) => setFields((prev) => ({ ...prev, class_width: e.target.value }))}
+          />
+          {touched && widthError && (
+            <p className="field-error" role="alert">
+              {widthError}
+            </p>
+          )}
+        </div>
+        <p className="note">For the histogram. Leave it empty and a round width is chosen.</p>
       </fieldset>
       <fieldset>
         <legend>Transform the data: y = a x + b</legend>

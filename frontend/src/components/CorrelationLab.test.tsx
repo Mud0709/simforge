@@ -96,6 +96,9 @@ const count = (coverage: number, hits: number) => ({
 });
 
 const COVERAGE: CoverageResponse = {
+  first_intervals: [
+    { method: "pearson", truth: 0.5, low: [-0.5, 0.75], high: [1.5, 1.0], contains: [true, false] },
+  ],
   model: {
     id: "quant.stats.correlation.coverage",
     version: "1.0.0",
@@ -128,13 +131,13 @@ function respond(body: unknown) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("CorrelationLab", () => {
-  it("asks for a dataset first", () => {
+  it("asks for a dataset first", async () => {
     render(
       <QuantDataProvider>
         <CorrelationLab />
       </QuantDataProvider>,
     );
-    expect(screen.getByTestId("correlation-needs-profile")).toBeInTheDocument();
+    expect(await screen.findByTestId("correlation-needs-profile")).toBeInTheDocument();
   });
 
   it("sends the choices and shows coefficients, p-values, intervals and notes", async () => {
@@ -148,7 +151,8 @@ describe("CorrelationLab", () => {
       </QuantDataProvider>,
     );
     expect(await screen.findByTestId("correlation-dataset")).toHaveTextContent("pairs.csv");
-    await user.type(screen.getByLabelText(/^Numeric columns/), "x_col, y_col");
+    await user.click(screen.getByRole("checkbox", { name: "x_col" }));
+    await user.click(screen.getByRole("checkbox", { name: "y_col" }));
     await user.selectOptions(screen.getAllByLabelText("Confidence level")[0]!, "0.99");
     await user.click(screen.getByRole("button", { name: "Compute correlations" }));
 
@@ -183,7 +187,7 @@ describe("CorrelationLab", () => {
     await user.click(screen.getByLabelText(/Spearman r_s \(ranks\)/));
     expect(screen.getByRole("img", { name: /Spearman r_s for every pair/ })).toBeInTheDocument();
 
-    await user.type(screen.getByLabelText(/^Numeric columns/), "x");
+    await user.click(screen.getByRole("checkbox", { name: "x_col" }));
     expect(screen.getByRole("status")).toHaveTextContent("compute again");
     // A stale result's scatter would come from other rows than its coefficients.
     expect(screen.getByRole("button", { name: "Show scatter" })).toBeDisabled();
@@ -218,7 +222,7 @@ describe("CorrelationLab", () => {
       </QuantDataProvider>,
     );
     await screen.findByTestId("correlation-dataset");
-    await user.type(screen.getByLabelText(/^Numeric columns/), "x_col");
+    await user.click(screen.getByRole("checkbox", { name: "x_col" }));
     expect(screen.getByRole("alert")).toHaveTextContent("Choose 2 to 8 columns");
     expect(screen.getByRole("button", { name: "Compute correlations" })).toBeDisabled();
   });

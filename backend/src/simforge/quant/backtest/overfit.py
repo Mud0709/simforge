@@ -27,6 +27,7 @@ import numpy as np
 import numpy.typing as npt
 from scipy import integrate, special, stats
 
+from simforge.core.cancellation import stop_if_cancelled
 from simforge.quant.series.numerics import EPS
 
 FloatArray = npt.NDArray[np.float64]
@@ -196,6 +197,7 @@ def permutation_null(
     rng = np.random.Generator(np.random.PCG64(seed))
     trace = np.empty(reps, dtype=np.float64)
     for b in range(reps):
+        stop_if_cancelled()
         s = search(rebuild(float(p[0]), g[rng.permutation(len(g))]))
         trace[b] = math.nan if s is None else s
     arr = trace[~np.isnan(trace)]

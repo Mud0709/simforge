@@ -140,6 +140,27 @@ SAMPLES: dict[SampleId, tuple[str, SampleInfo]] = {
             "scripts/make_series_samples.py.",
         ),
     ),
+    "mauna_loa_co2": (
+        "mauna_loa_co2.csv",
+        SampleInfo(
+            id="mauna_loa_co2",
+            title="CO₂ in the air, Mauna Loa, 1959-2025 (real)",
+            description="804 measured monthly averages of carbon dioxide in parts per million: a "
+            "steady climb with a yearly rise and fall. A few missing months were filled in by the "
+            "source. Source: NOAA Global Monitoring Laboratory, with Scripps Institution of "
+            "Oceanography until April 1974. Downloaded December 2026.",
+        ),
+    ),
+    "brent_oil": (
+        "brent_oil.csv",
+        SampleInfo(
+            id="brent_oil",
+            title="Brent oil price, 1988-2025 (real)",
+            description="456 monthly average spot prices in US dollars a barrel, not adjusted for "
+            "inflation. One market's history: a rule that did well on it need not do well again. "
+            "Source: U.S. Energy Information Administration. Downloaded December 2026.",
+        ),
+    ),
 }
 
 ASSUMPTIONS: list[Assumption] = [

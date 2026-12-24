@@ -82,6 +82,8 @@ class OrbitIntegratorRequest(StrictModel):
 
 
 ENVELOPE_BINS = 200  # plan D8: 200 bins, each a min and a max, so at most 400 envelope points
+FRAMES_PER_ORBIT = 48  # of the picture: 7.5° apart on a circle, smooth to watch
+SCENE_ENDS = 10  # orbits kept at each end of a run of more than 20, so the answer stays small
 PATH_POINTS = 200  # nodes of the last kept orbit sent for the path overlay (D11), at most
 GrowthQuantity = Literal["position", "energy", "angular_momentum", "lrl"]
 StopReason = Literal["escape", "close_encounter", "diverged"]
@@ -129,6 +131,15 @@ class PathSeries(StrictModel):
     y: list[float] = Field(description="m")
 
 
+class PlanetTrack(StrictModel):
+    """Relative position at the response's ``frames``, to 7 significant figures; shorter than
+    ``frames`` when the run stopped early. A frame between two steps is the cubic through their
+    positions and velocities, for drawing only."""
+
+    x: list[float] = Field(description="m")
+    y: list[float] = Field(description="m")
+
+
 class GrowthFit(StrictModel):
     """Observed (fitted), not proved: least squares of log₁₀ of each orbit's largest |error| on
     log₁₀ k over the orbits k ≥ 1 where it is finite and non-zero (plan D6, fitted on the largest
@@ -156,6 +167,7 @@ class OrbitIntegratorRun(StrictModel):
     orbit_ends: OrbitEndSeries
     energy_envelope: EnvelopeSeries
     last_orbit_path: PathSeries
+    planet: PlanetTrack
     growth: list[GrowthFit]
 
 
@@ -174,6 +186,11 @@ class OrbitIntegratorResponse(StrictModel):
     assumptions: list[Assumption]
     orbit: IntegratorOrbitOut
     exact_path: PathSeries = Field(description="The exact orbit over one period, PATH_POINTS nodes")
+    frames: list[float] = Field(
+        description="Orbit number of each picture frame; a long run keeps its first and last "
+        "orbits only"
+    )
+    exact_planet: PlanetTrack = Field(description="The exact orbit at the same frames")
     runs: list[OrbitIntegratorRun] = Field(description="Methods outer, steps_per_orbit inner")
     checks: list[ValidationCheck]
     metadata: RunMetadata

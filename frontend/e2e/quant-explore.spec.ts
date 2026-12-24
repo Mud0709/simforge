@@ -31,8 +31,9 @@ test("explore an uploaded file in time order and find its gap", async ({ page })
   await expect(page.getByRole("heading", { name: "Explore a dataset" })).toBeVisible();
   await expect(page.getByTestId("explore-dataset")).toContainText("series.csv");
 
-  await page.getByLabel(/^Numeric columns/).fill("alpha_col, beta_col");
-  await page.getByLabel(/^Date column/).fill("zz_day");
+  await page.getByRole("checkbox", { name: "alpha_col", exact: true }).check();
+  await page.getByRole("checkbox", { name: "beta_col", exact: true }).check();
+  await page.getByLabel(/^Date column/).selectOption("zz_day");
   await page.getByRole("button", { name: "Explore" }).click();
 
   const table = page.getByTestId("explore-columns");
@@ -41,7 +42,7 @@ test("explore an uploaded file in time order and find its gap", async ({ page })
   await expect(page.getByTestId("lag1-order")).toContainText("time order (by zz_day)");
   await expect(page.getByTestId("scatter-subset")).toContainText("All 4 complete rows");
   // Two columns are drawn as one scatter plot: Plotly's splom cannot draw that single panel.
-  const scatter = page.getByRole("img", { name: "Scatter matrix of alpha_col, beta_col" });
+  const scatter = page.getByRole("figure", { name: "Scatter matrix of alpha_col, beta_col" });
   await expect(scatter.locator(".main-svg").first()).toBeVisible();
   await expect(page.getByText(/could not be (drawn|loaded)/)).toHaveCount(0);
   await page.getByRole("tab", { name: "alpha_col over time" }).click();
@@ -50,7 +51,8 @@ test("explore an uploaded file in time order and find its gap", async ({ page })
   await drawsGraphs(page, 3); // scatter matrix + 2 time plots
 });
 
-test("the explore page asks for a dataset first", async ({ page }) => {
+test("the explore page opens on a sample, already drawn", async ({ page }) => {
   await page.goto("/quant/explore");
-  await expect(page.getByTestId("explore-needs-profile")).toBeVisible();
+  await expect(page.getByTestId("explore-dataset")).toHaveText("sample: lab measurements");
+  await expect(page.getByTestId("explore-result")).toBeVisible();
 });

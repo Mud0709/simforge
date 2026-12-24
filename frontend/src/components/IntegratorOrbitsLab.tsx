@@ -27,14 +27,15 @@ import {
   IntegratorOrbitsSummary,
   IntegratorOrbitsValidation,
   METHOD_LABELS,
-  exactOrbitScene,
 } from "./IntegratorOrbitsResults";
+import { OrbitRaceScene } from "./animation/OrbitRaceScene";
 import { NumberField } from "./NumberField";
 import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 const MODELS = ["physics.orbits.integrators"] as const;
 
@@ -52,6 +53,7 @@ export function IntegratorOrbitsLab() {
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, stepsText, [...methods].sort()]);
+  useStartingRun("physics.orbits.integrators", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
   const reopened = useReopenedRun(MODELS, (run) => {
@@ -177,7 +179,10 @@ export function IntegratorOrbitsLab() {
   );
 
   // Built once per run, so a form edit does not redraw it.
-  const scene = useMemo(() => result && exactOrbitScene(result), [result]);
+  const scene = useMemo(
+    () => result && <OrbitRaceScene key={result.metadata.run_id} result={result} />,
+    [result],
+  );
 
   return (
     <Workspace

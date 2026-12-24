@@ -190,7 +190,15 @@ def test_a_box_no_wider_than_a_diameter_is_refused() -> None:
 # ---------------------------------------------------------------------------------------
 # Presets (D8): data that validates, with what each one claims
 # ---------------------------------------------------------------------------------------
-NAMES = ["ninety_degrees", "head_on", "wall_bounce", "inelastic_pair", "break", "box_of_eight"]
+NAMES = [
+    "ninety_degrees",
+    "head_on",
+    "wall_bounce",
+    "inelastic_pair",
+    "wall_jam",
+    "break",
+    "box_of_eight",
+]
 
 
 def test_preset_names_and_notes() -> None:

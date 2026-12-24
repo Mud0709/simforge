@@ -33,7 +33,8 @@ test("correlate an uploaded pair and see its p-values and intervals", async ({ p
   await expect(page.getByRole("heading", { level: 1, name: "Correlation" })).toBeVisible();
   await expect(page.getByTestId("correlation-dataset")).toContainText("pairs.csv");
 
-  await page.getByLabel(/^Numeric columns/).fill("alpha_col, beta_col");
+  await page.getByRole("checkbox", { name: "alpha_col", exact: true }).check();
+  await page.getByRole("checkbox", { name: "beta_col", exact: true }).check();
   await page.getByRole("button", { name: "Compute correlations" }).click();
 
   const row = page.getByTestId("correlation-pairs").getByRole("row").nth(1);
@@ -53,7 +54,7 @@ test("the coverage simulation counts how often intervals contain the true value"
   page,
 }) => {
   await page.goto("/quant/correlation");
-  await expect(page.getByTestId("correlation-needs-profile")).toBeVisible();
+  await expect(page.getByTestId("correlation-dataset")).toHaveText("sample: lab measurements");
   // The simulation makes its own data, so its page works with no dataset chosen.
   await page.locator('header.page-header a[href="/quant/correlation/coverage"]').click();
   await page.getByLabel(/^Samples/).fill("400");

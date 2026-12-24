@@ -5,6 +5,7 @@
 
 import type { ModelResponse, ValidationCheck } from "@/lib/api/client";
 import { isModelResponse } from "@/lib/api/models";
+import { isKit } from "@/lib/foundations/kit/ids";
 
 const count = (n: number) => (n === 1 ? "1 check" : `${n} checks`);
 
@@ -40,6 +41,12 @@ export function runWarnings(r: ModelResponse): string[] {
       );
     if (r.stopped_reason === "event_cap")
       out.push("The run stopped early, at its limit on the number of collisions.");
+    if (r.stopped_reason === "jam_cap")
+      out.push("The run stopped early, at its limit of 100 jams.");
+    if ("jam_events" in r && r.jam_events > 0)
+      out.push(
+        `Discs jammed against a wall${r.jam_events > 1 ? ` ${r.jam_events} times` : ""}. A simple rule, not the collisions themselves, stopped them there.`,
+      );
   }
   if (isModelResponse(r, "physics.kinetic.gas") && !r.equilibrated)
     out.push("The gas has not settled yet, so no averages were taken.");
@@ -55,6 +62,7 @@ export function runWarnings(r: ModelResponse): string[] {
     if (notes.length > NOTES_SHOWN)
       out.push(`${notes.length - NOTES_SHOWN} more under "Things to check" in the full results.`);
   }
+  if (isKit(r)) out.push(...r.notes);
   const checks = "checks" in r ? checksWarning(r.checks as ValidationCheck[]) : null;
   if (checks) out.push(checks);
   return out;

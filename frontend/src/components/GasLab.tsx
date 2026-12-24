@@ -24,6 +24,7 @@ import {
   toGasFormValues,
   toGasRequest,
 } from "@/lib/kinetic/gas_fields";
+import { removeRow } from "@/lib/workspace/keepFocus";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { GasAssumptions, GasCharts, GasSummary, GasValidation } from "./GasResults";
 import { NumberField } from "./NumberField";
@@ -33,6 +34,7 @@ import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Works
 import { GasScene } from "./animation/GasScene";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
+import { useStartingRun } from "./useStartingRun";
 
 const MODELS = ["physics.kinetic.gas"] as const;
 
@@ -52,6 +54,7 @@ export function GasLab() {
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify(form);
+  useStartingRun("physics.kinetic.gas", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
   const reopened = useReopenedRun(MODELS, (run) => {
@@ -161,8 +164,13 @@ export function GasLab() {
             {form.species.length > 1 && (
               <button
                 type="button"
-                onClick={() =>
-                  edit((prev) => ({ ...prev, species: prev.species.filter((_, j) => j !== row) }))
+                onClick={(e) =>
+                  removeRow(e.currentTarget, () =>
+                    edit((prev) => ({
+                      ...prev,
+                      species: prev.species.filter((_, j) => j !== row),
+                    })),
+                  )
                 }
               >
                 Remove species {row + 1}

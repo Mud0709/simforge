@@ -59,6 +59,11 @@ class DiscsRequest(StrictModel):
     n_samples: int = Field(
         default=401, ge=2, le=2001, strict=True, description="Evenly spaced sample times."
     )
+    jam_rule: Literal["none", "resting_contact"] = Field(
+        default="resting_contact",
+        description="What happens to discs squeezed against a wall: they come to rest against it, "
+        "or (none) collide on until the event cap.",
+    )
     save_experiment: bool = True
 
     @model_validator(mode="after")
@@ -127,6 +132,14 @@ PRESETS: dict[str, dict[str, Any]] = {
         "restitution": 0.5,
         "duration": 3.0,
     },
+    "wall_jam": {
+        "discs": [_disc(1.0, 0.5, 2.0, 2.5, -2.0, 0.0), _disc(1.0, 0.5, 4.0, 2.7, -3.0, 0.0)],
+        "box_width": 8.0,
+        "box_height": 5.0,
+        "restitution": 0.01,
+        "wall_restitution": 0.0,
+        "duration": 4.0,
+    },
     "break": {
         "discs": [
             _disc(1.0, 0.25, 1.0, 3.0, 8.0, 0.0),
@@ -169,6 +182,8 @@ PRESET_NOTES: dict[str, str] = {
     "wall_bounce": "One disc at 30° to the wall's normal, elastic: it leaves at the same angle.",
     "inelastic_pair": "e = 0.5, off centre: only the velocity along the line of centres changes; "
     "momentum is kept and ½μ(1 − e²)u² of kinetic energy is lost.",
+    "wall_jam": "Two soft discs driven into the left wall. The second presses the first against "
+    "it, and they would collide without end; the resting-contact rule settles it.",
     "break": "A cue disc into a triangle of 6 discs. The triangle has small gaps, because "
     "touching starts are refused: with touching discs the outcome would depend on the order "
     "the contacts are resolved.",
@@ -179,14 +194,35 @@ PRESET_NOTES: dict[str, str] = {
 
 class DiscEventRow(StrictModel):
     t: float
-    kind: Literal["pair", "left", "right", "bottom", "top"]
-    i: int = Field(description="The first disc of a pair, or the disc at the wall (from 0).")
-    j: int | None = Field(description="The second disc of a pair; null at a wall.")
-    impulse: list[float] = Field(description="Impulse vector on disc i, [x, y] in N s.")
+    kind: Literal["pair", "left", "right", "bottom", "top", "jam"]
+    i: int = Field(
+        description="The first disc of a pair, the disc at the wall, or the first disc of a jam "
+        "(from 0)."
+    )
+    j: int | None = Field(description="The second disc of a pair; null at a wall or in a jam.")
+    impulse: list[float] = Field(
+        description="Impulse vector on disc i, [x, y] in N s; in a jam, the walls' total impulse."
+    )
     dke: float = Field(description="Change in kinetic energy from the event's formula, in J (≤ 0).")
     v_after: list[list[float]] = Field(description="Velocities [vx, vy] after the event, in m/s.")
     momentum: list[float] = Field(description="Total momentum [px, py] after the event, in kg m/s.")
     simultaneous: bool
+
+
+class JamContactRow(StrictModel):
+    kind: Literal["pair", "left", "right", "bottom", "top"]
+    i: int
+    j: int | None
+    push: float = Field(description="Impulse along the contact, in N s (≥ 0).")
+    separating: float = Field(description="How fast the contact opens afterwards, in m/s.")
+
+
+class JamRow(StrictModel):
+    """One use of the resting-contact rule."""
+
+    event: int = Field(description="Its place among all events (from 0).")
+    t: float
+    contacts: list[JamContactRow]
 
 
 class DiscSamples(StrictModel):
@@ -207,13 +243,16 @@ class DiscsResponse(StrictModel):
     duration: float
     max_events: int
     n_samples: int
+    jam_rule: Literal["none", "resting_contact"]
     units: dict[str, str]
     assumptions: list[Assumption]
     events: list[DiscEventRow] = Field(description="The first rows of the event table.")
     events_total: int
     wall_events: int
+    jam_events: int = Field(description="How often the resting-contact rule was used.")
+    jams: list[JamRow]
     simultaneous_events: int
-    stopped_reason: Literal["duration", "event_cap", "no_more_events"]
+    stopped_reason: Literal["duration", "event_cap", "no_more_events", "jam_cap"]
     t_end: float
     collapse_flag: bool
     frames_skip_collisions: bool

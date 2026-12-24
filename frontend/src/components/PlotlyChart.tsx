@@ -1,9 +1,11 @@
 "use client";
 
 import type { Config, Data, Layout } from "plotly.js";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
+import { describeChart } from "@/lib/charts/describe";
 import { INK } from "@/lib/charts/ink";
+import { type Line, SLIDE_MS, slideFrame, slidesOf } from "@/lib/charts/slide";
 import { useAnswerPoints } from "./AnswerPoints";
 import { type Follow, Playhead } from "./Playhead";
 
@@ -15,9 +17,19 @@ interface Props {
   height?: number;
   /** Marks the moment the page's animation shows on this chart. */
   follow?: Follow;
+  /**
+   * Lines slide to their place instead of jumping there. Named lines start where this says; the
+   * others start where the last run drew them. Leave it out for a graph that should not move.
+   */
+  slide?: Record<string, Line>;
 }
 
-const CONFIG: Partial<Config> = { responsive: true, displaylogo: false };
+const CONFIG: Partial<Config> = {
+  responsive: true,
+  displaylogo: false,
+  // Fewer stops for the Tab key: selecting does nothing here, and Share uploads to Plotly's site.
+  modeBarButtonsToRemove: ["select2d", "lasso2d", "sendChartToCloud"],
+};
 
 // Every chart on a page shares one import of Plotly. (Vitest's module mock also needs this:
 // several imports of a mocked module started at the same moment can get the real one.)
@@ -125,16 +137,22 @@ function inkLabels(layout: Partial<Layout>, fg: string, surface: string): Partia
   };
 }
 
+/** An axis held at one range while the lines on it slide. */
+const fixed = (range: unknown) =>
+  Array.isArray(range) ? { range: [...range], autorange: false as const } : {};
+
 /**
  * Thin wrapper around Plotly. Plotly touches `window`, so it is imported lazily on the
  * client inside an effect; `Plotly.react` diffs against the previous figure for cheap updates.
  */
-export function PlotlyChart({ data: own, layout: ownLayout, title, height, follow }: Props) {
+export function PlotlyChart({ data: own, layout: ownLayout, title, height, follow, slide }: Props) {
   const { data, layout } = useAnswerPoints(title, own, ownLayout);
   const ref = useRef<HTMLDivElement>(null);
   // "load": the chart library could not be fetched; "draw": it loaded but rejected the figure.
   const [failed, setFailed] = useState<"load" | "draw" | null>(null);
   const [drawn, setDrawn] = useState(0);
+  const inWords = useMemo(() => describeChart(own, ownLayout), [own, ownLayout]);
+  const wordsId = useId();
   const hidden = useMemo(() => hiddenOnLogAxes(own, ownLayout), [own, ownLayout]);
 
   // The colours are read when the chart is drawn, so a theme change draws it again.
@@ -146,8 +164,13 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
     return () => dark?.removeEventListener("change", redraw);
   }, []);
 
+  // One slide per figure: a redraw part-way (a letter arriving, a new theme) carries on from there.
+  const motion = useRef<{ own: Data[]; before: Data[] | null; began: number } | null>(null);
+  const [replays, setReplays] = useState(0);
+
   useEffect(() => {
     let cancelled = false;
+    let frame = 0;
     const el = ref.current;
     loadPlotly().then(
       async ({ default: Plotly }) => {
@@ -157,10 +180,10 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
         const grid = styles.getPropertyValue("--grid").trim() || "#e3e6ec";
         const surface = styles.getPropertyValue("--surface").trim() || "#ffffff";
         const drawing = inkLabels(layout, fg, surface);
-        try {
-          await Plotly.react(
+        const draw = (traces: Data[], axes: Record<string, unknown> = {}) =>
+          Plotly.react(
             el,
-            inkTraces(boldLines(data), fg),
+            inkTraces(boldLines(traces), fg),
             {
               margin: { l: 64, r: 16, t: 28, b: 44 },
               paper_bgcolor: "transparent",
@@ -182,13 +205,38 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
                 },
               },
               ...drawing,
-              xaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.xaxis },
-              yaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.yaxis },
+              xaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.xaxis, ...fixed(axes.x) },
+              yaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.yaxis, ...fixed(axes.y) },
             },
             CONFIG,
           );
+        try {
+          await draw(data);
+          const still = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+          if (slide && !still) {
+            if (motion.current?.own !== own)
+              motion.current = {
+                own,
+                before: motion.current?.own ?? null,
+                began: performance.now(),
+              };
+            const { before, began } = motion.current;
+            const slides = slidesOf(data, slide, before);
+            // The axes stay where the finished graph has them, so only the lines move.
+            const full = (el as { _fullLayout?: Record<string, { range?: unknown }> })._fullLayout;
+            const axes = { x: full?.xaxis?.range, y: full?.yaxis?.range };
+            const step = () => {
+              if (cancelled) return;
+              const p = (performance.now() - began) / SLIDE_MS;
+              void draw(slideFrame(data, slides, p), p < 1 ? axes : {});
+              if (p < 1) frame = requestAnimationFrame(step);
+            };
+            if (slides.size > 0 && performance.now() - began < SLIDE_MS) step();
+          }
           const wrapped = longNames(el, layout);
           if (!cancelled && Object.keys(wrapped).length > 0) await Plotly.relayout(el, wrapped);
+          // Read out, the drawing is a string of loose axis numbers: the words below stand for it.
+          el.querySelectorAll(".main-svg").forEach((s) => s.setAttribute("aria-hidden", "true"));
           if (!cancelled) {
             setFailed(null);
             setDrawn((n) => n + 1);
@@ -206,8 +254,11 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
     );
     return () => {
       cancelled = true;
+      cancelAnimationFrame(frame);
     };
-  }, [data, layout, theme]);
+    // `own` changes with `data`; `slide` only matters at the moment a figure arrives.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, layout, theme, replays]);
 
   useEffect(() => {
     const el = ref.current;
@@ -225,12 +276,34 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
         <div
           ref={ref}
           className="chart"
-          role="img"
+          // Not an "img": the toolbar inside it has buttons.
+          role="figure"
           aria-label={title}
+          aria-describedby={wordsId}
           style={height ? { height } : undefined}
         />
         {follow && <Playhead chart={ref} follow={follow} drawn={drawn} />}
       </div>
+      <p className="sr-only" id={wordsId}>
+        {inWords}
+      </p>
+      {slide && Object.keys(slide).length > 0 && (
+        <button
+          type="button"
+          className="link chart-replay"
+          onClick={() => {
+            motion.current = null;
+            setReplays((n) => n + 1);
+          }}
+        >
+          Show the shift again
+        </button>
+      )}
+      {slide && (
+        <p className="note slide-note">
+          When a line moves here, only its old and new places are worked out, not the ones between.
+        </p>
+      )}
       {hidden > 0 && (
         <p className="note" data-testid="log-hidden">
           {hidden === 1 ? "1 value" : `${hidden} values`} of 0 or below cannot be drawn on this

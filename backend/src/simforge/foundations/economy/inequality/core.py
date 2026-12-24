@@ -54,6 +54,25 @@ def after_policy(incomes: list[float], t: float, s: float) -> tuple[list[float],
     return [(1.0 - t) * y + transfer for y in incomes], revenue, transfer
 
 
+def band_tax(y: float, t: float, allowance: float, higher_from: float, higher: float) -> float:
+    """Tax with bands: nothing up to the allowance, then t, then the higher rate on the rest."""
+    if y <= allowance:
+        return 0.0
+    if y <= higher_from:
+        return t * (y - allowance)
+    return t * (higher_from - allowance) + higher * (y - higher_from)
+
+
+def after_taxes(
+    incomes: list[float], taxes: list[float], s: float
+) -> tuple[list[float], float, float]:
+    """Disposable incomes y − tax + T, the revenue Σtax and the transfer T = s·revenue/n."""
+    revenue = total(taxes)
+    transfer = s * revenue / len(incomes)
+    pairs = zip(incomes, taxes, strict=True)
+    return [y - tax + transfer for y, tax in pairs], revenue, transfer
+
+
 def gini_after_closed_form(g: float, t: float, s: float) -> float:
     """G' = G(1 − t)/(1 − t + s t): scaling keeps G, adding c multiplies it by μ/(μ + c)."""
     return g * (1.0 - t) / (1.0 - t + s * t)

@@ -1,4 +1,5 @@
 import type { ModelId } from "@/lib/api/models";
+import { KIT_PAGES } from "@/lib/foundations/kit/ids";
 import { ECONOMICS, MATHS, PHYSICS } from "@/lib/nav/foundations";
 import { MENUS, pagesOf } from "@/lib/nav/menus";
 
@@ -17,6 +18,10 @@ export const PAGES: Record<ModelId, string> = {
   "physics.orbits.two_body": "/physics/orbits",
   "physics.kinetic.gas": "/physics/gas",
   "physics.orbits.integrators": "/physics/orbits/integrators",
+  "physics.pendulum": "/physics/pendulum",
+  "physics.charged_particle": "/physics/charged-particle",
+  "physics.collisions.pi": "/physics/collisions/pi",
+  "physics.projectile.drag_comparison": "/physics/projectile/drag-comparison",
   // IB Foundations (Track A) live in their own area, apart from the main labs.
   "physics.foundations.collisions": "/foundations/physics/collisions",
   "physics.foundations.gravity": "/foundations/physics/gravity",
@@ -52,6 +57,7 @@ export const PAGES: Record<ModelId, string> = {
   "quant.foundations.descriptive": "/foundations/quant/descriptive",
   "physics.foundations.uncertainty": "/foundations/physics/uncertainty",
   "physics.foundations.graphing": "/foundations/physics/graphing",
+  ...KIT_PAGES,
 };
 
 /** Link that reopens a run on its page, or null for a model SimForge no longer has. */

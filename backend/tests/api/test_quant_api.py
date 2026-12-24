@@ -45,6 +45,8 @@ def test_samples_are_listed(client: TestClient) -> None:
         "monthly_season",
         "momentum_prices",
         "mean_reverting_prices",
+        "mauna_loa_co2",
+        "brent_oil",
     ]
 
 

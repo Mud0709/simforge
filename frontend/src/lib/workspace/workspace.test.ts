@@ -153,6 +153,15 @@ describe("readings and the sentence about the last change", () => {
     ).toMatch(/^You switched to “Maximum price”, and other settings changed too\. /);
   });
 
+  it("names the option of a switch that has another name than “kind”", () => {
+    const thrown = (medium: string) =>
+      ({ ...run(45, 34), parameters: { medium } }) as unknown as ProjectileResponse;
+    const cases = [{ field: "medium", kind: "vacuum", label: "No air" }];
+    expect(changeSentence(thrown("air"), thrown("vacuum"), FIELDS, { cases })).toMatch(
+      /^You switched to “No air”\. /,
+    );
+  });
+
   it("talks about the number the changed setting is about, or the first one that moved", () => {
     // Impulse 6 N s: over 0.1 s the average force is 60 N, over 0.2 s it is 30 N.
     const crash = (contact_time: number, m1 = 1) =>

@@ -1,3 +1,4 @@
+import type { KitResponses } from "@/lib/foundations/kit/types";
 import type {
   FoundationsGraphingResponse,
   FoundationsUncertaintyResponse,
@@ -45,11 +46,15 @@ import type {
   SchoolsResponse,
   SolowResponse,
   OrbitIntegratorResponse,
+  PendulumResponse,
+  ChargedResponse,
+  PiResponse,
+  DragComparisonResponse,
   TwoBodyResponse,
 } from "./client";
 
 /** Each model id and the response it returns. */
-export interface ResponseOf {
+export interface ResponseOf extends KitResponses {
   "physics.projectile": ProjectileResponse;
   "physics.projectile.angle_sweep": AngleSweepResponse;
   "physics.projectile.integrators": IntegratorStudyResponse;
@@ -63,6 +68,10 @@ export interface ResponseOf {
   "physics.orbits.two_body": TwoBodyResponse;
   "physics.kinetic.gas": GasResponse;
   "physics.orbits.integrators": OrbitIntegratorResponse;
+  "physics.pendulum": PendulumResponse;
+  "physics.charged_particle": ChargedResponse;
+  "physics.collisions.pi": PiResponse;
+  "physics.projectile.drag_comparison": DragComparisonResponse;
   "physics.foundations.collisions": FoundationsCollisionsResponse;
   "physics.foundations.gravity": FoundationsGravityResponse;
   "physics.foundations.shm": FoundationsShmResponse;

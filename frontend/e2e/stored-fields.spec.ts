@@ -72,6 +72,22 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { parameters: { drag_constant: 0, initial_speed: 9.7 }, n_angles: 10 },
   ],
   [
+    "physics.pendulum",
+    "/physics/pendulum/simulate",
+    { theta0_deg: 133, length: 0.83, g: 9.79, mass: 0.31 },
+  ],
+  [
+    "physics.charged_particle",
+    "/physics/charged-particle/simulate",
+    { charge: -2, mass: 3.7, speed: 412000, field: 0.77 },
+  ],
+  ["physics.collisions.pi", "/physics/collisions/pi/simulate", { digits: 2, speed: 1.37 }],
+  [
+    "physics.projectile.drag_comparison",
+    "/physics/projectile/drag-comparison/simulate",
+    { initial_speed: 23.7, launch_angle_deg: 39, launch_height: 1.9, drag_share: 0.63 },
+  ],
+  [
     "economy.solow",
     "/economy/solow/simulate",
     { policy: { policy_year: 7, new_savings_rate: 0.27 }, horizon_years: 33 },
@@ -548,6 +564,26 @@ const CASES: [string, string, Record<string, unknown>][] = [
     },
   ],
   [
+    // The resting-contact rule (discs v1.1.0): a soft disc driven at another beside the left wall,
+    // so the stored summary's jam_events is 1.
+    "physics.collisions.discs (a jam at the wall)",
+    "/physics/collisions/discs/simulate",
+    {
+      discs: [
+        { mass: 1.4, radius: 0.5, x0: 2.1, y0: 2.6, vx0: -1.7, vy0: 0 },
+        { mass: 0.9, radius: 0.5, x0: 4.3, y0: 2.7, vx0: -3.1, vy0: 0 },
+      ],
+      box_width: 8.3,
+      box_height: 5.2,
+      restitution: 0.02,
+      wall_restitution: 0,
+      duration: 3,
+      max_events: 200,
+      n_samples: 31,
+      jam_rule: "resting_contact",
+    },
+  ],
+  [
     // Roadmap 4.3: two-body orbits. A bound orbit that no preset uses: mu = G (7.1e24 + 3.3e22)
     // = 4.76e14 m^3/s^2, r0 = sqrt(3.7^2 + 1.1^2) e8 = 3.86e8 m, v0^2 = 180^2 + 880^2 = 8.07e5
     // (m/s)^2, so the energy is 4.03e5 - 4.76e14 / 3.86e8 = -8.3e5 J/kg < 0 (bound), a = 2.87e8 m
@@ -631,6 +667,12 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { values: [2.6, -0.4, 2.6, 1.15, 18.25, 0.9, 3.3], scale: -1.5, shift: 0.75 },
   ],
   [
+    // The same lab with a class width of its own, which is then stored too.
+    "quant.foundations.descriptive (a chosen class width)",
+    "/foundations/quant/descriptive/run",
+    { values: [3.5, 7.25, 11, 4.5, 6], scale: 1, shift: 0, class_width: 2.5 },
+  ],
+  [
     // Track A, A1: the market lab. Values no other test uses: Qd = 640 - 12.5P, Qs = -35 + 27P,
     // demand -22, supply +15, so P* = (618 + 20)/39.5 = 16.15 > 0 and Q* > 0; a price 2.4 below
     // it (a shortage) and an inferior good. The stored inputs are the eleven request fields;
@@ -667,6 +709,106 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { income_shares: [14.5, 0, 41, 8.25, 22], tax_rate: 0.45, transfer_share: 0.35 },
   ],
   [
+    // The same lab with tax bands: the stored inputs gain the three nested band fields.
+    "economy.foundations.inequality (tax bands)",
+    "/foundations/economy/inequality/simulate",
+    {
+      income_shares: [5, 9.5, 17, 24.5, 44],
+      tax_rate: 0.15,
+      transfer_share: 0.6,
+      bands: { allowance: 7, higher_from: 21, higher_rate: 0.35 },
+    },
+  ],
+  [
+    // Track A, E4-E7 and E9: the later economics modules, on values no other test uses. Their
+    // stored inputs and summary are the response's own, nested names joined by dots.
+    "economy.foundations.externalities (a subsidy for a helpful good)",
+    "/foundations/economy/externalities/simulate",
+    {
+      demand_intercept: 913,
+      supply_slope: 87.5,
+      externality: "positive_consumption",
+      external_amount: 2.25,
+      policy: "subsidy",
+      policy_rate: 1.75,
+    },
+  ],
+  [
+    "economy.foundations.ad_as (neoclassical, demand and supply both change)",
+    "/foundations/economy/ad-as/simulate",
+    { supply_model: "neoclassical", investment_change: -37, cost_shock: 3.5, potential_change: 21 },
+  ],
+  [
+    "economy.foundations.exchange_rate (a fixed rate)",
+    "/foundations/economy/exchange-rate/simulate",
+    { system: "fixed", demand_shift: 61, supply_shift: 143, export_price: 17.5 },
+  ],
+  [
+    "economy.foundations.trade (a quota)",
+    "/foundations/economy/trade/simulate",
+    { world_price: 4.25, policy: "quota", quota: 210 },
+  ],
+  [
+    "economy.foundations.gdp (shrinking population)",
+    "/foundations/economy/gdp/simulate",
+    { nominal_gdp_2: 547, deflator_2: 107.5, population_2: 49.3, food_rise: -2.5 },
+  ],
+  [
+    "physics.foundations.slope (held by a push)",
+    "/foundations/physics/slope/simulate",
+    { mass: 7.3, slope_angle: 33, push: 21.5, push_angle: 12 },
+  ],
+  [
+    "physics.foundations.energy (a motor)",
+    "/foundations/physics/energy/simulate",
+    { situation: "motor", mass: 13, height: 3.7, time: 5.1, input_power: 140 },
+  ],
+  [
+    "physics.foundations.energy (stops on the hill)",
+    "/foundations/physics/energy/simulate",
+    { mass: 3.1, resistance: 11, start_speed: 1.7 },
+  ],
+  [
+    "physics.foundations.standing_waves (closed pipe)",
+    "/foundations/physics/standing-waves/simulate",
+    { medium: "closed_pipe", length: 0.47, wave_speed: 343, harmonic: 5 },
+  ],
+  [
+    "physics.foundations.doppler (a galaxy)",
+    "/foundations/physics/doppler/simulate",
+    { case: "light", direction: "away", light_speed: 12345, wavelength: 486.1 },
+  ],
+  [
+    "physics.foundations.heating (steam)",
+    "/foundations/physics/heating/simulate",
+    { mass: 0.21, time: 777, power: 1230 },
+  ],
+  [
+    "physics.foundations.gas_laws (warmed at one volume)",
+    "/foundations/physics/gas-laws/simulate",
+    { keep: "volume", pressure: 137, new_temperature: 512 },
+  ],
+  [
+    "physics.foundations.circuits (parallel)",
+    "/foundations/physics/circuits/simulate",
+    { layout: "parallel", resistance_1: 7.7, internal_resistance: 0.3 },
+  ],
+  [
+    "quant.foundations.regression (x from y)",
+    "/foundations/quant/correlation/simulate",
+    { x: [1.7, 2.9, 4.1, 6.3], y: [9.1, 7.7, 8.2, 3.4], predict: "x", known: 6.6 },
+  ],
+  [
+    "quant.foundations.distributions (binomial)",
+    "/foundations/quant/distributions/simulate",
+    { trials: 37, chance: 0.41, least: 12, most: 19, tries: 613, seed: 5 },
+  ],
+  [
+    "quant.foundations.distributions (normal)",
+    "/foundations/quant/distributions/simulate",
+    { kind: "normal", mean: 12.3, spread: 0.9, low: 11.1, high: 13.7, tries: 419 },
+  ],
+  [
     // Track A, A3: a subsidy paid to buyers on a market no other test uses:
     // Qd = 812 - 31.5P, Qs = -44 + 57.25P, so P* = 856/88.75 > 0. The stored inputs nest the
     // policy (intervention.kind, intervention.per_unit, intervention.levied_on).
@@ -679,6 +821,16 @@ const CASES: [string, string, Record<string, unknown>][] = [
       supply_slope: 57.25,
       intervention: { kind: "subsidy", per_unit: 2.35, levied_on: "buyers" },
     },
+  ],
+  [
+    "economy.foundations.intervention (a percentage tax)",
+    "/foundations/economy/intervention/simulate",
+    { demand_intercept: 777, intervention: { kind: "percentage_tax", percent: 17.5 } },
+  ],
+  [
+    "economy.foundations.intervention (a minimum wage)",
+    "/foundations/economy/intervention/simulate",
+    { demand_intercept: 823, intervention: { kind: "minimum_wage", wage: 9.25 } },
   ],
   [
     // IB Foundations P9: a Mars-like circular orbit no preset uses (summary: speed, period,

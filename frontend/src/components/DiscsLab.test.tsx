@@ -106,6 +106,9 @@ const NINETY = {
   ],
   events_total: 1,
   wall_events: 0,
+  jam_events: 0,
+  jams: [],
+  jam_rule: "resting_contact",
   simultaneous_events: 0,
   stopped_reason: "duration",
   t_end: 2.5,
@@ -319,6 +322,7 @@ describe("DiscsLab: running", () => {
       duration: 6,
       max_events: 1000,
       n_samples: 401,
+      jam_rule: "resting_contact",
     });
   });
 
@@ -445,6 +449,9 @@ describe("DiscsLab: the results of the 90 degree run (R2, worked in the header)"
           events: [...NINETY.events, wall],
           events_total: 2,
           wall_events: 1,
+          jam_events: 0,
+          jams: [],
+          jam_rule: "resting_contact",
           simultaneous_events: 1,
         } as Partial<DiscsResponse>,
         "r-wall",
@@ -464,6 +471,47 @@ describe("DiscsLab: the results of the 90 degree run (R2, worked in the header)"
     expect(cells[3]).toBe("1");
     expect(valueOf("At the same instant as another")).toHaveTextContent("1");
     expect(valueOf("At the walls")).toHaveTextContent("1");
+  });
+
+  it("shows a jam as one row with every disc in it, and counts it", async () => {
+    // Two discs against the left wall. The walls' push is the wall contact's, 1.5 N s to the right.
+    const jam = {
+      ...NINETY.events[0],
+      kind: "jam",
+      i: 0,
+      j: null,
+      impulse: [1.5, 0],
+      simultaneous: true,
+    };
+    const contacts = [
+      { kind: "pair", i: 0, j: 1, push: 1.5, separating: 0 },
+      { kind: "left", i: 0, j: null, push: 1.5, separating: 0 },
+    ];
+    mockApi({
+      sim: {
+        ...NINETY,
+        events: [NINETY.events[0], jam],
+        events_total: 2,
+        jam_events: 1,
+        jams: [{ event: 1, t: T1, contacts }],
+      },
+    });
+    render(<DiscsLab />);
+    await run();
+    const row = within(await screen.findByRole("table", { name: "Collisions" })).getAllByRole(
+      "row",
+    )[2]!;
+    expect(row).toHaveTextContent("jam at a wall (same instant)");
+    expect(within(row).getAllByRole("cell")[3]).toHaveTextContent("1-2");
+    expect(screen.getByText("Jams settled by the resting rule").nextSibling).toHaveTextContent("1");
+  });
+
+  it("sends the rule switched off", async () => {
+    const fetchMock = mockApi();
+    render(<DiscsLab />);
+    await userEvent.click(screen.getByLabelText("Jammed discs come to rest"));
+    await run();
+    expect(JSON.parse(bodyOf(posts(fetchMock)[0]!)).jam_rule).toBe("none");
   });
 
   it("shows the four checks and the assumptions of the run", async () => {
@@ -756,9 +804,11 @@ describe("reopening a saved run with ?run= on its own page", () => {
     expect(field(/^Event cap/)).toHaveValue("300");
     expect(field(/^Samples/)).toHaveValue("47");
     expect(posts(fetchMock)).toHaveLength(0);
-    // Pressing Run sends exactly the stored inputs.
+    // This run is older than the resting rule, so the rule is off. Pressing Run sends exactly the
+    // stored inputs, and says so.
+    expect(screen.getByLabelText("Jammed discs come to rest")).not.toBeChecked();
     await run();
-    expect(JSON.parse(bodyOf(posts(fetchMock)[0]!))).toEqual(inputs);
+    expect(JSON.parse(bodyOf(posts(fetchMock)[0]!))).toEqual({ ...inputs, jam_rule: "none" });
   });
 
   it("a line run fills the collisions page with its inputs", async () => {

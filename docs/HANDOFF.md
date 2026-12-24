@@ -1,4 +1,4 @@
-Last updated: 2026-12-23, new page layout and site pages built on `feature/simple-simulator-layout`
+Last updated: 2026-12-23, moving pictures and real data built on `feature/moving-pictures`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,52 +9,42 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-PR #75 (`feature/simple-simulator-layout`, the new interface) holds the latest `main` (PRs #74 and
-#76 are merged) and is approved to merge once its CI is green. Then PR #77 (hosting setup).
-GitHub CI is the full check (decision 2026-12-10). Known red: none.
-
-Then PR for `feature/public-hosting` (built on #75): the Vercel setup, with saved runs kept in each
-visitor's browser. PR #76 (Next.js 16.5.3), which the host needs, is merged.
+Merge in this order, each once its CI is green: PR #87 (hosting fix), #79 (accessibility), #83 (discs resting rule), #81
+(starting runs), #84 (every IB page, holding #78, #80, #85 and #86), then #82
+(`feature/moving-pictures`), which holds all of them. Before merging one whose base is another
+branch, change its base to `main`.
 
 ## Open decisions
+- **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
+- **axe-core in CI:** the audit was run by hand; running it on every PR needs a new developer
+  dependency.
 - **Bug fixes (choices made, 2026-12-22):** a price that changes more than 1e12-fold in one
   period is refused by all three backtest endpoints; a drag rate above 0 but below 1e-200 1/s is
   refused with "use 0"; forward fill leaves gaps after an invalid cell missing; a robust error
   that is 0 to rounding is shown as undefined, not as p near 0.
-- **E8 (recommended options, 2026-12-15):** merged with the recommended options; see
-  `docs/plans/TRACK_A_E8_PLAN.md`.
-- **Older notes:** the older Foundations models still accept `true` as 1.0 (E8, P11 are
-  strict); a NumPy upgrade changes seeded draws (re-pin those golden runs); a stored summary
-  holding `Infinity`, or a non-object `inputs`, gives a 500 in the shared replay layer;
-  `flatten` has no recursion cap; the ruleset without required checks is unchanged.
-- **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates).
+- **Discs (decided 2026-12-23):** resting rule built as v1.1.0; stored v1.0.0 disc runs open but
+  can't be rerun. Open: a heavy disc squeezing a much lighter one still reaches the event cap.
+- **Older notes:** a NumPy upgrade changes seeded draws (re-pin those golden runs); the ruleset
+  without required checks is unchanged; the gas page's default run takes 10 s or more on purpose.
+- **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
+  production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## Last task: the new interface on every page (2026-12-23)
-- **Layout:** settings left; moving scene, one graph at a time and key numbers right; the rest folded
-  below (ARCHITECTURE decision 11). 14 new pages for studies that sat below another page.
-- **Question and answer:** every page asks one question and answers it after a run; the projectile
-  also gives a reason for each setting. Tested against separately computed runs.
-- **Site pages:** home (small launcher and the questions), Experiments, guide, FAQ, About, footer.
-- **Lettered points:** the places an answer mentions carry the same letter on the graph
-  (`lib/workspace/points.ts`), on every graph of the page that shows them, bars included. A
-  landing that rounding left just under the ground is drawn on it. Thicker lines, plain legends,
-  axes named in words that wrap to fit a phone.
-- **Runs:** named as they are saved; the log's one-line results are plain sentences
-  (`core/formatting.py`). Guide, questions and About fill the page width.
-- **Quant pages** with no data offer a suited sample. No model or equation change.
-- **First-visitor fixes:** presets and switched cases are named; the change sentence follows the
-  setting that changed; curve names sit on the AD-AS lines; multiplied data moves the shown mean;
-  "Try this" fits the chosen case; every overfitting rule starts runnable; refusals use plain names.
-- **Next in a follow-up:** errors shown below the screen, and reopened Quant runs asking for data.
-- **Checks:** Vitest 1,389 and Playwright 254 pass;
-  backend API, scripts and formatting tests pass; types, lint, format and build clean.
-- **Warnings stay visible:** a failed check, an early stop or a note about an untidy file is said
-  beside the key numbers.
-- **Not done, noted:** Halley's path has visible corners near the Sun (samples are equally spaced
-  in time, so they are sparse where the comet is fastest).
+## Last task: moving pictures and real data (2026-12-23)
+- **Four new pages:** pendulum at any swing, π from block collisions, a charge in a magnetic field,
+  and two kinds of drag compared. All use one shared page, `SettingsLab` (ARCHITECTURE decision 39).
+- **Movement:** economics lines slide to their new place, intervals land one by one, every
+  integrator's planet moves with the true one, and the simple harmonic motion page draws a pendulum.
+- **Real data:** CO₂ since 1959 and oil prices in Quant, four countries' income shares in Economics,
+  each with its source and licence. The World Bank table could not be reopened from the build machine.
+- **Checked:** `SCIENTIFIC_VALIDATION.md`, "Four pages with moving pictures".
+- **Stored runs:** `orbits.integrators` is version 1.1.0; its older runs are view-only.
+
+## Also in this branch: the rest of the IB Foundations track (2026-12-23)
+- **New pages (14)** share one kit (ARCHITECTURE decision 40): five in economics, seven in physics, two in
+  maths. The first IB pages gained moving pictures, more graphs and grouped data.
+- Released numbers did not change, so versions stay at 1.0.0.
 
 ## Learning handoff
-- **What it is:** a page that answers "what did my change do?" before it shows every number.
-- **Key concept:** change one setting at a time. The page names a cause only when one input moved.
-- **Trade-off:** folding results away makes a page calm but can hide a failed check, so warnings
-  are lifted out of the fold.
+- **What it is:** pages where the thing in the question moves, driven by the calculated run.
+- **Key concept:** a picture may only show what was worked out; where it fills a gap, it says so.
+- **Trade-off:** one shared page keeps new models cheap to add, but gives them the same layout.

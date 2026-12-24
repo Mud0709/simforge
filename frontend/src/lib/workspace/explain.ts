@@ -11,6 +11,8 @@ import type {
   SolowResponse,
 } from "@/lib/api/client";
 import { isModelResponse, type ModelId } from "@/lib/api/models";
+import { kitModule } from "@/lib/foundations/kit";
+import { isKit } from "@/lib/foundations/kit/ids";
 import { economy } from "./answers/economy";
 import { foundations } from "./answers/foundations";
 import { physicsMotion } from "./answers/physicsMotion";
@@ -36,15 +38,18 @@ export function explain(previous: ModelResponse | null, current: ModelResponse):
   const answer = ANSWERS[current.model.id as ModelId] as
     ((r: ModelResponse) => string | null) | undefined;
   if (answer) return answer(current);
+  if (isKit(current)) return kitModule(current).answer(current);
   const changed = changedInputs(previous, current);
   const only = changed?.length === 1 ? changed[0]! : null;
+  // The same settings again say the same thing as the first time.
+  const first = !changed?.length;
   if (isModelResponse(current, "economy.nk3.monte_carlo")) {
-    if (!changed) return monteCarloStory(current);
+    if (first) return monteCarloStory(current);
     return only && previous && isModelResponse(previous, "economy.nk3.monte_carlo")
       ? whyMonteCarlo(previous, current, only)
       : null;
   }
-  if (!previous && isModelResponse(current, "physics.projectile")) return firstThrow(current);
+  if (first && isModelResponse(current, "physics.projectile")) return firstThrow(current);
   if (!only || !previous) return null;
   if (
     isModelResponse(current, "physics.projectile") &&

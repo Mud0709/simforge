@@ -19,6 +19,7 @@ from simforge.quant.profiling.schemas import (
     SampleSource,
     UploadSource,
 )
+from simforge.quant.stats.schemas import IntervalTrack
 
 TransformKind = Literal["none", "log", "difference", "simple_return", "log_return"]
 DeterministicKind = Literal["c", "ct"]
@@ -466,6 +467,10 @@ class ForecastCoverageResponse(StrictModel):
     level: float
     seed: int
     rows: list[ForecastCoverageRow]
+    first_intervals: list[IntervalTrack] = Field(
+        description="The first 100 intervals of each row, measured from the value that came "
+        "(interval end minus actual), so the truth is 0."
+    )
     assumptions: list[Assumption]
     checks: list[ValidationCheck]
     method_note: str

@@ -31,7 +31,8 @@ New here? The app's own guide (`/guide`) shows what is on a page and where every
 
 Every model page has the same layout: settings on the left; on the right the moving picture, one
 graph at a time behind tabs, and the key numbers with a sentence about what your last change did.
-Each page asks one question and answers it after a run.
+Each page asks one question and opens on a real run that answers it. Change a setting and you can
+guess what will happen before you press Run.
 "Full results, checks and assumptions" unfolds the rest, including **Validation**: the comparison
 with the exact solution (or, for the integrator study, the pre-declared fit rule and every run's
 inclusion decision). A failed check or an early stop is always said beside the key numbers.
@@ -105,6 +106,13 @@ errors against orbit number, the last orbit against the exact ellipse, fitted gr
 observed) and the reason a run stopped early (the orbit escaped). Presets: the Earth and the Sun, an
 equal-mass binary and a comet-like e = 0.7 orbit.
 
+**Four pages built round a moving picture.** *Pendulum* (`/physics/pendulum`): a real swing of up to
+179° beside the small-swing formula, and how the period grows with the angle. *Charge in a magnetic
+field* (`/physics/charged-particle`): the circle, the force that bends it, and the same particle at
+twice the speed. *Collisions that count π* (`/physics/collisions/pi`): 3, 31, 314, 3,141 and 31,415
+collisions, counted one by one. *Two kinds of drag* (`/physics/projectile/drag-comparison`): one
+throw with no air, drag that grows with speed and drag that grows with speed squared.
+
 **Kinetic-theory gas** (`/physics/gas`, `POST /api/v1/physics/kinetic/gas/simulate`). Up to 200
 smooth, perfectly elastic discs (one or two species, one radius) in a box, in SI units, run for
 many collisions by an event-driven engine. The page shows each species' speed histogram against the
@@ -121,7 +129,7 @@ Foundations area (`/foundations`), kept apart from the main labs. Two bodies col
 (elastic, inelastic or perfectly inelastic, through the coefficient of restitution, an
 extension), push apart in an explosion, or collide in a plane (HL: v₁ given, v₂ from momentum in
 each component). The page shows momentum and kinetic-energy bars before and after, a force-time
-graph whose area is the impulse, the 1-D animation or the 2-D momentum vectors, marks each result
+graph whose area is the impulse, the moving bodies in one or two dimensions, marks each result
 as IB syllabus, extension or modelling choice, and checks momentum, Newton's third law, the energy
 bookkeeping and agreement with the 4.1 collision engine.
 
@@ -129,7 +137,8 @@ bookkeeping and agreement with the 4.1 collision engine.
 `POST /api/v1/foundations/physics/gravity/simulate`). A small body on a circular orbit round a
 planet or star: field strength, orbital speed, period and Kepler's third law as a straight line
 (SL), then the potential, the energies and the escape speed (HL), each marked SL or HL; or the
-field and potential on the line between two bodies, with the null point. The orbit is animated
+field and potential on the line between two bodies, with the null point and a map of the field
+lines (SL) and equipotentials (HL). The orbit is animated
 with the 4.3 two-body engine, which also checks the textbook period.
 
 **IB Foundations: simple harmonic motion** (`/foundations/physics/shm`,
@@ -152,7 +161,7 @@ by-eye fallback when no straight line fits.
 
 **IB Foundations: kinematics and motion graphs** (`/foundations/physics/kinematics`,
 `POST /api/v1/foundations/physics/kinematics/simulate`). Constant acceleration on a line, with the
-s-t, v-t and a-t graphs and read-outs of the area under v-t and the gradient of s-t; or a
+s-t, v-t and a-t graphs, a moving trolley tied to them, and read-outs of the area under v-t and the gradient of s-t; or a
 projectile without air resistance, its velocity components and an animation, with an optional
 drag path (beyond IB) from the main lab's projectile solution.
 
@@ -245,22 +254,34 @@ the computed values.
 **IB Foundations: market equilibrium and elasticity** (`/foundations/economy/market`, `POST
 /api/v1/foundations/economy/market/simulate`; Track A, IB Economics 2.1-2.3 and 2.5-2.6). Straight-line
 demand and supply: shift either curve, read the equilibrium before and after, set a price to see
-the shortage or surplus, and measure consumer and producer surplus, PED (the IB formula, its
+the shortage or surplus, and measure consumer and producer surplus (shaded), PED (the IB formula, its
 reverse and the midpoint form), total revenue, YED and PES. Every number is a closed form; the
 equations are a modelling choice, labelled as such.
 
 **IB Foundations: Lorenz curve and Gini coefficient** (`/foundations/economy/inequality`, `POST
 /api/v1/foundations/economy/inequality/simulate`; Track A, IB Economics 3.4). Enter the income of
 each quintile or decile and see the Lorenz curve and the grouped Gini (a stated lower bound),
-then add a proportional tax with an equal lump-sum transfer: each group's average, net and
+then add a proportional tax, or one with bands, and an equal lump-sum transfer: each group's average, net and
 marginal rates, and the Gini after. Presets are made-up and say so.
 
 **IB Foundations: taxes, subsidies and price controls** (`/foundations/economy/intervention`,
 `POST /api/v1/foundations/economy/intervention/simulate`; Track A, IB Economics 2.7). On the same
 straight-line market: a specific tax or subsidy (levied on buyers or sellers, with the same
-result), a maximum price or a minimum price with the government buying the surplus. Shows the
+result), a percentage tax, a maximum price, a minimum price with the government buying the
+surplus, or a minimum wage. Shows the
 prices buyers pay and sellers keep, quantities, consumer and producer surplus, government
 revenue or spending, the deadweight loss and who bears a tax, all as closed forms.
+
+**IB Foundations: five more economics topics** (Track A). Externalities
+(`/foundations/economy/externalities`, 2.8), the AD-AS diagram (`.../ad-as`, 3.2), exchange rates
+(`.../exchange-rate`, 4.5), trade and protection (`.../trade`, 4.1-4.2) and measuring GDP and inflation
+(`.../gdp`, 3.1 and 3.3). Each page asks one question and answers it in words with every run. All
+numbers are closed forms for made-up straight lines.
+
+**IB Foundations: seven more physics topics** (Track A). Forces on a slope (`/foundations/physics/slope`,
+A.2), work, energy and power (`.../energy`, A.3), standing waves (`.../standing-waves`, C.4), the
+Doppler effect (`.../doppler`, C.5), heating and changes of phase (`.../heating`, B.1), the gas laws
+(`.../gas-laws`, B.3) and circuits (`.../circuits`, B.5). Each has a moving picture drawn from the run.
 
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what
@@ -343,9 +364,14 @@ ratios, each labelled by how it was obtained.
 
 **IB Foundations: describing data the IB way** (`/foundations/quant/descriptive`, Track A,
 Maths AA 4.2-4.3). Type a data set and get the mean, median, mode, quartiles, σ, the 1.5 × IQR
-outliers and a box plot, with the IB conventions (medians of halves, σ dividing by n) beside
+outliers, a box plot, a histogram and a cumulative frequency graph, with the IB conventions (medians of halves, σ dividing by n) beside
 the interpolated quartiles and s that spreadsheets use, and the effect of y = a x + b. Values
 are read as the decimals typed and every statistic is exact before it is rounded once.
+
+**IB Foundations: correlation, and luck** (Track A). Correlation and regression
+(`/foundations/quant/correlation`, Maths AA 4.4 and 4.10) turns a line until it fits your points best,
+then predicts with it. Binomial and normal distributions (`/foundations/quant/distributions`, 4.8, 4.9
+and 4.12) piles up as many as 100,000 random tries beside the exact chances.
 
 **Experiment log and replay** (`/experiments`). Every saved run from all three labs, newest
 first and filterable by lab, each under its page's name with a one-line result written by its model. Name a

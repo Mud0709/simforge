@@ -204,7 +204,9 @@ function collision(r: LineResponse | DiscsResponse, thing: "block" | "disc"): st
   const capped =
     r.stopped_reason === "event_cap"
       ? ` The run stopped at its limit of ${count(hits, "collision")}, so more may follow.`
-      : "";
+      : r.stopped_reason === "jam_cap"
+        ? " The run stopped at its limit of 100 jams, so more may follow."
+        : "";
   const heat = capped || " In real life that energy turns into heat, sound and dents.";
 
   if (pairs === 0)

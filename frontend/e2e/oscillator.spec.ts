@@ -154,7 +154,7 @@ test("Driven preset at resonance: A = F0/(b w0), phase lag pi/2, and the resonan
   await drawsGraphs(vis, 3); // displacement, energy, resonance
   await expect(
     vis
-      .getByRole("img", {
+      .getByRole("figure", {
         name: "Resonance: steady-state amplitude and phase against drive frequency",
       })
       .locator(".main-svg")

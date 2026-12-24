@@ -36,11 +36,11 @@ const GROUPS: {
         a: "One of the numbers is outside what the page can work out properly. The message under the box gives the range that works. Some runs are refused because they'd take too long, and that message says which number to lower.",
       },
       {
-        q: "Why is a Quant page asking for data?",
+        q: "Can I use my own data on the Quant pages?",
         a: (
           <>
-            Those pages work on a file. Press Use the sample to get going, or load your own CSV on
-            the <Link href="/quant/datasets">Datasets page</Link>.
+            Yes. They open on a sample. To use your own CSV, load it on the{" "}
+            <Link href="/quant/datasets">Datasets page</Link>.
           </>
         ),
       },
@@ -71,7 +71,7 @@ const GROUPS: {
       },
       {
         q: "Are the economies real countries?",
-        a: "No. The numbers are chosen to show how each model behaves. They don't describe or predict a real country.",
+        a: "No. The numbers are chosen to show how each model behaves. They don't describe or predict a real country. The one exception is the Lorenz curve page, where you can load the real income shares of four countries from the World Bank.",
       },
       {
         q: "Can I use the backtests to trade?",

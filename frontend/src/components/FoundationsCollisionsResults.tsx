@@ -8,6 +8,7 @@ import { formatSig } from "@/lib/format";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { CollisionPlaneScene } from "./foundations/CollisionPlaneScene";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
@@ -167,10 +168,10 @@ function ChartsView({ result: r }: Props) {
   );
 }
 
-/** The 1-D animation: the Phase 4 collision scene, drawn from the response's exact frames. */
+/** The animation: in 1-D the Phase 4 collision scene, from the response's exact frames. */
 export function collisionScene(r: FoundationsCollisionsResponse) {
   const fr = r.frames;
-  if (!fr) return null;
+  if (!fr) return <CollisionPlaneScene key={r.metadata.run_id} run={r} />;
   const span = Math.max(...fr.x1.map(Math.abs), ...fr.x2.map(Math.abs), 1);
   const w = 0.2 * span; // a drawing width, not a property of the bodies
   const explosion = r.setup.kind === "explosion_1d";
@@ -181,6 +182,7 @@ export function collisionScene(r: FoundationsCollisionsResponse) {
         t={fr.t}
         x={[fr.x1.map((x) => x - w), fr.x2]}
         widths={[w, w]}
+        masses={r.bodies.map((b) => b.mass)}
         leftWall={null}
         rightWall={null}
         eventTimes={explosion ? [] : [0]}

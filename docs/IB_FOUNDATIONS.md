@@ -6,7 +6,7 @@
 > postponed indefinitely because of this track. See "Preservation rule" below.
 
 **Status:** recorded plan, merged in PR #4 (2026-10-16; mapping revised that day against the
-official guides supplied by the author). Nothing in this catalogue is implemented yet.
+official guides supplied by the author). Every module below is built; each entry says what it leaves out.
 
 ## Purpose
 Track A adds simpler, interactive simulations aligned with the IB Diploma Programme courses the
@@ -102,7 +102,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 #### E1. Market equilibrium lab: demand, supply, shifts, shortages and surpluses (cost S-M)
 - **Status:** built 2026-12-05 with E2 as one model, `economy.foundations.market`, page
   `/foundations/economy/market` (plan `docs/plans/TRACK_A_A1_PLAN.md`). Named shift buttons
-  are left for the later UI design; shifts are entered as numbers of units.
+  are left for the later UI design; shifts are entered as numbers of units. The surplus and
+  elasticity graphs were added 2026-12-23.
 - **Syllabus:** Econ 2.1 Demand, 2.2 Supply, 2.3 Competitive market equilibrium (diagrams of
   shifts, shortages and surpluses; consumer, producer and social surplus). HL: calculating
   consumer and producer surplus from a diagram (2.3). **Extension:** explicit linear
@@ -165,10 +166,10 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 - **Status:** built 2026-12-14 as `economy.foundations.intervention`, page
   `/foundations/economy/intervention` (plan `docs/plans/TRACK_A_A3_PLAN.md`): specific tax or
   subsidy (levied on either side), maximum price and minimum price with the government buying
-  the surplus, on the E1 core. **Deferred, so 2.7 is not claimed complete:** ad valorem taxes,
-  a floor with unsold surplus (such as a minimum wage), parallel markets and non-price rationing
-  under a ceiling, and the catalogue's before-and-after bar chart (a table instead, until the
-  Phase 7 design is chosen).
+  the surplus, on the E1 core. Percentage (ad valorem) taxes and a minimum wage with unsold
+  surplus were added 2026-12-23. **Deferred, so 2.7 is not claimed complete:** parallel markets
+  and non-price rationing under a ceiling, and the catalogue's before-and-after bar chart (a table
+  instead).
 - **Syllabus:** Econ 2.7 Role of government in microeconomics (indirect taxes, subsidies,
   price ceilings and floors; HL: calculating their effects on markets and stakeholders).
 - **Objective:** see who really pays a tax, and why interventions create welfare losses.
@@ -198,6 +199,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 - **Track B link:** Phase 3 fiscal policy works at the macro level; this is the micro view.
 
 #### E4. Externalities and policy (cost M, built on E3)
+**Status: built (2026-12-23)** as `economy.foundations.externalities`, page
+`/foundations/economy/externalities`. Not built: common-pool resources (extension).
 - **Syllabus:** Econ 2.8 (negative and positive externalities of production and consumption;
   MSB = MSC as the social optimum; responses including Pigouvian and carbon taxes, tradable
   permits, subsidies, legislation and regulation). HL: calculating welfare loss from a
@@ -229,6 +232,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
   extension's difference equation is the same kind of dynamics as the Economy Lab's Solow model.
 
 #### E5. AD-AS diagram explorer (cost M)
+**Status: built (2026-12-23)** as `economy.foundations.ad_as`, page
+`/foundations/economy/ad-as`. Not built: the multiplier (it has its own page in the Economics lab) and the Phillips curve link (HL).
 - **Syllabus:** Econ 3.2 (AD and its components; SRAS; monetarist/new classical LRAS and
   the Keynesian AS curve; inflationary and deflationary/recessionary gaps); 3.3 objectives
   (HL: AD/AS link to the short-run and long-run Phillips curve). The guide uses diagrams, not
@@ -252,6 +257,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
   model, schools of thought). Phase 3 remains unchanged.
 
 #### E6. Exchange rates (cost S, reuses E1)
+**Status: built (2026-12-23)** as `economy.foundations.exchange_rate`, page
+`/foundations/economy/exchange-rate`. Floating and fixed rates.
 - **Syllabus:** Econ 4.5 Exchange rates (floating-rate determination; factors shifting demand
   and supply of a currency; calculations: the price of a good in different currencies and
   changes in a currency's value from data; HL only: fixed versus floating systems).
@@ -262,6 +269,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 - **Track B link:** none yet.
 
 #### E7. Trade and protection (cost M, reuses E1 and E3)
+**Status: built (2026-12-23)** as `economy.foundations.trade`, page
+`/foundations/economy/trade`. Tariff, quota and subsidy, for an importer or an exporter.
 - **Syllabus:** Econ 4.1 Benefits of international trade (HL: quantities of exports and imports,
   import expenditure and export revenue from a diagram) and 4.2 Types of trade protection (HL:
   effects on stakeholders of tariffs, quotas and subsidies from a diagram).
@@ -296,8 +305,11 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
   proportional income tax with part or all of the revenue returned as an equal lump-sum
   transfer; per-group average (= t), net and marginal rates. The lower-bound test uses nested
   groupings only (5, 10, 20 groups of 100 people), since non-nested groupings have no order.
+  Tax bands, with average and marginal rates that differ, were added 2026-12-23.
 
 #### E9. Measuring economic activity (cost S, lower priority)
+**Status: built (2026-12-23)** as `economy.foundations.gdp`, page
+`/foundations/economy/gdp`. Nominal, real and per-person GDP and GNI, and a weighted price index.
 - **Syllabus:** Econ 3.1 (calculations of nominal GDP, GNI, real GDP and GNI using a price
   deflator, per capita values); 3.3 (inflation rate from CPI data; HL: a weighted price
   index).
@@ -309,8 +321,8 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 #### P1. Kinematics and motion graphs (cost S, high reuse)
 **Status: built (2026-12-05)** as `physics.foundations.kinematics`, page
 `/foundations/physics/kinematics` (validation in `SCIENTIFIC_VALIDATION.md`; brief
-`docs/briefs/A-P1.md`). Not built from the plan below: the shared time cursor and the
-"acceleration" control for projectiles; the drag comparison uses the main lab's linear drag.
+`docs/briefs/A-P1.md`). The moving trolley and the shared time cursor were added 2026-12-23. Not
+built from the plan below: the "acceleration" control for projectiles; the drag comparison uses the main lab's linear drag.
 Syllabus lines re-checked 2026-12-05 against the Physics guide (first assessment 2025).
 - **Syllabus:** Physics A.1 Kinematics (SL and HL; no additional HL content): the equations of
   motion; projectiles without fluid resistance treated quantitatively; the effect of fluid
@@ -333,6 +345,9 @@ Syllabus lines re-checked 2026-12-05 against the Physics guide (first assessment
   not label it as an extension yet, and building P1 should add that label.
 
 #### P2. Forces and Newton's laws: free-body diagrams on a slope (cost S-M)
+**Status: built (2026-12-23)** as `physics.foundations.slope`, page
+`/foundations/physics/slope`. Not built: tension, springs, viscous drag and buoyancy
+(extensions).
 - **Syllabus:** Physics A.2 Forces and momentum (SL and HL): Newton's three laws; free-body
   diagrams in one and two dimensions; friction `Ff ≤ μs·FN` (static) and `Ff = μd·FN`
   (dynamic); tension; Hooke's law; viscous drag `Fd = 6πηrv` (the linear drag already in
@@ -353,7 +368,7 @@ Syllabus lines re-checked 2026-12-05 against the Physics guide (first assessment
 **Status: built (2026-12-05)** as `physics.foundations.collisions`, page
 `/foundations/physics/collisions` (plan `docs/plans/TRACK_A_A2_PLAN.md`; validation in
 `SCIENTIFIC_VALIDATION.md`). Built by Claude rather than in author coding sittings (plan
-revision of 2026-12-05).
+revision of 2026-12-05). The moving picture of the plane collision was added 2026-12-23.
 - **Syllabus:** Physics A.2 Forces and momentum (SL and HL): conservation of linear momentum,
   impulse `J = FΔt`, `F = Δp/Δt`, elastic and inelastic collisions of two bodies, explosions,
   and energy considerations in each. Guidance: quantitative collisions and explosions are
@@ -397,6 +412,9 @@ revision of 2026-12-05).
   Phase 4, but Phase 4 can derive them itself.
 
 #### P4. Work, energy, power and efficiency (cost M)
+**Status: built (2026-12-23)** as `physics.foundations.energy`, page
+`/foundations/physics/energy`. Not built: elastic energy, Sankey diagrams and fuels
+(extensions).
 - **Syllabus:** Physics A.3 Work, energy and power (SL and HL): `W = Fs cos θ`, Sankey diagrams,
   conservation of mechanical energy without resistive forces, the change in mechanical energy
   as the work of non-conservative forces, `P = Fv`, efficiency, energy density of fuels.
@@ -430,6 +448,9 @@ x = x₀ sin(ωt + φ) rather than the cosine form below.
   the nonlinear-pendulum extension. Phase 2 remains unchanged.
 
 #### P6. Waves, superposition, standing waves and the Doppler effect (cost M-L)
+**Status: C.4 and C.5 built (2026-12-23)** as `physics.foundations.standing_waves` and
+`physics.foundations.doppler`, pages `/foundations/physics/standing-waves` and `.../doppler`. Not built: a
+travelling-wave page and two-source interference (C.2, C.3; extensions).
 - **Syllabus:** Physics C.2 Wave model, C.3 Wave phenomena, C.4 Standing waves and resonance,
   C.5 Doppler effect.
 - **Objective:** see `v = fλ`, superposition, standing-wave harmonics in strings and pipes,
@@ -441,6 +462,8 @@ x = x₀ sin(ωt + φ) rather than the cosine form below.
   checks.
 
 #### P7. Thermal physics: heating curves and gas laws (cost M)
+**Status: built (2026-12-23)** as `physics.foundations.heating` and `physics.foundations.gas_laws`, pages
+`/foundations/physics/heating` and `.../gas-laws`.
 - **Syllabus:** Physics B.1 Thermal energy transfers (specific heat capacity, specific
   latent heat), B.3 Gas laws.
 - **Equations:** `Q = mcΔT`, `Q = mL`, `pV = nRT`.
@@ -449,6 +472,9 @@ x = x₀ sin(ωt + φ) rather than the cosine form below.
   temperature emerge from particles. Phase 4b remains unchanged.
 
 #### P8. Electric circuits (cost M)
+**Status: built (2026-12-23)** as `physics.foundations.circuits`, page
+`/foundations/physics/circuits`. Not built: resistivity, variable resistors and thermistors
+(extensions).
 - **Syllabus:** Physics B.5 Current and circuits (all students; detailed lines: verify).
 - **Validation:** Kirchhoff's laws checked on every circuit; power delivered equals power
   dissipated.
@@ -456,7 +482,7 @@ x = x₀ sin(ωt + φ) rather than the cosine form below.
 #### P9. Gravitational fields and circular orbits (cost S-M)
 **Status: built (2026-12-05)** as `physics.foundations.gravity`, page
 `/foundations/physics/gravity` (validation in `SCIENTIFIC_VALIDATION.md`; brief
-`docs/briefs/A-P9.md`).
+`docs/briefs/A-P9.md`). Field lines (SL) and equipotentials (HL) were added 2026-12-23.
 - **Syllabus:** Physics D.1 Gravitational fields. SL: Kepler's laws, Newton's law of gravitation,
   g, field lines. HL: Ep, V, g = −ΔV/Δr, W = mΔV, equipotentials, escape and orbital speed, the
   qualitative effect of drag; orbits circular, fields along the line joining two bodies
@@ -542,24 +568,31 @@ are marked "verify" until checked against the author's copy of the guide. Module
   (`SCIENTIFIC_VALIDATION.md`, `quant.foundations.descriptive`).
 - **Track B link:** a **precursor** to the Quant Lab's exploration (✅ 1.3 profiler, whose
   type 7 quartiles and s it shows beside the IB ones). Phase 5 is unchanged.
-- **Not covered:** grouped data and frequency tables, cumulative frequency graphs.
+- **Added 2026-12-23:** a grouped table with the mean estimated from it, histograms and cumulative
+  frequency graphs. **Not covered:** entering a frequency table without the raw values.
 
-#### Q2. Correlation and the regression line (cost M; proposed, not built)
-- **Syllabus (verify):** AA SL 4.4 (scatter diagrams, Pearson's r, the y-on-x regression
-  line, interpolation versus extrapolation); HL adds no new regression content here.
-- **Why later:** overlaps Physics **P11** (least squares, graphing) and Phase 5 OLS with
-  NIST references. Build it after P11 or at the start of Phase 5, sharing the least-squares
-  reference tests; Phase 5 remains unchanged.
+#### Q2. Correlation and the regression lines (cost M)
+**Status: built (2026-12-23)** as `quant.foundations.regression`, page
+`/foundations/quant/correlation`.
+- **Syllabus (verify: from secondary sources, not the official guide):** AA SL 4.4 (scatter diagrams,
+  Pearson's r, the y-on-x line, interpolation and extrapolation) and 4.10 (the x-on-y line).
+- **Validation:** exact fractions; hand-worked values, Anscombe's published sets, two other
+  implementations.
+- **Track B link:** a **precursor** to the Quant Lab's correlation and regression pages (Phase 5), which
+  add intervals and standard errors. Phase 5 is unchanged.
+- **Not built:** Spearman's rank correlation (not in AA), piecewise models.
 
-#### Q3. Binomial and normal distributions by simulation (cost M; proposed, not built)
-- **Syllabus (verify):** AA SL 4.8-4.9 (binomial distribution, mean and variance; normal
-  distribution and standardisation), with 4.5-4.6 probability as background.
-- **Objective:** watch sampled frequencies converge to the binomial probabilities and the
-  normal curve, with statistical tests labelled as such.
-- **Why later:** needs a seeded Monte Carlo engine with statistical checks, which Physics
-  **P10** (radioactive decay as a random process) also needs. P10 (built 2026-12-14) keeps
-  its seeded binomial stepping inside its own module: a shared engine is extracted only when
-  Q3 becomes the second model that needs it (the shared-abstraction rule).
+#### Q3. Binomial and normal distributions by chance (cost M)
+**Status: built (2026-12-23)** as `quant.foundations.distributions`, page
+`/foundations/quant/distributions`.
+- **Syllabus (verify: from secondary sources, not the official guide):** AA SL 4.8 (binomial, mean and
+  variance), 4.9 (normal, inverse normal) and 4.12 (z-values).
+- **Validation:** exact fractions and direct integration for the chances; statistical checks, labelled as
+  such, for the tries.
+- **Decision (2026-12-23):** no shared random engine with P10. Each needs two library calls and its own
+  exact law, so there is nothing to share.
+- **Not built:** general discrete distributions and expected value (4.7), Bayes' theorem (4.13),
+  finding μ or σ from given chances.
 
 ---
 
@@ -576,7 +609,7 @@ and reuse of existing code.
 | 4 | **P1 + P2** Kinematics graphs and slope forces | A.1-A.2; P1 reuses the projectile engine | S-M | projectile engine |
 | 5 | **P11** Uncertainty and graphing | Useful across the whole course and the IA; precursor to Quant | M | none yet |
 
-Next wave: E4, P4, E5, P6 (P5, P10 and P11 built). Later: E6, E7, E8, P7, P8, P9, E9.
+Every module of this catalogue is built (2026-12-23). What each one leaves out is listed under it.
 
 ## How the two tracks coexist
 - **Track B is the primary sequence.** It proceeds in its own order (the remaining steps of

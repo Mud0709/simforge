@@ -137,6 +137,7 @@ function SolowChartsView({
           <PlotlyChart
             title="Consumption per effective worker over time"
             data={consumption}
+            slide={{ [changed]: { x: years, y: baseline.consumption } }}
             layout={{
               ...shared,
               xaxis,
@@ -148,6 +149,7 @@ function SolowChartsView({
           <PlotlyChart
             title="Capital per effective worker over time"
             data={capital}
+            slide={{ [changed]: { x: years, y: baseline.capital } }}
             layout={{
               ...shared,
               xaxis,
@@ -159,6 +161,7 @@ function SolowChartsView({
           <PlotlyChart
             title="Output per actual worker, index"
             data={perWorker}
+            slide={{ [changed]: { x: years, y: baseline.output_per_worker_index } }}
             layout={{
               ...shared,
               xaxis,

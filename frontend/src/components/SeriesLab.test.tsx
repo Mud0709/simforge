@@ -153,13 +153,13 @@ describe("parseBounded", () => {
 });
 
 describe("SeriesLab", () => {
-  it("asks for a dataset first", () => {
+  it("asks for a dataset first", async () => {
     render(
       <QuantDataProvider>
         <SeriesLab />
       </QuantDataProvider>,
     );
-    expect(screen.getByTestId("series-needs-profile")).toBeInTheDocument();
+    expect(await screen.findByTestId("series-needs-profile")).toBeInTheDocument();
   });
 
   it("sends the defaults as null and shows the autocorrelation and both tests", async () => {
@@ -168,7 +168,7 @@ describe("SeriesLab", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderWithData();
     expect(await screen.findByTestId("series-dataset")).toHaveTextContent("prices.csv");
-    await user.type(screen.getByLabelText(/^Column/), "price");
+    await user.selectOptions(screen.getByLabelText(/^Column/), "price");
     // Annualising is offered only for returns.
     expect(screen.queryByLabelText(/^Annualise/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Analyse" }));
@@ -222,7 +222,7 @@ describe("SeriesLab", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderWithData();
     await screen.findByTestId("series-dataset");
-    await user.type(screen.getByLabelText(/^Column/), "price");
+    await user.selectOptions(screen.getByLabelText(/^Column/), "price");
     await user.selectOptions(screen.getByLabelText(/^Transform/), "log_return");
     await user.selectOptions(screen.getByLabelText(/^Annualise/), "252");
     await user.type(screen.getByLabelText(/^Rolling window/), "1");

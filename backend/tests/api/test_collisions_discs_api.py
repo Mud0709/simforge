@@ -9,7 +9,7 @@ Interface under test (routes under ``/api/v1/physics/collisions/discs``):
 
 * ``POST .../simulate`` takes ``DiscsRequest`` and returns ``DiscsResponse``;
 * ``GET .../info`` returns ``MODEL_INFO`` (id ``physics.collisions.discs``);
-* ``GET .../presets`` lists ``{id, note, request}`` for the 6 preset ids;
+* ``GET .../presets`` lists ``{id, note, request}`` for the 7 preset ids;
 * the registry entry: stored inputs are the request without ``save_experiment``; ``rebuild``;
   ``tolerances`` with exactly one rule per flattened summary field (D9): the counts,
   ``stopped_reason`` and ``collapse_flag`` exact, every value relative 1e-9 with an absolute
@@ -46,6 +46,7 @@ PRESET_IDS = {
     "head_on",
     "wall_bounce",
     "inelastic_pair",
+    "wall_jam",
     "break",
     "box_of_eight",
 }
@@ -58,10 +59,12 @@ INPUT_FIELDS = {
     "duration",
     "max_events",
     "n_samples",
+    "jam_rule",
 }
 SUMMARY_FIELDS = {
     "events_total",
     "wall_events",
+    "jam_events",
     "simultaneous_events",
     "stopped_reason",
     "t_end",
@@ -75,11 +78,12 @@ SUMMARY_FIELDS = {
 EXACT_FIELDS = {
     "events_total",
     "wall_events",
+    "jam_events",
     "simultaneous_events",
     "stopped_reason",
     "collapse_flag",
 }
-CHECK_IDS = {"CD-C1", "CD-C2", "CD-C3", "CD-C4"}
+CHECK_IDS = {"CD-C1", "CD-C2", "CD-C3", "CD-C4", "CD-C5"}
 
 
 def strict(text: str) -> Any:
@@ -222,11 +226,11 @@ def test_an_inelastic_pair_loses_exactly_half_mu_one_minus_e_squared_u_squared(
 # --- presets ------------------------------------------------------------------------------------
 
 
-def test_presets_endpoint_lists_the_six_ids(client: TestClient) -> None:
+def test_presets_endpoint_lists_the_seven_ids(client: TestClient) -> None:
     r = client.get(f"{BASE}/presets")
     assert r.status_code == 200, r.text
     listed = strict(r.text)
-    assert len(listed) == 6
+    assert len(listed) == 7
     assert {p["id"] for p in listed} == PRESET_IDS
     for p in listed:
         assert set(p) >= {"id", "note", "request"}
@@ -241,6 +245,7 @@ def test_preset_contents_match_the_plan(client: TestClient) -> None:
         "ninety_degrees": 2,
         "head_on": 2,
         "wall_bounce": 1,
+        "wall_jam": 2,
         "inelastic_pair": 2,
         "break": 7,  # a cue disc and a triangle of 6
         "box_of_eight": 8,
@@ -253,7 +258,7 @@ def test_preset_contents_match_the_plan(client: TestClient) -> None:
 
 
 @pytest.mark.parametrize("pid", sorted(PRESET_IDS))
-def test_every_preset_simulates_with_all_four_checks_passing(client: TestClient, pid: str) -> None:
+def test_every_preset_simulates_with_all_five_checks_passing(client: TestClient, pid: str) -> None:
     p = presets(client)[pid]
     out = post(client, {**p["request"], "save_experiment": False})
     all_checks_pass(out)
@@ -306,6 +311,7 @@ def test_stored_inputs_rebuild_the_request(client: TestClient) -> None:
         "duration": 7.0,
         "max_events": 77,
         "n_samples": 33,
+        "jam_rule": "none",
     }
     run = post(client, payload)
     record = client.get(f"{LOG}/{run['metadata']['run_id']}").json()
@@ -572,3 +578,54 @@ def test_info_endpoint(client: TestClient) -> None:
     assert body["id"] == MODEL_ID
     assert body["version"]
     assert body["name"]
+
+
+# --- the resting-contact rule (v1.1.0) --------------------------------------------------------
+
+
+def test_the_jam_preset_settles_with_one_jam_and_collides_on_without_the_rule(
+    client: TestClient,
+) -> None:
+    request = presets(client)["wall_jam"]["request"]
+    on = post(client, request)
+    assert on["jam_rule"] == "resting_contact"  # the default
+    assert on["jam_events"] == len(on["jams"]) == 1
+    jam = on["jams"][0]
+    row = on["events"][jam["event"]]
+    assert row["kind"] == "jam"
+    assert row["j"] is None
+    assert {(c["kind"], c["i"], c["j"]) for c in jam["contacts"]} == {
+        ("left", 0, None),
+        ("pair", 0, 1),
+    }
+    # The walls' impulse in the table is the wall contact's push, away from the left wall.
+    push = next(c["push"] for c in jam["contacts"] if c["kind"] == "left")
+    assert push > 0
+    assert row["impulse"] == [push, 0.0]
+    assert any("resting-contact rule" in n for n in on["notes"])
+
+    off = post(client, {**request, "jam_rule": "none"})
+    assert off["jam_events"] == 0
+    assert off["jams"] == []
+    assert off["events_total"] > 2 * on["events_total"]
+    assert {c["id"] for c in off["checks"]} == CHECK_IDS - {"CD-C5"}
+
+
+def test_an_unknown_jam_rule_is_refused(client: TestClient) -> None:
+    r = client.post(URL, json={"jam_rule": "elastic"})
+    assert r.status_code == 422
+    assert "jam_rule" in r.text
+
+
+def test_a_run_saved_before_the_rule_stays_readable_but_is_not_rerun(client: TestClient) -> None:
+    run = post(client, {"duration": 1.0})
+    record = client.get(f"{LOG}/{run['metadata']['run_id']}").json()
+    old_inputs = {k: v for k, v in record["inputs"].items() if k != "jam_rule"}
+    run_id = store_variant(client, record, model_version="1.0.0", inputs=old_inputs)
+    kept = client.get(f"{LOG}/{run_id}")
+    assert kept.status_code == 200
+    assert "jam_rule" not in kept.json()["inputs"]
+    refused = client.post(replay_url(run_id), json={})
+    assert refused.status_code == 409
+    assert "v1.0.0" in refused.text
+    assert "v1.1.0" in refused.text

@@ -19,6 +19,13 @@ from simforge.api.routes.economy import (
     SOLOW,
 )
 from simforge.api.routes.foundations_economy import INEQUALITY, INTERVENTION, MARKET
+from simforge.api.routes.foundations_economy_kit import (
+    EXCHANGE_RATE,
+    EXTERNALITIES,
+    FOUNDATIONS_AD_AS,
+    GDP,
+    TRADE,
+)
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
 from simforge.api.routes.foundations_physics import DECAY as FOUNDATIONS_DECAY
 from simforge.api.routes.foundations_physics import GRAPHING as FOUNDATIONS_GRAPHING
@@ -26,7 +33,17 @@ from simforge.api.routes.foundations_physics import GRAVITY as FOUNDATIONS_GRAVI
 from simforge.api.routes.foundations_physics import KINEMATICS as FOUNDATIONS_KINEMATICS
 from simforge.api.routes.foundations_physics import SHM as FOUNDATIONS_SHM
 from simforge.api.routes.foundations_physics import UNCERTAINTY as FOUNDATIONS_UNCERTAINTY
+from simforge.api.routes.foundations_physics_kit import (
+    CIRCUITS,
+    DOPPLER,
+    ENERGY,
+    GAS_LAWS,
+    HEATING,
+    SLOPE,
+    STANDING_WAVES,
+)
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
+from simforge.api.routes.foundations_quant_kit import DISTRIBUTIONS, FOUNDATIONS_REGRESSION
 from simforge.api.routes.kinetic import GAS
 from simforge.api.routes.orbit_integrators import ORBIT_INTEGRATORS
 from simforge.api.routes.orbits import TWO_BODY
@@ -42,6 +59,7 @@ from simforge.api.routes.physics import (
     QUADRATIC_ANGLE_SWEEP,
     QUADRATIC_DRAG,
 )
+from simforge.api.routes.physics_more import CHARGED, COMPARISON, PENDULUM, PI
 from simforge.api.routes.quant import (
     BACKTEST_OVERFIT,
     BACKTEST_RUN,
@@ -107,6 +125,24 @@ ENTRIES: tuple[ModelEntry[Any, Any, Any], ...] = (
     FOUNDATIONS_GRAPHING,
     INEQUALITY,
     INTERVENTION,
+    PENDULUM,
+    CHARGED,
+    PI,
+    COMPARISON,
+    EXTERNALITIES,
+    FOUNDATIONS_AD_AS,
+    EXCHANGE_RATE,
+    TRADE,
+    GDP,
+    SLOPE,
+    ENERGY,
+    STANDING_WAVES,
+    DOPPLER,
+    HEATING,
+    GAS_LAWS,
+    CIRCUITS,
+    FOUNDATIONS_REGRESSION,
+    DISTRIBUTIONS,
 )
 
 _BY_ID = {entry.info.id: entry for entry in ENTRIES}

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { WORDS, type Word } from "@/lib/words";
 import { AboutProvider } from "./AboutModel";
 
 /**
@@ -14,6 +15,7 @@ export function ModelPage({
   links,
   about,
   foldAbout = false,
+  words = [],
   children,
 }: {
   title: string;
@@ -27,6 +29,8 @@ export function ModelPage({
   about: ReactNode;
   /** For pages without a `Workspace`, whose own fold would hold the description. */
   foldAbout?: boolean;
+  /** Words the page uses that a student may not have met, each explained in one line. */
+  words?: readonly Word[];
   children: ReactNode;
 }) {
   const text = (
@@ -43,6 +47,19 @@ export function ModelPage({
         {links && <p className="page-links">{links}</p>}
       </header>
       {children}
+      {words.length > 0 && (
+        <section className="card words" aria-labelledby="words-heading">
+          <h2 id="words-heading">Words on this page</h2>
+          <dl>
+            {words.map((w) => (
+              <div key={w}>
+                <dt>{WORDS[w][0]}</dt>
+                <dd>{WORDS[w][1]}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
       {foldAbout && (
         <details className="card ws-details">
           <summary>How the model works</summary>

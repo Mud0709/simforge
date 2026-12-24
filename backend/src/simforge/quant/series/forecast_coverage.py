@@ -24,6 +24,9 @@ import numpy as np
 import numpy.typing as npt
 from scipy import stats
 
+from simforge.core.cancellation import stop_if_cancelled
+from simforge.quant.stats.first_intervals import SHOWN, FirstIntervals, first_intervals
+
 Scenario = Literal["random_walk", "ar1"]
 PHI = 0.7
 BURN_IN = 100
@@ -34,6 +37,8 @@ ROWS: dict[str, tuple[str, ...]] = {
 }
 FloatArray = npt.NDArray[np.float64]
 BoolArray = npt.NDArray[np.bool_]
+# Per row of a method: was the future inside, how far the forecast was above it, the half-width.
+Inside = tuple[BoolArray, FloatArray, FloatArray]
 
 
 def z_value(level: float) -> float:
@@ -55,20 +60,26 @@ def exact_coverage(row: str, n: int, level: float) -> float | None:
 @dataclass(frozen=True)
 class CoverageResult:
     hits: dict[str, int]
+    first: list[FirstIntervals]
 
 
 def _random_walk(
     rng: np.random.Generator, rows: int, n: int, h: int, z: float
-) -> dict[str, BoolArray]:
+) -> dict[str, Inside]:
     walk = np.cumsum(rng.standard_normal((rows, n + h)), axis=1)
     hist, target = walk[:, :n], walk[:, n + h - 1]
     naive_sd, drift_point, drift_sd = naive_drift_forecast(hist, h)
-    miss = np.abs(target - hist[:, -1])
+    naive_off = hist[:, -1] - target
+    known = np.full(rows, z * math.sqrt(h))
     return {
-        "naive_known_sigma": miss <= z * math.sqrt(h),
-        "naive": miss <= z * naive_sd,
-        "drift": np.abs(target - drift_point) <= z * drift_sd,
+        "naive_known_sigma": _inside(naive_off, known),
+        "naive": _inside(naive_off, z * naive_sd),
+        "drift": _inside(drift_point - target, z * drift_sd),
     }
+
+
+def _inside(off: FloatArray, half: FloatArray) -> Inside:
+    return np.abs(off) <= half, off, half
 
 
 def naive_drift_forecast(hist: FloatArray, h: int) -> tuple[FloatArray, FloatArray, FloatArray]:
@@ -109,7 +120,7 @@ def ar1_fit_forecast(hist: FloatArray, h: int) -> tuple[FloatArray, FloatArray]:
     return point, sigma * np.sqrt(var)
 
 
-def _ar1(rng: np.random.Generator, rows: int, n: int, h: int, z: float) -> dict[str, BoolArray]:
+def _ar1(rng: np.random.Generator, rows: int, n: int, h: int, z: float) -> dict[str, Inside]:
     total = BURN_IN + n + h
     e = rng.standard_normal((rows, total))
     x = np.empty((rows, total))
@@ -120,9 +131,9 @@ def _ar1(rng: np.random.Generator, rows: int, n: int, h: int, z: float) -> dict[
     target = x[:, -1]
     last = hist[:, -1]
     known_sd = math.sqrt((1 - PHI ** (2 * h)) / (1 - PHI**2))
-    known = np.abs(target - PHI**h * last) <= z * known_sd
+    known = _inside(PHI**h * last - target, np.full(rows, z * known_sd))
     point, sd = ar1_fit_forecast(hist, h)
-    fitted = np.abs(target - point) <= z * sd
+    fitted = _inside(point - target, z * sd)
     return {"ar1_known_parameters": known, "ar1_fitted": fitted}
 
 
@@ -135,10 +146,15 @@ def simulate(
     chunk = max(1, CHUNK_VALUES // per_row)
     hits = dict.fromkeys(ROWS[scenario], 0)
     done = 0
+    first: list[FirstIntervals] = []
     while done < replications:
+        stop_if_cancelled()
         rows = min(chunk, replications - done)
         out = (_random_walk if scenario == "random_walk" else _ar1)(rng, rows, n, h, z)
-        for key, inside in out.items():
+        for key, (inside, off, half) in out.items():
             hits[key] += int(np.count_nonzero(inside))
+            if done == 0:  # measured from the future that came, so the truth is 0 on every row
+                low, high = off[:SHOWN] - half[:SHOWN], off[:SHOWN] + half[:SHOWN]
+                first.append(first_intervals(key, 0.0, low, high, inside))
         done += rows
-    return CoverageResult(hits)
+    return CoverageResult(hits, first)

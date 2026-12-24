@@ -20,7 +20,6 @@ export default function FoundationsEconomyPage() {
         </p>
       </header>
       <ModuleCards modules={ECONOMICS} />
-      <p className="note">Externalities, the AD-AS diagram and other topics are planned.</p>
     </>
   );
 }

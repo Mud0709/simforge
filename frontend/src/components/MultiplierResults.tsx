@@ -103,6 +103,7 @@ function MultiplierChartsView({
           <PlotlyChart
             title="Output Y: with and without the change"
             data={output}
+            slide={{ "With the change": { x: periods, y: baseline.output } }}
             layout={{ xaxis, yaxis: { title: { text: "Output (model units per period)" } } }}
           />
         </Graph>
@@ -132,6 +133,7 @@ function MultiplierChartsView({
           <PlotlyChart
             title="Budget balance"
             data={budget}
+            slide={{ "With the change": { x: periods, y: baseline.budget_balance } }}
             layout={{
               xaxis,
               yaxis: { title: { text: "Budget balance (positive = surplus)" } },

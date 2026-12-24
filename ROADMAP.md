@@ -30,13 +30,13 @@ clear purpose).
 ### Physics Lab
 | Area | Contents |
 |---|---|
-| Projectile motion | ✅ linear drag (exact, adaptive and fixed-step solutions) · ✅ range against launch angle · ✅ quadratic drag (numerical, checked against the exact vertical flight, the c → 0 limit, terminal speed, the energy balance and a conserved quantity) · ✅ angle sweep for both drag laws (each law on its own page; quadratic: a grid of numerical runs with a refined best angle and an accuracy estimate) · Core: best angle against drag strength, drag-law comparison · Ext: wind |
-| Oscillators | Core ✅: simple, damped and driven harmonic oscillator, resonance curve · Ext: nonlinear pendulum (elliptic-integral period) |
+| Projectile motion | ✅ linear drag (exact, adaptive and fixed-step solutions) · ✅ range against launch angle · ✅ quadratic drag (numerical, checked against the exact vertical flight, the c → 0 limit, terminal speed, the energy balance and a conserved quantity) · ✅ angle sweep for both drag laws (each law on its own page; quadratic: a grid of numerical runs with a refined best angle and an accuracy estimate) · ✅ drag-law comparison, both kinds matched at launch · Core: best angle against drag strength · Ext: wind |
+| Oscillators | Core ✅: simple, damped and driven harmonic oscillator, resonance curve · ✅ nonlinear pendulum (elliptic-integral period) |
 | Numerical methods workbench | ✅ Euler, RK4, implicit-drag Verlet convergence study (projectile) · ✅ symplectic Euler and velocity Verlet, long-run energy drift and event-location error, on a generic driver used by two models (the oscillator and the projectile) · Core: other time-stepping models on the same driver (orbits, later) · Ext: Boris pusher |
 | Collisions | Core: 1-D elastic and inelastic (restitution), 2-D discs, momentum and energy bookkeeping, animation |
 | Kinetic theory | Ext (after collisions are validated): a gas built from the collision engine; pressure, temperature, Maxwell-Boltzmann distribution checked statistically |
 | Orbits | ✅ two-body orbits with Kepler's equation as the exact reference, conservation laws, Kepler's laws (4.3) · Core: long-run integrator comparison · Ext: Hohmann transfer, figure-eight three-body orbit |
-| Charged particles | Ext: cyclotron motion and E×B drift (exact solutions) |
+| Charged particles | ✅ cyclotron motion (exact solution) · Ext: E×B drift |
 | Not planned | CFD, relativity, quantum mechanics (hard to validate honestly at this stage) |
 
 ### Economy Lab
@@ -48,7 +48,7 @@ clear purpose).
 | Schools of thought | Core: the same shock under named assumption sets (Keynesian, Monetarist, New Classical), framed as "what follows if you assume this" |
 | Sensitivity and uncertainty | Core: parameter sweeps, tornado charts, random AR(1) shocks with recorded seeds, fan charts |
 | Interpretation | Core: equations shown in the UI, results labelled as illustrative model output |
-| Later | Rational-expectations models (need a dedicated solver); a micro supply-and-demand market; overlaying real data imported through the Quant Lab |
+| Later | Rational-expectations models (need a dedicated solver); a micro supply-and-demand market; overlaying real data imported through the Quant Lab (real income shares are already presets on the IB inequality page) |
 
 ### Quant Research Lab
 | Area | Contents |
@@ -184,7 +184,18 @@ Performance work and a job queue only if measurement shows a need.
   on `feature/simple-simulator-layout`; ARCHITECTURE decision 11).
 - **Public site** 🔜: deployed from `vercel.json`, with saved runs kept in each visitor's browser
   (built 2026-12-23 on `feature/public-hosting`; ARCHITECTURE decision 37).
-- The rest of the phase (named studies, report export, Docker, accessibility audit) is not started.
+- **Accessibility audit** 🔜: every page was checked with axe-core (light and dark, 1280 and 320 px wide), by
+  keyboard and on a phone-sized screen, and the findings fixed; runs can be cancelled (built
+  2026-12-23 on `feature/accessibility-and-leftovers`; ARCHITECTURE decision 38).
+- **Moving pictures and real data** 🔜: a pendulum, a charged particle, two kinds of drag and the π
+  collisions on pages of their own; economics curves that slide between two results; intervals that
+  land one by one; CO₂ and oil prices bundled with their sources (built 2026-12-23 on
+  `feature/moving-pictures`; ARCHITECTURE decision 39).
+- **Pages that open on a result** 🔜: every page starts on a run of its default settings, asks for a
+  guess before a rerun, explains its terms and fits a phone; the Quant pages say what changed and pick
+  columns from a list (built 2026-12-23 on `feature/starting-picture-and-predict`; ARCHITECTURE
+  decision 11).
+- The rest of the phase (named studies, report export, Docker) is not started.
 
 ---
 
@@ -212,13 +223,15 @@ recorded plan; built modules are marked ✅ below).
 | P5 ✅ | Simple harmonic motion (Physics C.1; SL and HL) | built after P9 (2026-12-05), in `/foundations/physics`, on the 2.3 oscillator engine; Track B order unchanged |
 | P9 ✅ | Gravitational fields and circular orbits (Physics D.1; SL and HL) | built after A2 (2026-12-05), in `/foundations/physics`, on the 4.3 two-body engine; Track B order unchanged |
 | P10 ✅ | Radioactive decay as a random process (Physics E.3; SL and AHL) | built after Phase 6 (2026-12-14), in `/foundations/physics`; Track B order unchanged |
-| A3 | Taxes, subsidies and price controls (Econ 2.7: specific taxes and subsidies, maximum and minimum prices) ✅ built 2026-12-14 (`economy.foundations.intervention`, `/foundations/economy/intervention`); ad valorem taxes deferred | built after Phase 6, on its own branch; no Track B step waited for it |
-| A4 | Kinematics graphs and forces on a slope (Physics A.1-A.2) | kinematics graphs (P1) built 2026-12-05 in `/foundations/physics`; forces on a slope (P2) still planned, if practical |
+| A3 | Taxes, subsidies and price controls (Econ 2.7: specific taxes and subsidies, maximum and minimum prices) ✅ built 2026-12-14 (`economy.foundations.intervention`, `/foundations/economy/intervention`); percentage taxes and a minimum wage added 2026-12-23 | built after Phase 6, on its own branch; no Track B step waited for it |
+| A4 ✅ | Kinematics graphs and forces on a slope (Physics A.1-A.2) | kinematics graphs (P1) built 2026-12-05 and forces on a slope (P2) 2026-12-23, in `/foundations/physics` |
 | A5 ✅ | Measurement uncertainty and graphing (Physics Tool 3; P11) | built after Phase 6 (2026-12-15), in `/foundations/physics` as two pages; x error bars and linearising transforms not yet covered; Track B order unchanged |
 | Q1 | Describing data the IB way (Maths AA 4.2-4.3): IB quartiles and σ beside the interpolated ones, outliers, box plots, y = a x + b ✅ | built after 4.3, alongside Track B |
-| Q2-Q3 | Correlation and regression (after P11 or at Phase 5); binomial and normal distributions by simulation (after P10) | between later Track B steps, if practical |
+| Q2-Q3 ✅ | Correlation and regression (Maths AA 4.4, 4.10); binomial and normal distributions by chance (4.8, 4.9, 4.12) | built 2026-12-23 as two pages in `/foundations/quant`; Track B order unchanged |
 | E8 ✅ | Inequality: the Lorenz curve and the Gini coefficient (Econ 3.4), with a proportional tax and an equal transfer | built 2026-12-15 (`economy.foundations.inequality`, `/foundations/economy/inequality`), on its own branch; Track B order unchanged |
-| Later | Externalities, energy, AD-AS explorer, waves, then the rest of the catalogue | between later Track B steps, if practical |
+| E4-E7, E9 ✅ | Externalities (2.8), the AD-AS diagram (3.2), exchange rates (4.5), trade and protection (4.1-4.2), measuring GDP and inflation (3.1, 3.3) | built 2026-12-23 as five pages in `/foundations/economy`; Track B order unchanged |
+| P1, P3, P9, E1-E3, E8, Q1 ✅ | Additions to the first pages: a moving trolley, a moving collision in a plane, field lines and equipotentials, surplus and elasticity graphs, percentage taxes, a minimum wage, tax bands, grouped data | added 2026-12-23; Track B order unchanged |
+| P2, P4, P6-P8 ✅ | Forces on a slope (A.2), work, energy and power (A.3), standing waves (C.4), the Doppler effect (C.5), heating (B.1), gas laws (B.3), circuits (B.5) | built 2026-12-23 as seven pages in `/foundations/physics`; Track B order unchanged |
 
 **Track B is the primary sequence and progresses independently.** The interleaving points are
 suggestions, not dependencies: no Track A module is a prerequisite for any Track B step, and
