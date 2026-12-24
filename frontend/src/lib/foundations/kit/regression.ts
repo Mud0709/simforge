@@ -69,15 +69,30 @@ export const regression: KitModule<R> = {
     {
       legend: "Your data",
       fields: [
-        list(S, "x", "x values", HOURS),
-        list(S, "y", "y values, in the same order", SCORES),
+        list(S, "x", "x values", HOURS, "What you know about each student: hours of revision."),
+        list(
+          S,
+          "y",
+          "y values, in the same order",
+          SCORES,
+          "What you want to predict: the test score.",
+        ),
       ],
     },
     {
       legend: "The prediction",
       fields: [
-        choice(S, "predict", "Predict", { y: "y, when you know x", x: "x, when you know y" }),
-        spec(S, "known", "The value you know", "", { slider: null }),
+        choice(
+          S,
+          "predict",
+          "Predict",
+          { y: "y, when you know x", x: "x, when you know y" },
+          "Which of the two to guess from the other.",
+        ),
+        spec(S, "known", "The value you know", "", {
+          slider: null,
+          plain: "The value to make a guess for.",
+        }),
       ],
     },
   ],

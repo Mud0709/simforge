@@ -41,19 +41,37 @@ export const doppler: KitModule<R> = {
     {
       legend: "What moves",
       fields: [
-        choice(S, "case", "Case", {
-          source: "The source of a sound (HL)",
-          observer: "The listener (HL)",
-          light: "A star or galaxy sending light",
-        }),
-        choice(S, "direction", "Direction", { towards: "Closer", away: "Further away" }),
+        choice(
+          S,
+          "case",
+          "Case",
+          {
+            source: "The source of a sound (HL)",
+            observer: "The listener (HL)",
+            light: "A star or galaxy sending light",
+          },
+          "What moves: the source, you, or something that shines.",
+        ),
+        choice(
+          S,
+          "direction",
+          "Direction",
+          { towards: "Closer", away: "Further away" },
+          "Towards the other one, or away from it.",
+        ),
         {
-          field: spec(S, "speed", "Speed", "m/s", { slider: { min: 0, max: 300, step: 5 } }),
+          field: spec(S, "speed", "Speed", "m/s", {
+            slider: { min: 0, max: 300, step: 5 },
+            letter: "u",
+            plain: "How fast it moves.",
+          }),
           when: isSound,
         },
         {
           field: spec(S, "light_speed", "Speed of the star or galaxy", "km/s", {
             slider: { min: 0, max: 60000, step: 500 },
+            letter: "v",
+            plain: "How fast it moves. Light itself goes at 300,000 km/s.",
           }),
           when: isLight,
         },
@@ -65,18 +83,24 @@ export const doppler: KitModule<R> = {
         {
           field: spec(S, "frequency", "Frequency", "Hz", {
             slider: { min: 100, max: 2000, step: 10 },
+            letter: "f",
+            plain: "How many waves it sends every second. More is a higher note.",
           }),
           when: isSound,
         },
         {
           field: spec(S, "wave_speed", "Speed of sound", "m/s", {
             slider: { min: 200, max: 1500, step: 10 },
+            letter: "v",
+            plain: "How fast the sound travels: 340 m/s in air.",
           }),
           when: isSound,
         },
         {
           field: spec(S, "wavelength", "Wavelength", "nm", {
             slider: { min: 380, max: 750, step: 1 },
+            letter: "λ",
+            plain: "The length of one wave, which sets its colour. Red is long, violet is short.",
           }),
           when: isLight,
         },

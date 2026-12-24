@@ -38,13 +38,18 @@ export function NumberField({
     <div
       className={
         (shown.text.length > 9 ? "field number long" : "field number") +
+        (field.plain ? " explained" : "") +
         (field.letter ? " lettered" : "") +
         (asked ? " asked" : "")
       }
     >
-      {field.letter && <Letter big>{field.letter}</Letter>}
+      {field.letter && (
+        <Letter big tone={field.tone}>
+          {field.letter}
+        </Letter>
+      )}
       <label htmlFor={id}>
-        {field.letter ? (
+        {field.letter && field.label.endsWith(` ${field.letter}`) ? (
           <>
             {field.label.slice(0, -field.letter.length)}
             <span className="sr-only">{field.letter}</span>

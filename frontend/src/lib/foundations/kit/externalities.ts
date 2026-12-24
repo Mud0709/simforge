@@ -68,30 +68,45 @@ export const externalities: KitModule<R> = {
     {
       legend: "The side effect",
       fields: [
-        choice(S, "externality", "Who causes it", {
-          negative_production: "Making it harms others",
-          negative_consumption: "Using it harms others",
-          positive_production: "Making it helps others",
-          positive_consumption: "Using it helps others",
-        }),
+        choice(
+          S,
+          "externality",
+          "Who causes it",
+          {
+            negative_production: "Making it harms others",
+            negative_consumption: "Using it harms others",
+            positive_production: "Making it helps others",
+            positive_consumption: "Using it helps others",
+          },
+          "A side effect on people who neither make it nor buy it.",
+        ),
         spec(S, "external_amount", "Harm or good per unit", "$", {
           slider: { min: 0.5, max: 12, step: 0.5 },
+          plain: "What one unit costs other people, or is worth to them.",
         }),
       ],
     },
     {
       legend: "The policy",
       fields: [
-        choice(S, "policy", "Government action", POLICIES),
+        choice(
+          S,
+          "policy",
+          "Government action",
+          POLICIES,
+          "What the government does about the side effect.",
+        ),
         {
           field: spec(S, "policy_rate", "Size per unit", "$", {
             slider: { min: 0, max: 12, step: 0.5 },
+            plain: "How big the tax or subsidy is on every unit.",
           }),
           when: rate,
         },
         {
           field: spec(S, "permit_quantity", "Units allowed", "units", {
             slider: { min: 50, max: 900, step: 10 },
+            plain: "How many units may be made in total.",
           }),
           when: (v) => v.policy === "permits",
         },

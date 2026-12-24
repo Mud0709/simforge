@@ -24,19 +24,31 @@ export const springs: KitModule<R> = {
     {
       legend: "The spring",
       fields: [
-        choice(S, "situation", "What it does", {
-          hang: "Holds a load",
-          launch: "Pushes a trolley away",
-        }),
-        spec(S, "spring_constant", "Spring constant k", "N/m", {
+        choice(
+          S,
+          "situation",
+          "What it does",
+          {
+            hang: "Holds a load",
+            launch: "Pushes a trolley away",
+          },
+          "Hang something on the spring, or squeeze it and let go.",
+        ),
+        spec(S, "spring_constant", "Spring constant", "N/m", {
           slider: { min: 10, max: 200, step: 5 },
+          letter: "k",
+          plain: "How stiff the spring is: the force for each metre of stretch.",
         }),
         spec(S, "mass", "Mass of the load or trolley", "kg", {
           slider: { min: 0.1, max: 2, step: 0.1 },
+          letter: "m",
+          plain: "How much matter is on the spring.",
         }),
         {
           field: spec(S, "squeeze", "How far it is squeezed", "cm", {
             slider: { min: 0, max: 20, step: 1 },
+            letter: "x",
+            plain: "How much shorter you push the spring before you let go.",
           }),
           when: launch,
         },

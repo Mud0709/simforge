@@ -58,22 +58,46 @@ export const circuits: KitModule<R> = {
     {
       legend: "The circuit",
       fields: [
-        choice(S, "layout", "Connection", {
-          series: "All in series",
-          parallel: "All in parallel",
-          mixed: "R₁, then R₂ and R₃ in parallel",
+        choice(
+          S,
+          "layout",
+          "Connection",
+          {
+            series: "All in series",
+            parallel: "All in parallel",
+            mixed: "R₁, then R₂ and R₃ in parallel",
+          },
+          "In series there is one path. In parallel each resistor has its own.",
+        ),
+        spec(S, "resistance_1", "Resistance R₁", "Ω", {
+          slider: { min: 1, max: 50, step: 1 },
+          letter: "R₁",
+          plain: "How strongly it holds the current back.",
         }),
-        spec(S, "resistance_1", "Resistance R₁", "Ω", { slider: { min: 1, max: 50, step: 1 } }),
-        spec(S, "resistance_2", "Resistance R₂", "Ω", { slider: { min: 1, max: 50, step: 1 } }),
-        spec(S, "resistance_3", "Resistance R₃", "Ω", { slider: { min: 1, max: 50, step: 1 } }),
+        spec(S, "resistance_2", "Resistance R₂", "Ω", {
+          slider: { min: 1, max: 50, step: 1 },
+          letter: "R₂",
+          plain: "The second resistor.",
+        }),
+        spec(S, "resistance_3", "Resistance R₃", "Ω", {
+          slider: { min: 1, max: 50, step: 1 },
+          letter: "R₃",
+          plain: "The third resistor.",
+        }),
       ],
     },
     {
       legend: "The cell",
       fields: [
-        spec(S, "emf", "Emf ε", "V", { slider: { min: 1, max: 24, step: 0.5 } }),
+        spec(S, "emf", "Emf ε", "V", {
+          slider: { min: 1, max: 24, step: 0.5 },
+          letter: "ε",
+          plain: "The push of the cell: its full voltage.",
+        }),
         spec(S, "internal_resistance", "Internal resistance r", "Ω", {
           slider: { min: 0, max: 10, step: 0.5 },
+          letter: "r",
+          plain: "The resistance inside the cell itself. 0 is a perfect cell.",
         }),
       ],
     },

@@ -55,20 +55,36 @@ export const slope: KitModule<R> = {
     {
       legend: "The slope",
       fields: [
-        spec(S, "slope_angle", "Slope angle", "°", { slider: { min: 0, max: 80, step: 1 } }),
+        spec(S, "slope_angle", "Slope angle", "°", {
+          slider: { min: 0, max: 80, step: 1 },
+          letter: "θ",
+          plain: "0° is flat ground, 80° is almost a wall.",
+        }),
         spec(S, "static_friction", "Static friction μs", "", {
           slider: { min: 0, max: 1.5, step: 0.05 },
+          letter: "μs",
+          plain: "How hard the surfaces grip before the block moves. 0 is no grip.",
         }),
         spec(S, "dynamic_friction", "Dynamic friction μd", "", {
           slider: { min: 0, max: 1.5, step: 0.05 },
+          letter: "μd",
+          plain: "How hard they grip while the block slides.",
         }),
       ],
     },
     {
       legend: "The block",
       fields: [
-        spec(S, "mass", "Mass", "kg", { slider: { min: 0.5, max: 20, step: 0.5 } }),
-        spec(S, "push", "Push up the slope", "N", { slider: { min: 0, max: 150, step: 1 } }),
+        spec(S, "mass", "Mass", "kg", {
+          slider: { min: 0.5, max: 20, step: 0.5 },
+          letter: "m",
+          plain: "How much matter the block has.",
+        }),
+        spec(S, "push", "Push up the slope", "N", {
+          slider: { min: 0, max: 150, step: 1 },
+          letter: "F",
+          plain: "Your push up the slope.",
+        }),
       ],
     },
     {

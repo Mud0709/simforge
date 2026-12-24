@@ -9,6 +9,7 @@ import {
   listFoundationsShmPresets,
   simulateFoundationsShm,
 } from "@/lib/api/client";
+import { SHM_LESSONS } from "@/lib/lessons/ibOlder";
 import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import {
@@ -26,6 +27,7 @@ import {
   FoundationsShmValidation,
   shmScene,
 } from "./FoundationsShmResults";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -78,6 +80,19 @@ export function FoundationsShmLab() {
   );
   const hasErrors = Object.values(errors).some((e) => e !== null);
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: SHM_LESSONS[kind],
+    defaults: toShmValues(kind, {}),
+    values: values,
+    fill: (v) => {
+      setValues(v);
+      setPresetNote(null);
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -86,7 +101,7 @@ export function FoundationsShmLab() {
     setStatus("running");
     setApiError(null);
     try {
-      setResult(await simulateFoundationsShm(toShmRequest(kind, values)));
+      setResult(await simulateFoundationsShm({ ...toShmRequest(kind, values), ...lesson.unsaved }));
       setResultKey(key);
     } catch (err) {
       // The server refuses inputs outside the contract's bounds, and says why.
@@ -100,6 +115,7 @@ export function FoundationsShmLab() {
     <NumberField
       key={`${kind}-${f.name}`}
       field={f}
+      asked={lesson.asked === f.name}
       value={values[f.name] ?? ""}
       error={touched ? (errors[f.name] ?? null) : null}
       onChange={(v) => {
@@ -133,6 +149,11 @@ export function FoundationsShmLab() {
           </button>
         ))}
       </div>
+      <fieldset>
+        <legend>{SHM_KINDS.find((k) => k.kind === kind)?.label}</legend>
+        {fields.map(field)}
+      </fieldset>
+      <h3 className="examples-title">Or load an example</h3>
       <PresetButtons
         presets={presets.map((p) => ({
           name: presetName(p.id),
@@ -143,10 +164,6 @@ export function FoundationsShmLab() {
         }))}
       />
       {presetNote && <p className="note">{presetNote}</p>}
-      <fieldset>
-        <legend>{SHM_KINDS.find((k) => k.kind === kind)?.label}</legend>
-        {fields.map(field)}
-      </fieldset>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -169,10 +186,11 @@ export function FoundationsShmLab() {
         </button>
       }
       parameters={form}
+      lesson={lesson}
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (

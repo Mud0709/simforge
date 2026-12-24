@@ -21,6 +21,7 @@ function answer({ parameters: p, result: r }: R): string {
 }
 
 const dollars = (max: number, step = 0.5) => ({ slider: { min: 0, max, step } });
+const SUB = { 1: "₁", 2: "₂", 3: "₃" } as const;
 const chance = { slider: { min: 0, max: 1, step: 0.01 } };
 
 export const expectedValue: KitModule<R> = {
@@ -28,19 +29,40 @@ export const expectedValue: KitModule<R> = {
     {
       legend: "The game",
       fields: [
-        spec(S, "price", "Price of a game", "$", dollars(10, 0.05)),
+        spec(S, "price", "Price of a game", "$", {
+          ...dollars(10, 0.05),
+          plain: "What you pay each time you play.",
+        }),
         ...([1, 2, 3] as const).flatMap((i) => [
-          spec(S, `prize_${i}`, `Prize ${i}`, "$", dollars(20)),
-          spec(S, `chance_${i}`, `Chance of prize ${i}`, "", chance),
+          spec(S, `prize_${i}`, `Prize ${i}`, "$", {
+            ...dollars(20),
+            letter: `x${SUB[i]}`,
+            plain: "What you win if this one comes up.",
+          }),
+          spec(S, `chance_${i}`, `Chance of prize ${i}`, "", {
+            ...chance,
+            letter: `p${SUB[i]}`,
+            plain: "0.5 is every second game, 0.1 is one in ten.",
+          }),
         ]),
-        spec(S, "prize_4", "Prize 4, with the rest of the chance", "$", dollars(100, 1)),
+        spec(S, "prize_4", "Prize 4, with the rest of the chance", "$", {
+          ...dollars(100, 1),
+          letter: "x₄",
+          plain: "The rarest prize: it comes up when the other three don’t.",
+        }),
       ],
     },
     {
       legend: "Playing it",
       fields: [
-        spec(S, "games", "Games played", "", { slider: { min: 10, max: 5000, step: 10 } }),
-        spec(S, "seed", "Luck: another number, other results", ""),
+        spec(S, "games", "Games played", "", {
+          slider: { min: 10, max: 5000, step: 10 },
+          letter: "n",
+          plain: "How many times the computer plays the game.",
+        }),
+        spec(S, "seed", "Luck: another number, other results", "", {
+          plain: "The same number always gives the same games.",
+        }),
       ],
     },
   ],

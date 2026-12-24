@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, fourteen new IB pages; the last two on `feature/ib-electric-fields`
+Last updated: 2026-12-24, every IB page has a lesson, on `feature/teach-ib-pages`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,9 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge #96 (`feature/teach-suvat-page`), #98 (`feature/faster-public-site`) and then #99
-(`feature/ib-commons-phillips-chance-sampling`), which contains both, then the pull request of
-`feature/ib-electric-fields`, which contains #99, each once its CI is green. Then time a first run on the live site after a quiet spell.
+Merge the open pull requests in this order, each once its CI is green and its base is `main`: #99, #105, #103,
+#100, #101, #102, #104. Then time a first run on the live site after a quiet spell.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -29,32 +28,23 @@ Merge #96 (`feature/teach-suvat-page`), #98 (`feature/faster-public-site`) and t
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## In review: speed and settings stay (2026-12-24)
-- Branch `fix/playback-speed-settings`. A new run keeps the page's speed; it changes by itself only when
-  the run would play in under 1 s or over 30 s, and the page then says so (ARCHITECTURE decision 23).
-- A reload brings the last saved run, its settings and the speed back, with a button for the defaults
-  (decision 42). Not for changes that were never run, nor for the Quant Lab pages.
-- Open: a report that picking a speed put the settings back to their defaults. Not reproduced in
-  Chromium or WebKitGTK; a reload would have looked the same.
+## In review: lessons and plain settings on every page (2026-12-24)
+- #100 (IB pages, with the six newest), then #101 (Physics lab), #102 (Economy lab) and #104 (Quant lab), each on
+  top of the one before (ARCHITECTURE decision 45). Lessons quote numbers of the default runs.
 
-## In review: six more IB pages (2026-12-24)
-- **#105:** the electric field of two charges (D.2) and a charge between two plates (D.3), which links to the
-  charged particle in a magnetic field.
-- **#99:** shared resources (Econ 2.8), the Phillips curve (3.3 HL), expected value (AA 4.7) and sampling
-  (AA 4.1); the IB AD-AS page links to the Multiplier.
+## Also in review: six more IB pages (2026-12-24)
+- **#105:** the electric field of two charges (D.2) and a charge between two plates (D.3).
+- **#99:** shared resources (Econ 2.8), the Phillips curve (3.3 HL), expected value (AA 4.7) and sampling (AA 4.1).
+
+## Also in review: speed and settings stay (2026-12-24)
+- #103: a new run keeps the page's speed, and a reload brings the last saved run, its settings and the speed back
+  (ARCHITECTURE decisions 23, 42). Not for changes that were never run, lesson runs, or the Quant Lab pages.
+- Open: a report that picking a speed put the settings back to their defaults. Not reproduced in Chromium or
+  WebKitGTK; a reload would have looked the same.
 
 ## Also in review: a faster public site (2026-12-24)
-- **Cause, measured:** a run after 9 quiet minutes took 8.3 s, the next 0.2 s: the host stops the server when
-  idle. Awake, the slow pages are gas (30 s), orbit integrators (4.7 s) and the resonance sweep (4.3 s).
-- **Now:** a page with models wakes the server when it opens; the server loads 1,411 modules, not 2,003; a run
-  shows a moving line, the seconds and the reason for a wait; the gas engine is about twice as fast with
-  identical numbers; pages load a 1.4 MB build of Plotly instead of 4.6 MB (ARCHITECTURE decisions 7, 37).
-- **Measured on the preview, once:** first run after a cold start 4.0 to 4.5 s, gas 5.6 s.
-
-## Also in review: a lesson on the kinematics page (2026-12-24)
-- Branch `feature/teach-suvat-page`, in review. Settings show their letter and a plain line; a
-  short lesson runs on the simulator (ARCHITECTURE decision 45). Approved on
-  this page; the other pages follow in their own PRs.
+- A page with models wakes the server when it opens; a run shows a moving line and the reason for a wait; pages
+  load a 1.4 MB build of Plotly instead of 4.6 MB (ARCHITECTURE decisions 7, 37).
 
 ## Before that: moving between pages (2026-12-24)
 - Pages fade and rise into each other in about 0.3 s, and a chosen question travels to the next page's

@@ -60,19 +60,35 @@ export const charges: KitModule<R> = {
     {
       legend: "The charges",
       fields: [
-        spec(S, "charge_1", "Charge 1", "nC", charge),
-        spec(S, "charge_2", "Charge 2", "nC", charge),
+        spec(S, "charge_1", "Charge 1", "nC", {
+          ...charge,
+          letter: "q₁",
+          plain: "A minus sign makes it negative. Equal signs push, opposite signs pull.",
+        }),
+        spec(S, "charge_2", "Charge 2", "nC", {
+          ...charge,
+          letter: "q₂",
+          plain: "A nanocoulomb (nC) is a billionth of a coulomb.",
+        }),
         spec(S, "distance", "Distance between them", "cm", {
           slider: { min: 1, max: 20, step: 0.5 },
+          letter: "r",
+          plain: "From the middle of one charge to the middle of the other.",
         }),
       ],
     },
     {
       legend: "Your point P",
       fields: [
-        spec(S, "point_x", "From charge 1 towards charge 2", "cm", place),
+        spec(S, "point_x", "From charge 1 towards charge 2", "cm", {
+          ...place,
+          letter: "x",
+          plain: "How far P is to the right of charge 1.",
+        }),
         spec(S, "point_y", "Above the line through them", "cm", {
           slider: { min: -10, max: 10, step: 0.5 },
+          letter: "y",
+          plain: "0 puts P on the line. A minus sign puts it below.",
         }),
       ],
     },

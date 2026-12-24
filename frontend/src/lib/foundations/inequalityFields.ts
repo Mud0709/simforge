@@ -3,19 +3,29 @@ import { DECIMAL, type NumericFieldSpec, spec } from "@/lib/fields";
 
 /** The inequality lab's numeric fields (Track A, E8). */
 export const INEQUALITY_FIELDS = [
-  spec("InequalityRequest", "tax_rate", "Tax rate t", "fraction of income, 0 to 0.95"),
-  spec("InequalityRequest", "transfer_share", "Share of revenue returned s", "fraction, 0 to 1"),
+  spec("InequalityRequest", "tax_rate", "Tax rate t", "fraction of income, 0 to 0.95", {
+    letter: "t",
+    plain: "The part of income that goes to the government. 0.2 is 20%.",
+  }),
+  spec("InequalityRequest", "transfer_share", "Share of revenue returned s", "fraction, 0 to 1", {
+    letter: "s",
+    plain: "How much of the tax is handed out again, the same to everyone.",
+  }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 /** With bands, the tax rate above is the main rate, paid between these two incomes. */
 export const BAND_FIELDS = [
   spec("TaxBands", "allowance", "No tax up to", "income", {
     slider: { min: 0, max: 50, step: 1 },
+    plain: "Income below this is not taxed.",
   }),
   spec("TaxBands", "higher_from", "Higher rate above", "income", {
     slider: { min: 1, max: 100, step: 1 },
+    plain: "Income above this pays the higher rate.",
   }),
-  spec("TaxBands", "higher_rate", "Higher rate", "fraction, 0 to 0.95"),
+  spec("TaxBands", "higher_rate", "Higher rate", "fraction, 0 to 0.95", {
+    plain: "The part taken from income above that.",
+  }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 export const TAX_SYSTEMS = [

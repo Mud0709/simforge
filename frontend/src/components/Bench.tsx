@@ -14,7 +14,8 @@ import { GuessFirst, useGuess } from "./GuessFirst";
 import { ReportGraphs } from "./ReportGraphs";
 import { RunReport } from "./RunReport";
 import { WhatHappened } from "./WhatHappened";
-import { KeyNumbers, TryThis, useDetailsOpen, usePreviousRun, useShowAnswer } from "./Workspace";
+import { KeyNumbers, TryThis, useDetailsOpen, usePreviousRun } from "./Workspace";
+import { useShowAnswer } from "./showAnswer";
 
 /**
  * The simulator layout for a page that answers with one study: settings on the left; on the

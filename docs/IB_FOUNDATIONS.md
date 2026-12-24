@@ -7,6 +7,7 @@
 
 **Status:** recorded plan, merged in PR #4 (2026-10-16; mapping revised that day against the
 official guides supplied by the author). Every module below is built; each entry says what it leaves out.
+Every page carries a short lesson for newcomers since 2026-12-24 (`ARCHITECTURE.md`, decision 45).
 
 ## Purpose
 Track A adds simpler, interactive simulations aligned with the IB Diploma Programme courses the

@@ -54,18 +54,28 @@ export const commons: KitModule<R> = {
     {
       legend: "The rule",
       fields: [
-        choice(S, "policy", "Who may fish", {
-          none: "Anyone",
-          limit: "Only boats with a licence",
-          tax: "Anyone who pays a tax",
-        }),
+        choice(
+          S,
+          "policy",
+          "Who may fish",
+          {
+            none: "Anyone",
+            limit: "Only boats with a licence",
+            tax: "Anyone who pays a tax",
+          },
+          "Nobody owns the fish. A rule can keep some boats away.",
+        ),
         {
-          field: spec(S, "licences", "Licences", "boats", { slider: { min: 0, max: 30, step: 1 } }),
+          field: spec(S, "licences", "Licences", "boats", {
+            slider: { min: 0, max: 30, step: 1 },
+            plain: "How many boats are allowed out.",
+          }),
           when: is("limit"),
         },
         {
           field: spec(S, "tax", "Tax on each boat", "$ a year", {
             slider: { min: 0, max: 15000, step: 500 },
+            plain: "What each boat pays the government for fishing.",
           }),
           when: is("tax"),
         },
@@ -76,9 +86,11 @@ export const commons: KitModule<R> = {
       fields: [
         spec(S, "price", "Price of fish", "$ per tonne", {
           slider: { min: 500, max: 8000, step: 100 },
+          plain: "What a boat gets for the fish it catches.",
         }),
         spec(S, "boat_cost", "Cost of a boat", "$ a year", {
           slider: { min: 1000, max: 25000, step: 500 },
+          plain: "Fuel, repairs, and what the owner could earn elsewhere.",
         }),
       ],
     },
@@ -88,12 +100,15 @@ export const commons: KitModule<R> = {
       fields: [
         spec(S, "fish_at_first", "Fish when nobody fishes", "t", {
           slider: { min: 200, max: 3000, step: 100 },
+          plain: "The most fish this sea can feed.",
         }),
         spec(S, "growth", "Growth of a small stock", "% a year", {
           slider: { min: 5, max: 100, step: 5 },
+          plain: "How fast the fish multiply when there are only a few.",
         }),
         spec(S, "catch_share", "Fish that one boat catches", "% a year", {
           slider: { min: 0.2, max: 3, step: 0.1 },
+          plain: "The part of all the fish that one boat takes in a year.",
         }),
       ],
     },

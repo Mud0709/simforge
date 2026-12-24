@@ -123,20 +123,40 @@ export const energy: KitModule<R> = {
     {
       legend: "What moves",
       fields: [
-        choice(S, "situation", "Situation", {
-          track: "A ride down a track",
-          motor: "A motor lifting a load",
-        }),
+        choice(
+          S,
+          "situation",
+          "Situation",
+          {
+            track: "A ride down a track",
+            motor: "A motor lifting a load",
+          },
+          "Change height into speed, or lift something with a motor.",
+        ),
         {
-          field: choice(S, "shape", "Track", {
-            straight: "Straight slope",
-            steep_start: "Steep at the start",
-            dip_and_hill: "A dip and a hill",
-          }),
+          field: choice(
+            S,
+            "shape",
+            "Track",
+            {
+              straight: "Straight slope",
+              steep_start: "Steep at the start",
+              dip_and_hill: "A dip and a hill",
+            },
+            "The way down. Every track starts at the same height.",
+          ),
           when: onTrack,
         },
-        spec(S, "mass", "Mass", "kg", { slider: { min: 0.5, max: 20, step: 0.5 } }),
-        spec(S, "height", "Height", "m", { slider: { min: 1, max: 20, step: 0.5 } }),
+        spec(S, "mass", "Mass", "kg", {
+          slider: { min: 0.5, max: 20, step: 0.5 },
+          letter: "m",
+          plain: "How much matter it has.",
+        }),
+        spec(S, "height", "Height", "m", {
+          slider: { min: 1, max: 20, step: 0.5 },
+          letter: "h",
+          plain: "How high it starts, or how far the motor lifts it.",
+        }),
       ],
     },
     {
@@ -145,24 +165,32 @@ export const energy: KitModule<R> = {
         {
           field: spec(S, "resistance", "Resistive force", "N", {
             slider: { min: 0, max: 20, step: 0.5 },
+            letter: "F",
+            plain: "Friction and air holding it back. It turns motion into heat.",
           }),
           when: onTrack,
         },
         {
           field: spec(S, "start_speed", "Starting speed", "m/s", {
             slider: { min: 0, max: 15, step: 0.5 },
+            letter: "u",
+            plain: "How fast it is already going at the top.",
           }),
           when: onTrack,
         },
         {
           field: spec(S, "input_power", "Power taken in", "W", {
             slider: { min: 25, max: 500, step: 5 },
+            letter: "P",
+            plain: "How much energy the motor takes in every second.",
           }),
           when: withMotor,
         },
         {
           field: spec(S, "time", "Time to lift it", "s", {
             slider: { min: 1, max: 20, step: 0.5 },
+            letter: "t",
+            plain: "How long the lift takes.",
           }),
           when: withMotor,
         },

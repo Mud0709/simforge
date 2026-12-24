@@ -1,6 +1,10 @@
 import type { FoundationsKinematicsResponse } from "@/lib/api/client";
 import { validateField } from "@/lib/fields";
-import { KINEMATICS_FIELDS, type KinematicsKind } from "@/lib/foundations/kinematics/fields";
+import {
+  KINEMATICS_FIELDS,
+  type KinematicsKind,
+  toKinematicsValues,
+} from "@/lib/foundations/kinematics/fields";
 import { KINEMATICS_LESSONS } from "./kinematics";
 import { type LessonStep, progress } from "./types";
 
@@ -23,8 +27,12 @@ function run(kind: KinematicsKind, values: Record<string, number>): Run {
   } as unknown as Run;
 }
 
-const numbers = (step: LessonStep<Run>) =>
-  Object.fromEntries(Object.entries(step.settings).map(([k, v]) => [k, Number(v)]));
+const formOf = (kind: KinematicsKind, step: LessonStep<Run>) => ({
+  ...toKinematicsValues(kind, {}),
+  ...step.settings,
+});
+const ran = (kind: KinematicsKind, form: Record<string, string>) =>
+  run(kind, Object.fromEntries(Object.entries(form).map(([k, v]) => [k, Number(v)])));
 
 /** What a visitor who follows each step would set, and what the reply must then contain. */
 const ANSWERS: Record<KinematicsKind, [number, string][]> = {
@@ -50,31 +58,30 @@ describe.each(["line", "projectile"] as const)("the %s lesson", (kind) => {
   it.each(cases)(
     "%s: starts valid, and answers only the change it asks for",
     (_, step, to, says) => {
-      for (const f of KINEMATICS_FIELDS[kind])
-        expect(validateField(f, step.settings[f.name] ?? "")).toBeNull();
-      const start = numbers(step);
-      expect(progress(step, run(kind, start).setup, run(kind, start))).toEqual({ at: "start" });
+      const start = formOf(kind, step);
+      for (const f of KINEMATICS_FIELDS[kind]) expect(validateField(f, start[f.name]!)).toBeNull();
+      expect(progress(step, start, start, ran(kind, start))).toEqual({ at: "start" });
 
-      const asked = run(kind, { ...start, [step.change]: to });
-      const answer = progress(step, asked.setup, asked);
+      const asked = { ...start, [step.change]: String(to) };
+      const answer = progress(step, start, asked, ran(kind, asked));
       expect(answer.at).toBe("answered");
       expect(answer.at === "answered" && answer.reply).toContain(says);
 
       const other = Object.keys(start).find((k) => k !== step.change)!;
-      const both = run(kind, { ...start, [step.change]: to, [other]: start[other]! + 1 });
-      expect(progress(step, both.setup, both)).toEqual({ at: "elsewhere" });
+      const both = { ...asked, [other]: String(Number(start[other]) + 1) };
+      expect(progress(step, start, both, ran(kind, both))).toEqual({ at: "elsewhere" });
     },
   );
 
   it("quotes numbers the formulas give", () => {
     if (kind === "line") {
-      expect(run(kind, numbers(steps[0]!)).line!.s_end).toBe(15);
-      expect(run(kind, numbers(steps[4]!)).line!.v_end).toBe(5);
+      expect(ran(kind, formOf(kind, steps[0]!)).line!.s_end).toBe(15);
+      expect(ran(kind, formOf(kind, steps[4]!)).line!.v_end).toBe(5);
     } else {
-      const flat = run(kind, numbers(steps[1]!)).projectile!;
+      const flat = ran(kind, formOf(kind, steps[1]!)).projectile!;
       expect(flat.time_of_flight.toFixed(2)).toBe("2.88");
       expect(flat.range.toFixed(1)).toBe("40.8");
-      expect(run(kind, numbers(steps[3]!)).projectile!.time_of_flight.toFixed(2)).toBe("2.02");
+      expect(ran(kind, formOf(kind, steps[3]!)).projectile!.time_of_flight.toFixed(2)).toBe("2.02");
     }
   });
 });

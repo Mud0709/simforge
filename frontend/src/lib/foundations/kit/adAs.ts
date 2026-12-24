@@ -174,23 +174,45 @@ export const adAs: KitModule<R> = {
     {
       legend: "Supply curve",
       fields: [
-        choice(S, "supply_model", "Model", {
-          keynesian: "Keynesian",
-          neoclassical: "Neoclassical",
-        }),
+        choice(
+          S,
+          "supply_model",
+          "Model",
+          {
+            keynesian: "Keynesian",
+            neoclassical: "Neoclassical",
+          },
+          "Two views of how a country’s supply works. The IB teaches both.",
+        ),
       ],
     },
     {
       legend: "What changes",
       fields: [
-        spec(S, "government_change", "Government spending", "$ billion", change),
-        spec(S, "consumption_change", "Consumption", "$ billion", change),
-        spec(S, "investment_change", "Investment", "$ billion", change),
-        spec(S, "net_exports_change", "Exports minus imports", "$ billion", change),
+        spec(S, "government_change", "Government spending", "$ billion", {
+          ...change,
+          plain: "How much more, or less, the government spends.",
+        }),
+        spec(S, "consumption_change", "Consumption", "$ billion", {
+          ...change,
+          plain: "How much more, or less, households spend.",
+        }),
+        spec(S, "investment_change", "Investment", "$ billion", {
+          ...change,
+          plain: "How much more, or less, firms spend on machines and buildings.",
+        }),
+        spec(S, "net_exports_change", "Exports minus imports", "$ billion", {
+          ...change,
+          plain: "How much more, or less, the rest of the world buys from here.",
+        }),
         spec(S, "cost_shock", "Rise in firms' costs", "index points", {
           slider: { min: -20, max: 30, step: 1 },
+          plain: "How much dearer it gets to make things, because of wages or oil.",
         }),
-        spec(S, "potential_change", "Potential output", "$ billion", change),
+        spec(S, "potential_change", "Potential output", "$ billion", {
+          ...change,
+          plain: "How much more the country can make at full employment.",
+        }),
       ],
     },
     {

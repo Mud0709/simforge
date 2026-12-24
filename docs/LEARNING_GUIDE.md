@@ -2980,8 +2980,8 @@ Some people feel ill when things slide on a screen, and their computer can tell 
 (`prefers-reduced-motion`). For them the page simply changes.
 
 ### 12.4c A lesson inside the simulator
-A page can be correct and still say nothing to someone who has never met "initial velocity". The
-kinematics page now offers a lesson of a few steps. Each step sets the sliders, runs the model, says one
+A page can be correct and still say nothing to someone who has never met "initial velocity". Every IB
+Foundations page now offers a lesson of a few steps. Each step sets the sliders, runs the model, says one
 idea and asks for one change. The reply comes only if you changed that setting and no other. This is the
 control-variables rule again: if two things moved, the page can't say which one mattered.
 
@@ -2991,6 +2991,10 @@ them up is one of the most common mistakes in A.1.
 
 Colour does part of the teaching. Displacement is orange, velocity blue and acceleration green, in the
 settings, on the arrows and on the graphs, so your eye can connect them before you know the words.
+
+**How the code stays small.** A lesson is a list of steps, not a component per page: data in
+`lib/lessons/`, and one hook, `useLesson`, that fills in the form and presses Run. Because each step is an
+ordinary run, a browser test can play every lesson and notice when a model change breaks a reply.
 
 **Checkpoint.** A ball is thrown straight up. What are v and a at the very top?
 

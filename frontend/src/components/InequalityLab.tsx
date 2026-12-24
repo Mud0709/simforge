@@ -9,6 +9,7 @@ import {
   listInequalityPresets,
   simulateInequality,
 } from "@/lib/api/client";
+import { INEQUALITY_LESSON } from "@/lib/lessons/ibOlder";
 import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import {
@@ -27,6 +28,7 @@ import {
   InequalitySummary,
   InequalityValidation,
 } from "./InequalityResults";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -85,6 +87,19 @@ export function InequalityLab() {
     setValues((prev) => ({ ...prev, [name]: v }));
   };
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: INEQUALITY_LESSON,
+    defaults: toInequalityFormValues({}),
+    values: values,
+    fill: (v) => {
+      setValues(v);
+      setPresetNote(null);
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -93,7 +108,7 @@ export function InequalityLab() {
     setStatus("running");
     setApiError(null);
     try {
-      setResult(await simulateInequality(toInequalityRequest(values)));
+      setResult(await simulateInequality({ ...toInequalityRequest(values), ...lesson.unsaved }));
       setResultKey(key);
     } catch (err) {
       // The server checks each income's size and says what to change.
@@ -107,6 +122,7 @@ export function InequalityLab() {
     <NumberField
       key={f.name}
       field={f}
+      asked={lesson.asked === f.name}
       value={values[f.name] ?? ""}
       error={touched ? (errors[f.name] ?? null) : null}
       onChange={(v) => edit(f.name, v)}
@@ -122,19 +138,9 @@ export function InequalityLab() {
           {reopened.error}
         </p>
       )}
-      <PresetButtons
-        presets={presets.map((p) => ({
-          name: presetName(p.id),
-          load: () => {
-            setValues(toInequalityFormValues(p.request));
-            setPresetNote(p.note);
-          },
-        }))}
-      />
-      {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>Income of each equal-sized group</legend>
-        <div className="field">
+        <div className={lesson.asked === "income_shares" ? "field asked" : "field"}>
           <label htmlFor="inequality-shares">Group incomes, poorest first</label>
           <textarea
             id="inequality-shares"
@@ -177,6 +183,17 @@ export function InequalityLab() {
         {banded && BAND_FIELDS.slice(1).map(field)}
         {field(INEQUALITY_FIELDS[1])}
       </fieldset>
+      <h3 className="examples-title">Or load an example</h3>
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            setValues(toInequalityFormValues(p.request));
+            setPresetNote(p.note);
+          },
+        }))}
+      />
+      {presetNote && <p className="note">{presetNote}</p>}
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -195,10 +212,11 @@ export function InequalityLab() {
         </button>
       }
       parameters={form}
+      lesson={lesson}
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (

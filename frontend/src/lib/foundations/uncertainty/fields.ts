@@ -14,13 +14,32 @@ export const OPERATIONS: { op: Operation; label: string; symbol: string }[] = [
 
 /** The propagation lab's numeric fields (Track A, P11), as the form shows them. */
 export const UNCERTAINTY_FIELDS = {
-  a: spec("FoundationsUncertaintyRequest", "a", "Measured value a", ""),
-  delta_a: spec("FoundationsUncertaintyRequest", "delta_a", "Uncertainty Δa", "same unit as a"),
-  b: spec("FoundationsUncertaintyRequest", "b", "Measured value b", ""),
-  delta_b: spec("FoundationsUncertaintyRequest", "delta_b", "Uncertainty Δb", "same unit as b"),
-  exponent: spec("FoundationsUncertaintyRequest", "exponent", "Power n", ""),
-  samples: spec("FoundationsUncertaintyRequest", "samples", "Random sample size M", "values"),
-  seed: spec("FoundationsUncertaintyRequest", "seed", "Random seed", ""),
+  a: spec("FoundationsUncertaintyRequest", "a", "Measured value a", "", {
+    letter: "a",
+    plain: "Your first measurement.",
+  }),
+  delta_a: spec("FoundationsUncertaintyRequest", "delta_a", "Uncertainty Δa", "same unit as a", {
+    letter: "Δa",
+    plain: "How far off it could be, up or down.",
+  }),
+  b: spec("FoundationsUncertaintyRequest", "b", "Measured value b", "", {
+    letter: "b",
+    plain: "Your second measurement.",
+  }),
+  delta_b: spec("FoundationsUncertaintyRequest", "delta_b", "Uncertainty Δb", "same unit as b", {
+    letter: "Δb",
+    plain: "How far off it could be, up or down.",
+  }),
+  exponent: spec("FoundationsUncertaintyRequest", "exponent", "Power n", "", {
+    letter: "n",
+    plain: "2 squares it, 3 cubes it.",
+  }),
+  samples: spec("FoundationsUncertaintyRequest", "samples", "Random sample size M", "values", {
+    plain: "How many random measurements to try.",
+  }),
+  seed: spec("FoundationsUncertaintyRequest", "seed", "Random seed", "", {
+    plain: "Which luck you get. The same number gives the same values.",
+  }),
 } as const satisfies Record<string, NumericFieldSpec>;
 
 export type UncertaintyFieldName = keyof typeof UNCERTAINTY_FIELDS;

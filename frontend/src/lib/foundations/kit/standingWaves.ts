@@ -27,16 +27,32 @@ export const standingWaves: KitModule<R> = {
     {
       legend: "The instrument",
       fields: [
-        choice(S, "medium", "What vibrates", {
-          string: "A string",
-          open_pipe: "Air in an open pipe",
-          closed_pipe: "Air in a pipe closed at one end",
+        choice(
+          S,
+          "medium",
+          "What vibrates",
+          {
+            string: "A string",
+            open_pipe: "Air in an open pipe",
+            closed_pipe: "Air in a pipe closed at one end",
+          },
+          "A string is fixed at its ends. In a pipe the air vibrates.",
+        ),
+        spec(S, "length", "Length", "m", {
+          slider: { min: 0.1, max: 3, step: 0.05 },
+          letter: "L",
+          plain: "How long the string or the pipe is.",
         }),
-        spec(S, "length", "Length", "m", { slider: { min: 0.1, max: 3, step: 0.05 } }),
         spec(S, "wave_speed", "Speed of the waves", "m/s", {
           slider: { min: 50, max: 600, step: 1 },
+          letter: "v",
+          plain: "How fast a wave runs along it. A tighter string is faster.",
         }),
-        spec(S, "harmonic", "Harmonic to show", "", { slider: { min: 1, max: 8, step: 1 } }),
+        spec(S, "harmonic", "Harmonic to show", "", {
+          slider: { min: 1, max: 8, step: 1 },
+          letter: "n",
+          plain: "Which note of the series: 1 is the lowest.",
+        }),
       ],
     },
   ],

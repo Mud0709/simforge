@@ -47,20 +47,35 @@ export const phillips: KitModule<R> = {
     {
       legend: "What happens",
       fields: [
-        choice(S, "event", "Cause", {
-          demand: "Spending changes",
-          cost: "Production gets dearer",
-        }),
+        choice(
+          S,
+          "event",
+          "Cause",
+          {
+            demand: "Spending changes",
+            cost: "Production gets dearer",
+          },
+          "What pushes the economy away from where it was.",
+        ),
         {
-          field: spec(S, "unemployment_wanted", "Unemployment it leads to", "%", percent(1, 12)),
+          field: spec(S, "unemployment_wanted", "Unemployment it leads to", "%", {
+            ...percent(1, 12),
+            plain: "How many people are out of work once spending has changed.",
+          }),
           when: is("demand"),
         },
         {
-          field: spec(S, "cost_push", "Inflation added by the costs", "points", percent(0, 10)),
+          field: spec(S, "cost_push", "Inflation added by the costs", "points", {
+            ...percent(0, 10),
+            plain: "How much faster prices rise because oil or wages got dearer.",
+          }),
           when: is("cost"),
         },
         {
-          field: spec(S, "unemployment_cost", "Unemployment it leads to", "%", percent(1, 12)),
+          field: spec(S, "unemployment_cost", "Unemployment it leads to", "%", {
+            ...percent(1, 12),
+            plain: "How many people are out of work after costs rise.",
+          }),
           when: is("cost"),
         },
       ],
@@ -68,9 +83,18 @@ export const phillips: KitModule<R> = {
     {
       legend: "The economy",
       fields: [
-        spec(S, "natural", "Natural rate of unemployment", "%", percent(1, 12)),
-        spec(S, "expected_inflation", "Inflation people expect", "% a year", percent(0, 12)),
-        spec(S, "slope", "Inflation for one point less unemployment", "points", percent(0, 3, 0.1)),
+        spec(S, "natural", "Natural rate of unemployment", "%", {
+          ...percent(1, 12),
+          plain: "People between jobs, even when the economy is doing well.",
+        }),
+        spec(S, "expected_inflation", "Inflation people expect", "% a year", {
+          ...percent(0, 12),
+          plain: "What people plan for when they agree on wages.",
+        }),
+        spec(S, "slope", "Inflation for one point less unemployment", "points", {
+          ...percent(0, 3, 0.1),
+          plain: "How steep the short-run curve is.",
+        }),
       ],
     },
   ],

@@ -45,19 +45,37 @@ export const exchangeRate: KitModule<R> = {
     {
       legend: "What changes",
       fields: [
-        spec(S, "demand_shift", "Extra pounds wanted", "£ million a day", shift),
-        spec(S, "supply_shift", "Extra pounds offered", "£ million a day", shift),
-        choice(S, "system", "Exchange rate system", {
-          floating: "Floating",
-          fixed: "Fixed (HL)",
+        spec(S, "demand_shift", "Extra pounds wanted", "£ million a day", {
+          ...shift,
+          plain: "How many more pounds people want to buy, such as tourists going to Britain.",
         }),
+        spec(S, "supply_shift", "Extra pounds offered", "£ million a day", {
+          ...shift,
+          plain: "How many more pounds people sell, such as Britons buying from abroad.",
+        }),
+        choice(
+          S,
+          "system",
+          "Exchange rate system",
+          {
+            floating: "Floating",
+            fixed: "Fixed (HL)",
+          },
+          "Floating: the market sets the rate. Fixed: the central bank holds it.",
+        ),
       ],
     },
     {
       legend: "Two goods to price",
       fields: [
-        spec(S, "export_price", "British good", "£", { slider: null }),
-        spec(S, "import_price", "American good", "$", { slider: null }),
+        spec(S, "export_price", "British good", "£", {
+          slider: null,
+          plain: "Its price at home. You see what an American pays.",
+        }),
+        spec(S, "import_price", "American good", "$", {
+          slider: null,
+          plain: "Its price at home. You see what a Briton pays.",
+        }),
       ],
     },
     {

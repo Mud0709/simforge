@@ -58,8 +58,18 @@ export const sampling: KitModule<R> = {
     {
       legend: "The survey",
       fields: [
-        choice(S, "method", "How to choose the students", METHODS),
-        spec(S, "sample_size", "Students asked", "", { slider: { min: 10, max: 200, step: 10 } }),
+        choice(
+          S,
+          "method",
+          "How to choose the students",
+          METHODS,
+          "Who gets asked decides whether the answer can be trusted.",
+        ),
+        spec(S, "sample_size", "Students asked", "", {
+          slider: { min: 10, max: 200, step: 10 },
+          letter: "n",
+          plain: "How many of the 1000 students you ask.",
+        }),
       ],
     },
     {
@@ -67,12 +77,16 @@ export const sampling: KitModule<R> = {
       fields: [
         spec(S, "difference", "Sleep lost with each year of age", "hours", {
           slider: { min: 0, max: 1.5, step: 0.1 },
+          plain: "How much less each older year sleeps than the one below it.",
         }),
         spec(S, "spread", "Differences inside a year", "hours", {
           slider: { min: 0, max: 1.5, step: 0.1 },
+          letter: "σ",
+          plain: "How much students of the same year differ.",
         }),
         spec(S, "easy_extra", "Extra sleep of the easy to find", "hours", {
           slider: { min: 0, max: 2, step: 0.1 },
+          plain: "How much longer they sleep than the others in their year.",
         }),
       ],
     },
@@ -80,8 +94,12 @@ export const sampling: KitModule<R> = {
       legend: "Luck",
       more: true,
       fields: [
-        spec(S, "repeats", "Times the survey is repeated", ""),
-        spec(S, "seed", "Luck: another number, other results", ""),
+        spec(S, "repeats", "Times the survey is repeated", "", {
+          plain: "To see how much the answer changes with luck.",
+        }),
+        spec(S, "seed", "Luck: another number, other results", "", {
+          plain: "The same number always picks the same students.",
+        }),
       ],
     },
   ],
