@@ -14,10 +14,12 @@ export const KINEMATICS_FIELDS: Record<KinematicsKind, readonly NumericFieldSpec
   line: [
     spec("LineMotion", "u", "Initial velocity u", "m/s", {
       letter: "u",
+      tone: "blue",
       plain: "How fast it is moving at the start. A minus number means to the left.",
     }),
     spec("LineMotion", "a", "Acceleration a", "m/s²", {
       letter: "a",
+      tone: "green",
       plain: "How much its velocity changes every second.",
     }),
     spec("LineMotion", "duration", "Time t", "s", {
@@ -28,6 +30,7 @@ export const KINEMATICS_FIELDS: Record<KinematicsKind, readonly NumericFieldSpec
   projectile: [
     spec("ProjectileMotion", "speed", "Launch speed u", "m/s", {
       letter: "u",
+      tone: "blue",
       plain: "How fast it is thrown.",
     }),
     spec("ProjectileMotion", "angle_deg", "Launch angle θ", "°", {

@@ -17,9 +17,10 @@
   --danger-bg: #fef3f2;
   --radius: 8px;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --letter-s: #c2410c;
-  --letter-v: #2563eb;
-  --letter-a: #15803d;
+  --letter-orange: #c2410c;
+  --letter-blue: #2563eb;
+  --letter-green: #15803d;
+  --letter-purple: #7e22ce;
   color-scheme: light;
 }
 
@@ -38,9 +39,10 @@
   --accent-fg: #0f1115;
   --danger: #ff8a80;
   --danger-bg: #2a1614;
-  --letter-s: #fb923c;
-  --letter-v: #7ba6ff;
-  --letter-a: #4ade80;
+  --letter-orange: #fb923c;
+  --letter-blue: #7ba6ff;
+  --letter-green: #4ade80;
+  --letter-purple: #c084fc;
   color-scheme: dark;
 }
 
@@ -1592,23 +1594,30 @@ td.num {
   line-height: 1;
 }
 
-.letter[data-tone="s"] {
-  color: var(--letter-s);
+.letter[data-tone="orange"] {
+  color: var(--letter-orange);
 }
 
-.letter[data-tone="v"] {
-  color: var(--letter-v);
+.letter[data-tone="blue"] {
+  color: var(--letter-blue);
 }
 
-.letter[data-tone="a"] {
-  color: var(--letter-a);
+.letter[data-tone="green"] {
+  color: var(--letter-green);
 }
 
-/* A setting for someone who has not met the quantity: letter, name and value on one line, then
-   what it is, then the slider. */
+.letter[data-tone="purple"] {
+  color: var(--letter-purple);
+}
+
+/* A setting for someone who has not met the quantity: its letter when it has one, name and value on
+   one line, then what it is, then the slider. */
+.field.number.explained {
+  margin-bottom: 14px;
+}
+
 .field.number.lettered {
   grid-template-columns: 26px minmax(0, 1fr) auto;
-  margin-bottom: 14px;
 }
 
 .lettered > .letter-big {
@@ -1616,36 +1625,44 @@ td.num {
   text-align: center;
 }
 
-.field.number.lettered > label {
+.lettered > .letter-big[data-long] {
+  font-size: 1.3rem;
+}
+
+.field.explained > label {
   font-size: 0.95rem;
   font-weight: 700;
 }
 
-.field.number.lettered > input[type="text"] {
+.field.number.explained > input[type="text"] {
   border-color: var(--muted);
   background: var(--surface);
   font-size: 1.05rem;
   font-weight: 700;
 }
 
-.field.number.asked {
+.field.asked {
   margin-inline: -8px;
-  padding: 6px 8px 2px;
+  padding: 6px 8px;
   border-radius: 6px;
   background: var(--chosen);
 }
 
-.lettered > .plain {
-  grid-column: 2 / -1;
+.explained > .plain {
+  grid-column: 1 / -1;
   margin: 1px 0 2px;
   color: var(--muted);
   font-size: 0.85rem;
   line-height: 1.35;
 }
 
-.field.number.lettered > input[type="range"],
-.field.number.lettered > .choices {
+.field.number.lettered > :is(.plain, input[type="range"], .choices, .field-error) {
   grid-column: 2 / -1;
+}
+
+/* A lesson keeps the panel to what it asks about. */
+.learning :is(.presets, .examples-title, .works-out, .more-settings:not(:has(.asked))) {
+  display: none;
 }
 
 .works-out {
@@ -1720,7 +1737,7 @@ td.num {
 .lesson .lesson-reply {
   min-height: 4.5em;
   padding-left: 10px;
-  border-left: 3px solid var(--letter-a);
+  border-left: 3px solid var(--letter-green);
 }
 
 .lesson .lesson-reply:empty {

@@ -1,14 +1,24 @@
 import { Fragment } from "react";
 
-/** The colour each letter keeps on the settings, the picture and the graphs. */
-const TONES: Record<string, string> = { u: "v", v: "v", a: "a", s: "s" };
+import type { Tone } from "@/lib/fields";
+import type { Tones } from "@/lib/lessons/types";
 
 /** A quantity's own letter, large or in a sentence. */
-export function Letter({ children, big = false }: { children: string; big?: boolean }) {
+export function Letter({
+  children,
+  tone,
+  big = false,
+}: {
+  children: string;
+  /** The colour the quantity has on this page's picture and graphs. */
+  tone?: Tone;
+  big?: boolean;
+}) {
   return (
     <b
       className={big ? "letter letter-big" : "letter"}
-      data-tone={TONES[children]}
+      data-tone={tone}
+      data-long={children.length > 1 || undefined}
       // Beside a setting it repeats the name that is already read out.
       aria-hidden={big || undefined}
     >
@@ -18,12 +28,18 @@ export function Letter({ children, big = false }: { children: string; big?: bool
 }
 
 /** A sentence in which {v} is the letter v. */
-export function Letters({ text }: { text: string }) {
+export function Letters({ text, tones = {} }: { text: string; tones?: Tones }) {
   // A number stays on the same line as its unit.
   return text
     .replace(/(\d) (?=[ms]\b)/g, "$1\u00a0")
     .split(/\{(.+?)\}/)
     .map((part, i) =>
-      i % 2 ? <Letter key={i}>{part}</Letter> : <Fragment key={i}>{part}</Fragment>,
+      i % 2 ? (
+        <Letter key={i} tone={tones[part]}>
+          {part}
+        </Letter>
+      ) : (
+        <Fragment key={i}>{part}</Fragment>
+      ),
     );
 }

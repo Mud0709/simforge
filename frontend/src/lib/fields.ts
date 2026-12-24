@@ -16,6 +16,9 @@ type JsonSchemaProperty = {
   exclusiveMaximum?: number;
 };
 
+/** The colours a quantity can keep on its setting, in the picture and on the graphs. */
+export type Tone = "orange" | "blue" | "green" | "purple";
+
 export interface NumericFieldSpec {
   name: string;
   label: string;
@@ -34,8 +37,10 @@ export interface NumericFieldSpec {
   choices?: readonly { label: string; value: number }[];
   /** Units to show and type it in; the form's own text stays in `unit` (SI). */
   units?: Units;
-  /** The letter the subject writes it with, shown large; the label ends with the same letter. */
+  /** The letter the subject writes it with, shown large. */
   letter?: string;
+  /** The colour of the letter, when the page draws the quantity in that colour. */
+  tone?: Tone;
   /** One plain line for someone who has never met this quantity. */
   plain?: string;
 }
@@ -57,7 +62,10 @@ export function spec(
   name: string,
   label: string,
   unit: string,
-  control: Pick<NumericFieldSpec, "slider" | "choices" | "units" | "letter" | "plain"> = {},
+  control: Pick<
+    NumericFieldSpec,
+    "slider" | "choices" | "units" | "letter" | "tone" | "plain"
+  > = {},
 ): NumericFieldSpec {
   const prop = schemas[schema]?.properties[name];
   if (!prop || typeof prop.default !== "number") {

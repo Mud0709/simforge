@@ -1,37 +1,115 @@
 "use client";
 
-import { type Ref, useState } from "react";
+import { type ReactNode, type Ref, useEffect, useState } from "react";
 
-import type { LessonPlan, LessonStep, Progress } from "@/lib/lessons/types";
+import type { ModelResponse } from "@/lib/api/client";
+import { useRunning } from "@/lib/api/running";
+import {
+  type FormText,
+  type LessonPlan,
+  type LessonStep,
+  type Progress,
+  progress,
+} from "@/lib/lessons/types";
 import { Letters } from "./Letters";
+import { useShowAnswer } from "./showAnswer";
 
-/** Which step of a lesson is on, or null. `open` fills in a step's settings and runs them. */
-export function useLesson<R>(plan: LessonPlan<R>, open: (step: LessonStep<R>) => void) {
+/** What a page needs to know about its lesson. */
+export interface LessonOnPage {
+  card: ReactNode;
+  /** What the step on screen is about; null while no lesson is on. */
+  learning: "picture" | "graphs" | "formula" | null;
+  /** The setting the step asks to change. */
+  asked: string | null;
+  /** Spread into a request: a lesson's runs are exercises and stay out of the saved runs. */
+  unsaved: { save_experiment?: false };
+}
+
+const submitForm = () =>
+  (document.getElementById("lab-form") as HTMLFormElement | null)?.requestSubmit();
+
+/**
+ * A page's lesson. Opening a step fills in the form (`fill`) and then presses Run, so a step is an
+ * ordinary run of the page.
+ */
+export function useLesson<R extends ModelResponse>({
+  plan,
+  defaults,
+  values,
+  fill,
+  result,
+  stale,
+  submit = submitForm,
+}: {
+  plan: LessonPlan<R> | undefined;
+  /** The page's default settings and the ones in the form now, as text. */
+  defaults: FormText;
+  values: FormText;
+  fill: (values: Record<string, string>) => void;
+  result: R | null;
+  /** The settings have moved on since `result`. */
+  stale: boolean;
+  submit?: () => void;
+}): LessonOnPage {
   const [at, setAt] = useState<number | null>(null);
+  const [opened, setOpened] = useState(0);
+  const step = (at !== null && plan?.steps[at]) || null;
+  const card = useShowAnswer<HTMLElement>(step ? result : null);
+  // Only after the filled-in form is on the page can it be sent.
+  useEffect(() => {
+    if (opened > 0) submit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opened step
+  }, [opened]);
+
   const go = (to: number | null) => {
-    const step = to === null ? undefined : plan.steps[to];
-    setAt(step ? to : null);
-    if (step) open(step);
+    const next = (to !== null && plan?.steps[to]) || null;
+    setAt(next ? to : null);
+    if (!next) return;
+    fill({ ...defaults, ...next.settings });
+    setOpened((n) => n + 1);
   };
-  return { plan, at, step: at === null ? null : (plan.steps[at] ?? null), go };
+  return {
+    card: plan && (
+      <LessonCard
+        ref={card}
+        plan={plan}
+        at={step ? at : null}
+        go={go}
+        progress={
+          step && result && !stale
+            ? progress(step, { ...defaults, ...step.settings }, values, result)
+            : { at: "start" }
+        }
+      />
+    ),
+    learning: step && (step.show ?? "picture"),
+    asked: step?.change ?? null,
+    unsaved: step ? { save_experiment: false } : {},
+  };
 }
 
 /** The lesson beside the simulator: an offer first, then one step at a time. */
-export function Lesson<R>({
-  lesson: { plan, at, step, go },
+function LessonCard<R>({
+  plan,
+  at,
+  go,
   progress,
   ref,
 }: {
-  lesson: ReturnType<typeof useLesson<R>>;
+  plan: LessonPlan<R>;
+  at: number | null;
+  go: (to: number | null) => void;
   progress: Progress;
   ref?: Ref<HTMLElement>;
 }) {
+  const running = useRunning();
+  const step: LessonStep<R> | undefined = at === null ? undefined : plan.steps[at];
   if (at === null || !step)
     return (
       <section className="card lesson lesson-offer" aria-labelledby="lesson-heading">
         <h2 id="lesson-heading">New to this?</h2>
         <p>
-          <Letters text={plan.offer} />
+          <Letters text={plan.offer} tones={plan.tones} />
         </p>
         <button type="button" onClick={() => go(0)}>
           Show me how it works
@@ -50,7 +128,7 @@ export function Lesson<R>({
       </p>
       <h2 id="lesson-heading">{step.title}</h2>
       <p>
-        <Letters text={step.say} />
+        <Letters text={step.say} tones={plan.tones} />
       </p>
       {look && (
         <button type="button" className="link" onClick={() => showOnPage(look)}>
@@ -58,19 +136,25 @@ export function Lesson<R>({
         </button>
       )}
       <p className="lesson-ask">
-        <strong>Your turn.</strong> <Letters text={step.ask} />
+        <strong>Your turn.</strong> <Letters text={step.ask} tones={plan.tones} />
       </p>
       <p className="lesson-reply" role="status">
-        {progress.at === "answered" && <Letters text={progress.reply} />}
+        {progress.at === "answered" && <Letters text={progress.reply} tones={plan.tones} />}
         {progress.at === "elsewhere" && "That is a different change. Try the one above, or go on."}
       </p>
       <div className="lesson-steps">
-        <button type="button" className="quiet" disabled={at === 0} onClick={() => go(at - 1)}>
+        <button
+          type="button"
+          className="quiet"
+          disabled={at === 0 || running}
+          onClick={() => go(at - 1)}
+        >
           Back
         </button>
         <button
           type="button"
           className={progress.at === "answered" ? undefined : "quiet"}
+          disabled={running}
           onClick={() => go(last ? null : at + 1)}
         >
           {last ? "Finish" : "Next step"}
