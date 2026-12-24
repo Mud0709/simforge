@@ -7,6 +7,7 @@ import { PageKeyboard } from "@/components/PageKeyboard";
 import { EARLY_SCRIPT } from "@/lib/early";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
+import { WakeServer } from "@/components/WakeServer";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </main>
         <SiteFooter />
         <PageKeyboard />
+        <WakeServer />
       </body>
     </html>
   );

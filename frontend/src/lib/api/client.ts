@@ -9,6 +9,7 @@ import {
   removeRun,
 } from "@/lib/runs/browserRuns";
 import { startRun } from "./running";
+import { noteAnswer } from "./waking";
 import type { components } from "./schema";
 
 type Schemas = components["schemas"];
@@ -363,6 +364,7 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
         : "Could not reach the SimForge API. Is the backend running on :8000?",
     );
   }
+  if (res.ok) noteAnswer();
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { detail?: FastApiDetail };
     throw new ApiError(res.status, describeError(body.detail, res.status));

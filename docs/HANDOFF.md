@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, saved runs, report and dataset picker on `feature/saved-runs-and-dataset-picker`
+Last updated: 2026-12-24, a faster public site on `feature/faster-public-site`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,8 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge #92 (`feature/pages-explain-themselves`), then #94 (`feature/saved-runs-and-dataset-picker`),
-which contains it, each once its CI is green. #88, #89 and #90 are merged.
+Merge `feature/faster-public-site`, then time a first run on the live site after a quiet spell. #93, #91
+and #95 are separate and merge on their own.
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
@@ -23,11 +23,20 @@ which contains it, each once its CI is green. #88, #89 and #90 are merged.
 - **Discs (decided 2026-12-23):** resting rule built as v1.1.0; stored v1.0.0 disc runs open but
   can't be rerun. Open: a heavy disc squeezing a much lighter one still reaches the event cap.
 - **Older notes:** a NumPy upgrade changes seeded draws (re-pin those golden runs); the ruleset
-  without required checks is unchanged; the gas page's default run takes 10 s or more on purpose.
+  without required checks is unchanged; the gas page's default run takes about
+  7 s on a cloud machine (it was 13 s) and longer on the public site.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## Last task: saved runs, a report and changing the data in place (2026-12-24)
+## Last task: a faster public site (2026-12-24)
+- **Cause, measured:** a run after 9 quiet minutes took 8.3 s, the next 0.2 s: the host stops the server when
+  idle. Awake, the slow pages are gas (30 s), orbit integrators (4.7 s) and the resonance sweep (4.3 s).
+- **Now:** a page with models wakes the server when it opens; the server loads 1,411 modules, not 2,003; a run
+  shows a moving line, the seconds and the reason for a wait; the gas engine is about twice as fast with
+  identical numbers; pages load a 1.4 MB build of Plotly instead of 4.6 MB (ARCHITECTURE decisions 7, 37).
+- **Not yet known:** the live times after these changes.
+
+## Earlier: saved runs, a report and changing the data in place (2026-12-24)
 - **Saved runs** open on their result, worked out again and compared with the original's fingerprint, and
   can be deleted from the log (ARCHITECTURE decision 42).
 - **One-page report:** any result prints on one A4 page or saves as a PDF, with no new dependency.

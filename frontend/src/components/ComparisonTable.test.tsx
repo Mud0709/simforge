@@ -16,7 +16,7 @@ import { SolowLab } from "./SolowLab";
 import PROFILE from "./fixtures/messySurveyProfile.json";
 
 const plotly = vi.hoisted(() => ({ react: vi.fn(), purge: vi.fn() }));
-vi.mock("plotly.js-dist-min", () => ({ default: plotly }));
+vi.mock("plotly.js-cartesian-dist-min", () => ({ default: plotly }));
 
 afterEach(() => {
   vi.unstubAllGlobals();

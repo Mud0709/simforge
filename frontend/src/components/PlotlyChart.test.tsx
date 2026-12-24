@@ -6,7 +6,7 @@ import type { Data } from "plotly.js";
 import { vi } from "vitest";
 
 // The chart library fails to load (offline, or a chunk from an older deployment).
-vi.mock("plotly.js-dist-min", () => {
+vi.mock("plotly.js-cartesian-dist-min", () => {
   throw new Error("chunk load failed");
 });
 

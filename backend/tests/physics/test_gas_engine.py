@@ -604,3 +604,70 @@ def test_heap_compaction_never_changes_the_event_sequence(monkeypatch: pytest.Mo
     reference = run(without, 10_000)
     assert [(e.t, *key(e)) for e in events] == [(e.t, *key(e)) for e in reference]
     assert with_compaction.heap_peak < without.heap_peak  # compaction did run
+
+
+def scheduled_pairs(eng: Any, k: int) -> list[tuple[float, float, int, int]]:
+    """Every live pair candidate of disc k in the queue: (time, closing speed, i, j)."""
+    live = [e for e in eng._heap if e[4] >= 0 and k in (e[3], e[4]) and eng._valid(e)]
+    return sorted((e[0], e[2], e[3], e[4]) for e in live)
+
+
+def pairs_by_42(eng: Any, k: int, skip: int | None) -> list[tuple[float, float, int, int]]:
+    """The same candidates from 4.2's ``_pair``, one ordered pair at a time."""
+    r, v = eng.positions(), eng.velocities()
+    out = []
+    for o in range(eng.n):
+        if o in (k, skip):
+            continue
+        a, b = min(k, o), max(k, o)
+        hit = engine_discs._pair(
+            (r[b][0] - r[a][0], r[b][1] - r[a][1]),
+            (v[b][0] - v[a][0], v[b][1] - v[a][1]),
+            2.0 * eng.radius,
+            abs(v[a][0]) + abs(v[a][1]),
+            abs(v[b][0]) + abs(v[b][1]),
+        )
+        if hit is not None:
+            out.append((eng.t + hit[0], hit[1], a, b))
+    return sorted(out)
+
+
+@pytest.mark.parametrize("packing", [0.02, 0.4])
+def test_the_written_out_pair_formula_is_42s_to_the_last_bit(packing: float) -> None:
+    """The queue engine writes 4.2's contact formula out in its inner loop, for speed. After
+    every event, what it queued for the discs that moved must equal (==, no tolerance) what
+    4.2's own function gives for the same positions and velocities, and the overlap it records
+    must be the largest found by looking at every distance again."""
+    state = lattice_state(random.Random(5), 5, 1.0, packing, 1.0)
+    eng = make_engine(*state)
+    found = 0
+    worst = 0.0
+    sigma = 2.0 * eng.radius
+    for _ in range(600):
+        ev = eng.step()
+        moved = [ev.i] if ev.j is None else [ev.i, ev.j]
+        r = eng.positions()
+        for k in moved:
+            queued = scheduled_pairs(eng, k)
+            assert queued == pairs_by_42(eng, k, None)
+            found += len(queued)
+            others = [r[o] for o in range(eng.n) if o != k]
+            near = min((x - r[k][0]) ** 2 + (y - r[k][1]) ** 2 for x, y in others)
+            worst = max(worst, sigma - math.sqrt(near))
+            for at, length in zip(r[k], eng.box, strict=True):
+                worst = max(worst, eng.radius - at, at + eng.radius - length)
+        assert eng.max_overlap == worst
+    assert found > 500  # the comparison had something to compare
+
+
+def test_a_pair_already_in_contact_and_approaching_is_queued_for_now() -> None:
+    """The branch rounding can reach: centres a hair closer than two radii. 4.2 collides them at
+    once; the written-out formula must give the same time and closing speed."""
+    eng = make_engine([1.0, 1.0], 0.5, [(2.0, 2.0), (3.5, 2.0)], [(1.0, 0.1), (-1.0, 0.0)], (9, 9))
+    eng.x[1] = 3.0 - 1e-15
+    for k in (0, 1):
+        eng._heap.clear()
+        eng._schedule(k)
+        queued = scheduled_pairs(eng, k)
+        assert queued == pairs_by_42(eng, k, None)
+        assert [q[0] for q in queued] == [eng.t]

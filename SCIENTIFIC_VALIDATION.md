@@ -2043,7 +2043,9 @@ box, `POST /api/v1/physics/kinetic/gas/simulate`, the page `/physics/gas`. Code:
 - **Exact motion between events, in floating point.** A second event-driven engine beside 4.2's
   (plan D1): each disc keeps an anchor x(t) = x_k + v(t − t_k), a binary heap holds candidate
   events, and per-disc collision counters mark entries made stale by a later collision. Contact
-  times come from 4.2's pair routine `_pair` (contact time and closing speed); the elastic impulse, wall rule and overlap measure are
+  times use 4.2's pair formula `_pair` (contact time and closing speed), written out in the engine's loop
+  for speed and **tested** equal to 4.2's function to the last bit after each of 600 events, dilute and
+  dense; the elastic impulse, wall rule and overlap measure are
   re-implemented (about 30 lines), so 4.2's engine and stored runs are untouched. Events within
   the window τ = 4ε·max(t, t_s) + 8ε·(L + R)/c of each other are resolved one at a time in 4.2's
   fixed order (a modelling rule); τ is scale-free (t_s = L/V), so argon-sized runs behave like

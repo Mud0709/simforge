@@ -32,16 +32,24 @@ const CONFIG: Partial<Config> = {
   modeBarButtonsToRemove: ["select2d", "lasso2d", "sendChartToCloud"],
 };
 
-// Every chart on a page shares one import of Plotly. (Vitest's module mock also needs this:
-// several imports of a mocked module started at the same moment can get the real one.)
-let plotly: Promise<typeof import("plotly.js-dist-min")> | null = null;
-function loadPlotly() {
-  plotly ??= import("plotly.js-dist-min").catch((err: unknown) => {
-    plotly = null; // let a later chart try again
-    throw err;
-  });
-  return plotly;
+type PlotlyModule = typeof import("plotly.js-cartesian-dist-min");
+
+/** Shares one import between every chart on a page. (Vitest's module mock also needs this:
+ *  several imports of a mocked module started at the same moment can get the real one.) */
+function once(load: () => Promise<PlotlyModule>): () => Promise<PlotlyModule> {
+  let loading: Promise<PlotlyModule> | null = null;
+  return () =>
+    (loading ??= load().catch((err: unknown) => {
+      loading = null; // let a later chart try again
+      throw err;
+    }));
 }
+
+// Plotly's flat charts are a third of the size of all of Plotly, which every page used to wait for.
+// Only the WebGL points of a large dataset ("scattergl") need the whole library.
+const flat = once(() => import("plotly.js-cartesian-dist-min"));
+const whole = once(() => import("plotly.js-dist-min"));
+const loadPlotly = (data: Data[]) => (data.some((t) => t.type === "scattergl") ? whole : flat)();
 
 /**
  * Values a log axis cannot show (zero or negative), counted over every trace's plain-array x
@@ -193,14 +201,18 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
   // One slide per figure: a redraw part-way (a letter arriving, a new theme) carries on from there.
   const motion = useRef<{ own: Data[]; before: Data[] | null; began: number } | null>(null);
   const [replays, setReplays] = useState(0);
+  const drawnBy = useRef<PlotlyModule["default"] | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     let frame = 0;
     const el = ref.current;
-    loadPlotly().then(
+    loadPlotly(data).then(
       async ({ default: Plotly }) => {
         if (cancelled || !el) return;
+        // A graph that grows past the limit changes library, and the new one starts afresh.
+        if (drawnBy.current !== Plotly) drawnBy.current?.purge(el);
+        drawnBy.current = Plotly;
         // From the graph itself: a report is on white paper whatever the theme.
         const styles = getComputedStyle(el);
         const fg = styles.getPropertyValue("--fg").trim() || "#1a1d24";
@@ -296,10 +308,8 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
   useEffect(() => {
     const el = ref.current;
     return () => {
-      if (el)
-        loadPlotly()
-          .then(({ default: Plotly }) => Plotly.purge(el))
-          .catch(() => {}); // nothing was drawn, so nothing to clean up
+      if (el) drawnBy.current?.purge(el); // nothing to clean up if nothing was drawn
+      drawnBy.current = null;
     };
   }, []);
 

@@ -228,7 +228,9 @@ Plotly gives zoom, pan, hover and export for free, which suits exploratory scien
 (`lib/charts/ink.ts`), which the wrapper turns into the theme's text colour. The wrapper is about 50 lines
 instead of a dependency on `react-plotly.js`. It also says what a chart cannot show: a note
 under a log axis counts the values of 0 or below that are left out, and a failed load of the
-library is an alert, not an empty box (2026-12-10). An unexpected error while drawing a page
+library is an alert, not an empty box (2026-12-10). Pages load `plotly.js-cartesian-dist-min` (1.4 MB),
+Plotly's own build without 3D, maps and WebGL; only a chart with more than 2,000 points, drawn with
+WebGL (`scattergl`), loads the whole library (4.6 MB) (2026-12-24). An unexpected error while drawing a page
 reaches the app's error boundary (`app/error.tsx`) instead of blanking the page.
 
 ### 8. Tooling
@@ -1105,8 +1107,9 @@ Plan and decisions D1-D8: `docs/plans/ROADMAP_4_5_PLAN.md`; model `physics.kinet
 - **A second engine, not a mode of 4.2's** (fork 1): 4.2 recomputes every pair at every event
   (O(N²)), fine for eight discs, too slow for 200. The gas engine keeps a heap of candidate events
   and a collision counter per disc; an entry whose counters have moved on is stale and skipped,
-  and the heap is compacted when stale entries outnumber live ones three to one. It imports 4.2's
-  pair routine `_pair` (contact time and closing speed) and re-implements the short elastic impulse, wall rule and overlap measure, so
+  and the heap is compacted when stale entries outnumber live ones three to one. It writes 4.2's
+  pair formula `_pair` (contact time and closing speed) out in its inner loop, which halves the time of a
+  run (2026-12-24; a test holds the two equal to the last bit), and re-implements the short elastic impulse, wall rule and overlap measure, so
   4.2's engine, golden digests and stored runs are untouched. A test ties the two engines
   together: the same next event over 1,000 random states.
 - **Scale-free simultaneity window:** 4.2's τ = 4ε·max(t, 1 s) never drops below about 10⁻¹⁵ s,
@@ -1141,8 +1144,18 @@ its own log refuses a sent run. `metadata` is outside the output digest, so no d
 (`backend/hosted.py`), everything else to Next.js, so there is still one origin and no CORS. The
 host installs the libraries (about 280 MB) but not SimForge's own package, so `hosted.py` puts `src`
 on the import path. Alternatives: one shared list (strangers could read and rename
-runs) and no saving online. Considered and not chosen: a host that sleeps when idle, and a
-fractional CPU for the ~10 s gas run.
+runs) and no saving online. Considered and not chosen: a fractional CPU for the ~10 s gas run.
+
+**The host sleeps when idle.** Measured on the public site on 2026-12-24: a projectile run took 8.3 s
+after 9 quiet minutes and 0.2 s straight after. Nearly all of it is Python loading its libraries.
+- *Start early:* `WakeServer` asks for `/api/v1/health` when a page with models opens, and again when a
+  setting changes after 4 quiet minutes (`lib/api/waking.ts`). It does nothing on a server of your own.
+- *Load less:* pandas, statsmodels and `scipy.signal` are imported inside the functions that use them,
+  so a start loads 1,411 modules instead of 2,003. The first run that needs one waits for it instead.
+- *Say so:* after 0.6 s a run shows a moving line, the seconds so far and, after 3 s, whether
+  the server was asleep (`CancelRun.tsx`).
+- Not chosen: a timer that keeps the server awake all day, which would spend the free plan's hours on
+  nobody.
 
 ### 38. A run can be cancelled, and every page works without a mouse or sight (roadmap 7.3)
 **Cancelling.** Closing the connection is the signal, so there is no job id and no queue.
