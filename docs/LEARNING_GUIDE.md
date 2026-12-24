@@ -2950,8 +2950,8 @@ object that stays on screen across a cut tells you that you are still following 
 same trick works here: you can see that the page you opened is about the question you chose.
 
 The browser does it with two pictures. It takes a picture of the old page, the new page is put in,
-and then it fades from the picture to the real thing. So the new page is **already working** under
-the animation; you never wait for it to finish.
+and then it fades from the picture to the real thing. So the new page is **already loading**
+under the animation, and its results don't wait for it. Only clicks do, for about 0.3 s.
 
 One trap was hidden there. React runs a page's start-up jobs, such as fetching its first result,
 after the page has been drawn, and by default it put them off until the animation was over. Nothing

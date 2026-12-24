@@ -1,28 +1,35 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import {
-  type ReactNode,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  ViewTransition,
-} from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState, ViewTransition } from "react";
 
 /** Links that open a page by its question tag the click with this, so only they carry it over. */
 export const OPEN_QUESTION = "open-question";
 /** The same for a lab's drawing, from its card to its own page. */
 export const OPEN_LAB = "open-lab";
 
-/** Whether the page now arriving was reached with Back or Forward. */
+/** Set while the browser handles Back or Forward to a page it has ready. */
 let wentBack = false;
+if (typeof window !== "undefined") {
+  // One listener for the whole visit, and `capture` so that it runs before Next's own, which swaps
+  // the page. The flag is dropped straight after: a move within a page swaps nothing, and a page that
+  // has to be fetched first arrives with React's animation.
+  window.addEventListener(
+    "popstate",
+    (e: PopStateEvent) => {
+      // Safari draws its own slide for a swipe back; a second animation would flash.
+      wentBack = !(e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition;
+      setTimeout(() => (wentBack = false), 0);
+    },
+    { capture: true },
+  );
+}
 
 /**
  * Goes round everything a page draws, so that it rises into place as the old page fades out.
  * `ModelPage` and `LabIndex` bring it; any other page adds its own. It belongs in the page, not in
  * a layout: a layout that swapped it would also drop what the layout keeps, such as a data file
- * someone has opened. The new page works underneath from the start, so nothing waits for the
+ * someone has opened. The new page loads underneath from the start, so its results do not wait for the
  * animation. The timings, and what reduced motion turns off, are in globals.css ("Moving between
  * pages").
  */
@@ -36,19 +43,9 @@ export function PageTransition({
   const page = useRef<HTMLDivElement>(null);
   const [, startWork] = useState(0);
 
-  useEffect(() => {
-    const onPop = (e: PopStateEvent) => {
-      // Safari draws its own slide for a swipe back; a second animation would flash.
-      wentBack = !(e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition;
-    };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, []);
-
   // React leaves the browser's Back and Forward buttons unanimated, so they get a plain fade.
   useLayoutEffect(() => {
     if (!wentBack) return;
-    wentBack = false;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     page.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], {
       duration: 180,

@@ -390,7 +390,8 @@ main:focus {
 
 /* ---- Moving between pages ---- */
 /* The old page fades out as the new one rises the last few pixels (components/PageTransition).
-   All of it is over in under a third of a second, and the page takes clicks throughout. */
+   That is about 0.3 s of animation. The browser gives the arriving page no clicks until it ends,
+   so keep it short. */
 ::view-transition {
   pointer-events: none;
 }

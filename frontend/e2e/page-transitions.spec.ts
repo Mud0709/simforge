@@ -64,9 +64,8 @@ test("a new page starts work before its animation is over", async ({ page }) => 
   expect(asked).toBeLessThan(ended);
 });
 
-test("Back fades the page in, and nothing moves when reduced motion is asked for", async ({
-  page,
-}) => {
+/** Note each time a page is given the plain fade. */
+async function watchFades(page: Page) {
   await page.addInitScript(() => {
     const w = window as Watched;
     w.moved = [];
@@ -76,17 +75,36 @@ test("Back fades the page in, and nothing moves when reduced motion is asked for
       return animate.apply(this, args);
     };
   });
+}
+
+const title = (page: Page) => page.getByRole("heading", { level: 1 });
+
+test("Back and Forward fade the page in, unless reduced motion is asked for", async ({ page }) => {
+  await watchFades(page);
   await page.goto("/physics");
   await page.locator('main a[href="/physics/orbits"]').click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Two-body orbits");
+  await expect(title(page)).toHaveText("Two-body orbits");
+  expect(await moved(page)).toBe("");
   await page.goBack();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Physics simulations");
-  expect(await moved(page)).toBe("faded");
+  await expect(title(page)).toHaveText("Physics simulations");
+  await expect.poll(() => moved(page)).toBe("faded");
+  await page.goForward();
+  await expect(title(page)).toHaveText("Two-body orbits");
+  await expect.poll(() => moved(page)).toBe("faded faded");
 
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goForward();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Two-body orbits");
-  expect(await moved(page)).toBe("faded");
+  await page.goBack();
+  await expect(title(page)).toHaveText("Physics simulations");
+  expect(await moved(page)).toBe("faded faded");
+});
+
+test("a move within a page leaves the next page's animation alone", async ({ page }) => {
+  await watchFades(page);
+  await page.goto("/physics");
+  await page.evaluate(() => (location.hash = "main"));
+  await page.locator('main a[href="/physics/orbits"]').click();
+  await expect(title(page)).toHaveText("Two-body orbits");
+  expect(await moved(page)).toBe("");
 });
 
 test("with reduced motion a chosen page appears at once", async ({ page }) => {

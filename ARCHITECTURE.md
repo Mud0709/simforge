@@ -1342,13 +1342,14 @@ the new one rises 12 px, in about 0.3 s. A question chosen from a list travels t
 new page's title (`CarriedQuestion`), and a lab's drawing to the top of its own page. It uses React's
 `ViewTransition` and the browser's View Transitions, so there is no new dependency; a browser without them
 changes page at once, as before.
-- **It adds no waiting.** The new page is already live under the animation. React holds a page's
+- **Results do not wait for it.** The new page loads under the animation. React holds a page's
   effects, and so the request for its first result, until an animation ends unless something updates, so
   `PageTransition` updates at the start. Measured on a production build on one machine (median of 7),
   the first result came 42 to 49 ms after the click, against 35 to 48 ms with no animation and 370 to
   391 ms without that update.
 - **It sits in each page, not in the root layout.** Swapping pages from the layout also remade the
   layouts between, and the Quant layout keeps the file someone has opened, which was lost.
+- **Clicks:** the browser gives the arriving page no clicks until the animation ends, so it is kept short.
 - **Back and Forward** get a plain fade, because React leaves them out; a phone's own swipe gets none.
 - **Reduced motion** turns all of it off.
 **Rejected:** an animation library (a new dependency for the same effect), and sliding whole pages
