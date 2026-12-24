@@ -40,6 +40,8 @@ Merge the pull requests in this order once their CI is green: `fix/steady-scene-
 - **Pages that explain themselves (#92):** each IB page shows its formula with the run's numbers and a
   practice question checked against the model; a new IB page needs both (decision 41). Orbits and gas
   take everyday units, and the New Keynesian page opens on two plain settings.
+- **The top of the site (#90):** menus open as panels with a drawing per topic, and the home page opens on
+  a full-width scene. A new topic in `lib/nav/menus.ts` needs a drawing in `LabFigure.tsx`.
 - Faults of the second whole-site review fixed (#88); captions stay readable during playback (#89).
 - No model's numbers changed in any of these, so versions stay the same.
 

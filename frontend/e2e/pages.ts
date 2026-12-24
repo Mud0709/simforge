@@ -9,5 +9,6 @@ export const LAB_PAGES = [
   "/guide",
   "/faq",
   "/about",
+  ...MENUS.map((m) => m.index.href),
   ...MENUS.flatMap(pagesOf).map((l) => l.href),
 ].filter((href) => !FOUNDATIONS_PAGES.includes(href));

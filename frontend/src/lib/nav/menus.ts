@@ -2,11 +2,21 @@
 /** `question` is the one the page asks under its title; the home page and the guide list it. */
 export type NavLink = { href: string; label: string; question?: string };
 export type NavGroup = { heading: string; links: NavLink[] };
-export type NavMenu = { label: string; groups: NavGroup[] };
+/** `index` is the lab's own page, which lists all of its simulations. */
+export type NavMenu = { label: string; about: string; index: NavLink; groups: NavGroup[] };
+
+/** What each lab is about, in one line. */
+export const LAB_ABOUT = {
+  Physics: "Things that fly, swing, collide and orbit.",
+  Economics: "How economies react to saving, spending and interest rates.",
+  Quant: "What a set of data can and can't tell you.",
+} as const;
 
 export const MENUS: NavMenu[] = [
   {
     label: "Physics",
+    about: LAB_ABOUT.Physics,
+    index: { href: "/physics", label: "All physics simulations" },
     groups: [
       {
         heading: "Motion",
@@ -113,6 +123,8 @@ export const MENUS: NavMenu[] = [
   },
   {
     label: "Economics",
+    about: LAB_ABOUT.Economics,
+    index: { href: "/economy", label: "All economics simulations" },
     groups: [
       {
         heading: "Macroeconomics",
@@ -168,6 +180,8 @@ export const MENUS: NavMenu[] = [
   },
   {
     label: "Quant",
+    about: LAB_ABOUT.Quant,
+    index: { href: "/quant", label: "All quant simulations" },
     groups: [
       {
         heading: "Data",
@@ -255,11 +269,12 @@ export const MENUS: NavMenu[] = [
   },
   {
     label: "IB Foundations",
+    about: "Shorter simulations that follow the IB guide.",
+    index: { href: "/foundations", label: "All IB modules" },
     groups: [
       {
         heading: "By subject",
         links: [
-          { href: "/foundations", label: "All IB modules" },
           { href: "/foundations/physics", label: "IB Physics" },
           { href: "/foundations/economy", label: "IB Economics" },
           { href: "/foundations/quant", label: "IB Maths: data" },
@@ -269,13 +284,6 @@ export const MENUS: NavMenu[] = [
   },
 ];
 
-/** What each lab is about, in one line. */
-export const LAB_ABOUT = {
-  Physics: "Things that fly, swing, collide and orbit.",
-  Economics: "How economies react to saving, spending and interest rates.",
-  Quant: "What a set of data can and can't tell you.",
-} as const;
-
 /** The fifth item, a plain link. */
 export const EXPERIMENTS: NavLink = { href: "/experiments", label: "Experiments" };
 
@@ -283,6 +291,7 @@ export const EXPERIMENTS: NavLink = { href: "/experiments", label: "Experiments"
 export function currentMenu(pathname: string): string | null {
   for (const m of MENUS) {
     if (
+      pathname === m.index.href ||
       m.groups.some((g) =>
         g.links.some((l) => pathname === l.href || pathname.startsWith(l.href + "/")),
       )
