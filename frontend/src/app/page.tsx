@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { HomeLauncher } from "@/components/HomeLauncher";
 import { LabFigure } from "@/components/LabFigure";
+import { CarriedFigure, OPEN_LAB, PageTransition } from "@/components/PageTransition";
 import { QuestionList } from "@/components/QuestionList";
 import { ECONOMICS, MATHS, PHYSICS } from "@/lib/nav/foundations";
 import { FEATURED, LAB_ABOUT, MENUS, pagesOf } from "@/lib/nav/menus";
@@ -20,7 +21,7 @@ const LABS = [
 
 export default function Home() {
   return (
-    <>
+    <PageTransition>
       <HomeLauncher>
         <h1>Simulations for physics, economics and data</h1>
         <p>
@@ -41,12 +42,14 @@ export default function Home() {
             const pages = pagesOf(MENUS.find((m) => m.label === lab.menu)!);
             return (
               <section key={lab.id} className="card" aria-labelledby={`home-${lab.id}`}>
-                <LabFigure of={lab.menu} />
+                <CarriedFigure lab={lab.menu}>
+                  <LabFigure of={lab.menu} />
+                </CarriedFigure>
                 <h3 id={`home-${lab.id}`}>{lab.menu}</h3>
                 <p>{LAB_ABOUT[lab.menu]}</p>
                 <QuestionList links={pages.filter((l) => FEATURED.includes(l.href))} />
                 <p className="home-more">
-                  <Link href={lab.href}>
+                  <Link href={lab.href} transitionTypes={[OPEN_LAB]}>
                     All {pages.length} {lab.menu.toLowerCase()} pages
                   </Link>
                 </p>
@@ -75,6 +78,6 @@ export default function Home() {
           </ul>
         </section>
       </div>
-    </>
+    </PageTransition>
   );
 }

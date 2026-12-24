@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageTransition } from "@/components/PageTransition";
 import { ModuleCards } from "@/components/ModuleCards";
 import { ECONOMICS } from "@/lib/nav/foundations";
 
@@ -8,7 +9,7 @@ export const metadata: Metadata = { title: "IB Foundations: Economics" };
 
 export default function FoundationsEconomyPage() {
   return (
-    <>
+    <PageTransition>
       <header className="page-header">
         <p className="eyebrow">
           <Link href="/foundations">IB Foundations</Link>
@@ -20,6 +21,6 @@ export default function FoundationsEconomyPage() {
         </p>
       </header>
       <ModuleCards modules={ECONOMICS} />
-    </>
+    </PageTransition>
   );
 }

@@ -118,6 +118,8 @@ export function Workspace({
   staleNote = null,
   reference = null,
   notice = null,
+  lesson = null,
+  learning = null,
   ...regions
 }: {
   parameters: ReactNode;
@@ -149,6 +151,13 @@ export function Workspace({
   reference?: ReactNode;
   /** What a reader must know about the reference run without opening the details. */
   notice?: ReactNode;
+  /** The page's lesson for a newcomer, above the settings. */
+  lesson?: ReactNode;
+  /**
+   * What a lesson in progress talks about. Until it ends the page shows only that: the lesson, the
+   * settings, the picture and the graphs, and the formula when the step is about it.
+   */
+  learning?: "picture" | "graphs" | "formula" | null;
 }) {
   const about = useAbout();
   const { preset, watch } = usePresetOf(result);
@@ -181,10 +190,11 @@ export function Workspace({
   const warnings = useMemo(() => (result ? runWarnings(result) : []), [result]);
   const summary = numbers && <KeyNumbers numbers={numbers} stale={!!staleNote} card />;
   const guess = useGuess(previous, result);
-  const view = useShowAnswer<HTMLDivElement>(result);
+  const view = useShowAnswer<HTMLDivElement>(learning ? null : result);
   // While the settings no longer match the run, the sentences would describe something else.
   const happened =
     result &&
+    !learning &&
     (staleNote ? (
       <GuessFirst {...guess.ask} />
     ) : (
@@ -198,20 +208,31 @@ export function Workspace({
       />
     ));
   // The numbers in the formula are the run's, so they go when the settings no longer match it.
-  const formula = <WorkedFormula run={staleNote ? null : result} />;
-  const name = (
+  const formula = (!learning || learning === "formula") && (
+    <WorkedFormula run={staleNote ? null : result} />
+  );
+  const name = !learning && (
     <>
       <RunName run={staleNote ? null : result} />
       <RunReport run={staleNote ? null : result} fields={fields} cases={cases} />
     </>
   );
-  const question = tryThis.length > 0 && <TryThis questions={tryThis} />;
+  const question = !learning && tryThis.length > 0 && <TryThis questions={tryThis} />;
   const caution = warnings.length > 0 && (
     <ul className="card ws-warnings" aria-label="Before you use these numbers">
       {warnings.map((w) => (
         <li key={w}>{w}</li>
       ))}
     </ul>
+  );
+
+  const settings = (
+    <Section id="parameters" title="Parameters" className="ws-parameters">
+      {/* Beside a scene the settings are few; a longer form would push the question out of sight. */}
+      {!filled(scene) && question}
+      {watch(guess.watch(parameters))}
+      {filled(scene) && question}
+    </Section>
   );
 
   return (
@@ -222,12 +243,14 @@ export function Workspace({
             {status}
           </p>
           <div className={filled(scene) ? "workspace" : "workspace no-scene"}>
-            <Section id="parameters" title="Parameters" className="ws-parameters">
-              {/* Beside a scene the settings are few; a longer form would push the question out of sight. */}
-              {!filled(scene) && question}
-              {watch(guess.watch(parameters))}
-              {filled(scene) && question}
-            </Section>
+            {filled(lesson) ? (
+              <div className="ws-side">
+                {lesson}
+                {settings}
+              </div>
+            ) : (
+              settings
+            )}
             {filled(scene) ? (
               <section ref={view} className="card ws-view" aria-label="Animation">
                 {scene}
@@ -250,8 +273,8 @@ export function Workspace({
                 {notice}
                 {caution}
                 {filled(scene) && <div className="card ws-graph-card">{graphs}</div>}
-                {summary}
-                <Practice run={result} />
+                {!learning && summary}
+                {!learning && <Practice run={result} />}
               </div>
             )}
           </div>
