@@ -131,9 +131,10 @@ export const physics: Formulas = {
         finds: "Field at body 1's surface",
         formula: "g = Gm₁ ÷ r₁²",
         numbers: (n) => `${n(G)} × ${n(m1)} ÷ ${n(r1)}²`,
-        value: l.g_surface_1,
+        // The run's own field at the surface also has body 2's pull in it, and a direction.
+        value: (G * m1) / r1 ** 2,
         unit: "N/kg",
-        where: "This is body 1 on its own.",
+        where: "This is body 1 on its own, without body 2's pull.",
       },
     ];
   },

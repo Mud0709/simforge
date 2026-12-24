@@ -58,9 +58,9 @@ export function unitFor(units: Units, si: number): Unit {
 export const inUnit = (si: number, { per }: Unit) => Number((si / per).toPrecision(12));
 
 /** An SI value with the unit it reads best in. */
-export function readable(units: Units, si: number): { value: number; unit: string } {
+export function readable(units: Units, si: number): { value: number; unit: string; si: number } {
   const unit = unitFor(units, si);
-  return { value: inUnit(si, unit), unit: unit.label };
+  return { value: inUnit(si, unit), unit: unit.label, si };
 }
 
 /** Typed text in a unit as the SI text a form holds; text that is no number is left as it is. */

@@ -54,14 +54,14 @@ export function readAnswer(text: string): number | null {
     .trim()
     .replace(/[−–]/g, "-")
     .replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (s) =>
-      [...s].map((c) => (c === "⁻" ? "-" : RAISED.indexOf(c))).join(""),
+      ["^", ...[...s].map((c) => (c === "⁻" ? "-" : RAISED.indexOf(c)))].join(""),
     )
-    .replace(/\s*[×x*]\s*10\s*\^?\s*(?=[-+]?\d)/i, "e")
+    .replace(/^([-+]?)\s*[$£]\s*/, "$1")
+    .replace(/\s*[×x*]\s*10\s*(\^\s*|(?=[-+]))/i, "e")
     .replace(
       /^([-+]?\d{1,3})((?:,\d{3})+)(?!\d)/,
       (_, a: string, b: string) => a + b.replaceAll(",", ""),
     )
-    .replace(/^[$£]\s*/, "")
     .replace(/\s*%$/, "");
   return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(plain) ? Number(plain) : null;
 }

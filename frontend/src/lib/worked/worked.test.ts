@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import type { ModelResponse } from "@/lib/api/client";
+import cases from "./cases.json";
 import fixtures from "@/lib/foundations/kit/fixtures.json";
 import { evaluate, printed } from "./arithmetic";
 import { FORMULAS, worked, workedLine } from "./index";
@@ -15,7 +16,15 @@ const starting = readdirSync(STARTING)
     };
     return [f, response] as const;
   });
-const runs = [...starting, ...(Object.entries(fixtures) as unknown as [string, ModelResponse][])];
+/** Real runs of the choices no opening run makes: each kind of tax, two bodies, weights over 100. */
+const choices = (cases as unknown as ModelResponse[]).map(
+  (r, i) => [`${r.model.id}, choice ${i + 1}`, r] as const,
+);
+const runs = [
+  ...starting,
+  ...choices,
+  ...(Object.entries(fixtures) as unknown as [string, ModelResponse][]),
+];
 
 describe("evaluate", () => {
   // Worked by hand or on a calculator, not taken from the function.
@@ -52,7 +61,8 @@ describe("printed", () => {
 
 describe("the formula with this run's numbers", () => {
   it("is there for every IB page's opening run", () => {
-    for (const [file, run] of starting) expect(worked(run).length, file).toBeGreaterThan(0);
+    for (const [file, run] of [...starting, ...choices])
+      expect(worked(run).length, file).toBeGreaterThan(0);
   });
 
   it.each(runs)("%s: every formula works out to the run's own number", (_, run) => {

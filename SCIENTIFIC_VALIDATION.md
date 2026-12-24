@@ -4870,6 +4870,20 @@ Track A module (Maths AA 4.2-4.3, conventions from secondary sources, see
   shortest decimal naming its double.
 - The IB conventions are taken from secondary revision notes, not the official AA guide.
 
+## Worked formulas, practice questions and units on the pages (2026-12-24)
+
+These add no model. They restate a run's numbers, so what is checked is that they agree with it.
+
+| Claim | How it is checked | Kind |
+|---|---|---|
+| A printed formula line gives the answer beside it | The page evaluates the line as printed and compares it with the run's value at the figures shown; a line that disagrees is not shown. `worked.test.ts` does this for every IB model's starting run | tested, and checked on every run |
+| A practice question's answer is right | `test_practice_questions.py` runs the model on each question's own numbers and compares | tested for the 58 questions |
+| A unit changes only what is shown | `units.test.ts` against the IAU and CODATA constants; form tests that the request is still in SI | tested |
+| The multiplier picture's two parts add up to the run's ΔY | ΔA(t) is computed as ΔY(t) − b·ΔY(t − 1), so the sum holds by construction; the split is tested against a hand-worked k = 2 economy | proved, and tested |
+| The Solow picture's line is the break-even line | n + g + ng + δ, tested by hand; a hand-worked economy (α = 0.5, δ = 0.1, s = 0.2, k* = 4) is steady on it | tested |
+
+Marking accepts an answer within 1%. That is a choice about rounding, not a scientific tolerance.
+
 ## Reproducibility and replay (run record v2, roadmap 1.4)
 
 `POST /api/v1/experiments/{run_id}/replay` reruns a stored run with its stored inputs and the

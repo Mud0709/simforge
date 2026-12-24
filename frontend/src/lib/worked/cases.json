@@ -1,0 +1,924 @@
+[
+  {
+    "model": {
+      "id": "physics.foundations.gravity",
+      "version": "1.0.0",
+      "name": "IB Foundations: gravitational fields and circular orbits",
+      "description": "A small body on a circular orbit round a planet or star (field strength, orbital speed, period and Kepler's third law; for HL the potential, energies and escape speed), or the resultant field and potential on the line joining two bodies."
+    },
+    "setup": {
+      "kind": "field_on_line",
+      "m1": 5.972e24,
+      "r1": 6371000.0,
+      "m2": 7.346e22,
+      "r2": 1737000.0,
+      "d": 384400000.0
+    },
+    "orbit": null,
+    "orbit_curves": null,
+    "line": {
+      "null_point": 346023039.17848307,
+      "null_between_surfaces": true,
+      "g_surface_1": -9.81993911735481,
+      "g_surface_2": 1.6222916123293312,
+      "potential_at_null": -1279672.5943088417
+    },
+    "line_curves": {
+      "x": [6371000.0, 8252460.0, 10133920.0, 12015380.0, 13896840.0, 15778300.0],
+      "g": [
+        -9.81993911735481, -5.852697735282191, -3.881205722504093, -2.760863531564716,
+        -2.0638868899973777, -1.601014689223105
+      ],
+      "potential": [
+        -62576020.44624815, -48312474.54599485, -39345283.1525014, -33186415.620832697,
+        -28695235.434939932, -25275160.127506092
+      ]
+    },
+    "metadata": {
+      "run_id": "9000b596-f1b9-4cc6-bfb7-ba95c0c1c057",
+      "created_at": "2026-12-24T08:58:14.093139+00:00",
+      "input_hash": "ae2730731f12f48ec57533601f37f6487897ecd4d07bb7d8cb88f934f44c06d0",
+      "output_digest": "ececda000e6bbe7ef5f26d03e7afd790464ce512b58c756d94e7b8dcb3fcdef3",
+      "simforge_version": "0.1.0",
+      "git_commit": "9d5d0d80a1833775dbca72d30cc597ef5727553e-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12.3",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "linux-x86_64",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "elapsed_ms": 0.29085999995004386,
+      "experiment_saved": false,
+      "saved_run": null
+    }
+  },
+  {
+    "model": {
+      "id": "physics.foundations.gravity",
+      "version": "1.0.0",
+      "name": "IB Foundations: gravitational fields and circular orbits",
+      "description": "A small body on a circular orbit round a planet or star (field strength, orbital speed, period and Kepler's third law; for HL the potential, energies and escape speed), or the resultant field and potential on the line joining two bodies."
+    },
+    "setup": {
+      "kind": "field_on_line",
+      "m1": 5e24,
+      "r1": 6000000.0,
+      "m2": 4e24,
+      "r2": 5000000.0,
+      "d": 30000000.0
+    },
+    "orbit": null,
+    "orbit_curves": null,
+    "line": {
+      "null_point": 15835921.350012619,
+      "null_between_surfaces": true,
+      "g_surface_1": -8.806368055555556,
+      "g_surface_2": 10.144936,
+      "potential_at_null": -39921818.00296913
+    },
+    "line_curves": {
+      "x": [6000000.0, 6095000.0, 6190000.0, 6285000.0, 6380000.0, 6475000.0],
+      "g": [
+        -8.806368055555556, -8.515958617682974, -8.238604423769388, -7.973518764677277,
+        -7.719972996581336, -7.477291465709796
+      ],
+      "potential": [
+        -66743000.0, -65920296.10646051, -65124554.51375625, -64354572.82356061, -63609220.57445605,
+        -62887433.97108965
+      ]
+    },
+    "metadata": {
+      "run_id": "db880986-63d5-4fd2-908d-b91e071f08a1",
+      "created_at": "2026-12-24T08:58:14.102248+00:00",
+      "input_hash": "8d96d9856a0d7fb4040efa2a16ad5648a86cee1425ee055d761929bb8d869733",
+      "output_digest": "b7c275d2d4f2fd3c37650b1883fa9bb71a7998f3de5f9e22994de6bf9458f01e",
+      "simforge_version": "0.1.0",
+      "git_commit": "9d5d0d80a1833775dbca72d30cc597ef5727553e-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12.3",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "linux-x86_64",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "elapsed_ms": 0.6011990003571555,
+      "experiment_saved": false,
+      "saved_run": null
+    }
+  },
+  {
+    "model": {
+      "id": "physics.foundations.shm",
+      "version": "1.0.0",
+      "name": "IB Foundations: simple harmonic motion",
+      "description": "A mass on a spring or a small-angle pendulum: x, v and a against time, a = \u2212\u03c9\u00b2x, the period, and for HL the phase angle and the exchange of kinetic and potential energy; the pendulum's SHM period beside its exact period."
+    },
+    "setup": {
+      "kind": "pendulum",
+      "m": 0.2,
+      "length": 1.0,
+      "g": 9.81,
+      "theta0_deg": 10.0,
+      "phi": 0.0
+    },
+    "shm": {
+      "omega": 3.132091952673165,
+      "frequency": 0.498487916486281,
+      "period": 2.006066680710647,
+      "amplitude": 0.17453292519943295,
+      "max_speed": 0.5466531704936515,
+      "max_acceleration": 1.7121679962064373,
+      "total_energy": 0.029882968881076118,
+      "x_start": 0.0,
+      "v_start": 0.5466531704936515,
+      "period_exact": 2.009892627298601,
+      "period_error": 0.0019035577005404687,
+      "energy_exact": 0.029807188590047787
+    },
+    "metadata": {
+      "run_id": "6fcaaf56-fe5c-4cd0-a753-1ca001e07c66",
+      "created_at": "2026-12-24T08:58:14.116726+00:00",
+      "input_hash": "1ed11cc9acfc3f556accf3ffb00157a9f226aadba60e402f6d6156d55d7166e3",
+      "output_digest": "8675e224cd29156d0a4e0a34a6e371286b37599469e806615684c85025b1cdbd",
+      "simforge_version": "0.1.0",
+      "git_commit": "9d5d0d80a1833775dbca72d30cc597ef5727553e-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12.3",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "linux-x86_64",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "elapsed_ms": 7.899371000348765,
+      "experiment_saved": false,
+      "saved_run": null
+    }
+  },
+  {
+    "model": {
+      "id": "physics.foundations.collisions",
+      "version": "1.0.0",
+      "name": "IB Foundations: momentum, impulse and collisions",
+      "description": "Two bodies collide or push apart, on a line (SL) or in a plane (HL). The outcome comes from momentum conservation (and, for a 1-D collision, the coefficient of restitution e, an extension); the page compares momentum and kinetic energy before and after, and shows the impulse as the area under a force-time graph."
+    },
+    "setup": {
+      "kind": "collision_2d",
+      "m1": 1.0,
+      "m2": 1.0,
+      "u1x": 4.0,
+      "u1y": 0.0,
+      "u2x": 0.0,
+      "u2y": 0.0,
+      "v1x": 2.0,
+      "v1y": 2.0
+    },
+    "contact_time": 0.1,
+    "bodies": [
+      {
+        "mass": 1.0,
+        "u": [4.0, 0.0],
+        "v": [2.0, 2.0],
+        "p_before": [4.0, 0.0],
+        "p_after": [2.0, 2.0],
+        "ke_before": 8.0,
+        "ke_after": 4.0,
+        "impulse": [-2.0, 2.0]
+      },
+      {
+        "mass": 1.0,
+        "u": [0.0, 0.0],
+        "v": [2.0, -2.0],
+        "p_before": [0.0, 0.0],
+        "p_after": [2.0, -2.0],
+        "ke_before": 0.0,
+        "ke_after": 4.0,
+        "impulse": [2.0, -2.0]
+      }
+    ],
+    "p_before": [4.0, 0.0],
+    "p_after": [4.0, 0.0],
+    "ke_before": 8.0,
+    "ke_after": 8.0,
+    "ke_change": 0.0,
+    "com_velocity": [2.0, 0.0],
+    "outcome": "elastic",
+    "impulse_magnitude": 2.8284271247461903,
+    "pulse": {
+      "t": [0.0, 0.0005, 0.001, 0.0015000000000000002, 0.002, 0.0025],
+      "force": [
+        0.0, 0.6978577208892761, 1.395543255828192, 2.0928844613506943, 2.7897092789488607,
+        3.4858457775257627
+      ],
+      "average_force": 28.284271247461902,
+      "peak_force": 44.42882938158366
+    },
+    "frames": null,
+    "metadata": {
+      "run_id": "cea494f3-b32b-4961-ad90-43e46a050ff6",
+      "created_at": "2026-12-24T08:58:14.122160+00:00",
+      "input_hash": "192bb43a7b726e779fe1a5d4e40b5739307d468ad64338ec9675cbbc8aae72a1",
+      "output_digest": "de6751a7cedc81c6bf6349cb2775a9f40164bef4a0553757f35a742d611afc87",
+      "simforge_version": "0.1.0",
+      "git_commit": "9d5d0d80a1833775dbca72d30cc597ef5727553e-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12.3",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "linux-x86_64",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "elapsed_ms": 0.23040399992169114,
+      "experiment_saved": false,
+      "saved_run": null
+    }
+  },
+  {
+    "model": {
+      "id": "physics.foundations.collisions",
+      "version": "1.0.0",
+      "name": "IB Foundations: momentum, impulse and collisions",
+      "description": "Two bodies collide or push apart, on a line (SL) or in a plane (HL). The outcome comes from momentum conservation (and, for a 1-D collision, the coefficient of restitution e, an extension); the page compares momentum and kinetic energy before and after, and shows the impulse as the area under a force-time graph."
+    },
+    "setup": {
+      "kind": "explosion_1d",
+      "m1": 1.0,
+      "m2": 3.0,
+      "u": 0.0,
+      "v1": -3.0
+    },
+    "contact_time": 0.1,
+    "bodies": [
+      {
+        "mass": 1.0,
+        "u": [0.0, 0.0],
+        "v": [-3.0, 0.0],
+        "p_before": [0.0, 0.0],
+        "p_after": [-3.0, 0.0],
+        "ke_before": 0.0,
+        "ke_after": 4.5,
+        "impulse": [-3.0, 0.0]
+      },
+      {
+        "mass": 3.0,
+        "u": [0.0, 0.0],
+        "v": [1.0, 0.0],
+        "p_before": [0.0, 0.0],
+        "p_after": [3.0, 0.0],
+        "ke_before": 0.0,
+        "ke_after": 1.5,
+        "impulse": [3.0, 0.0]
+      }
+    ],
+    "p_before": [0.0, 0.0],
+    "p_after": [0.0, 0.0],
+    "ke_before": 0.0,
+    "ke_after": 6.0,
+    "ke_change": 6.0,
+    "com_velocity": [0.0, 0.0],
+    "outcome": "explosion",
+    "impulse_magnitude": 3.0,
+    "pulse": {
+      "t": [0.0, 0.0005, 0.001, 0.0015000000000000002, 0.002, 0.0025],
+      "force": [
+        0.0, 0.7401898901162941, 1.4801971494529012, 2.2198391922915457, 2.9589335230256597,
+        3.6972977811884395
+      ],
+      "average_force": 30.0,
+      "peak_force": 47.12388980384689
+    },
+    "frames": {
+      "t": [-1.0, -0.95, -0.9, -0.85, -0.8, -0.75],
+      "x1": [-0.0, -0.0, -0.0, -0.0, -0.0, -0.0],
+      "x2": [-0.0, -0.0, -0.0, -0.0, -0.0, -0.0]
+    },
+    "metadata": {
+      "run_id": "72d1a321-7b82-46cc-ac42-1a536e4e2431",
+      "created_at": "2026-12-24T08:58:14.126827+00:00",
+      "input_hash": "f68dd8ef7452716ff7ac8e37a17191fb110db07f0bda1f99541dace565aaadec",
+      "output_digest": "2e9e1b1b33c37c0be7f8f2b56d7e8360339b2ba4e7aee48612cbdcd227f0a5e5",
+      "simforge_version": "0.1.0",
+      "git_commit": "9d5d0d80a1833775dbca72d30cc597ef5727553e-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12.3",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "linux-x86_64",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "elapsed_ms": 0.24801200015645009,
+      "experiment_saved": false,
+      "saved_run": null
+    }
+  },
+  {
+    "model": {
+      "id": "physics.foundations.collisions",
+      "version": "1.0.0",
+      "name": "IB Foundations: momentum, impulse and collisions",
+      "description": "Two bodies collide or push apart, on a line (SL) or in a plane (HL). The outcome comes from momentum conservation (and, for a 1-D collision, the coefficient of restitution e, an extension); the page compares momentum and kinetic energy before and after, and shows the impulse as the area under a force-time graph."
+    },
+    "setup": {
+      "kind": "collision_1d",
+      "m1": 1.0,
+      "m2": 3.0,
+      "u1": 4.0,
+      "u2": 0.0,
+      "e": 0.0
+    },
+    "contact_time": 0.1,
+    "bodies": [
+      {
+        "mass": 1.0,
+        "u": [4.0, 0.0],
+        "v": [1.0, 0.0],
+        "p_before": [4.0, 0.0],
+        "p_after": [1.0, 0.0],
+        "ke_before": 8.0,
+        "ke_after": 0.5,
+        "impulse": [-3.0, 0.0]
+      },
+      {
+        "mass": 3.0,
+        "u": [0.0, 0.0],
+        "v": [1.0, 0.0],
+        "p_before": [0.0, 0.0],
+        "p_after": [3.0, 0.0],
+        "ke_before": 0.0,
+        "ke_after": 1.5,
+        "impulse": [3.0, 0.0]
+      }
+    ],
+    "p_before": [4.0, 0.0],
+    "p_after": [4.0, 0.0],
+    "ke_before": 8.0,
+    "ke_after": 2.0,
+    "ke_change": -6.0,
+    "com_velocity": [1.0, 0.0],
+    "outcome": "perfectly_inelastic",
+    "impulse_magnitude": 3.0,
+    "pulse": {
+      "t": [0.0, 0.0005, 0.001, 0.0015000000000000002, 0.002, 0.0025],
+      "force": [
+        0.0, 0.7401898901162941, 1.4801971494529012, 2.2198391922915457, 2.9589335230256597,
+        3.6972977811884395
+      ],
+      "average_force": 30.0,
+      "peak_force": 47.12388980384689
+    },
+    "frames": {
+      "t": [-1.0, -0.95, -0.9, -0.85, -0.8, -0.75],
+      "x1": [-4.0, -3.8, -3.6, -3.4, -3.2, -3.0],
+      "x2": [-0.0, -0.0, -0.0, -0.0, -0.0, -0.0]
+    },
+    "metadata": {
+      "run_id": "96708a1b-90e3-4f64-a311-a8e48dbb5664",
+      "created_at": "2026-12-24T08:58:14.132026+00:00",
+      "input_hash": "7c9097d5cc51939924523b526778223571ff7b2717ab04b3115e39d41c6e25eb",
+      "output_digest": "d6a5718dcc8fcfd6b17df4e6da89e866a5edd6c47de68d5ee8407a7c4c1a9f06",
+      "simforge_version": "0.1.0",
+      "git_commit": "9d5d0d80a1833775dbca72d30cc597ef5727553e-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12.3",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "linux-x86_64",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "elapsed_ms": 0.33141399990199716,
+      "experiment_saved": false,
+      "saved_run": null
+    }
+  },
+  {
+    "model": {
+      "id": "economy.foundations.gdp",
+      "version": "1.0.0",
+      "name": "Measuring GDP and inflation (IB Foundations)",
+      "description": "Take rising prices and a growing population out of GDP, turn it into national income, and work out inflation from a weighted price index."
+    },
+    "metadata": {
+      "run_id": "24b08aba-ddf8-4fc9-b050-ad2f19c1ceb1",
+      "created_at": "2026-12-24T08:58:14.137765+00:00",
+      "input_hash": "7ccd81c1ae02e843d7cc9075aecbcfd1bfd4a1fb826655dcb39a5406683b00f7",
+      "output_digest": "efc5a801b42016dcfb8d82ec5e68eeabf3848fd9329048886462c0f7b00c5078",
+      "simforge_version": "0.1.0",
+      "git_commit": "9d5d0d80a1833775dbca72d30cc597ef5727553e-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12.3",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "linux-x86_64",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "elapsed_ms": 0.19062499981373549,
+      "experiment_saved": false,
+      "saved_run": null
+    },
+    "parameters": {
+      "nominal_gdp_1": 500.0,
+      "nominal_gdp_2": 530.0,
+      "deflator_1": 100.0,
+      "deflator_2": 104.0,
+      "population_1": 50.0,
+      "population_2": 51.5,
+      "income_abroad_1": -10.0,
+      "income_abroad_2": -12.0,
+      "food_weight": 50.0,
+      "housing_weight": 35.0,
+      "transport_weight": 15.0,
+      "other_weight": 30.0,
+      "food_rise": 8.0,
+      "housing_rise": 5.0,
+      "transport_rise": -2.0,
+      "other_rise": 3.0
+    },
+    "result": {
+      "year_1": {
+        "nominal_gdp": 500.0,
+        "real_gdp": 500.0,
+        "real_gdp_per_person": 10000.0,
+        "nominal_gni": 490.0,
+        "real_gni": 490.00000000000006,
+        "real_gni_per_person": 9800.000000000002
+      },
+      "year_2": {
+        "nominal_gdp": 530.0,
+        "real_gdp": 509.6153846153846,
+        "real_gdp_per_person": 9895.444361463778,
+        "nominal_gni": 518.0,
+        "real_gni": 498.0769230769231,
+        "real_gni_per_person": 9671.396564600449
+      },
+      "growth": {
+        "nominal_gdp": 0.06,
+        "deflator": 0.04,
+        "real_gdp": 0.01923076923076917,
+        "population": 0.03,
+        "real_gdp_per_person": -0.010455563853622151,
+        "real_gni_per_person": -0.013122799530566614
+      },
+      "categories": [
+        {
+          "name": "food",
+          "weight": 0.38461538461538464,
+          "price_index": 108.0,
+          "contribution": 0.03076923076923077
+        },
+        {
+          "name": "housing",
+          "weight": 0.2692307692307692,
+          "price_index": 105.0,
+          "contribution": 0.013461538461538462
+        },
+        {
+          "name": "transport",
+          "weight": 0.11538461538461539,
+          "price_index": 98.0,
+          "contribution": -0.002307692307692308
+        },
+        {
+          "name": "other",
+          "weight": 0.23076923076923078,
+          "price_index": 103.0,
+          "contribution": 0.006923076923076923
+        }
+      ],
+      "price_index": 104.88461538461537,
+      "inflation": 0.04884615384615385
+    },
+    "summary": {
+      "nominal_growth": 0.06,
+      "real_growth": 0.01923076923076917,
+      "real_growth_per_person": -0.010455563853622151,
+      "real_gdp_per_person_1": 10000.0,
+      "real_gdp_per_person_2": 9895.444361463778,
+      "real_gni_per_person_2": 9671.396564600449,
+      "inflation": 0.04884615384615385
+    }
+  },
+  {
+    "model": {
+      "id": "economy.foundations.intervention",
+      "version": "1.0.0",
+      "name": "Taxes, subsidies and price controls (IB Foundations)",
+      "description": "A tax (per unit or a percentage), a subsidy, a maximum or minimum price, or a minimum wage, on a straight-line market: the prices buyers pay and sellers keep, shortages and surpluses, consumer and producer surplus, government revenue or spending, deadweight loss and who bears a tax. Every number is a closed form."
+    },
+    "parameters": {
+      "demand_intercept": 1000.0,
+      "demand_slope": 50.0,
+      "supply_intercept": -200.0,
+      "supply_slope": 100.0,
+      "intervention": {
+        "kind": "percentage_tax",
+        "percent": 40.0
+      }
+    },
+    "before": {
+      "consumer_price": 8.0,
+      "producer_price": 8.0,
+      "quantity_demanded": 600.0,
+      "quantity_supplied": 600.0,
+      "quantity_traded": 600.0,
+      "excess_demand": 0.0,
+      "consumer_expenditure": 4800.0,
+      "producer_revenue": 4800.0,
+      "government_balance": 0.0,
+      "consumer_surplus": 3600.0,
+      "producer_surplus": 1800.0,
+      "total_welfare": 5400.0,
+      "deadweight_loss": 0.0
+    },
+    "after": {
+      "consumer_price": 9.88235294117647,
+      "producer_price": 7.0588235294117645,
+      "quantity_demanded": 505.88235294117646,
+      "quantity_supplied": 505.88235294117646,
+      "quantity_traded": 505.88235294117646,
+      "excess_demand": 0.0,
+      "consumer_expenditure": 4999.307958477508,
+      "producer_revenue": 3570.934256055363,
+      "government_balance": 1428.3737024221455,
+      "consumer_surplus": 2559.1695501730105,
+      "producer_surplus": 1279.584775086505,
+      "total_welfare": 5267.1280276816615,
+      "deadweight_loss": 132.87197231833852
+    },
+    "binding": true,
+    "allocation": "under",
+    "incidence": {
+      "consumer_share": 0.6666666666666662,
+      "producer_share": 0.3333333333333338,
+      "ped_point": -0.6666666666666666,
+      "pes_point": 1.3333333333333333,
+      "elasticity_form": 0.6666666666666666
+    },
+    "floor_loss": null,
+    "summary": {
+      "kind": "percentage_tax",
+      "binding": true,
+      "consumer_price": 9.88235294117647,
+      "producer_price": 7.0588235294117645,
+      "quantity_traded": 505.88235294117646,
+      "excess_demand": 0.0,
+      "consumer_surplus": 2559.1695501730105,
+      "producer_surplus": 1279.584775086505,
+      "government_balance": 1428.3737024221455,
+      "deadweight_loss": 132.87197231833852,
+      "consumer_share": 0.6666666666666662
+    },
+    "illustrative_note": "Illustrative model output: the numbers follow from the stated equations (up to rounding) and assumptions in model units, not from data about any real economy. They show how the mechanism works, not a forecast.",
+    "metadata": {
+      "run_id": "82f7e55f-3d59-4bad-9f76-c02dae6df792",
+      "created_at": "2026-12-24T08:58:14.143628+00:00",
+      "input_hash": "15b80b01e7ef87afd997a4baf7513f4eb65bae8ba7c6e405270ab9efd5874b37",
+      "output_digest": "5f0830d686c4aee8bbf55ac2073e79bd71599c0f1167186ba07222d7d8bae61d",
+      "simforge_version": "0.1.0",
+      "git_commit": "9d5d0d80a1833775dbca72d30cc597ef5727553e-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12.3",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "linux-x86_64",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "elapsed_ms": 0.2781799998956558,
+      "experiment_saved": false,
+      "saved_run": null
+    }
+  },
+  {
+    "model": {
+      "id": "economy.foundations.intervention",
+      "version": "1.0.0",
+      "name": "Taxes, subsidies and price controls (IB Foundations)",
+      "description": "A tax (per unit or a percentage), a subsidy, a maximum or minimum price, or a minimum wage, on a straight-line market: the prices buyers pay and sellers keep, shortages and surpluses, consumer and producer surplus, government revenue or spending, deadweight loss and who bears a tax. Every number is a closed form."
+    },
+    "parameters": {
+      "demand_intercept": 1000.0,
+      "demand_slope": 50.0,
+      "supply_intercept": -200.0,
+      "supply_slope": 100.0,
+      "intervention": {
+        "kind": "price_ceiling",
+        "price": 6.0
+      }
+    },
+    "before": {
+      "consumer_price": 8.0,
+      "producer_price": 8.0,
+      "quantity_demanded": 600.0,
+      "quantity_supplied": 600.0,
+      "quantity_traded": 600.0,
+      "excess_demand": 0.0,
+      "consumer_expenditure": 4800.0,
+      "producer_revenue": 4800.0,
+      "government_balance": 0.0,
+      "consumer_surplus": 3600.0,
+      "producer_surplus": 1800.0,
+      "total_welfare": 5400.0,
+      "deadweight_loss": 0.0
+    },
+    "after": {
+      "consumer_price": 6.0,
+      "producer_price": 6.0,
+      "quantity_demanded": 700.0,
+      "quantity_supplied": 400.0,
+      "quantity_traded": 400.0,
+      "excess_demand": 300.0,
+      "consumer_expenditure": 2400.0,
+      "producer_revenue": 2400.0,
+      "government_balance": 0.0,
+      "consumer_surplus": 4000.0,
+      "producer_surplus": 800.0,
+      "total_welfare": 4800.0,
+      "deadweight_loss": 600.0
+    },
+    "binding": true,
+    "allocation": "under",
+    "incidence": null,
+    "floor_loss": null,
+    "summary": {
+      "kind": "price_ceiling",
+      "binding": true,
+      "consumer_price": 6.0,
+      "producer_price": 6.0,
+      "quantity_traded": 400.0,
+      "excess_demand": 300.0,
+      "consumer_surplus": 4000.0,
+      "producer_surplus": 800.0,
+      "government_balance": 0.0,
+      "deadweight_loss": 600.0,
+      "consumer_share": null
+    },
+    "illustrative_note": "Illustrative model output: the numbers follow from the stated equations (up to rounding) and assumptions in model units, not from data about any real economy. They show how the mechanism works, not a forecast.",
+    "metadata": {
+      "run_id": "c0ebd049-d9a3-404e-b5f4-d88ba6f4cfe9",
+      "created_at": "2026-12-24T08:58:14.152473+00:00",
+      "input_hash": "d9ee1ee0a7ae0017da2a3185656d62ba4b9256cb6836bb3c86a3379ea4f19212",
+      "output_digest": "c800a7807720d5bf135b805f410c08422110f76f9dd272f2a014c9404ae543ab",
+      "simforge_version": "0.1.0",
+      "git_commit": "9d5d0d80a1833775dbca72d30cc597ef5727553e-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12.3",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "linux-x86_64",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "elapsed_ms": 0.22922500011191005,
+      "experiment_saved": false,
+      "saved_run": null
+    }
+  },
+  {
+    "model": {
+      "id": "economy.foundations.intervention",
+      "version": "1.0.0",
+      "name": "Taxes, subsidies and price controls (IB Foundations)",
+      "description": "A tax (per unit or a percentage), a subsidy, a maximum or minimum price, or a minimum wage, on a straight-line market: the prices buyers pay and sellers keep, shortages and surpluses, consumer and producer surplus, government revenue or spending, deadweight loss and who bears a tax. Every number is a closed form."
+    },
+    "parameters": {
+      "demand_intercept": 1000.0,
+      "demand_slope": 50.0,
+      "supply_intercept": -200.0,
+      "supply_slope": 100.0,
+      "intervention": {
+        "kind": "price_floor",
+        "price": 10.0
+      }
+    },
+    "before": {
+      "consumer_price": 8.0,
+      "producer_price": 8.0,
+      "quantity_demanded": 600.0,
+      "quantity_supplied": 600.0,
+      "quantity_traded": 600.0,
+      "excess_demand": 0.0,
+      "consumer_expenditure": 4800.0,
+      "producer_revenue": 4800.0,
+      "government_balance": 0.0,
+      "consumer_surplus": 3600.0,
+      "producer_surplus": 1800.0,
+      "total_welfare": 5400.0,
+      "deadweight_loss": 0.0
+    },
+    "after": {
+      "consumer_price": 10.0,
+      "producer_price": 10.0,
+      "quantity_demanded": 500.0,
+      "quantity_supplied": 800.0,
+      "quantity_traded": 500.0,
+      "excess_demand": -300.0,
+      "consumer_expenditure": 5000.0,
+      "producer_revenue": 8000.0,
+      "government_balance": -3000.0,
+      "consumer_surplus": 2500.0,
+      "producer_surplus": 3200.0,
+      "total_welfare": 2700.0,
+      "deadweight_loss": 2700.0
+    },
+    "binding": true,
+    "allocation": "over",
+    "incidence": null,
+    "floor_loss": {
+      "lost_consumption": 150.0,
+      "wasted_production": 2550.0
+    },
+    "summary": {
+      "kind": "price_floor",
+      "binding": true,
+      "consumer_price": 10.0,
+      "producer_price": 10.0,
+      "quantity_traded": 500.0,
+      "excess_demand": -300.0,
+      "consumer_surplus": 2500.0,
+      "producer_surplus": 3200.0,
+      "government_balance": -3000.0,
+      "deadweight_loss": 2700.0,
+      "consumer_share": null
+    },
+    "illustrative_note": "Illustrative model output: the numbers follow from the stated equations (up to rounding) and assumptions in model units, not from data about any real economy. They show how the mechanism works, not a forecast.",
+    "metadata": {
+      "run_id": "a82a7b0b-fd73-498d-8724-d94f7fcfb5af",
+      "created_at": "2026-12-24T08:58:14.157602+00:00",
+      "input_hash": "929d072385ced8067979afe1c31f33bf885f9595b45919a7910032ddcdd682cb",
+      "output_digest": "28b735142961d3695177f3600e442c23258f3ad000affe314ca27a6c7821d9db",
+      "simforge_version": "0.1.0",
+      "git_commit": "9d5d0d80a1833775dbca72d30cc597ef5727553e-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12.3",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "linux-x86_64",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "elapsed_ms": 0.2138869999726012,
+      "experiment_saved": false,
+      "saved_run": null
+    }
+  },
+  {
+    "model": {
+      "id": "economy.foundations.intervention",
+      "version": "1.0.0",
+      "name": "Taxes, subsidies and price controls (IB Foundations)",
+      "description": "A tax (per unit or a percentage), a subsidy, a maximum or minimum price, or a minimum wage, on a straight-line market: the prices buyers pay and sellers keep, shortages and surpluses, consumer and producer surplus, government revenue or spending, deadweight loss and who bears a tax. Every number is a closed form."
+    },
+    "parameters": {
+      "demand_intercept": 1000.0,
+      "demand_slope": 50.0,
+      "supply_intercept": -200.0,
+      "supply_slope": 100.0,
+      "intervention": {
+        "kind": "minimum_wage",
+        "wage": 10.0
+      }
+    },
+    "before": {
+      "consumer_price": 8.0,
+      "producer_price": 8.0,
+      "quantity_demanded": 600.0,
+      "quantity_supplied": 600.0,
+      "quantity_traded": 600.0,
+      "excess_demand": 0.0,
+      "consumer_expenditure": 4800.0,
+      "producer_revenue": 4800.0,
+      "government_balance": 0.0,
+      "consumer_surplus": 3600.0,
+      "producer_surplus": 1800.0,
+      "total_welfare": 5400.0,
+      "deadweight_loss": 0.0
+    },
+    "after": {
+      "consumer_price": 10.0,
+      "producer_price": 10.0,
+      "quantity_demanded": 500.0,
+      "quantity_supplied": 800.0,
+      "quantity_traded": 500.0,
+      "excess_demand": -300.0,
+      "consumer_expenditure": 5000.0,
+      "producer_revenue": 5000.0,
+      "government_balance": 0.0,
+      "consumer_surplus": 2500.0,
+      "producer_surplus": 2750.0,
+      "total_welfare": 5250.0,
+      "deadweight_loss": 150.0
+    },
+    "binding": true,
+    "allocation": "under",
+    "incidence": null,
+    "floor_loss": null,
+    "summary": {
+      "kind": "minimum_wage",
+      "binding": true,
+      "consumer_price": 10.0,
+      "producer_price": 10.0,
+      "quantity_traded": 500.0,
+      "excess_demand": -300.0,
+      "consumer_surplus": 2500.0,
+      "producer_surplus": 2750.0,
+      "government_balance": 0.0,
+      "deadweight_loss": 150.0,
+      "consumer_share": null
+    },
+    "illustrative_note": "Illustrative model output: the numbers follow from the stated equations (up to rounding) and assumptions in model units, not from data about any real economy. They show how the mechanism works, not a forecast.",
+    "metadata": {
+      "run_id": "59c57e83-b3f0-4df9-accd-dec7f2efab1e",
+      "created_at": "2026-12-24T08:58:14.162614+00:00",
+      "input_hash": "9fa140268e9ea8b7bd5545bcc4a12f7d918d2ab75ff3ce5e95fb54a1578e1be8",
+      "output_digest": "879844cd34cd6aef2a0ab36b06f1d0b45e7c261f4d98603c16a7097acebae811",
+      "simforge_version": "0.1.0",
+      "git_commit": "9d5d0d80a1833775dbca72d30cc597ef5727553e-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12.3",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "linux-x86_64",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "elapsed_ms": 0.26435100016897195,
+      "experiment_saved": false,
+      "saved_run": null
+    }
+  },
+  {
+    "model": {
+      "id": "economy.foundations.intervention",
+      "version": "1.0.0",
+      "name": "Taxes, subsidies and price controls (IB Foundations)",
+      "description": "A tax (per unit or a percentage), a subsidy, a maximum or minimum price, or a minimum wage, on a straight-line market: the prices buyers pay and sellers keep, shortages and surpluses, consumer and producer surplus, government revenue or spending, deadweight loss and who bears a tax. Every number is a closed form."
+    },
+    "parameters": {
+      "demand_intercept": 1000.0,
+      "demand_slope": 50.0,
+      "supply_intercept": -200.0,
+      "supply_slope": 100.0,
+      "intervention": {
+        "kind": "subsidy",
+        "per_unit": 3.0,
+        "levied_on": "sellers"
+      }
+    },
+    "before": {
+      "consumer_price": 8.0,
+      "producer_price": 8.0,
+      "quantity_demanded": 600.0,
+      "quantity_supplied": 600.0,
+      "quantity_traded": 600.0,
+      "excess_demand": 0.0,
+      "consumer_expenditure": 4800.0,
+      "producer_revenue": 4800.0,
+      "government_balance": 0.0,
+      "consumer_surplus": 3600.0,
+      "producer_surplus": 1800.0,
+      "total_welfare": 5400.0,
+      "deadweight_loss": 0.0
+    },
+    "after": {
+      "consumer_price": 6.0,
+      "producer_price": 9.0,
+      "quantity_demanded": 700.0,
+      "quantity_supplied": 700.0,
+      "quantity_traded": 700.0,
+      "excess_demand": 0.0,
+      "consumer_expenditure": 4200.0,
+      "producer_revenue": 6300.0,
+      "government_balance": -2100.0,
+      "consumer_surplus": 4900.0,
+      "producer_surplus": 2450.0,
+      "total_welfare": 5250.0,
+      "deadweight_loss": 150.0
+    },
+    "binding": true,
+    "allocation": "over",
+    "incidence": {
+      "consumer_share": 0.6666666666666666,
+      "producer_share": 0.33333333333333337,
+      "ped_point": -0.6666666666666666,
+      "pes_point": 1.3333333333333333,
+      "elasticity_form": 0.6666666666666666
+    },
+    "floor_loss": null,
+    "summary": {
+      "kind": "subsidy",
+      "binding": true,
+      "consumer_price": 6.0,
+      "producer_price": 9.0,
+      "quantity_traded": 700.0,
+      "excess_demand": 0.0,
+      "consumer_surplus": 4900.0,
+      "producer_surplus": 2450.0,
+      "government_balance": -2100.0,
+      "deadweight_loss": 150.0,
+      "consumer_share": 0.6666666666666666
+    },
+    "illustrative_note": "Illustrative model output: the numbers follow from the stated equations (up to rounding) and assumptions in model units, not from data about any real economy. They show how the mechanism works, not a forecast.",
+    "metadata": {
+      "run_id": "47541d02-1c18-4ad7-95be-d901cbdb8da9",
+      "created_at": "2026-12-24T08:58:43.619421+00:00",
+      "input_hash": "7419829c1a912a95568e6060ff6e0ac6b369d04b64170f1744a5a9b549afa4fd",
+      "output_digest": "2ac1089d6beaa5602bd1e1132807957ffd27a8a55750d8d8f578a7d05a061d27",
+      "simforge_version": "0.1.0",
+      "git_commit": "9d5d0d80a1833775dbca72d30cc597ef5727553e-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12.3",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "linux-x86_64",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "elapsed_ms": 0.47347899999294896,
+      "experiment_saved": false,
+      "saved_run": null
+    }
+  }
+]

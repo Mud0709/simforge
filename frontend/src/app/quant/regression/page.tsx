@@ -10,7 +10,7 @@ export default function RegressionPage() {
   return (
     <ModelPage
       title="Regression"
-      words={["r2", "hc3", "durbinWatson"]}
+      words={["r2", "hc3", "durbinWatson", "pValue", "qq"]}
       lead="How much of the result does the line explain?"
       links={<Link href="/quant/regression/coverage">Test how often the error bars are right</Link>}
       about={

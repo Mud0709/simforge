@@ -27,10 +27,12 @@ describe("Nk3Scene", () => {
   it("says and draws each period's own gaps", () => {
     render(<Nk3Scene result={nk3} />);
     const caption = screen.getByTestId("scene-caption");
-    expect(caption).toHaveTextContent("Period 0: output is normal and inflation is on target.");
+    expect(caption).toHaveTextContent(
+      "Period 0: output is normal, inflation is on target and the interest rate is normal.",
+    );
     forward();
     expect(caption).toHaveTextContent(
-      "Period 1: output is 1% above normal and inflation is 0.5 points above target.",
+      "Period 1: output is 1.00% above normal, inflation is 0.50 points above target and the interest rate is 0.75 points above normal.",
     );
     forward();
     expect(caption).toHaveTextContent("Period 2: output is 0.75% below normal");
@@ -73,6 +75,20 @@ describe("MultiplierScene", () => {
     expect(screen.getByTestId("scene-caption")).toHaveTextContent(
       "Period 2: output is 15 higher than without the change.",
     );
+  });
+});
+
+describe("MultiplierScene with parts that pull opposite ways", () => {
+  it("puts them on their own sides of 0 and marks the total", () => {
+    // +8 for good from period 1, then −10 from period 2 on, with half spent again.
+    const mixed = { ...multiplier, periods: [0, 1, 2], deviation: [0, 8, -6] };
+    render(<MultiplierScene result={mixed as MultiplierResponse} />);
+    forward(2); // again = 4, change = −10
+    const y = (id: string) => Number(screen.getByTestId(id).getAttribute("y"));
+    const height = (id: string) => Number(screen.getByTestId(id).getAttribute("height"));
+    expect(y("again") + height("again")).toBeCloseTo(y("change"), 0);
+    expect(height("change") / height("again")).toBeCloseTo(2.5, 1);
+    expect(screen.getByTestId("total")).toBeInTheDocument();
   });
 });
 

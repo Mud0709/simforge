@@ -234,7 +234,7 @@ test("a saved run reopens from the experiment log with its inputs, and runs noth
   // Reopened, each shows the unit it reads best in: 7.1e24 kg is 1.18884 × 5.9722e24 kg.
   const inputs: [string, string, string][] = [
     ["#field-m1", "7.1e24", "1.18884"],
-    ["#field-m2", "3.3e22", "3.3e+22"],
+    ["#field-m2", "3.3e22", "3.3e22"],
     ["#field-x0", "3.7e5", "370000"],
     ["#field-y0", "1.1e5", "110000"],
     ["#field-vx0", "-0.18", "-0.18"],

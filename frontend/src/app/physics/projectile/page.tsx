@@ -10,6 +10,7 @@ export default function ProjectilePage() {
   return (
     <ModelPage
       title="Projectile motion with linear drag"
+      words={["dragB"]}
       lead="What makes a throw go further?"
       links={
         <>

@@ -10,6 +10,7 @@ export default function ResonancePage() {
   return (
     <ModelPage
       title="Resonance curve"
+      words={["omega0", "zeta", "drive", "phaseLag", "tolerance"]}
       lead="How fast should you push to make it swing most?"
       links={
         <>

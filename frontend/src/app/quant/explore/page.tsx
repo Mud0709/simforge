@@ -9,7 +9,7 @@ export default function ExplorePage() {
   return (
     <ModelPage
       title="Explore a dataset"
-      words={["autocorrelation"]}
+      words={["autocorrelation", "lag"]}
       lead="What should you know before you model this data?"
       about={
         <>

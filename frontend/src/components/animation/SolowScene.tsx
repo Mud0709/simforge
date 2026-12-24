@@ -136,8 +136,8 @@ function SolowSceneView({ result: r }: { result: SolowResponse }) {
           />
           <Arrow from={[toX(k), toY(slope * k)]} to={[toX(k), toY(put)]} colour={SOFT} />
           <circle
-            className="glide"
-            style={{ transform: `translate(${toX(k)}px, ${toY(put)}px)` }}
+            cx={toX(k)}
+            cy={toY(put)}
             r={7}
             fill={SAVED}
             stroke="var(--field)"

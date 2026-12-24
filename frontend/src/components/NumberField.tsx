@@ -45,10 +45,18 @@ export function NumberField({
         // Wide enough for the number in it, such as a planet's mass.
         style={{ width: `calc(${Math.min(24, Math.max(6, shown.text.length + 1))}ch + 14px)` }}
         aria-invalid={error !== null}
-        aria-describedby={error ? `${id}-error` : undefined}
+        aria-describedby={
+          [shown.unit && `${id}-unit`, error && `${id}-error`].filter(Boolean).join(" ") ||
+          undefined
+        }
         title={field.description}
         onChange={(e) => shown.type(e.target.value)}
       />
+      {shown.unit && (
+        <span className="sr-only" id={`${id}-unit`}>
+          {shown.unit.label}
+        </span>
+      )}
       {field.units && (
         <select
           className="unit-choice"
@@ -128,9 +136,16 @@ function useShown(field: NumericFieldSpec, value: string, onChange: (v: string) 
   };
 }
 
+/** To 6 figures, on the side the limit allows, so the number in the message is accepted. */
+function inward(limit: number, way: 1 | -1): number {
+  const near = Number(limit.toPrecision(6));
+  if (near === 0 || (near - limit) * way >= 0) return near;
+  return Number((near + way * 10 ** (Math.floor(Math.log10(Math.abs(near))) - 5)).toPrecision(6));
+}
+
 /** "Must be ≤ 1e+31" said in the unit that limit reads best in: "Must be ≤ 5.02914 Sun masses". */
 const limitIn = (error: string, units: Units) =>
   error.replace(/^(Must be [≥≤<>] )(\S+)$/, (_, start: string, limit: string) => {
     const { value, unit } = readable(units, Number(limit));
-    return `${start}${formatSig(value)} ${unit}`;
+    return `${start}${formatSig(inward(value, /[≥>]/.test(start) ? 1 : -1))} ${unit}`;
   });
