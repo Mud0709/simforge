@@ -153,16 +153,17 @@ export function partDrawn(part: HTMLElement) {
 
 /** Listen for the whole visit. Capture, so that the names are on before the router starts. */
 export function watchClicks() {
-  /** Where a press landed that ended an animation, until its click has been dealt with. */
+  /** Where a press landed that hit the animation, until its click has been dealt with. */
   let hurried: { x: number; y: number } | null = null;
   document.addEventListener(
     "pointerdown",
     (e) => {
-      // The browser gives an arriving page no clicks. Someone who presses already has seen enough:
-      // finish the animation now, and pass a plain click on to what is under it (below). A slider
-      // or list only gets the focus, and needs a second press.
+      // The browser gives an arriving page no clicks: they land on the root element. Someone who
+      // presses already has seen enough: finish the animation now, and pass a plain click on to
+      // what is under it (below). A slider or list only gets the focus, and needs a second press.
       const move = (document as WithTransition).activeViewTransition;
-      hurried = move ? { x: e.clientX, y: e.clientY } : null;
+      hurried =
+        move || e.target === document.documentElement ? { x: e.clientX, y: e.clientY } : null;
       move?.skipTransition();
     },
     { capture: true },

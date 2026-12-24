@@ -90,38 +90,62 @@ test("a simulator shrinks into the row that leads back to it", async ({ page }) 
   await expect(page.locator('[style*="view-transition-name"]')).toHaveCount(0);
 });
 
-test("a press during the move ends it and still counts", async ({ page }) => {
+/** Open the orbits page and stop its move half way: now only a press can end it. */
+async function holdMove(page: Page) {
   await watchTransitions(page);
   await page.goto("/physics");
+  await page.evaluate(() => {
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (update) => {
+      const transition = start(update);
+      void transition.ready.then(() => {
+        for (const a of document.getAnimations()) {
+          const effect = a.effect as KeyframeEffect | null;
+          if (effect?.pseudoElement === "::view-transition-group(surface)") a.pause();
+        }
+      });
+      return transition;
+    };
+  });
   await page.locator('main a[href="/physics/orbits"]').click();
   await page.waitForFunction(() => (window as Watched).ready);
+  // The page's own pieces rise meanwhile; wait until they stand still.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (a) =>
+          (a.effect as KeyframeEffect).pseudoElement ||
+          a.playState !== "running" ||
+          a.timeline !== document.timeline,
+      ),
+  );
+}
+
+test("a press during the move ends it and still counts", async ({ page }) => {
+  await holdMove(page);
   const button = await page.getByRole("button", { name: "Show me how it works" }).boundingBox();
   await page.mouse.click(button!.x + 20, button!.y + 10);
   await expect(page.getByRole("button", { name: "Show me how it works" })).toHaveCount(0);
-  expect(await lasted(page)).toBeLessThan(WHOLE_MOVE_MS);
+  await ended(page);
 });
 
 test("a menu pressed during the move opens and stays open", async ({ page }) => {
-  await watchTransitions(page);
-  await page.goto("/physics");
-  await page.locator('main a[href="/physics/orbits"]').click();
-  await page.waitForFunction(() => (window as Watched).ready);
+  await holdMove(page);
   const menu = await page.locator(".nav-menu > summary", { hasText: "Economics" }).boundingBox();
   await page.mouse.click(menu!.x + 10, menu!.y + 10);
   await expect(page.locator(".nav-menu[open]")).toHaveCount(1);
-  expect(await lasted(page)).toBeLessThan(WHOLE_MOVE_MS);
+  await ended(page);
 });
 
 test("letting go of a drag over a link during the move does not follow it", async ({ page }) => {
-  await watchTransitions(page);
-  await page.goto("/physics");
-  await page.locator('main a[href="/physics/orbits"]').click();
-  await page.waitForFunction(() => (window as Watched).ready);
+  await holdMove(page);
   const link = await page.getByRole("link", { name: "Experiments" }).boundingBox();
   await page.mouse.move(600, 500);
   await page.mouse.down();
   await page.mouse.move(link!.x + 10, link!.y + 10);
   await page.mouse.up();
+  await ended(page);
   await expect(title(page)).toHaveText("Two-body orbits");
   await expect(page).toHaveURL("/physics/orbits");
 });
