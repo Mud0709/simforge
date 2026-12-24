@@ -62,19 +62,29 @@ export const monetaryPolicy: KitModule<R> = {
     {
       legend: "What the central bank does",
       fields: [
-        choice(S, "policy", "Its tool", {
-          rate: "Sets the interest rate",
-          money: "Changes the supply of money (HL)",
-        }),
+        choice(
+          S,
+          "policy",
+          "Its tool",
+          {
+            rate: "Sets the interest rate",
+            money: "Changes the supply of money (HL)",
+          },
+          "A central bank steers spending by making loans cheaper or dearer.",
+        ),
         {
           field: spec(S, "rate_change", "Change in the interest rate", "percentage points", {
             slider: { min: -6, max: 6, step: 0.1 },
+            letter: "Δi",
+            plain: "How much the bank adds to the rate. A minus sign is a cut.",
           }),
           when: byRate,
         },
         {
           field: spec(S, "money_change", "Change in the supply of money", "$ billion", {
             slider: { min: -120, max: 120, step: 5 },
+            letter: "ΔM",
+            plain: "How much money the bank adds. A minus sign takes money out.",
           }),
           when: byMoney,
         },
@@ -85,16 +95,26 @@ export const monetaryPolicy: KitModule<R> = {
       fields: [
         spec(S, "starting_rate", "Interest rate before", "% a year", {
           slider: { min: 0, max: 10, step: 0.5 },
+          letter: "i",
+          plain: "What a loan costs a year before the bank does anything.",
         }),
         spec(S, "confidence", "How much people react", "% of usual", {
           slider: { min: 0, max: 100, step: 5 },
+          plain: "100 is the usual reaction. 0 means nobody borrows more, however cheap it is.",
         }),
-        choice(S, "supply_model", "Supply curve", {
-          keynesian: "Keynesian",
-          neoclassical: "Neoclassical",
-        }),
+        choice(
+          S,
+          "supply_model",
+          "Supply curve",
+          {
+            keynesian: "Keynesian",
+            neoclassical: "Neoclassical",
+          },
+          "Two views of how a country’s supply works. The IB teaches both.",
+        ),
         spec(S, "spending", "Total spending before", "$ billion", {
           slider: { min: 700, max: 1200, step: 10 },
+          plain: "What households, firms, the government and foreign buyers spend together.",
         }),
       ],
     },

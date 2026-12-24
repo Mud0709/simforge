@@ -7,6 +7,7 @@
 
 **Status:** recorded plan, merged in PR #4 (2026-10-16; mapping revised that day against the
 official guides supplied by the author). Every module below is built; each entry says what it leaves out.
+Every page carries a short lesson for newcomers since 2026-12-24 (`ARCHITECTURE.md`, decision 45).
 
 ## Purpose
 Track A adds simpler, interactive simulations aligned with the IB Diploma Programme courses the
@@ -233,7 +234,7 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
 
 #### E5. AD-AS diagram explorer (cost M)
 **Status: built (2026-12-23)** as `economy.foundations.ad_as`, page
-`/foundations/economy/ad-as`. Not built: the multiplier (it has its own page in the Economics lab) and the Phillips curve link (HL).
+`/foundations/economy/ad-as`. Not built: the multiplier (it has its own page in the Economics lab) and the Phillips curve (E12).
 - **Syllabus:** Econ 3.2 (AD and its components; SRAS; monetarist/new classical LRAS and
   the Keynesian AS curve; inflationary and deflationary/recessionary gaps); 3.3 objectives
   (HL: AD/AS link to the short-run and long-run Phillips curve). The guide uses diagrams, not
@@ -318,6 +319,19 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
   engine (E5) does the rest. The rate stops at 0.
 - **Not built:** money creation by banks and the money multiplier, the central bank's separate tools
   (HL), the exchange-rate channel.
+
+#### E11. Common pool resources (cost S)
+**Status: built (2026-12-24)** as `economy.foundations.commons`, page `/foundations/economy/commons`. Not built:
+tradable permits and collective self-management (explained in the guide, not modelled).
+- **Syllabus:** Econ 2.8: common pool resources, rivalry and non-excludability, and government responses.
+- **Model:** a fish stock with logistic growth; boats enter while they earn a profit. The guide asks for the idea
+  and the diagrams, not for this model.
+- **Validation:** hand-worked cases; the best number searched in exact fractions; the path against Euler's method.
+
+#### E12. The Phillips curve (cost S)
+**Status: built (2026-12-24)** as `economy.foundations.phillips`, page `/foundations/economy/phillips`.
+- **Syllabus:** Econ 3.3 (HL): the short-run and long-run Phillips curves, and stagflation.
+- **Validation:** hand-worked cases; every point on its curves for random settings.
 
 #### E9. Measuring economic activity (cost S, lower priority)
 **Status: built (2026-12-23)** as `economy.foundations.gdp`, page
@@ -552,6 +566,19 @@ only: P10 shows the randomness.
 - **Syllabus:** Physics E.3: background radiation, count rate, and a daughter that decays too.
 - **Validation:** hand-worked cases; chains against an equation solver; the peak against a search.
 
+#### P16. The electric field of two charges (cost S)
+**Status: built (2026-12-24)** as `physics.foundations.charges`, page `/foundations/physics/charges`. Not built:
+charged spheres, electron orbits and Millikan's experiment.
+- **Syllabus:** Physics D.2: Coulomb's law, electric field strength and field lines; HL potential, potential
+  energy and equipotentials. The gravity page (P9) has D.1.
+- **Validation:** hand-worked cases with `k` from the measured ε₀; the slope of the potential; symmetry.
+
+#### P17. A charge between two plates (cost S)
+**Status: built (2026-12-24)** as `physics.foundations.deflection`, page `/foundations/physics/deflection`. It links to
+the Physics lab's charged particle for circles in a magnetic field.
+- **Syllabus:** Physics D.3: uniform fields, the force on a moving charge, crossed fields. Not built: wires.
+- **Validation:** hand-worked cases; paths against Newton's second law with the vector force, solved numerically.
+
 #### P11. Measurement uncertainty and graphing (cost M; high IA value)
 **Status: built (2026-12-15)** as `physics.foundations.uncertainty` and
 `physics.foundations.graphing`, pages `/foundations/physics/uncertainty` and
@@ -634,7 +661,7 @@ are marked "verify" until checked against the author's copy of the guide. Module
   such, for the tries.
 - **Decision (2026-12-23):** no shared random engine with P10. Each needs two library calls and its own
   exact law, so there is nothing to share.
-- **Not built:** general discrete distributions and expected value (4.7), finding μ or σ from given
+- **Not built:** general discrete distributions beyond four outcomes (Q5 has expected value), finding μ or σ from given
   chances. Bayes' theorem (4.13) is in Q4.
 
 #### Q4. Conditional probability, independence and Bayes (cost S)
@@ -648,6 +675,18 @@ are marked "verify" until checked against the author's copy of the guide. Module
 - **Not built:** drawing without replacement, counting (4.10 HL).
 
 ---
+
+#### Q5. Expected value and fair games (cost S)
+**Status: built (2026-12-24)** as `quant.foundations.expected_value`, page `/foundations/quant/expected-value`. Four
+prizes at most.
+- **Syllabus:** Maths AA 4.7 (discrete random variables, expected value, fair games); variance is HL 4.14.
+- **Validation:** exact fractions against sums worked by hand; simulated games against the chances over 40 seeds.
+
+#### Q6. Sampling (cost S)
+**Status: built (2026-12-24)** as `quant.foundations.sampling`, page `/foundations/quant/sampling`.
+- **Syllabus:** Maths AA 4.1: population, sample, bias, and the five sampling techniques.
+- **Validation:** the scatter of random and stratified samples against their formulas; systematic samples against
+  all 25 possible ones; the biases of the two easy ways by hand.
 
 ## Prioritised shortlist
 Scored on educational value now (DP1 teaching order typically starts with mechanics and

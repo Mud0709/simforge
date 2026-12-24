@@ -36,19 +36,43 @@ export const gdp: KitModule<R> = {
     {
       legend: "Year 1",
       fields: [
-        spec(S, "nominal_gdp_1", "GDP in year 1", "$ billion", plain),
-        spec(S, "deflator_1", "GDP deflator in year 1", "index", plain),
-        spec(S, "population_1", "Population in year 1", "million", plain),
-        spec(S, "income_abroad_1", "Net income from abroad in year 1", "$ billion", plain),
+        spec(S, "nominal_gdp_1", "GDP in year 1", "$ billion", {
+          ...plain,
+          plain: "The value of everything the country made that year.",
+        }),
+        spec(S, "deflator_1", "GDP deflator in year 1", "index", {
+          ...plain,
+          plain: "The level of prices. 100 is the starting point.",
+        }),
+        spec(S, "population_1", "Population in year 1", "million", {
+          ...plain,
+          plain: "How many people share it.",
+        }),
+        spec(S, "income_abroad_1", "Net income from abroad in year 1", "$ billion", {
+          ...plain,
+          plain: "What its people earn abroad, minus what foreigners earn here.",
+        }),
       ],
     },
     {
       legend: "Year 2",
       fields: [
-        spec(S, "nominal_gdp_2", "GDP in year 2", "$ billion", plain),
-        spec(S, "deflator_2", "GDP deflator in year 2", "index", plain),
-        spec(S, "population_2", "Population in year 2", "million", plain),
-        spec(S, "income_abroad_2", "Net income from abroad in year 2", "$ billion", plain),
+        spec(S, "nominal_gdp_2", "GDP in year 2", "$ billion", {
+          ...plain,
+          plain: "The same a year later, in that year’s prices.",
+        }),
+        spec(S, "deflator_2", "GDP deflator in year 2", "index", {
+          ...plain,
+          plain: "104 means prices are 4% higher than at 100.",
+        }),
+        spec(S, "population_2", "Population in year 2", "million", {
+          ...plain,
+          plain: "How many people share it now.",
+        }),
+        spec(S, "income_abroad_2", "Net income from abroad in year 2", "$ billion", {
+          ...plain,
+          plain: "The same a year later.",
+        }),
       ],
     },
     {

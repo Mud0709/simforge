@@ -9,6 +9,7 @@ import {
   listFoundationsCollisionsPresets,
   simulateFoundationsCollisions,
 } from "@/lib/api/client";
+import { COLLISION_LESSONS } from "@/lib/lessons/ibOlder";
 import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import {
@@ -27,6 +28,7 @@ import {
   FoundationsCollisionsValidation,
   collisionScene,
 } from "./FoundationsCollisionsResults";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -83,6 +85,21 @@ export function FoundationsCollisionsLab() {
   const errors = Object.fromEntries(fields.map((f) => [f.name, validateField(f, valueOf(f))]));
   const hasErrors = Object.values(errors).some((e) => e !== null);
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: COLLISION_LESSONS[kind],
+    defaults: { ...toSetupValues(kind, {}), contact_time: String(CONTACT_FIELD.default) },
+    values: { ...values, contact_time: contact },
+    fill: (v) => {
+      const { contact_time, ...setup } = v;
+      setValues(setup);
+      setContact(contact_time!);
+      setPresetNote(null);
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -91,7 +108,12 @@ export function FoundationsCollisionsLab() {
     setStatus("running");
     setApiError(null);
     try {
-      setResult(await simulateFoundationsCollisions(toCollisionsRequest(kind, values, contact)));
+      setResult(
+        await simulateFoundationsCollisions({
+          ...toCollisionsRequest(kind, values, contact),
+          ...lesson.unsaved,
+        }),
+      );
       setResultKey(key);
     } catch (err) {
       // The server refuses bodies that never meet, or an output above its limit, and says why.
@@ -139,6 +161,11 @@ export function FoundationsCollisionsLab() {
           </button>
         ))}
       </div>
+      <fieldset>
+        <legend>{KINDS.find((k) => k.kind === kind)?.label}</legend>
+        {fields.map(field)}
+      </fieldset>
+      <h3 className="examples-title">Or load an example</h3>
       <PresetButtons
         presets={presets.map((p) => ({
           name: presetName(p.id),
@@ -149,10 +176,6 @@ export function FoundationsCollisionsLab() {
         }))}
       />
       {presetNote && <p className="note">{presetNote}</p>}
-      <fieldset>
-        <legend>{KINDS.find((k) => k.kind === kind)?.label}</legend>
-        {fields.map(field)}
-      </fieldset>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -175,10 +198,11 @@ export function FoundationsCollisionsLab() {
         </button>
       }
       parameters={form}
+      lesson={lesson}
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (

@@ -1,6 +1,6 @@
 /** IB Foundations P13: buoyancy and viscous drag (Physics A.2). */
 import { spec } from "@/lib/fields";
-import { COLOURS, traces, whole } from "./build";
+import { COLOURS, traces } from "./build";
 import { forces, rescale, sized, speeds, times } from "./size";
 import type { KitModule, KitResponses } from "./types";
 
@@ -48,7 +48,11 @@ export const fluid: KitModule<R> = {
     {
       legend: "The ball",
       fields: [
-        spec(S, "radius", "Radius", "mm", { slider: { min: 0.1, max: 3, step: 0.1 } }),
+        spec(S, "radius", "Radius", "mm", {
+          slider: { min: 0.1, max: 3, step: 0.1 },
+          letter: "r",
+          plain: "The size of the ball, from its middle to its edge.",
+        }),
         spec(S, "ball_density", "Density of the ball", "kg/m³", {
           slider: { min: 100, max: 12000, step: 100 },
           choices: [
@@ -56,18 +60,24 @@ export const fluid: KitModule<R> = {
             { label: "Glass", value: 2500 },
             { label: "Steel", value: 7800 },
           ],
+          letter: "ρb",
+          plain: "How heavy the ball is for its size.",
         }),
       ],
     },
     {
       legend: "The fluid",
       fields: [
-        spec(S, "viscosity", "Viscosity η", "Pa s", {
+        spec(S, "viscosity", "Viscosity", "Pa s", {
           slider: { min: 0.1, max: 10, step: 0.1 },
           choices: FLUIDS.map((f) => ({ label: f.label, value: f.viscosity })),
+          letter: "η",
+          plain: "How thick and sticky the fluid is. Honey is far stickier than water.",
         }),
         spec(S, "fluid_density", "Density of the fluid", "kg/m³", {
           slider: { min: 500, max: 2000, step: 10 },
+          letter: "ρf",
+          plain: "How heavy the fluid is for its size.",
         }),
       ],
     },

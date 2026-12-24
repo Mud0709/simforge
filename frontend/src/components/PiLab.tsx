@@ -6,6 +6,7 @@ import { listPiPresets, type PiResponse, simulatePi } from "@/lib/api/client";
 import { sampleIndexAt } from "@/lib/animation/timeline";
 import { formatSig } from "@/lib/format";
 import { PI_FIELDS } from "@/lib/physics/fields";
+import { PI_LESSON } from "@/lib/lessons/labPhysics";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
@@ -97,6 +98,7 @@ export function PiLab() {
       legend="Blocks"
       simulate={simulatePi}
       listPresets={listPiPresets}
+      lesson={PI_LESSON}
       tryThis={TRY_THIS.piCollisions}
       scene={scene}
       charts={charts}

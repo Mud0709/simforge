@@ -2,6 +2,8 @@
 
 import { type FormEvent, useState } from "react";
 
+import { OSCILLATOR_LESSON } from "@/lib/lessons/labPhysics";
+import { pick } from "@/lib/lessons/rows";
 import {
   ApiError,
   type OscillatorResponse,
@@ -16,6 +18,7 @@ import {
 } from "@/lib/oscillator/fields";
 import { SOLVER_FIELDS, SOLVER_METHODS } from "@/lib/projectile/fields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { OscillatorScene } from "./animation/OscillatorScene";
 import {
@@ -80,6 +83,19 @@ export function OscillatorLab() {
   );
   const hasErrors = Object.values(errors).some((e) => e !== null);
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: OSCILLATOR_LESSON,
+    defaults: { ...INITIAL_VALUES, method: "DOP853" },
+    values: { ...values, method: String(method) },
+    fill: (v) => {
+      setValues((prev) => pick(v, prev));
+      setMethod(v.method as SolverSettings["method"]);
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -93,6 +109,7 @@ export function OscillatorLab() {
         await simulateOscillator({
           parameters: toOscillatorParameters(values),
           solver: { method, rtol: num("rtol"), atol: num("atol") },
+          ...lesson.unsaved,
         }),
       );
       setResultKey(key);
@@ -123,12 +140,6 @@ export function OscillatorLab() {
           {reopened.error}
         </p>
       )}
-      <PresetButtons
-        presets={(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).map((name) => ({
-          name,
-          load: () => setValues((prev) => ({ ...prev, ...PHYSICAL_DEFAULTS, ...PRESETS[name] })),
-        }))}
-      />
       <fieldset>
         <legend>Physical parameters</legend>
         {OSCILLATOR_PARAMETER_FIELDS.map(field)}
@@ -156,6 +167,13 @@ export function OscillatorLab() {
           {SOLVER_FIELDS.map(field)}
         </fieldset>
       </MoreSettings>
+      <h3 className="examples-title">Or load an example</h3>
+      <PresetButtons
+        presets={(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).map((name) => ({
+          name,
+          load: () => setValues((prev) => ({ ...prev, ...PHYSICAL_DEFAULTS, ...PRESETS[name] })),
+        }))}
+      />
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -166,6 +184,7 @@ export function OscillatorLab() {
 
   return (
     <Workspace
+      lesson={lesson}
       tryThis={TRY_THIS.oscillator}
       fields={ALL_FIELDS}
       runButton={
@@ -177,7 +196,7 @@ export function OscillatorLab() {
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={PAGE_MODELS} />}
       reference={
         (result || referenceRun.reference) && (

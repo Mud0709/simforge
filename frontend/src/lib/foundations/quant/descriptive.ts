@@ -3,8 +3,14 @@ import { DECIMAL, type NumericFieldSpec, spec } from "@/lib/fields";
 
 /** IB Foundations Q1: the transformation fields; bounds and defaults come from the contract. */
 export const TRANSFORM_FIELDS = [
-  spec("DescriptiveRequest", "scale", "Multiply by a", ""),
-  spec("DescriptiveRequest", "shift", "Then add b", "data's unit"),
+  spec("DescriptiveRequest", "scale", "Multiply by a", "", {
+    letter: "a",
+    plain: "Stretches the data. 1 leaves it as it is.",
+  }),
+  spec("DescriptiveRequest", "shift", "Then add b", "data's unit", {
+    letter: "b",
+    plain: "Moves every value by the same amount.",
+  }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 /** What is wrong with a typed class width; empty means one is chosen for you. */

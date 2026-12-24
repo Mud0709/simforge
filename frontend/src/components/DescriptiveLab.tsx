@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 
 import { ApiError, type DescriptiveResponse, runDescriptive } from "@/lib/api/client";
+import { DESCRIPTIVE_LESSON } from "@/lib/lessons/ibOlder";
 import { validateField } from "@/lib/fields";
 import {
   DATA_PRESETS,
@@ -20,6 +21,7 @@ import {
   DescriptiveSummary,
   DescriptiveValidation,
 } from "./DescriptiveResults";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -76,6 +78,21 @@ export function DescriptiveLab() {
   const hasErrors =
     parsed.error !== null || widthError !== null || Object.values(errors).some((e) => e !== null);
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: DESCRIPTIVE_LESSON,
+    defaults: { values: formatValues(FIRST.values), ...defaultFields() },
+    values: { values: text, ...fields },
+    fill: (v) => {
+      const { values, ...rest } = v;
+      setText(values!);
+      setFields(rest);
+      setPresetNote(null);
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -84,7 +101,9 @@ export function DescriptiveLab() {
     setStatus("running");
     setApiError(null);
     try {
-      setResult(await runDescriptive(toDescriptiveRequest(parsed.values, fields)));
+      setResult(
+        await runDescriptive({ ...toDescriptiveRequest(parsed.values, fields), ...lesson.unsaved }),
+      );
       setResultKey(key);
     } catch (err) {
       setApiError(err instanceof ApiError ? err.message : "Unexpected error");
@@ -101,23 +120,12 @@ export function DescriptiveLab() {
           {reopened.error}
         </p>
       )}
-      <PresetButtons
-        label="Example data sets"
-        presets={DATA_PRESETS.map((p) => ({
-          name: p.label,
-          load: () => {
-            setText(formatValues(p.values));
-            setPresetNote(p.note);
-          },
-        }))}
-      />
-      {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>
           Data (2 to 1000 values, separated by commas, spaces or new lines; use a point for
           decimals)
         </legend>
-        <div className="field">
+        <div className={lesson.asked === "values" ? "field asked" : "field"}>
           <label htmlFor="descriptive-values">Values</label>
           <textarea
             id="descriptive-values"
@@ -177,6 +185,18 @@ export function DescriptiveLab() {
           />
         ))}
       </fieldset>
+      <h3 className="examples-title">Or load an example</h3>
+      <PresetButtons
+        label="Example data sets"
+        presets={DATA_PRESETS.map((p) => ({
+          name: p.label,
+          load: () => {
+            setText(formatValues(p.values));
+            setPresetNote(p.note);
+          },
+        }))}
+      />
+      {presetNote && <p className="note">{presetNote}</p>}
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -195,10 +215,11 @@ export function DescriptiveLab() {
         </button>
       }
       parameters={form}
+      lesson={lesson}
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (

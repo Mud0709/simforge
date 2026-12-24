@@ -51,7 +51,8 @@ test("the run button stays reachable on a short window after a run", async ({ pa
   // Scroll part-way down, where the panel is stuck to the top (near the very bottom of the
   // page it scrolls away with its container, and would look fine either way).
   await page.evaluate(() => window.scrollTo(0, 160));
-  const panel = page.getByRole("region", { name: "Parameters" });
+  // The lesson and the settings stick together, as one panel.
+  const panel = page.locator(".ws-side");
   await expect.poll(async () => (await panel.boundingBox())!.y).toBeCloseTo(14, 0);
 
   // The stuck panel fits inside the window, so nothing in it is cut off below the screen...

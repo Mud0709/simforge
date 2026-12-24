@@ -3,27 +3,53 @@ import { type NumericFieldSpec, spec } from "@/lib/fields";
 
 /** The market lab's fields (Track A, A1), grouped as the form shows them. */
 export const MARKET_CURVE_FIELDS = [
-  spec("MarketRequest", "demand_intercept", "Demand intercept a", "units"),
-  spec("MarketRequest", "demand_slope", "Demand slope b", "units per $1"),
-  spec("MarketRequest", "supply_intercept", "Supply intercept c", "units"),
-  spec("MarketRequest", "supply_slope", "Supply slope d", "units per $1"),
+  spec("MarketRequest", "demand_intercept", "Demand intercept a", "units", {
+    letter: "a",
+    plain: "How many people would buy if it were free.",
+  }),
+  spec("MarketRequest", "demand_slope", "Demand slope b", "units per $1", {
+    letter: "b",
+    plain: "How many fewer they buy when it costs $1 more.",
+  }),
+  spec("MarketRequest", "supply_intercept", "Supply intercept c", "units", {
+    letter: "c",
+    plain: "Sets where supply starts. Minus means firms need a price above 0.",
+  }),
+  spec("MarketRequest", "supply_slope", "Supply slope d", "units per $1", {
+    letter: "d",
+    plain: "How many more firms sell when the price is $1 higher.",
+  }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 export const MARKET_SHIFT_FIELDS = [
-  spec("MarketRequest", "demand_shift", "Shift demand by", "units"),
+  spec("MarketRequest", "demand_shift", "Shift demand by", "units", {
+    plain: "How many more people want at every price.",
+  }),
   spec("MarketRequest", "supply_shift", "Shift supply by", "units", {
     slider: { min: -1000, max: 1000, step: 20 },
+    plain: "How many more firms offer at every price.",
   }),
   spec("MarketRequest", "price_gap", "Examine a price above equilibrium by", "$", {
     slider: { min: -5, max: 5, step: 0.5 },
+    plain: "Look at what happens when the price is too high or too low.",
   }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 export const MARKET_ELASTICITY_FIELDS = [
-  spec("MarketRequest", "price_change_pct", "Price change for PED and PES", "%"),
-  spec("MarketRequest", "income", "Income Y", "$ per period"),
-  spec("MarketRequest", "income_effect", "Income effect h", "units per $1 of income"),
-  spec("MarketRequest", "income_change_pct", "Income change for YED", "%"),
+  spec("MarketRequest", "price_change_pct", "Price change for PED and PES", "%", {
+    plain: "The price step used to measure how strongly people and firms react.",
+  }),
+  spec("MarketRequest", "income", "Income Y", "$ per period", {
+    letter: "Y",
+    plain: "What buyers earn.",
+  }),
+  spec("MarketRequest", "income_effect", "Income effect h", "units per $1 of income", {
+    letter: "h",
+    plain: "How many more they buy when they earn $1 more.",
+  }),
+  spec("MarketRequest", "income_change_pct", "Income change for YED", "%", {
+    plain: "The income step used to measure the reaction.",
+  }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 export const MARKET_FIELDS: readonly NumericFieldSpec[] = [

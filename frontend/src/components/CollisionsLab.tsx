@@ -1,7 +1,9 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 
+import { LINE_LESSON } from "@/lib/lessons/labPhysics";
+import { flatRows, takeRows } from "@/lib/lessons/rows";
 import {
   ApiError,
   type LinePreset,
@@ -30,6 +32,7 @@ import {
   CollisionsSummary,
   CollisionsValidation,
 } from "./CollisionsResults";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -44,9 +47,14 @@ const WALLS = [WALL_FIELD("left_wall", "Left wall"), WALL_FIELD("right_wall", "R
 const INITIAL = toFormValues({});
 
 type BlockRow = Record<BlockKey, string>;
-type Reopened = { note: string | null; error: string | null };
+type Reopened = { note: ReactNode; error: string | null };
 
 const SENTENCE_FIELDS = [...LINE_FIELDS, ...Object.values(BLOCK_FIELDS)];
+
+const flat = (f: { values: Record<string, string>; blocks: BlockRow[] }) => ({
+  ...f.values,
+  ...flatRows("b", f.blocks),
+});
 
 /** Blocks on a line (roadmap 4.1). A reopened run remounts the form with its inputs. */
 export function CollisionsLab() {
@@ -127,6 +135,21 @@ function LineLab({
     Object.values(fieldErrors).some((e) => e !== null) ||
     blockErrors.some((row) => Object.values(row).some((e) => e !== null));
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: LINE_LESSON,
+    defaults: flat(INITIAL),
+    values: flat({ values, blocks }),
+    fill: (v) => {
+      const [rows, rest] = takeRows<BlockRow>("b", v);
+      setBlocks(rows);
+      setValues(rest);
+      setPresetNote(null);
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -135,7 +158,9 @@ function LineLab({
     setStatus("running");
     setApiError(null);
     try {
-      setResult(await simulateCollisionsLine(toLineRequest(values, blocks)));
+      setResult(
+        await simulateCollisionsLine({ ...toLineRequest(values, blocks), ...lesson.unsaved }),
+      );
       setResultKey(key);
     } catch (err) {
       // The server checks the gaps, the walls and the work budget and says what to change.
@@ -185,16 +210,6 @@ function LineLab({
           {reopened.error}
         </p>
       )}
-      <PresetButtons
-        presets={presets.map((p) => ({
-          name: presetName(p.id),
-          load: () => {
-            load(p.request);
-            setPresetNote(p.note);
-          },
-        }))}
-      />
-      {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>Blocks (left to right, not touching)</legend>
         {blocks.map((b, row) => (
@@ -238,6 +253,17 @@ function LineLab({
         <legend>Collisions and run</legend>
         {LINE_FIELDS.map(field)}
       </fieldset>
+      <h3 className="examples-title">Or load an example</h3>
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            load(p.request);
+            setPresetNote(p.note);
+          },
+        }))}
+      />
+      {presetNote && <p className="note">{presetNote}</p>}
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -248,6 +274,7 @@ function LineLab({
 
   return (
     <Workspace
+      lesson={lesson}
       tryThis={TRY_THIS.collisions}
       fields={SENTENCE_FIELDS}
       runButton={
@@ -259,7 +286,7 @@ function LineLab({
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={LINE_MODELS} />}
       reference={
         (result || referenceRun.reference) && (

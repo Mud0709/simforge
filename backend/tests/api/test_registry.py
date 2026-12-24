@@ -802,6 +802,42 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         {"kind": "three", "share_1": 0.37, "share_2": 0.21, "chance_3": 0.013},
         None,
     ),
+    (  # Track A, E11
+        "economy.foundations.commons",
+        "/api/v1/foundations/economy/commons/simulate",
+        {"policy": "tax", "tax": 3700.0, "price": 1730.0, "boat_cost": 9100.0, "growth": 37.0},
+        None,
+    ),
+    (  # Track A, E12
+        "economy.foundations.phillips",
+        "/api/v1/foundations/economy/phillips/simulate",
+        {"natural": 5.3, "unemployment_wanted": 3.9, "slope": 0.7, "expected_inflation": 2.3},
+        None,
+    ),
+    (  # Track A, Q5
+        "quant.foundations.expected_value",
+        "/api/v1/foundations/quant/expected-value/simulate",
+        {"price": 2.7, "chance_1": 0.43, "prize_3": 7.5, "games": 370, "seed": 11},
+        None,
+    ),
+    (  # Track A, Q6
+        "quant.foundations.sampling",
+        "/api/v1/foundations/quant/sampling/simulate",
+        {"method": "stratified", "sample_size": 30, "repeats": 60, "seed": 5},
+        None,
+    ),
+    (  # Track A, P16
+        "physics.foundations.charges",
+        "/api/v1/foundations/physics/charges/simulate",
+        {"charge_1": 3.7, "charge_2": -1.3, "distance": 7.1, "point_x": 2.9, "point_y": -1.7},
+        None,
+    ),
+    (  # Track A, P17
+        "physics.foundations.deflection",
+        "/api/v1/foundations/physics/deflection/simulate",
+        {"particle": "proton", "speed": 0.61, "voltage": 170, "magnetic": 9.3, "length": 4.7},
+        None,
+    ),
     (
         "physics.three_body.figure_eight",
         "/api/v1/physics/three-body/figure-eight/simulate",

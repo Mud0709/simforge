@@ -1680,6 +1680,8 @@ misstates a position.
 | The anchored clock τ = min(τ₀ + r(now − wall₀), t_end) has no drift and ends exactly at t_end | exact for integer-valued inputs; `=== t_end` past the end; monotone; a rate change re-anchors with τ continuous | Proved (it is computed from the anchor, not summed), Tested |
 | While a run plays, its caption and clock describe one computed sample, at most about 0.25 s of playback behind the picture; paused, stepped or ended they describe the sample drawn | a hand-driven clock at 20 samples a second: the words hold for 0.1 s, change after 0.26 s, and match the picture on Pause and on a step | Tested |
 | The default rate: 1× for 2-20 s runs, else the listed 1-2-5 rate log-nearest to duration/8 s | worked by hand: 0.05 s → 0.005×, 100 s → 10×, 1e4 s → 1000×, 1e6 s → 1e5×, 1e-3 s → 1e-4×; the end of the list is labelled "fastest/slowest available rate: plays in … s" | Tested |
+| A new run keeps the page's playback speed, unless it would play in under 1 s or over 30 s (**display choices**); a picked speed stays while it is within about 100 times of the run's default | hand-worked cases at 0.8, 1.5, 10, 25 and 1e6 s; the player across runs; Playwright on the projectile page, which also checks that the settings stay | Tested |
+| After a reload, the last saved run on a page, its settings and the speed are back; going to another page forgets them | Playwright on the projectile and kinematics pages; the run is recomputed from its stored inputs, as when it is opened from Experiments | Tested |
 | The master track is the longest (tie: first); a shorter track holds its last sample and is flagged landed/ended | tracks t = [0, 1, 2] and [0, 0.5, …, 3] at τ = 3; each track placed by its own grid | Tested |
 | The x-y scene uses one scale on both axes | `fitTransform` maps corners to corners within 1e-12 relative; with `equal` both scales are the smaller; the scene test compares metres per drawn pixel on both axes (1e-9 relative) | Tested |
 | At End the readout equals the last time of the longest track and the markers are on the last samples | Vitest on the scenes and Playwright on the three pages, expected numbers read from the response and the Results table, never from the player | Tested |
@@ -5220,3 +5222,88 @@ but not a wrong assumption. The equation solvers in the tests are the independen
 A spring without mass or friction that obeys Hooke's law at any stretch; a smooth ball far from walls, without
 the extra fluid it has to set in motion; a wire at one temperature, ideal meter and supply; averages without the
 scatter of real counts, and a detector that catches the same share throughout. The syllabus references come from secondary sources.
+
+## IB Foundations, fifth set: shared resources, the Phillips curve, expected value and sampling
+
+Models `economy.foundations.{commons,phillips}` and `quant.foundations.{expected_value,sampling}`, all v1.0.0. Code:
+`backend/src/simforge/foundations/{economy,quant}/<module>/`. Tests: `test_commons.py`, `test_phillips.py`,
+`test_expected_value.py` and `test_sampling.py` under `backend/tests/foundations/`, the cases in `test_registry.py`
+and `test_golden_digests.py`; page text in `frontend/src/lib/foundations/kit/kit.test.ts`.
+
+**Status of the claims.** Where the fishery settles, both Phillips curves and `E(X)` are closed forms, right to
+rounding. The fishery's road there is a numerical solution. The played games and the surveys are **simulated**, so
+their averages are estimates. **None of the numbers is data:** the sea, the economy, the wheel and the school are
+made up. The Phillips curve is a straight line by assumption, not an estimate.
+
+### Formulas
+| Module | Formulas |
+|---|---|
+| Shared resources | `dS/dt = gS(1 − S/K) − qES`; free entry `S = c/(pq)`, `E = (g/q)(1 − S/K)`; best `E` is half of that; best tax `(pqK − c)/2` |
+| Phillips curve | `π = πe − b(u − uₙ) + cost push`; long run `u = uₙ` |
+| Expected value | `E(X) = Σ x P(X = x)`; `Var(X) = E(X²) − [E(X)]²`; fair when `E(X)` equals the price |
+| Sampling | bias = average of the sample means − true mean; scatter = their standard deviation |
+
+### Tested
+- **Hand-worked cases** for each module: 24 boats and 400 t against 12 boats, 700 t and $72,000; 3% and 4% in the
+  short run, 5% and 4% in the long run; $2.35 and a variance of 19.4275; a school mean of 8 hours, and biases of
+  0.5 and 1.5 hours when students of one year don't differ.
+- **Independent references:** the best number of boats searched in exact fractions over 60 seas; the road against
+  Euler's method in 60,000 steps (within 0.5%); `E(X)` and the variance of 100 wheels in exact fractions; the scatter
+  of random and stratified samples against the formulas without replacement, and of systematic samples against
+  all 25 possible ones (within five standard errors of 2000 repeats).
+- **Luck:** Pearson's statistic of the wheel over 40 seeds, and each student's number of picks over 4000 samples.
+- **Extreme inputs:** 80 random seas across the full input range finish in under 5 seconds with every check passed.
+
+### Per-run checks
+| Module | Checks |
+|---|---|
+| Shared resources | `replaced` (growth equals catch), `no_better` (101 other numbers of boats), `road` (a rougher solution, a diagnostic) |
+| Phillips curve | `on_curve`; `year_by_year` when spending changes |
+| Expected value | `count_back` (game by game against by prize), `variance_two_ways` |
+| Sampling | `nobody_twice`, `true_mean` (by year against student by student) |
+
+### Known limitations
+The speed at which boats join (30% a year at most) is chosen, and so are the shape and length of the road. A rule
+is obeyed at no cost. Slow
+or very profitable seas have not settled after the 60 years drawn; the page then says so. Expectations follow
+after one step. A survey's students always answer, and honestly. Quota
+and convenience samples take the same students every time, so their scatter is 0 by construction; real ones would
+also scatter. Samples come in tens, so that a stratified one copies the four years exactly. The syllabus references come from secondary sources.
+
+## IB Foundations, sixth set: two charges, and a charge between two plates
+
+Models `physics.foundations.{charges,deflection}`, both v1.0.0. Code: `backend/src/simforge/foundations/physics/<module>/`.
+Tests: `test_charges_deflection.py` under `backend/tests/foundations/physics/`, the cases in `test_registry.py` and
+`test_golden_digests.py`; page text in `frontend/src/lib/foundations/kit/kit.test.ts`.
+
+**Status of the claims.** Everything is a closed form for an idealised situation, right to rounding. Only the moment
+at which the particle hits a plate or leaves is found by a search along that closed form, to about 12 figures. The
+field lines and equipotentials in the picture are drawn by small steps and are illustrations.
+
+### Formulas
+| Module | Formulas |
+|---|---|
+| Two charges | `F = k q₁q₂/r²`; `E = kq/r²`, added as vectors; `V = kq₁/r₁ + kq₂/r₂`; no field at `d√q₁/(√q₁ ± √q₂)` from charge 1 (sizes; + for equal signs) |
+| Between plates | `E = V/d`; `x″ = ωy′`, `y″ = a − ωx′` with `a = qE/m`, `ω = qB/m`, solved exactly; straight when `v = E/B` |
+
+### Tested
+- **Hand-worked cases:** 4 nC and 1 nC 6 cm apart (9.99 µN, no field at 4 cm), opposite charges (12 cm, or nowhere),
+  a point in a 3-4-5 triangle; an electron at 2 × 10⁷ m/s and 200 V (0.791 cm, 14.8°, 3 ns), 400 V (hits), a proton,
+  0.5 mT for a straight path with every particle, and a half circle of radius `mv/(eB)`.
+- **Independent references:** `k` worked out from ε₀ (CODATA 2022), within 1e-9; two charges from far away as one
+  (within 0.5%); 60 random flights against Newton's second law with `F = q(E + v × B)` in three dimensions, solved
+  with DOP853 (within 1e-6 of the plates' size), which also shows that the particle did not leave earlier.
+- **Symmetry:** 200 random pairs of charges seen from the other side.
+- **Extreme inputs:** 600 random settings across the input range finish within a second each, with every check passed.
+
+### Per-run checks
+| Module | Checks |
+|---|---|
+| Two charges | `force_from_field` (the field of one at the other), `slope` (the field against the slope of the potential, a diagnostic), `cancels` where the field is zero |
+| Between plates | `energy` (energy gained against the work of the electric force), `parabola` without a magnetic field |
+
+### Known limitations
+Point charges that stay where they are, in empty space. The plates' field stops sharply at their ends. Relativity is
+left out, which is why a particle enters at 30 million m/s at most; a note says so if the plates make it faster. A run
+with more than 100 visible turns between the plates is refused (tested against the motion itself). The
+syllabus references come from secondary sources.

@@ -9,8 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge the open teaching, IB topic and playback PRs in their agreed order, with
-`feature/retry-dropped-connection` among them. Then time a first run on the live site after a quiet spell.
+Merge the open pull requests in this order, each once its CI is green and its base is `main`: #103, #100,
+#101, #102, #104, #106. Then time a first run on the live site after a quiet spell.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -28,14 +28,26 @@ Merge the open teaching, IB topic and playback PRs in their agreed order, with
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## Last task: a faster public site (2026-12-24)
-- **Cause, measured:** a run after 9 quiet minutes took 8.3 s, the next 0.2 s: the host stops the server when
-  idle. Awake, the slow pages are gas (30 s), orbit integrators (4.7 s) and the resonance sweep (4.3 s).
-- **Now:** a page with models wakes the server when it opens; the server loads 1,411 modules, not 2,003; a run
-  shows a moving line, the seconds and the reason for a wait; the gas engine is about twice as fast with
-  identical numbers; pages load a 1.4 MB build of Plotly instead of 4.6 MB (ARCHITECTURE decisions 7, 37).
-- **Measured after:** first run after a cold start 4.0 to 4.5 s (preview); gas 5.6 s (preview), 11 to 12 s (live).
-- **Follow-up, in review:** the public site sends a run once more when the connection drops.
+## In review: lessons and plain settings on every page (2026-12-24)
+- #100 (IB pages, with the six newest), then #101 (Physics lab), #102 (Economy lab) and #104 (Quant lab), each on
+  top of the one before (ARCHITECTURE decision 45). Lessons quote numbers of the default runs.
+
+## Also in review: six more IB pages (2026-12-24)
+- **#105:** the electric field of two charges (D.2) and a charge between two plates (D.3).
+- **#99:** shared resources (Econ 2.8), the Phillips curve (3.3 HL), expected value (AA 4.7) and sampling (AA 4.1).
+
+## Also in review: speed and settings stay (2026-12-24)
+- #103: a new run keeps the page's speed, and a reload brings the last saved run, its settings and the speed back
+  (ARCHITECTURE decisions 23, 42). Not for changes that were never run, lesson runs, or the Quant Lab pages.
+- Open: a report that picking a speed put the settings back to their defaults. Not reproduced in Chromium or
+  WebKitGTK; a reload would have looked the same.
+
+## Also in review: a dropped connection (2026-12-24)
+- #106: the public site sends a run once more when the connection drops, and says so (ARCHITECTURE decision 37).
+
+## Before that: a faster public site (2026-12-24)
+- A page with models wakes the server when it opens; a run shows a moving line and the reason for a wait; pages
+  load a 1.4 MB build of Plotly instead of 4.6 MB (ARCHITECTURE decisions 7, 37).
 
 ## Before that: moving between pages (2026-12-24)
 - Pages fade and rise into each other in about 0.3 s, and a chosen question travels to the next page's
@@ -56,7 +68,6 @@ Merge the open teaching, IB topic and playback PRs in their agreed order, with
   change its mass and see how long the eight lasts. Runs stop where two accuracies no longer agree.
 
 ## Learning handoff
-- **What it is:** pages where a simple formula has a limit, and the page says where.
-- **Key concept:** Stokes' law gives a number for any ball, also where it does not apply. A formula never
-  warns you; the Reynolds number does.
-- **Trade-off:** the sensors use typical curves, which show the right shape but not your own component.
+- **What it is:** two pages about electric fields: where two of them cancel, and what one does to a flying charge.
+- **Key concept:** fields add as arrows and potentials add as numbers, so zero field and zero potential are different places.
+- **Trade-off:** the plates' field stops sharply at their ends, so the path is an exact formula; a real field bulges out.

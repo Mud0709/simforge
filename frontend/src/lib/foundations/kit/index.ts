@@ -22,6 +22,12 @@ import { springs } from "./springs";
 import { fluid } from "./fluid";
 import { resistance } from "./resistance";
 import { background } from "./background";
+import { commons } from "./commons";
+import { phillips } from "./phillips";
+import { expectedValue } from "./expectedValue";
+import { sampling } from "./sampling";
+import { charges } from "./charges";
+import { deflection } from "./deflection";
 import { waves } from "./waves";
 import type { KitId, KitModule, KitResponse, KitResponses } from "./types";
 
@@ -47,6 +53,12 @@ export const KIT: { readonly [K in KitId]: KitModule<KitResponses[K]> } = {
   "physics.foundations.fluid": fluid,
   "physics.foundations.springs": springs,
   "physics.foundations.interference": interference,
+  "economy.foundations.commons": commons,
+  "economy.foundations.phillips": phillips,
+  "quant.foundations.expected_value": expectedValue,
+  "quant.foundations.sampling": sampling,
+  "physics.foundations.charges": charges,
+  "physics.foundations.deflection": deflection,
   "quant.foundations.probability": probability,
 };
 

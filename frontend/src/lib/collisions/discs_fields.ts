@@ -9,13 +9,20 @@ import { type NumericFieldSpec, spec } from "@/lib/fields";
  * built here from the schema's bounds, as the line view's blocks are.
  */
 export const DISCS_FIELDS = [
-  spec("DiscsRequest", "box_width", "Box width L_x", "m"),
-  spec("DiscsRequest", "box_height", "Box height L_y", "m"),
-  spec("DiscsRequest", "restitution", "Restitution e (discs)", ""),
-  spec("DiscsRequest", "wall_restitution", "Restitution e_w (walls)", ""),
-  spec("DiscsRequest", "duration", "Duration T", "s"),
-  spec("DiscsRequest", "max_events", "Event cap", ""),
-  spec("DiscsRequest", "n_samples", "Samples", ""),
+  spec("DiscsRequest", "box_width", "Box width L_x", "m", { plain: "How wide the box is." }),
+  spec("DiscsRequest", "box_height", "Box height L_y", "m", { plain: "How tall the box is." }),
+  spec("DiscsRequest", "restitution", "Restitution e (discs)", "", {
+    letter: "e",
+    plain: "How bouncy the discs are: 1 loses no energy.",
+  }),
+  spec("DiscsRequest", "wall_restitution", "Restitution e_w (walls)", "", {
+    plain: "How bouncy the walls are: 1 bounces perfectly.",
+  }),
+  spec("DiscsRequest", "duration", "Duration T", "s", { letter: "T", plain: "How long to watch." }),
+  spec("DiscsRequest", "max_events", "Event cap", "", {
+    plain: "It stops after this many collisions.",
+  }),
+  spec("DiscsRequest", "n_samples", "Samples", "", { plain: "How many moments the graphs show." }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 type Prop = { description?: string; minimum?: number; maximum?: number };
@@ -35,6 +42,16 @@ const DISC_LABELS: Record<DiscKey, [string, string]> = {
   vy0: ["Velocity v_y", "m/s"],
 };
 
+/** What each one is, for someone new to it. */
+const DISC_WORDS: Record<DiscKey, Pick<NumericFieldSpec, "letter" | "plain">> = {
+  mass: { letter: "m", plain: "How heavy the disc is." },
+  radius: { letter: "r", plain: "From its centre to its edge." },
+  x0: { plain: "How far from the left wall it starts." },
+  y0: { plain: "How far above the floor it starts." },
+  vx0: { plain: "Its speed to the right. A minus sign means to the left." },
+  vy0: { plain: "Its speed upwards. A minus sign means down." },
+};
+
 /** The values worth sliding; the rest are typed. */
 const SLIDERS: Partial<Record<DiscKey, SliderRange>> = {
   mass: { min: 0.1, max: 10, step: 0.1 },
@@ -52,6 +69,7 @@ export const DISC_FIELDS: Record<DiscKey, NumericFieldSpec> = Object.fromEntries
         name: k,
         label,
         unit,
+        ...DISC_WORDS[k],
         slider: SLIDERS[k] ?? null,
         description: p.description ?? "",
         default: 0,

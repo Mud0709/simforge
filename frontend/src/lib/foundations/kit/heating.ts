@@ -44,17 +44,31 @@ export const heating: KitModule<R> = {
     {
       legend: "The sample",
       fields: [
-        spec(S, "mass", "Mass", "kg", { slider: { min: 0.1, max: 3, step: 0.1 } }),
+        spec(S, "mass", "Mass", "kg", {
+          slider: { min: 0.1, max: 3, step: 0.1 },
+          letter: "m",
+          plain: "How much there is to heat.",
+        }),
         spec(S, "start_temperature", "Starting temperature", "°C", {
           slider: { min: -50, max: 120, step: 1 },
+          letter: "T",
+          plain: "How cold it is at the start. Below 0 °C water is ice.",
         }),
       ],
     },
     {
       legend: "The heater",
       fields: [
-        spec(S, "power", "Power", "W", { slider: { min: 100, max: 3000, step: 50 } }),
-        spec(S, "time", "Time", "s", { slider: { min: 0, max: 2000, step: 10 } }),
+        spec(S, "power", "Power", "W", {
+          slider: { min: 100, max: 3000, step: 50 },
+          letter: "P",
+          plain: "How much energy the heater gives every second.",
+        }),
+        spec(S, "time", "Time", "s", {
+          slider: { min: 0, max: 2000, step: 10 },
+          letter: "t",
+          plain: "How long the heater stays on.",
+        }),
       ],
     },
     {

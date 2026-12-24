@@ -10,22 +10,42 @@ const AU = DISTANCES[2]!.per;
  * input is the relative state of body 2 seen from body 1 at t = 0.
  */
 export const ORBITS_FIELDS = [
-  spec("TwoBodyRequest", "m1", "Mass m₁", "kg", { units: MASSES }),
-  spec("TwoBodyRequest", "m2", "Mass m₂", "kg", { units: MASSES }),
+  spec("TwoBodyRequest", "m1", "Mass m₁", "kg", {
+    units: MASSES,
+    letter: "m₁",
+    plain: "The heavy one, such as the Sun.",
+  }),
+  spec("TwoBodyRequest", "m2", "Mass m₂", "kg", {
+    units: MASSES,
+    letter: "m₂",
+    plain: "The one that goes round it, such as the Earth.",
+  }),
   spec("TwoBodyRequest", "x0", "Relative position x₀", "m", {
     units: DISTANCES,
     slider: { min: 0.1 * AU, max: 2 * AU, step: 0.01 * AU },
+    letter: "x₀",
+    plain: "How far apart they start.",
   }),
-  spec("TwoBodyRequest", "y0", "Relative position y₀", "m", { units: DISTANCES }),
+  spec("TwoBodyRequest", "y0", "Relative position y₀", "m", {
+    units: DISTANCES,
+    plain: "0 starts them side by side.",
+  }),
   spec("TwoBodyRequest", "vx0", "Relative velocity, x", "m/s", {
     units: SPEEDS,
     slider: { min: -20000, max: 20000, step: 200 },
+    plain: "Speed towards or away from body 1 at the start.",
   }),
   spec("TwoBodyRequest", "vy0", "Relative velocity, y", "m/s", {
     units: SPEEDS,
     slider: { min: 10000, max: 42000, step: 200 },
+    letter: "v",
+    plain: "How fast body 2 starts, going sideways.",
   }),
-  spec("TwoBodyRequest", "duration", "Duration T", "s", { units: TIMES }),
+  spec("TwoBodyRequest", "duration", "Duration T", "s", {
+    units: TIMES,
+    letter: "T",
+    plain: "How long to watch.",
+  }),
   spec("TwoBodyRequest", "n_samples", "Samples", ""),
 ] as const satisfies readonly NumericFieldSpec[];
 

@@ -66,10 +66,16 @@ export const interference: KitModule<R> = {
     {
       legend: "The two sources",
       fields: [
-        choice(S, "waves", "Waves", {
-          light: "Light through two slits",
-          sound: "Sound from two speakers",
-        }),
+        choice(
+          S,
+          "waves",
+          "Waves",
+          {
+            light: "Light through two slits",
+            sound: "Sound from two speakers",
+          },
+          "Two sources that send out the same waves in step.",
+        ),
         {
           field: spec(S, "wavelength", "Wavelength of the light", "nm", {
             slider: { min: 400, max: 700, step: 1 },
@@ -78,24 +84,32 @@ export const interference: KitModule<R> = {
               { label: "Green", value: 532 },
               { label: "Blue", value: 450 },
             ],
+            letter: "λ",
+            plain: "The length of one wave. For light, it decides the colour.",
           }),
           when: light,
         },
         {
           field: spec(S, "slit_gap", "Distance between the slits", "mm", {
             slider: { min: 0.1, max: 1, step: 0.05 },
+            letter: "d",
+            plain: "How far apart the two slits are.",
           }),
           when: light,
         },
         {
           field: spec(S, "frequency", "Frequency", "Hz", {
             slider: { min: 200, max: 3000, step: 50 },
+            letter: "f",
+            plain: "How high the note is.",
           }),
           when: sound,
         },
         {
           field: spec(S, "speaker_gap", "Distance between the speakers", "m", {
             slider: { min: 0.1, max: 4, step: 0.1 },
+            letter: "d",
+            plain: "How far apart the two speakers are.",
           }),
           when: sound,
         },
@@ -107,24 +121,32 @@ export const interference: KitModule<R> = {
         {
           field: spec(S, "screen", "Distance to the screen", "m", {
             slider: { min: 0.5, max: 5, step: 0.1 },
+            letter: "D",
+            plain: "How far the light travels before it hits the screen.",
           }),
           when: light,
         },
         {
           field: spec(S, "screen_place", "Place on the screen, from the middle", "mm", {
             slider: { min: -20, max: 20, step: 0.1 },
+            letter: "x",
+            plain: "The spot on the screen you look at.",
           }),
           when: light,
         },
         {
           field: spec(S, "line_distance", "Distance from the speakers", "m", {
             slider: { min: 1, max: 10, step: 0.5 },
+            letter: "D",
+            plain: "How far in front of the speakers you walk.",
           }),
           when: sound,
         },
         {
           field: spec(S, "listener", "Steps to the side, from the middle", "m", {
             slider: { min: -5, max: 5, step: 0.05 },
+            letter: "x",
+            plain: "Where you stand on your walk past the speakers.",
           }),
           when: sound,
         },

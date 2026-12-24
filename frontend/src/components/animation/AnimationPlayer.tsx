@@ -16,6 +16,7 @@ import {
   displayedSamplesPerPeriod,
   masterTimeline,
   sampleIndexAt,
+  startingRate,
   type ClockAnchor,
 } from "@/lib/animation/timeline";
 import { clockText, widestClock, widestOf } from "@/lib/animation/steady";
@@ -117,9 +118,11 @@ export function AnimationPlayer({
   // While the slider has focus a screen reader already reads its aria-valuetext, so the live
   // readout stays quiet then (else every step is announced twice).
   const [sliderFocused, setSliderFocused] = useState(false);
-  const [rate, setRate] = useState(initial.rate);
+  // A new run mounts a new player, so the page holds the speed between them.
+  const [start] = useState(() => startingRate(tEnd, lab?.speed.get() ?? null));
+  const [rate, setRate] = useState(start.rate);
   const [reduced, setReduced] = useState(() => matchMedia(REDUCED)?.matches ?? false);
-  const anchor = useRef<ClockAnchor>({ wall0: 0, tau0: 0, rate: initial.rate, tEnd });
+  const anchor = useRef<ClockAnchor>({ wall0: 0, tau0: 0, rate: start.rate, tEnd });
 
   useEffect(() => {
     const mq = matchMedia(REDUCED);
@@ -139,6 +142,12 @@ export function AnimationPlayer({
     started.current = true;
     if (playing) anchor.current = { ...anchor.current, wall0: clock.now() };
   }, [playing, clock]);
+
+  const speed = lab?.speed;
+  useEffect(() => {
+    // A speed that only this run needed is not the page's: the next run tries the page's again.
+    if (start.replaced === null) speed?.set({ rate: start.rate, picked: start.picked });
+  }, [speed, start]);
 
   // Tell the graphs where the picture is.
   const playback = lab?.playback;
@@ -195,6 +204,7 @@ export function AnimationPlayer({
         rate: r,
       };
     setRate(r);
+    speed?.set({ rate: r, picked: true });
   };
   const onKeyDown = (e: React.KeyboardEvent) => {
     const tenth = Math.max(1, Math.round((n - 1) / 10));
@@ -238,6 +248,15 @@ export function AnimationPlayer({
       : rate === 1
         ? "real time (approximate)"
         : `${String(rate)}× (model seconds per second)`;
+
+  const rateName = (r: number) =>
+    unit
+      ? `${fmt(r)} per second`
+      : r === 1
+        ? say
+          ? "Normal speed"
+          : "Real time"
+        : `${r >= 1e4 ? r.toLocaleString("en") : r < 1e-3 ? r.toExponential(0) : String(r)}×`;
 
   return (
     <div className="player">
@@ -296,13 +315,7 @@ export function AnimationPlayer({
         >
           {ratesNear(initial.rate).map((r) => (
             <option key={r} value={String(r)}>
-              {unit
-                ? `${fmt(r)} per second`
-                : r === 1
-                  ? say
-                    ? "Normal speed"
-                    : "Real time"
-                  : `${r >= 1e4 ? r.toLocaleString("en") : r < 1e-3 ? r.toExponential(0) : String(r)}×`}
+              {rateName(r)}
             </option>
           ))}
         </select>
@@ -319,6 +332,14 @@ export function AnimationPlayer({
       >
         {text}
       </p>
+      {start.replaced !== null && rate === start.rate && !reduced && (
+        <p className="note" data-testid="speed-note">
+          At this page&apos;s speed ({rateName(start.replaced)}) this run would take{" "}
+          {Number((tEnd / start.replaced).toPrecision(2)).toLocaleString("en")} s to play, too{" "}
+          {tEnd / start.replaced < tEnd / start.rate ? "short" : "long"} to follow, so it plays at{" "}
+          {rateName(start.rate)}. A speed you pick stays for the next run.
+        </p>
+      )}
       {reduced && (
         <p className="note">
           Playback is off because your device asks for reduced motion. Use the slider or the step

@@ -2,6 +2,8 @@
 
 import { type FormEvent, useState } from "react";
 
+import { QUADRATIC_LESSON } from "@/lib/lessons/labPhysics";
+import { pick } from "@/lib/lessons/rows";
 import {
   ApiError,
   type QuadraticDragResponse,
@@ -18,6 +20,7 @@ import {
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { LaunchStage, launchOf } from "./animation/LaunchStage";
 import { RunBar } from "./playback";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { ProjectileScene } from "./animation/ProjectileScene";
 import {
@@ -88,6 +91,19 @@ export function QuadraticDragLab() {
   );
   const hasErrors = Object.values(errors).some((e) => e !== null);
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: QUADRATIC_LESSON,
+    defaults: { ...INITIAL_VALUES, method: "DOP853" },
+    values: { ...values, method: String(method) },
+    fill: (v) => {
+      setValues((prev) => pick(v, prev));
+      setMethod(v.method as SolverSettings["method"]);
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -101,6 +117,7 @@ export function QuadraticDragLab() {
         await simulateQuadraticDrag({
           parameters: toQuadraticFlightParameters(values),
           solver: { method, rtol: num("rtol"), atol: num("atol") },
+          ...lesson.unsaved,
         }),
       );
       setResultKey(key);
@@ -167,10 +184,9 @@ export function QuadraticDragLab() {
     </form>
   );
 
-  const stale = result !== null && resultKey !== currentKey;
-
   return (
     <Workspace
+      lesson={lesson}
       tryThis={TRY_THIS.quadraticDrag}
       fields={ALL_FIELDS}
       runButton={

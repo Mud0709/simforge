@@ -128,13 +128,21 @@ export const distributions: KitModule<R> = {
     {
       legend: "What you repeat",
       fields: [
-        choice(S, "kind", "One try", {
-          binomial: "Binomial: count successes",
-          normal: "Normal: measure",
-        }),
+        choice(
+          S,
+          "kind",
+          "One try",
+          {
+            binomial: "Binomial: count successes",
+            normal: "Normal: measure",
+          },
+          "Count how often something happens, or measure something.",
+        ),
         {
           field: spec(S, "trials", "Trials in each try, n", "", {
             slider: { min: 1, max: 50, step: 1 },
+            letter: "n",
+            plain: "How many times you do it before you count, such as 10 coin flips.",
           }),
           when: binomial,
         },
@@ -145,16 +153,24 @@ export const distributions: KitModule<R> = {
               { label: "Coin", value: 0.5 },
               { label: "Guess 1 in 4", value: 0.25 },
             ],
+            letter: "p",
+            plain: "How likely one trial is to succeed. 0 is never, 1 is always.",
           }),
           when: binomial,
         },
         {
-          field: spec(S, "mean", "Mean, μ", "", { slider: { min: 100, max: 220, step: 1 } }),
+          field: spec(S, "mean", "Mean, μ", "", {
+            slider: { min: 100, max: 220, step: 1 },
+            letter: "μ",
+            plain: "The middle: where most values are.",
+          }),
           when: normal,
         },
         {
           field: spec(S, "spread", "Standard deviation, σ", "", {
             slider: { min: 1, max: 30, step: 0.5 },
+            letter: "σ",
+            plain: "How far values usually are from the middle.",
           }),
           when: normal,
         },
@@ -164,20 +180,43 @@ export const distributions: KitModule<R> = {
       legend: "The range you count",
       fields: [
         {
-          field: spec(S, "least", "From", "successes", { slider: { min: 0, max: 50, step: 1 } }),
+          field: spec(S, "least", "From", "successes", {
+            slider: { min: 0, max: 50, step: 1 },
+            plain: "The smallest count you are interested in.",
+          }),
           when: binomial,
         },
         {
-          field: spec(S, "most", "To", "successes", { slider: { min: 0, max: 50, step: 1 } }),
+          field: spec(S, "most", "To", "successes", {
+            slider: { min: 0, max: 50, step: 1 },
+            plain: "The largest count you are interested in.",
+          }),
           when: binomial,
         },
-        { field: spec(S, "low", "From", "", { slider: null }), when: normal },
-        { field: spec(S, "high", "To", "", { slider: null }), when: normal },
+        {
+          field: spec(S, "low", "From", "", {
+            slider: null,
+            plain: "The smallest value you are interested in.",
+          }),
+          when: normal,
+        },
+        {
+          field: spec(S, "high", "To", "", {
+            slider: null,
+            plain: "The largest value you are interested in.",
+          }),
+          when: normal,
+        },
       ],
     },
     {
       legend: "Luck",
-      fields: [spec(S, "tries", "Number of tries", "", { slider: null })],
+      fields: [
+        spec(S, "tries", "Number of tries", "", {
+          slider: null,
+          plain: "How many times you repeat the whole thing.",
+        }),
+      ],
     },
     {
       legend: "More settings",

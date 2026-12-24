@@ -1,5 +1,6 @@
 "use client";
 
+import { BEST_ANGLE_AIR_LESSON } from "@/lib/lessons/labPhysics";
 import { type ReactNode, useMemo, useState } from "react";
 
 import {
@@ -15,7 +16,12 @@ import {
   QUADRATIC_PARAMETER_FIELDS,
   toQuadraticDragParameters,
 } from "@/lib/projectile/quadraticFields";
-import { type SweepAdapter, SweepPanel, SweepReferenceCard } from "./AngleSweepPanel";
+import {
+  type SweepAdapter,
+  type SweepLesson,
+  SweepPanel,
+  SweepReferenceCard,
+} from "./AngleSweepPanel";
 import { ChecksTable } from "./ChecksTable";
 import { Reproducibility } from "./Reproducibility";
 import { ReopenedNote } from "./ReopenedNote";
@@ -97,6 +103,7 @@ export function QuadraticAngleSweepLab() {
           </>
         }
         valid={form.valid && tolerances.valid}
+        lesson={{ plan: BEST_ANGLE_AIR_LESSON, ...form.asText }}
         referenceRun={referenceRun}
         initialAngles={angles.value}
       />
@@ -116,6 +123,7 @@ export function QuadraticAngleSweepPanel({
   settings,
   valid,
   referenceRun,
+  lesson,
   initialAngles,
 }: {
   parameters: QuadraticDragParameters;
@@ -123,6 +131,7 @@ export function QuadraticAngleSweepPanel({
   settings?: ReactNode;
   valid?: boolean;
   referenceRun?: ReferenceRun;
+  lesson?: SweepLesson<QuadraticAngleSweepResponse>;
   initialAngles?: string;
 }) {
   const inputsKey = JSON.stringify({ parameters, solver });
@@ -130,13 +139,14 @@ export function QuadraticAngleSweepPanel({
     () => ({
       modelId: "physics.projectile.quadratic_angle_sweep",
       tryThis: "bestAngleAir",
-      run: (nAngles) =>
+      run: (nAngles, unsaved) =>
         runQuadraticAngleSweep({
           ...(JSON.parse(inputsKey) as {
             parameters: QuadraticDragParameters;
             solver: SolverSettings;
           }),
           n_angles: nAngles,
+          ...unsaved,
         }),
       curveName: (s) => (s.parameters.drag_constant ? "With air" : "Range"),
       bestAngleLabel: () => "Best angle (numerical)",
@@ -171,6 +181,7 @@ export function QuadraticAngleSweepPanel({
       inputsKey={inputsKey}
       valid={valid}
       referenceRun={referenceRun}
+      lesson={lesson}
       initialAngles={initialAngles}
       details={(s) => <QuadraticSweepValidation sweep={s} />}
     />

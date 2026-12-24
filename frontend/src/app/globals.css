@@ -17,9 +17,10 @@
   --danger-bg: #fef3f2;
   --radius: 8px;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --letter-s: #c2410c;
-  --letter-v: #2563eb;
-  --letter-a: #15803d;
+  --letter-orange: #c2410c;
+  --letter-blue: #2563eb;
+  --letter-green: #15803d;
+  --letter-purple: #7e22ce;
   color-scheme: light;
 }
 
@@ -38,9 +39,10 @@
   --accent-fg: #0f1115;
   --danger: #ff8a80;
   --danger-bg: #2a1614;
-  --letter-s: #fb923c;
-  --letter-v: #7ba6ff;
-  --letter-a: #4ade80;
+  --letter-orange: #fb923c;
+  --letter-blue: #7ba6ff;
+  --letter-green: #4ade80;
+  --letter-purple: #c084fc;
   color-scheme: dark;
 }
 
@@ -1680,23 +1682,46 @@ td.num {
   line-height: 1;
 }
 
-.letter[data-tone="s"] {
-  color: var(--letter-s);
+.letter[data-tone="orange"] {
+  color: var(--letter-orange);
 }
 
-.letter[data-tone="v"] {
-  color: var(--letter-v);
+.letter[data-tone="blue"] {
+  color: var(--letter-blue);
 }
 
-.letter[data-tone="a"] {
-  color: var(--letter-a);
+.letter[data-tone="green"] {
+  color: var(--letter-green);
 }
 
-/* A setting for someone who has not met the quantity: letter, name and value on one line, then
-   what it is, then the slider. */
+.letter[data-tone="purple"] {
+  color: var(--letter-purple);
+}
+
+/* A setting for someone who has not met the quantity: its letter when it has one, name and value on
+   one line, then what it is, then the slider. */
+.field.number.explained {
+  margin-bottom: 14px;
+}
+
 .field.number.lettered {
   grid-template-columns: 26px minmax(0, 1fr) auto;
-  margin-bottom: 14px;
+}
+
+.field.number.lettered:has(> .unit-choice) {
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+}
+
+.field.number.lettered:is(.long, :has(> .unit-choice)) > label {
+  grid-column: 2 / -1;
+}
+
+.field.number.lettered.long > input[type="text"] {
+  grid-column: 2 / -1;
+}
+
+.field.number.lettered:has(> .unit-choice) > input[type="text"] {
+  grid-column: 2;
 }
 
 .lettered > .letter-big {
@@ -1704,36 +1729,80 @@ td.num {
   text-align: center;
 }
 
-.field.number.lettered > label {
+.lettered > .letter-big[data-long] {
+  font-size: 1.3rem;
+}
+
+.field.explained > label {
   font-size: 0.95rem;
   font-weight: 700;
 }
 
-.field.number.lettered > input[type="text"] {
+.field.number.explained > input[type="text"] {
   border-color: var(--muted);
   background: var(--surface);
   font-size: 1.05rem;
   font-weight: 700;
 }
 
-.field.number.asked {
+/* A study page's setting has its letter beside its label and box. */
+.field.lettered:not(.number) {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  column-gap: 10px;
+}
+
+.field.lettered:not(.number) > .letter-big {
+  margin-top: -4px;
+}
+
+.field.lettered:not(.number) > .plain {
+  grid-column: 2;
+}
+
+.recipe.asked,
+.field.asked {
   margin-inline: -8px;
-  padding: 6px 8px 2px;
+  padding: 6px 8px;
   border-radius: 6px;
   background: var(--chosen);
 }
 
-.lettered > .plain {
-  grid-column: 2 / -1;
+.explained > .plain {
+  grid-column: 1 / -1;
   margin: 1px 0 2px;
   color: var(--muted);
   font-size: 0.85rem;
   line-height: 1.35;
 }
 
-.field.number.lettered > input[type="range"],
-.field.number.lettered > .choices {
+.field.number.lettered > :is(.plain, input[type="range"], .choices, .field-error) {
   grid-column: 2 / -1;
+}
+
+/* A lesson keeps the panel to what it asks about. */
+.learning :is(.presets, .examples-title, .works-out, .more-settings:not(:has(.asked))) {
+  display: none;
+}
+
+/* The setting a step asks for stays in sight below the lesson, however long the form is. */
+.learning:has(.asked) fieldset:not(:has(.asked)) {
+  display: none;
+}
+
+.ws-side.learning {
+  /* Above the fold before the page scrolls, too. */
+  max-height: calc(100vh - 130px);
+}
+
+.learning .field.asked {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  /* An edge of its own, so it reads as lying on top of the settings it covers. */
+  box-shadow:
+    inset 0 0 0 1px var(--accent),
+    0 -8px 14px -4px rgb(0 0 0 / 22%);
 }
 
 .works-out {
@@ -1746,7 +1815,8 @@ td.num {
   font-size: 0.92rem;
 }
 
-.workspace:has(> .ws-side) {
+.workspace:has(> .ws-side),
+.bench:has(> .ws-side) {
   grid-template-columns: 330px minmax(0, 1fr);
 }
 
@@ -1762,10 +1832,14 @@ td.num {
   overflow-y: auto;
 }
 
-.ws-side > .ws-parameters {
+.ws-side > :is(.ws-parameters, .bench-controls) {
   position: static;
   max-height: none;
   overflow: visible;
+}
+
+.ws-side > .bench-controls {
+  margin: 0;
 }
 
 .lesson {
@@ -1808,7 +1882,7 @@ td.num {
 .lesson .lesson-reply {
   min-height: 4.5em;
   padding-left: 10px;
-  border-left: 3px solid var(--letter-a);
+  border-left: 3px solid var(--letter-green);
 }
 
 .lesson .lesson-reply:empty {
@@ -3159,8 +3233,8 @@ button.secondary[aria-pressed="true"] {
   margin-top: 4px;
 }
 
-.bench-controls .field > label,
-.bench-controls .field-row label {
+.bench-controls .field > label:not(.checkbox),
+.bench-controls .field-row label:not(.checkbox) {
   display: block;
   margin-bottom: 0;
 }
@@ -3169,6 +3243,10 @@ button.secondary[aria-pressed="true"] {
 .bench-controls .field input,
 .bench-result .stats dd {
   font-family: inherit;
+}
+
+.bench-controls .field > .checkbox {
+  margin-bottom: 0;
 }
 
 .bench-controls :is(.note, button) + :is(.field, fieldset, label, details, .more-settings) {
@@ -3268,6 +3346,11 @@ section:has(> .bench) > h2 {
     position: static;
     order: 2;
     max-height: none;
+    margin-top: 14px;
+  }
+
+  .ws-side > .bench-controls {
+    order: 2;
     margin-top: 14px;
   }
 

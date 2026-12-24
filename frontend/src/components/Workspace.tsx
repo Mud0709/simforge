@@ -1,13 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useNowShown } from "@/lib/runs/openedRun";
 import type { ModelResponse } from "@/lib/api/client";
+import { useRunning } from "@/lib/api/running";
 import type { NumericFieldSpec } from "@/lib/fields";
 import { isStartingRun } from "@/lib/starting/starting";
 import { type Case, type Readings, readingText, readings } from "@/lib/workspace/readings";
 import { runWarnings } from "@/lib/workspace/warnings";
+import type { LessonOnPage } from "./Lesson";
 import { useAbout } from "./AboutModel";
 import { AnswerPoints } from "./AnswerPoints";
 import { GuessFirst, useGuess } from "./GuessFirst";
@@ -15,6 +17,8 @@ import { LabProvider, RunBar, RunBarIfMissing } from "./playback";
 import { usePresetOf } from "./Presets";
 import { Practice } from "./Practice";
 import { RunName } from "./RunName";
+import { Asked } from "./asked";
+import { useShowAnswer } from "./showAnswer";
 import { ReportGraphs } from "./ReportGraphs";
 import { RunReport } from "./RunReport";
 import { WhatHappened } from "./WhatHappened";
@@ -53,23 +57,6 @@ export function usePreviousRun<T extends ModelResponse>(result: T | null): T | n
   // React's "adjust state while rendering" pattern: no frame shows the old pair.
   if (result && result !== runs.current) setRuns({ previous: runs.current, current: result });
   return result && result !== runs.current ? runs.current : runs.previous;
-}
-
-/**
- * Settings can sit a screen away from the answer, most of all on a phone. When someone's run
- * arrives and its answer is out of view, scroll to `ref`; the run a page opens on moves nothing.
- */
-export function useShowAnswer<T extends HTMLElement>(run: ModelResponse | null) {
-  const ref = useRef<T>(null);
-  useEffect(() => {
-    if (!run || isStartingRun(run) || !ref.current) return;
-    const answer = ref.current.querySelector(".what-happened") ?? ref.current;
-    const { top, bottom } = answer.getBoundingClientRect();
-    if (top >= 0 && bottom <= window.innerHeight) return;
-    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    ref.current.scrollIntoView?.({ block: "start", behavior: still ? "auto" : "smooth" });
-  }, [run]);
-  return ref;
 }
 
 const DETAILS_KEY = "simforge.workspace.details";
@@ -118,8 +105,7 @@ export function Workspace({
   staleNote = null,
   reference = null,
   notice = null,
-  lesson = null,
-  learning = null,
+  lesson,
   ...regions
 }: {
   parameters: ReactNode;
@@ -151,15 +137,15 @@ export function Workspace({
   reference?: ReactNode;
   /** What a reader must know about the reference run without opening the details. */
   notice?: ReactNode;
-  /** The page's lesson for a newcomer, above the settings. */
-  lesson?: ReactNode;
   /**
-   * What a lesson in progress talks about. Until it ends the page shows only that: the lesson, the
-   * settings, the picture and the graphs, and the formula when the step is about it.
+   * The page's lesson for a newcomer, above the settings. Until it ends the page shows only what it
+   * is about: the settings, the picture and the graphs, and the formula when the step needs it.
    */
-  learning?: "picture" | "graphs" | "formula" | null;
+  lesson?: LessonOnPage;
 }) {
   const about = useAbout();
+  const learning = lesson?.learning;
+  const running = useRunning();
   const { preset, watch } = usePresetOf(result);
   const [detailsOpen, setDetailsOpen] = useDetailsOpen();
   const numbers = useMemo(() => (result ? readings(result) : null), [result]);
@@ -230,8 +216,14 @@ export function Workspace({
     <Section id="parameters" title="Parameters" className="ws-parameters">
       {/* Beside a scene the settings are few; a longer form would push the question out of sight. */}
       {!filled(scene) && question}
-      {watch(guess.watch(parameters))}
+      <Asked value={lesson?.asked ?? null}>{watch(guess.watch(parameters))}</Asked>
       {filled(scene) && question}
+      {/* The picture's own Run is a screen away from the step on a small window. */}
+      {learning && (
+        <button type="submit" form="lab-form" className="lesson-run" disabled={running}>
+          {running ? "Running…" : "Run"}
+        </button>
+      )}
     </Section>
   );
 
@@ -243,9 +235,9 @@ export function Workspace({
             {status}
           </p>
           <div className={filled(scene) ? "workspace" : "workspace no-scene"}>
-            {filled(lesson) ? (
-              <div className="ws-side">
-                {lesson}
+            {lesson?.card ? (
+              <div className={learning ? "ws-side learning" : "ws-side"}>
+                {lesson.card}
                 {settings}
               </div>
             ) : (
@@ -374,9 +366,12 @@ export function MoreSettings({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
+  const asked = useContext(Asked);
   useEffect(() => {
-    if (invalid && ref.current) ref.current.open = true;
-  }, [invalid]);
+    // Also when a lesson asks for a setting in here.
+    if (ref.current && (invalid || (asked && ref.current.querySelector(".asked"))))
+      ref.current.open = true;
+  }, [invalid, asked]);
   return (
     <details className="more-settings" ref={ref}>
       <summary>{title}</summary>

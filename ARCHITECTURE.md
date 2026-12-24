@@ -829,6 +829,10 @@ already returns.
   is pressed, because pressing Run is the request. Under reduced motion it does not move and shows
   the finished run. The scene owns the clock; graphs read the moment from a small store
   (`playback.tsx`), so a frame redraws only the marker and never the page.
+- **The speed belongs to the page, not to the run (2026-12-24).** Each run mounts a new player, so
+  the workspace holds the speed between them (`playback.tsx`, `startingRate`). It changes by itself
+  only when a run would play in under 1 s or over 30 s, for that run alone,
+  and the page says so; a picked speed stays.
 
 ### 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
 (23 is taken by 2.6 Animation, PR #31 on another branch.) Plan and decisions D1-D10:
@@ -1320,6 +1324,14 @@ identical result keeps the saved run's id; any other is shown as an unsaved run.
 file can't be shown until the file is chosen again. Storing the curves was the alternative: it would show
 old results of changed models, but the log would grow by megabytes and v1 to v3 runs would have none.
 
+**After a reload (2026-12-24).** A phone may reload a page by itself, and settings lived only in memory.
+`lib/runs/keptRun.ts` keeps one small note per tab (`sessionStorage`): the page, its last saved run and its
+speed. On a reload the page opens that run exactly as above, says so, and offers "Start from the
+defaults". Going to another page empties the note, so a page opened from the menu starts on its defaults.
+Changes that were never run are lost, and the Quant Lab pages are left out, because
+most of them read a table that is not kept either. Storing every form's own text was the alternative: it would keep unrun
+changes too, but every page would need its own code for it.
+
 **Deleting.** `DELETE /experiments/{run_id}` removes one row, also an unreadable one. On the public site the
 server stores nothing, so the browser removes its own copy (`removeRun`). The log asks first,
 because nothing can bring a run back. There are no accounts, so on a shared server anyone can delete
@@ -1373,17 +1385,26 @@ changes page at once, as before.
 sideways, which suggests an order that the pages don't have.
 
 ### 45. A lesson runs on the simulator, and a letter keeps one colour
-Built 2026-12-24 on the kinematics page first; the other pages follow.
-- **A step is data** (`lib/lessons/`): the settings it starts from, one idea, one change to make, a
-  test for that change and a reply from the run's numbers. `progress` answers only if the asked
+Built 2026-12-24 on the kinematics page first, then on every page of the three labs.
+- **A step is data** (`lib/lessons/`): the settings it starts from (the rest are the page's defaults),
+  one idea, one change to make, a value that does it, and a reply from the run's numbers. `progress` answers only if the asked
   setting is the only one that moved, so a reply can't describe another experiment.
 - **A lesson uses the real model.** Each step sends an ordinary request with `save_experiment: false`:
   exercises don't fill the experiment log.
+- **One hook for every page** (`useLesson`): it fills in the form and presses Run, so a step is an
+  ordinary run of the page. `e2e/lessons.spec.ts` plays every lesson on the real server.
 - **While it runs the page shows less** (`learning` on `Workspace`): the lesson, the settings, the
   picture and the graphs, and the formula only when the step is about it.
 - **Settings for a newcomer** (`letter` and `plain` on a field): the quantity's letter, large, and one
-  plain line. s, v (with u) and a have the same colour on the settings, the picture and the graphs. A
-  field without them looks as before, so other pages are unchanged.
+  plain line. A quantity the page draws in colour can have that colour in the settings and sentences too
+  (`tone`). A field without them looks as before.
+- **The step's setting stands out wherever it is** (`Asked`, `Setting`): a page tells the context which setting
+  is asked for, so a select or a slider outside the shared form is marked the same way as a number box.
+  Rows of a table of bodies become flat names (`b1-mass`, `lib/lessons/rows.ts`), so a step can ask for one cell.
+  Pages built on `Bench` take the same `lesson` as those on `Workspace`.
+- **Where a page reads a table of data, the table is one more setting** (`useLessonData`). A step opens a
+  built-in sample as it came, because the lesson speaks of that sample's numbers. `fill` may return a promise:
+  the step runs once the data has loaded, and says so if it doesn't. A file of the reader's own stays in the list.
 **Rejected:** a separate tutorial page (it takes the reader away from the simulator) and a tour that
 starts by itself (someone who knows the topic would have to close it every time).
 
@@ -1457,9 +1478,15 @@ starts by itself (someone who knows the topic would have to close it every time)
 | GET, POST | `/api/v1/foundations/physics/fluid/info`, `.../simulate` | IB Foundations P13: a ball in a fluid with weight, buoyancy and Stokes drag |
 | GET, POST | `/api/v1/foundations/physics/resistance/info`, `.../simulate` | IB Foundations P14: a wire from its resistivity, or a sensor in a potential divider |
 | GET, POST | `/api/v1/foundations/physics/background/info`, `.../simulate` | IB Foundations P15: a count with background, or a decay chain of two |
+| GET, POST | `/api/v1/foundations/physics/charges/info`, `.../simulate` | IB Foundations P16: field, potential and force of two point charges |
+| GET, POST | `/api/v1/foundations/physics/deflection/info`, `.../simulate` | IB Foundations P17: a charged particle between two plates, with an optional magnetic field |
 | GET, POST | `/api/v1/foundations/quant/correlation/info`, `.../simulate` | IB Foundations Q2: Pearson's r, both regression lines and a prediction, from two lists of numbers |
 | GET, POST | `/api/v1/foundations/quant/distributions/info`, `.../simulate` | IB Foundations Q3: seeded binomial or normal tries beside the exact chances |
 | GET, POST | `/api/v1/foundations/quant/probability/info`, `.../simulate` | IB Foundations Q4: conditional probability from a test, a table or three sources |
+| GET, POST | `/api/v1/foundations/economy/commons/info`, `.../simulate` | IB Foundations E11: a shared fishing ground with free entry, licences or a tax |
+| GET, POST | `/api/v1/foundations/economy/phillips/info`, `.../simulate` | IB Foundations E12: short-run and long-run Phillips curves after a demand or cost change |
+| GET, POST | `/api/v1/foundations/quant/expected-value/info`, `.../simulate` | IB Foundations Q5: expected value, fair price and simulated games |
+| GET, POST | `/api/v1/foundations/quant/sampling/info`, `.../simulate` | IB Foundations Q6: five sampling methods on a made-up school |
 | POST | `/api/v1/foundations/physics/shm/simulate` | IB Foundations P5: SHM of a spring or a small-angle pendulum over two periods (x, v, a, energies), the 2.3 engine's x, the pendulum's exact period, and per-run checks |
 | GET | `/api/v1/foundations/physics/uncertainty/info`, `.../presets` | IB Foundations P11: model metadata and presets |
 | POST | `/api/v1/foundations/physics/uncertainty/simulate` | IB Foundations P11: two measurements combined by +, −, ×, ÷ or a power: the IB rule, the true worst case, the quadrature spread, a seeded sample and per-run checks |
@@ -1515,7 +1542,9 @@ starts by itself (someone who knows the topic would have to close it every time)
    model or the page's defaults change. A `Bench` page also names its settings in
    `lib/workspace/settings.ts`.
    Name the terms its page shows in `lib/words.ts`. An IB page also gets its formula in
-   `lib/worked/` and a question in `lib/practice/questions.json` (a test fails without one).
+   `lib/worked/`, a question in `lib/practice/questions.json` (a test fails without one), a plain line
+   on its settings and a lesson in `lib/lessons/` (listed in `e2e/lessons.spec.ts`; a kit page only needs
+   its entry in `KIT_LESSONS`).
 5. Add a chapter to the lab's learning guide (`docs/`).
 
 ## Deliberately not included (yet)

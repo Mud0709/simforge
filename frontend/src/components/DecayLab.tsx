@@ -9,11 +9,13 @@ import {
   listFoundationsDecayPresets,
   simulateFoundationsDecay,
 } from "@/lib/api/client";
+import { DECAY_LESSON } from "@/lib/lessons/ibOlder";
 import { presetName } from "@/lib/presetName";
 import { validateField } from "@/lib/fields";
 import { DECAY_FIELDS, toDecayRequest, toDecayValues } from "@/lib/foundations/decay/fields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { DecayAssumptions, DecayCharts, DecaySummary, DecayValidation } from "./DecayResults";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -57,6 +59,19 @@ export function DecayLab() {
   );
   const hasErrors = Object.values(errors).some((e) => e !== null);
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: DECAY_LESSON,
+    defaults: toDecayValues({}),
+    values: values,
+    fill: (v) => {
+      setValues(v);
+      setPresetNote(null);
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -65,7 +80,7 @@ export function DecayLab() {
     setStatus("running");
     setApiError(null);
     try {
-      setResult(await simulateFoundationsDecay(toDecayRequest(values)));
+      setResult(await simulateFoundationsDecay({ ...toDecayRequest(values), ...lesson.unsaved }));
       setResultKey(key);
     } catch (err) {
       // The server refuses inputs outside the contract (such as the work limit) and says why.
@@ -83,16 +98,6 @@ export function DecayLab() {
           {reopened.error}
         </p>
       )}
-      <PresetButtons
-        presets={presets.map((p) => ({
-          name: presetName(p.id),
-          load: () => {
-            setValues(toDecayValues(p.request as Stored));
-            setPresetNote(p.note);
-          },
-        }))}
-      />
-      {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>The sample and the runs</legend>
         {DECAY_FIELDS.map((f) => (
@@ -108,6 +113,17 @@ export function DecayLab() {
           />
         ))}
       </fieldset>
+      <h3 className="examples-title">Or load an example</h3>
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            setValues(toDecayValues(p.request as Stored));
+            setPresetNote(p.note);
+          },
+        }))}
+      />
+      {presetNote && <p className="note">{presetNote}</p>}
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -126,10 +142,11 @@ export function DecayLab() {
         </button>
       }
       parameters={form}
+      lesson={lesson}
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (

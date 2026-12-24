@@ -4,11 +4,12 @@ import type { Data, Layout, Shape } from "plotly.js";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 
-import { type ExploreResponse, exploreDataset } from "@/lib/api/client";
+import { type ExploreResponse, exploreDataset, type SampleId } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { guessDate } from "@/lib/quant/guess";
 import { reopenedColumns } from "@/lib/quant/reopen";
+import { EXPLORE_LESSON } from "@/lib/lessons/labQuant";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { DatasetPicker } from "./DatasetPicker";
@@ -21,8 +22,10 @@ import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
 import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
+import { useLesson } from "./Lesson";
 import { NeedsData } from "./NeedsData";
 import { useStartingRun } from "./useStartingRun";
+import { useLessonData } from "./useLessonData";
 import { useStartingSample } from "./useStartingSample";
 
 const MAX_COLUMNS = 8;
@@ -295,6 +298,19 @@ export function ExploreLab() {
   const start = useStartingSample("lab_measurements", fill);
   useStartingRun("quant.data.explore", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
+  const table = useLessonData();
+  const lesson = useLesson({
+    plan: EXPLORE_LESSON,
+    defaults: { data: "lab_measurements" },
+    values: { data: table.data },
+    fill: async (v) => {
+      const columns = await table.open(v.data as SampleId);
+      setNames([]);
+      setTimeColumn(columns.date || "date");
+    },
+    result,
+    stale,
+  });
   const tooMany = names.length > MAX_COLUMNS;
 
   async function explore() {
@@ -311,6 +327,7 @@ export function ExploreLab() {
         columns: names,
         time_column: timeColumn.trim() === "" ? null : timeColumn.trim(),
         save_experiment: save,
+        ...lesson.unsaved,
       });
       if (id !== latest.current) return;
       setResult(response);
@@ -359,6 +376,7 @@ export function ExploreLab() {
       </h2>
       <ReopenedNote reopened={reopened} testId="explore-reopened" />
       <Bench
+        lesson={lesson}
         run={result}
         stale={stale}
         tryThis={TRY_THIS.explore}
@@ -405,6 +423,8 @@ export function ExploreLab() {
                   </p>
                 )}
                 <ColumnSelect
+                  name="timeColumn"
+                  plain="Puts the rows in order."
                   label="Date column"
                   columns={columns}
                   value={timeColumn}

@@ -3,12 +3,26 @@ import { type NumericFieldSpec, spec } from "@/lib/fields";
 
 /** The decay lab's fields (Track A, P10), as the form shows them. */
 export const DECAY_FIELDS = [
-  spec("FoundationsDecayRequest", "n0", "Nuclei at the start N₀", "nuclei"),
-  spec("FoundationsDecayRequest", "half_life", "Half-life T½", "time units (e.g. s)"),
-  spec("FoundationsDecayRequest", "half_lives", "Run for", "half-lives"),
-  spec("FoundationsDecayRequest", "steps_per_half_life", "Steps per half-life s", "steps"),
-  spec("FoundationsDecayRequest", "runs", "Number of runs R", "runs"),
-  spec("FoundationsDecayRequest", "seed", "Random seed", ""),
+  spec("FoundationsDecayRequest", "n0", "Nuclei at the start N₀", "nuclei", {
+    letter: "N₀",
+    plain: "How many unstable nuclei you start with.",
+  }),
+  spec("FoundationsDecayRequest", "half_life", "Half-life T½", "time units (e.g. s)", {
+    letter: "T½",
+    plain: "The time in which half of them break up.",
+  }),
+  spec("FoundationsDecayRequest", "half_lives", "Run for", "half-lives", {
+    plain: "How long you watch. After 1 half-life, half are left.",
+  }),
+  spec("FoundationsDecayRequest", "steps_per_half_life", "Steps per half-life s", "steps", {
+    plain: "How finely the time is cut up.",
+  }),
+  spec("FoundationsDecayRequest", "runs", "Number of runs R", "runs", {
+    plain: "How often to repeat it, with new luck each time.",
+  }),
+  spec("FoundationsDecayRequest", "seed", "Random seed", "", {
+    plain: "Which luck you get. The same number gives the same runs.",
+  }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 /** The form's text values (the contract's default where a field is absent). */

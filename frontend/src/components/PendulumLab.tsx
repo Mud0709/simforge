@@ -5,6 +5,7 @@ import type { Data } from "plotly.js";
 import { listPendulumPresets, type PendulumResponse, simulatePendulum } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { PENDULUM_FIELDS } from "@/lib/physics/fields";
+import { PENDULUM_LESSON } from "@/lib/lessons/labPhysics";
 import { followTime } from "@/lib/workspace/follow";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Graph, GraphTabs } from "./GraphTabs";
@@ -115,6 +116,7 @@ export function PendulumLab() {
       legend="Pendulum"
       simulate={simulatePendulum}
       listPresets={listPendulumPresets}
+      lesson={PENDULUM_LESSON}
       tryThis={TRY_THIS.pendulum}
       scene={scene}
       charts={charts}

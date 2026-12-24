@@ -148,6 +148,8 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part F18 — IB Foundations: falling through a fluid](#part-f18--ib-foundations-falling-through-a-fluid)
 - [Part F19 — IB Foundations: resistance of wires and sensors](#part-f19--ib-foundations-resistance-of-wires-and-sensors)
 - [Part F20 — IB Foundations: background count and decay chains](#part-f20--ib-foundations-background-count-and-decay-chains)
+- [Part F21 — IB Foundations: the electric field of two charges](#part-f21--ib-foundations-the-electric-field-of-two-charges)
+- [Part F22 — IB Foundations: a charge between two plates](#part-f22--ib-foundations-a-charge-between-two-plates)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -2037,9 +2039,9 @@ differ from what's committed, so the two sides can't silently drift apart. (Run
 `frontend/src/**/*.test.ts(x)` (UI logic, with the network faked), and `frontend/e2e/`
 (the whole stack in a real browser).
 
-### [1] The form submit handler: `frontend/src/components/IntegratorLab.tsx:87-110`
+### [1] The form submit handler: `frontend/src/components/IntegratorLab.tsx:109-133`
 
-<!-- src: frontend/src/components/IntegratorLab.tsx:87-110 -->
+<!-- src: frontend/src/components/IntegratorLab.tsx:109-133 -->
 ```tsx
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -2056,6 +2058,7 @@ differ from what's committed, so the two sides can't silently drift apart. (Run
           parameters: toProjectileParameters(values),
           dt_values: steps.values,
           methods: ordered,
+          ...lesson.unsaved,
         }),
       );
       setResultKey(key);
@@ -2069,17 +2072,17 @@ differ from what's committed, so the two sides can't silently drift apart. (Run
 
 | Line | Meaning |
 |---|---|
-| 85 | `async` means the function can `await` a slow operation (the network) without freezing the page. |
-| 86 | Stops the browser's default form behaviour, which would reload the page. |
-| 87 | Marks the form as "touched", so validation messages appear. |
-| 88 | **Client-side validation gate.** `hasErrors` (lines 74-83) checks every field, including *drag must be > 0 for this study*. `steps` is the parsed time-step list. If anything is invalid, stop *without* contacting the server. |
-| 89 | Remembers exactly which inputs this run is for (`currentKey`, all the form's values as one string). While the form still matches it, the results are current; once you edit anything, every input-dependent section says the results are out of date. |
-| 90-91 | Shows "Running…" and clears any old error message. `setX(...)` functions update React *state*, which makes the page re-render. |
-| 94 | Keeps the methods in a fixed order (Euler, RK4, Verlet), whatever order you ticked them in. Identical choices then produce identical requests, and identical input hashes ([8]). |
-| 95-101 | Sends the request (step [2]) and stores the response in state, which makes the results appear. `toProjectileParameters` turns the text boxes (strings) into numbers, field by field, so TypeScript checks every name against the API contract. |
-| 102 | Only after a successful reply: the shown results now belong to the remembered inputs. |
-| 103-104 | If the server refused the request, show its explanation (the old results stay, marked out of date if the inputs changed). |
-| 105-107 | `finally` runs whether it succeeded or failed: turn off "Running…". |
+| 109 | `async` means the function can `await` a slow operation (the network) without freezing the page. |
+| 110 | Stops the browser's default form behaviour, which would reload the page. |
+| 111 | Marks the form as "touched", so validation messages appear. |
+| 112 | **Client-side validation gate.** `hasErrors` (lines 80-89) checks every field, including *drag must be > 0 for this study*. `steps` is the parsed time-step list. If anything is invalid, stop *without* contacting the server. |
+| 113 | Remembers exactly which inputs this run is for (`currentKey`, all the form's values as one string). While the form still matches it, the results are current; once you edit anything, every input-dependent section says the results are out of date. |
+| 114-115 | Shows "Running…" and clears any old error message. `setX(...)` functions update React *state*, which makes the page re-render. |
+| 118 | Keeps the methods in a fixed order (Euler, RK4, Verlet), whatever order you ticked them in. Identical choices then produce identical requests, and identical input hashes ([8]). |
+| 119-126 | Sends the request (step [2]) and stores the response in state, which makes the results appear. `toProjectileParameters` turns the text boxes (strings) into numbers, field by field, so TypeScript checks every name against the API contract. `lesson.unsaved` keeps a lesson's runs out of the experiment log. |
+| 127 | Only after a successful reply: the shown results now belong to the remembered inputs. |
+| 128-129 | If the server refused the request, show its explanation (the old results stay, marked out of date if the inputs changed). |
+| 130-132 | `finally` runs whether it succeeded or failed: turn off "Running…". |
 
 The time-step text is parsed by `parseSteps` (`frontend/src/lib/integrators/steps.ts:20-38`).
 It splits on commas and spaces, then rejects non-numbers, non-positive values, values over
@@ -2997,9 +3000,9 @@ Some people feel ill when things slide on a screen, and their computer can tell 
 (`prefers-reduced-motion`). For them the page simply changes.
 
 ### 12.4c A lesson inside the simulator
-A page can be correct and still say nothing to someone who has never met "initial velocity". The
-kinematics page now offers a lesson of a few steps. Each step sets the sliders, runs the model, says one
-idea and asks for one change. The reply comes only if you changed that setting and no other. This is the
+A page can be correct and still say nothing to someone who has never met "initial velocity". Every simulator
+page now offers a lesson of a few steps. Each step sets the sliders,
+runs the model, says one idea and asks for one change. The reply comes only if you changed that setting and no other. This is the
 control-variables rule again: if two things moved, the page can't say which one mattered.
 
 The best step is the turning point. With u = 4 m/s and a = −2 m/s², the velocity is 0 at 2 s, but the
@@ -3008,6 +3011,10 @@ them up is one of the most common mistakes in A.1.
 
 Colour does part of the teaching. Displacement is orange, velocity blue and acceleration green, in the
 settings, on the arrows and on the graphs, so your eye can connect them before you know the words.
+
+**How the code stays small.** A lesson is a list of steps, not a component per page: data in
+`lib/lessons/`, and one hook, `useLesson`, that fills in the form and presses Run. Because each step is an
+ordinary run, a browser test can play every lesson and notice when a model change breaks a reply.
 
 **Checkpoint.** A ball is thrown straight up. What are v and a at the very top?
 
@@ -3343,7 +3350,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:300-312 -->
+<!-- src: backend/src/simforge/api/outputs.py:318-330 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -5736,7 +5743,7 @@ How the page decides to warn (D9). The number of samples **displayed per period*
 
 `S = min( (N − 1)/cycles , f_frame · T / r )`  with `T = duration / cycles`.
 
-<!-- src: frontend/src/lib/animation/timeline.ts:126-130 -->
+<!-- src: frontend/src/lib/animation/timeline.ts:154-158 -->
 ```ts
   const series = (n - 1) / cycles;
   const frame = (fFrame * period) / rate;
@@ -5773,6 +5780,20 @@ in 10 s; 100 s gives `10×`; 10⁴ s gives `1000×`; 10⁶ s gives `10⁵×` (pl
 end of the list cannot reach 4 to 16 s (an invented 10⁹ s), it uses the end and says "fastest
 available rate: plays in … s".
 
+**The next run keeps the speed.** That rule is for a page's first run. If every run used it, changing
+the launch speed could change the playback speed too, and you could no longer compare two runs by eye.
+So a new run plays at the speed the page already had. There is one exception: a run that would then be
+over in less than 1 s, or take more than 30 s, gets its own first rate, just for that run, and a line
+under the picture says why. Example: a ball thrown at 6 m/s at 45° is in the air for `2 × 6 × sin 45° / 9.81 = 0.87 s`
+(a little less with air resistance), so after a real-time run it plays at `0.1×`. A speed **you** pick
+is kept even then, as long as it is in the list for the new run (within about 100 times of its first
+rate). The limits 1 s and 30 s are display choices, like the 8 above.
+
+**A reload keeps them too.** What React holds in state lives only while the page is open, and a phone can
+reload a page to save memory. So the page writes down the id of its last saved run, and its speed, in
+`sessionStorage`: a small notebook the browser keeps for one tab. After a reload it opens that run again,
+with a button for the defaults. A change you made but never ran is not in the notebook.
+
 **Two bodies on two clocks.** The quadratic-drag page has two tracks, each with its **own** time
 grid: the drag run (`t`) and the drag-free run (`vacuum_t`), which lands later. One slider needs
 one timeline, so the **master** is the track with the largest `t_end` (a tie takes the first); the
@@ -5787,7 +5808,7 @@ looks like a high, steep throw. The path would be a **lie about the geometry**. 
 x-y scene with **one scale on both axes** (the smaller of the two box-to-model ratios), and centres
 the bounds in the box:
 
-<!-- src: frontend/src/lib/animation/timeline.ts:162-166 -->
+<!-- src: frontend/src/lib/animation/timeline.ts:190-194 -->
 ```ts
   let sx = box.width / dx;
   let sy = box.height / dy;
@@ -8054,6 +8075,96 @@ def _made(first: float, second: float, t: float) -> float:
 ### F20.3 Exercises (no solutions)
 - **EF20.1** A count falls from 340 to 190 a minute in 8 minutes. The background is 40. What is the half-life?
 - **EF20.2** If the daughter's half-life is much shorter than the parent's, compare the two activities later on.
+
+## Part F21 — IB Foundations: the electric field of two charges
+
+`/foundations/physics/charges`, model `physics.foundations.charges` v1.0.0.
+
+### F21.1 Force and field **[IB D.2]**
+Two charges push each other apart if they have the same sign and pull together if not. **Coulomb's law** says how
+hard: `F = k q₁q₂ / r²`, with `k` = 8.99 × 10⁹ N m²/C². It has the same shape as Newton's law of gravitation. Twice
+as far away means a quarter of the force. Both charges feel the same force, also when one is four times as large.
+
+The **field** is that force shared out per coulomb: `E = F/q`. It is there whether or not a second charge comes to
+feel it. Field lines point the way a *positive* charge is pushed, so out of + and into −, and they are close
+together where the field is strong.
+
+### F21.2 Where the field is zero **[IB D.2]**
+Two fields add as arrows. They leave nothing where they are equally long and point opposite ways. Between two
+charges of the same sign they do point opposite ways. With 4 nC and 1 nC the lengths match where one distance is
+twice the other, because the distance is squared: `4/r₁² = 1/r₂²` gives `r₁ = 2r₂`. So 4 cm and 2 cm.
+
+With opposite signs both arrows point the same way between the charges. They only oppose each other outside, and
+there the smaller charge can only match the larger one from closer by. So the place lies beyond the smaller
+charge. If the charges are equal and opposite there is no such place.
+
+<!-- src: backend/src/simforge/foundations/physics/charges/model.py:79-85 -->
+```python
+    # The fields are equally strong where r₁/r₂ = √|q₁/q₂|: between equal signs, outside otherwise.
+    a, b = math.sqrt(abs(q1)), math.sqrt(abs(q2))
+    same = (q1 > 0) == (q2 > 0)
+    if same:
+        zero: float | None = d * a / (a + b)
+    else:
+        zero = None if a == b else d * a / (a - b)
+```
+
+### F21.3 Potential **[IB D.2, HL]**
+The **potential** `V = kq₁/r₁ + kq₂/r₂` is the energy per coulomb that it takes to bring a charge there from far
+away. It is a number, not an arrow, so it simply adds. The field is how steeply the potential falls, `E = −ΔV/Δr`.
+That is why the field lines cross the lines of equal potential at right angles.
+
+Zero field does not mean zero potential. Halfway between equal charges the field is 0 and the potential is not.
+Halfway between equal and opposite charges it is the other way round.
+
+**Checkpoint:** you double only charge 1. What happens to the force on charge 1, and on charge 2?
+
+### F21.4 Exercises (no solutions)
+- **EF21.1** Charges of 9 nC and −4 nC are 5 cm apart. Where is the field zero? Work it out, then check it.
+- **EF21.2** On the page, find a place where the potential is zero but the field is not.
+
+## Part F22 — IB Foundations: a charge between two plates
+
+`/foundations/physics/deflection`, model `physics.foundations.deflection` v1.0.0.
+
+### F22.1 A thrown ball, sideways **[IB D.3]**
+Between two charged plates the field is the same everywhere: `E = V/d`. So the force `qE` is constant, and a
+particle that flies in from the side moves like a thrown ball. Along the plates nothing pushes it, so that speed
+stays. Across them it speeds up steadily, with `a = qE/m`. The path is a parabola.
+
+The electron on the page spends 6 cm ÷ 20 million m/s = 3 ns between the plates. In that time it moves
+`½at²` = 0.79 cm, which is less than the 1 cm to the plate. So it gets through.
+
+A proton feels the same force the other way, but it is 1836 times heavier, so it hardly moves aside.
+
+### F22.2 A magnetic field **[IB D.3]**
+A magnetic field pushes a moving charge with `F = qvB`, always at right angles to its motion. So it turns the
+particle and never changes its speed. Alone it makes a circle, `r = mv/(qB)`.
+
+<!-- src: backend/src/simforge/foundations/physics/deflection/model.py:94-95 -->
+```python
+    push, spin = q * field / mass, q * b / mass
+    first = push - spin * v  # the acceleration as it enters
+```
+
+`push` is the electric part of the acceleration and `spin` how fast the magnetic field turns the particle. `first`
+is what is left of both as it enters. If that is 0, the particle goes straight.
+
+### F22.3 Choosing one speed **[IB D.3]**
+The two forces cancel when `qE = qvB`, so when `v = E/B`. The charge and the mass have dropped out: electrons and
+alpha particles of that speed both fly straight on. Slower ones are bent by the electric field and faster ones by
+the magnetic field. That makes a filter for speeds, used in front of many instruments that weigh particles.
+
+### F22.4 What this page leaves out
+Real fields bulge out a little at the ends of the plates. Gravity is far too weak to matter here. At 30 million m/s,
+a tenth of the speed of light, relativity would change the numbers by about half a percent, so no particle enters faster than that.
+
+**Checkpoint:** the electron leaves the electric field faster than it entered. Where does that energy come from?
+
+### F22.5 Exercises (no solutions)
+- **EF22.1** From which voltage on does the electron hit the plate? Work it out from the 0.79 cm at 200 V.
+- **EF22.2** Set the voltage to 0 and type in a magnetic field of 25 mT. The electron comes back out. Predict how far below
+  the entrance it comes out.
 
 ## Appendix — Symbol table
 

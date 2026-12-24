@@ -9,6 +9,7 @@ import {
   listFoundationsGraphingPresets,
   simulateFoundationsGraphing,
 } from "@/lib/api/client";
+import { GRAPHING_LESSON } from "@/lib/lessons/ibOlder";
 import {
   DEFAULT_POINTS,
   type GraphPoint,
@@ -23,6 +24,7 @@ import {
   GraphingSummary,
   GraphingValidation,
 } from "./GraphingResults";
+import { useLesson } from "./Lesson";
 import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
@@ -65,6 +67,19 @@ export function GraphingLab() {
     };
   }, []);
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: GRAPHING_LESSON,
+    defaults: { points: formatPoints(DEFAULT_POINTS) },
+    values: { points: text },
+    fill: (v) => {
+      setText(v.points!);
+      setPresetNote(null);
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -73,7 +88,7 @@ export function GraphingLab() {
     setStatus("running");
     setApiError(null);
     try {
-      setResult(await simulateFoundationsGraphing({ points: parsed.points }));
+      setResult(await simulateFoundationsGraphing({ points: parsed.points, ...lesson.unsaved }));
       setResultKey(key);
     } catch (err) {
       setApiError(err instanceof ApiError ? err.message : "Unexpected error");
@@ -90,19 +105,9 @@ export function GraphingLab() {
           {reopened.error}
         </p>
       )}
-      <PresetButtons
-        presets={presets.map((p) => ({
-          name: presetName(p.id),
-          load: () => {
-            setText(formatPoints(pointsOf(p.request)));
-            setPresetNote(p.note);
-          },
-        }))}
-      />
-      {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>The data</legend>
-        <div className="field">
+        <div className={lesson.asked ? "field asked" : "field"}>
           <label htmlFor="graphing-points">Points: one per line, x, y, Δy</label>
           <textarea
             id="graphing-points"
@@ -135,6 +140,17 @@ export function GraphingLab() {
           )}
         </div>
       </fieldset>
+      <h3 className="examples-title">Or load an example</h3>
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            setText(formatPoints(pointsOf(p.request)));
+            setPresetNote(p.note);
+          },
+        }))}
+      />
+      {presetNote && <p className="note">{presetNote}</p>}
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -152,10 +168,11 @@ export function GraphingLab() {
         </button>
       }
       parameters={formView}
+      lesson={lesson}
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (

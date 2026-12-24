@@ -11,22 +11,40 @@ const AU = DISTANCES[2]!.per;
  * contract. The orbit is the 4.3 relative state of body 2 seen from body 1 at t = 0.
  */
 export const INTEGRATOR_FIELDS = [
-  spec("OrbitIntegratorRequest", "m1", "Mass m₁", "kg", { units: MASSES }),
-  spec("OrbitIntegratorRequest", "m2", "Mass m₂", "kg", { units: MASSES }),
+  spec("OrbitIntegratorRequest", "m1", "Mass m₁", "kg", {
+    units: MASSES,
+    letter: "m₁",
+    plain: "The heavy one, such as the Sun.",
+  }),
+  spec("OrbitIntegratorRequest", "m2", "Mass m₂", "kg", {
+    units: MASSES,
+    letter: "m₂",
+    plain: "The one that goes round it, such as the Earth.",
+  }),
   spec("OrbitIntegratorRequest", "x0", "Relative position x₀", "m", {
     units: DISTANCES,
     slider: { min: 0.1 * AU, max: 2 * AU, step: 0.01 * AU },
+    letter: "x₀",
+    plain: "How far apart they start.",
   }),
-  spec("OrbitIntegratorRequest", "y0", "Relative position y₀", "m", { units: DISTANCES }),
+  spec("OrbitIntegratorRequest", "y0", "Relative position y₀", "m", {
+    units: DISTANCES,
+    plain: "0 starts them side by side.",
+  }),
   spec("OrbitIntegratorRequest", "vx0", "Relative velocity, x", "m/s", {
     units: SPEEDS,
     slider: { min: -20000, max: 20000, step: 200 },
+    plain: "Speed towards or away from body 1 at the start.",
   }),
   spec("OrbitIntegratorRequest", "vy0", "Relative velocity, y", "m/s", {
     units: SPEEDS,
     slider: { min: 10000, max: 42000, step: 200 },
+    letter: "v",
+    plain: "How fast body 2 starts, going sideways.",
   }),
-  spec("OrbitIntegratorRequest", "orbits", "Orbits", "periods"),
+  spec("OrbitIntegratorRequest", "orbits", "Orbits", "periods", {
+    plain: "How many times round to follow it.",
+  }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 /** The server's default list (its default_factory is not in the contract). */

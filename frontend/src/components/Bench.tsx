@@ -10,11 +10,14 @@ import { BENCH_CASES, settingsOf } from "@/lib/workspace/settings";
 import { checksWarning } from "@/lib/workspace/warnings";
 import { AnswerPoints } from "./AnswerPoints";
 import { CancelRun } from "./CancelRun";
+import type { LessonOnPage } from "./Lesson";
 import { GuessFirst, useGuess } from "./GuessFirst";
 import { ReportGraphs } from "./ReportGraphs";
 import { RunReport } from "./RunReport";
 import { WhatHappened } from "./WhatHappened";
-import { KeyNumbers, TryThis, useDetailsOpen, usePreviousRun, useShowAnswer } from "./Workspace";
+import { KeyNumbers, TryThis, useDetailsOpen, usePreviousRun } from "./Workspace";
+import { Asked } from "./asked";
+import { useShowAnswer } from "./showAnswer";
 
 /**
  * The simulator layout for a page that answers with one study: settings on the left; on the
@@ -31,6 +34,7 @@ export function Bench({
   run,
   stale = false,
   cases = BENCH_CASES,
+  lesson,
   children,
 }: {
   controls: ReactNode;
@@ -46,6 +50,8 @@ export function Bench({
   stale?: boolean;
   /** Choices that bring settings of their own, so a switch between them can be named. */
   cases?: readonly { kind: string; label: string }[];
+  /** The page's lesson for a newcomer, above the settings; the questions and sentences wait for its end. */
+  lesson?: LessonOnPage;
   /** What the right side says before there is a result. */
   empty: string;
   /** The result, or null before the first run. */
@@ -56,7 +62,14 @@ export function Bench({
   const guess = useGuess(previous, run);
   const numbers = useMemo(() => (run ? readings(run) : null), [run]);
   useNowShown(run);
-  const shown = useShowAnswer<HTMLDivElement>(run);
+  const learning = lesson?.learning;
+  const shown = useShowAnswer<HTMLDivElement>(learning ? null : run);
+  const settings = (
+    <div className="card bench-controls">
+      {!learning && tryThis.length > 0 && <TryThis questions={tryThis} heading="h2" />}
+      <Asked value={lesson?.asked ?? null}>{guess.watch(controls)}</Asked>
+    </div>
+  );
   return (
     <AnswerPoints previous={previous} current={stale ? null : run}>
       <ReportGraphs>
@@ -64,10 +77,14 @@ export function Bench({
           {running ? "Running…" : children ? "The results are on this page." : ""}
         </p>
         <div className="bench">
-          <div className="card bench-controls">
-            {tryThis.length > 0 && <TryThis questions={tryThis} heading="h2" />}
-            {guess.watch(controls)}
-          </div>
+          {lesson?.card ? (
+            <div className={learning ? "ws-side learning" : "ws-side"}>
+              {lesson.card}
+              {settings}
+            </div>
+          ) : (
+            settings
+          )}
           {/* A strip of its own, so a phone can keep it at the bottom of the screen. */}
           <div className="card bench-run">
             {(action || problem || error) && (
@@ -86,10 +103,10 @@ export function Bench({
                 )}
               </div>
             )}
-            {stale && <GuessFirst {...guess.ask} />}
+            {stale && !learning && <GuessFirst {...guess.ask} />}
           </div>
           <div className="card bench-result">
-            {run && (
+            {run && !learning && (
               <div ref={shown} className="bench-answer">
                 {!stale && (
                   <WhatHappened
@@ -104,7 +121,9 @@ export function Bench({
               </div>
             )}
             {children ? children : <p className="bench-empty">{empty}</p>}
-            <RunReport run={stale ? null : run} fields={settingsOf(run)} cases={cases} />
+            {!learning && (
+              <RunReport run={stale ? null : run} fields={settingsOf(run)} cases={cases} />
+            )}
           </div>
         </div>
       </ReportGraphs>

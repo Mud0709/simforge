@@ -9,6 +9,7 @@ import {
   listFoundationsUncertaintyPresets,
   simulateFoundationsUncertainty,
 } from "@/lib/api/client";
+import { UNCERTAINTY_LESSON } from "@/lib/lessons/ibOlder";
 import { presetName } from "@/lib/presetName";
 import { validateField } from "@/lib/fields";
 import {
@@ -22,6 +23,7 @@ import {
   visibleFields,
 } from "@/lib/foundations/uncertainty/fields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -40,6 +42,11 @@ const MODELS = ["physics.foundations.uncertainty"] as const;
 type Stored = Parameters<typeof toUncertaintyForm>[0];
 
 const SENTENCE_FIELDS = Object.values(UNCERTAINTY_FIELDS);
+
+/** The form as one list of settings, which is how a lesson fills it in. */
+const flat = ({ values, ...rest }: UncertaintyForm) => ({ ...values, ...rest });
+const unflat = ({ operation, error_shape, ...values }: Record<string, string>) =>
+  ({ operation, error_shape, values }) as unknown as UncertaintyForm;
 
 /** IB Foundations P11, part 1: propagating uncertainties (Physics Tool 3). */
 export function UncertaintyLab() {
@@ -76,6 +83,19 @@ export function UncertaintyLab() {
   );
   const hasErrors = Object.values(errors).some((e) => e !== null);
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: UNCERTAINTY_LESSON,
+    defaults: flat(toUncertaintyForm({})),
+    values: flat(form),
+    fill: (v) => {
+      setForm(unflat(v));
+      setPresetNote(null);
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -84,7 +104,9 @@ export function UncertaintyLab() {
     setStatus("running");
     setApiError(null);
     try {
-      setResult(await simulateFoundationsUncertainty(toUncertaintyRequest(form)));
+      setResult(
+        await simulateFoundationsUncertainty({ ...toUncertaintyRequest(form), ...lesson.unsaved }),
+      );
       setResultKey(key);
     } catch (err) {
       // The server refuses inputs outside the contract (such as a normal shape with ÷) and
@@ -116,19 +138,9 @@ export function UncertaintyLab() {
           {reopened.error}
         </p>
       )}
-      <PresetButtons
-        presets={presets.map((p) => ({
-          name: presetName(p.id),
-          load: () => {
-            setForm(toUncertaintyForm(p.request as Stored));
-            setPresetNote(p.note);
-          },
-        }))}
-      />
-      {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>The measurements</legend>
-        <div className="field">
+        <div className={lesson.asked === "operation" ? "field asked" : "field"}>
           <label htmlFor="uncertainty-operation">Operation</label>
           <select
             id="uncertainty-operation"
@@ -163,6 +175,17 @@ export function UncertaintyLab() {
         {numberField("samples")}
         {numberField("seed")}
       </fieldset>
+      <h3 className="examples-title">Or load an example</h3>
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            setForm(toUncertaintyForm(p.request as Stored));
+            setPresetNote(p.note);
+          },
+        }))}
+      />
+      {presetNote && <p className="note">{presetNote}</p>}
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -181,10 +204,11 @@ export function UncertaintyLab() {
         </button>
       }
       parameters={formView}
+      lesson={lesson}
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (

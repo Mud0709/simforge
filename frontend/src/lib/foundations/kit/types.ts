@@ -35,6 +35,12 @@ export interface KitResponses {
   "physics.foundations.fluid": Schemas["FluidResponse"];
   "physics.foundations.springs": Schemas["SpringsResponse"];
   "physics.foundations.interference": Schemas["InterferenceResponse"];
+  "economy.foundations.commons": Schemas["CommonsResponse"];
+  "economy.foundations.phillips": Schemas["PhillipsResponse"];
+  "quant.foundations.expected_value": Schemas["ExpectedValueResponse"];
+  "quant.foundations.sampling": Schemas["SamplingResponse"];
+  "physics.foundations.charges": Schemas["ChargesResponse"];
+  "physics.foundations.deflection": Schemas["DeflectionResponse"];
   "quant.foundations.probability": Schemas["ProbabilityResponse"];
 }
 export type KitId = keyof KitResponses;
@@ -46,6 +52,8 @@ export interface ChoiceSpec {
   label: string;
   options: readonly { value: string; label: string }[];
   default: string;
+  /** One plain line for someone who has never met this choice. */
+  plain?: string;
 }
 /** A list of numbers, typed or pasted into one box. */
 export interface ListSpec {
@@ -54,6 +62,7 @@ export interface ListSpec {
   default: readonly number[];
   min: number;
   max: number;
+  plain?: string;
 }
 export type KitField = NumericFieldSpec | ChoiceSpec | ListSpec;
 export const isChoice = (f: KitField): f is ChoiceSpec => "options" in f;

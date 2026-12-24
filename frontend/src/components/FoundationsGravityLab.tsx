@@ -9,6 +9,7 @@ import {
   listFoundationsGravityPresets,
   simulateFoundationsGravity,
 } from "@/lib/api/client";
+import { GRAVITY_LESSONS } from "@/lib/lessons/ibOlder";
 import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import {
@@ -26,6 +27,7 @@ import {
   FoundationsGravityValidation,
   gravityScene,
 } from "./FoundationsGravityResults";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -80,6 +82,19 @@ export function FoundationsGravityLab() {
   );
   const hasErrors = Object.values(errors).some((e) => e !== null);
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: GRAVITY_LESSONS[kind],
+    defaults: toGravityValues(kind, {}),
+    values: values,
+    fill: (v) => {
+      setValues(v);
+      setPresetNote(null);
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -88,7 +103,9 @@ export function FoundationsGravityLab() {
     setStatus("running");
     setApiError(null);
     try {
-      setResult(await simulateFoundationsGravity(toGravityRequest(kind, values)));
+      setResult(
+        await simulateFoundationsGravity({ ...toGravityRequest(kind, values), ...lesson.unsaved }),
+      );
       setResultKey(key);
     } catch (err) {
       // The server refuses an orbit inside the body or overlapping bodies, and says why.
@@ -135,6 +152,11 @@ export function FoundationsGravityLab() {
           </button>
         ))}
       </div>
+      <fieldset>
+        <legend>{GRAVITY_KINDS.find((k) => k.kind === kind)?.label}</legend>
+        {fields.map(field)}
+      </fieldset>
+      <h3 className="examples-title">Or load an example</h3>
       <PresetButtons
         presets={presets.map((p) => ({
           name: presetName(p.id),
@@ -145,10 +167,6 @@ export function FoundationsGravityLab() {
         }))}
       />
       {presetNote && <p className="note">{presetNote}</p>}
-      <fieldset>
-        <legend>{GRAVITY_KINDS.find((k) => k.kind === kind)?.label}</legend>
-        {fields.map(field)}
-      </fieldset>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -171,10 +189,11 @@ export function FoundationsGravityLab() {
         </button>
       }
       parameters={form}
+      lesson={lesson}
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (

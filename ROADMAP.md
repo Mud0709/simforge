@@ -243,6 +243,8 @@ recorded plan; built modules are marked ✅ below).
 | P1, P3, P9, E1-E3, E8, Q1 ✅ | Additions to the first pages: a moving trolley, a moving collision in a plane, field lines and equipotentials, surplus and elasticity graphs, percentage taxes, a minimum wage, tax bands, grouped data | added 2026-12-23; Track B order unchanged |
 | P2, P4, P6-P8 ✅ | Forces on a slope (A.2), work, energy and power (A.3), standing waves (C.4), the Doppler effect (C.5), heating (B.1), gas laws (B.3), circuits (B.5) | built 2026-12-23 as seven pages in `/foundations/physics`; Track B order unchanged |
 | P12-P15 ✅ | Springs (A.2, A.3), buoyancy and viscous drag (A.2), resistivity and sensors (B.5), background count and decay chains (E.3); a Sankey diagram on the energy page | built 2026-12-24 as four pages; Track B order unchanged |
+| P16, P17 ✅ | The electric field of two charges (D.2), a charge between two plates with an optional magnetic field (D.3) | built 2026-12-24 as two pages; Track B order unchanged |
+| E11, E12, Q5, Q6 ✅ | Common pool resources (2.8), the Phillips curve (3.3 HL), expected value (AA 4.7), sampling (AA 4.1) | built 2026-12-24 as four pages; Track B order unchanged |
 | P6, E10, Q4 ✅ | Travelling waves (C.2), two-source interference (C.3), monetary policy (3.5), conditional probability (AA 4.6, 4.11, 4.13) | built 2026-12-24 as four pages; Track B order unchanged |
 
 **Track B is the primary sequence and progresses independently.** The interleaving points are

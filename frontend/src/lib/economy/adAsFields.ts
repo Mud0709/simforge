@@ -2,9 +2,15 @@ import type { ShockValues } from "@/components/ShockListEditor";
 import { type NumericFieldSpec, spec } from "@/lib/fields";
 
 export const AD_AS_FIELDS = [
-  spec("AdAsParameters", "eta", "AD slope η", "dimensionless"),
-  spec("AdAsParameters", "kappa", "SRAS slope κ", "dimensionless"),
-  spec("AdAsRequest", "horizon", "Horizon", "periods"),
+  spec("AdAsParameters", "eta", "AD slope η", "dimensionless", {
+    letter: "η",
+    plain: "How much less people buy when prices go up.",
+  }),
+  spec("AdAsParameters", "kappa", "SRAS slope κ", "dimensionless", {
+    letter: "κ",
+    plain: "How fast prices react when output is above or below normal.",
+  }),
+  spec("AdAsRequest", "horizon", "Horizon", "periods", { plain: "How many periods to follow." }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 export const AD_AS_MAX_SHOCKS = 4;
@@ -26,11 +32,21 @@ export const AD_AS_SHOCK_FIELDS = [
     min: -100,
     max: 100,
     slider: { min: -10, max: 10, step: 0.5 },
+    plain: "How big the change is. A minus sign turns it round.",
   },
-  { name: "start_period", label: "Start period", unit: "period", min: 1, integer: true },
+  {
+    name: "start_period",
+    label: "Start period",
+    unit: "period",
+    min: 1,
+    integer: true,
+    plain: "When it begins.",
+  },
   {
     name: "persistence",
     label: "Persistence ρ",
+    letter: "ρ",
+    plain: "How much of it is left one period later.",
     unit: "0 = one-off, 1 = permanent",
     min: 0,
     max: 1,

@@ -25,6 +25,7 @@ import { type Table, asCleaned, separatorOf } from "@/lib/quant/guess";
 import { sameFile, usedBy } from "@/lib/quant/reopen";
 import { fileSizeProblem } from "@/lib/quant/upload";
 import { opensSavedRun } from "@/lib/starting/starting";
+import { Setting } from "./Setting";
 import type { Reopened } from "./useReopenedRun";
 
 const SAMPLES = Object.keys(SAMPLE_TITLES) as SampleId[];
@@ -190,7 +191,7 @@ export function DatasetPicker({
     ));
   return (
     <div className="dataset-picker">
-      <div className="field">
+      <Setting name="data" plain="The table that this page works on.">
         <label htmlFor={id}>Data</label>
         <select
           id={id}
@@ -211,7 +212,7 @@ export function DatasetPicker({
           <optgroup label="Real data">{options(true)}</optgroup>
           <optgroup label="Invented data">{options(false)}</optgroup>
         </select>
-      </div>
+      </Setting>
       <p className="dataset-own">
         <label className="file-button">
           Use my own CSV file

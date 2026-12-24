@@ -49,28 +49,40 @@ export const trade: KitModule<R> = {
     {
       legend: "Trade",
       fields: [
-        spec(S, "world_price", "World price", "$", { slider: { min: 1, max: 15, step: 0.5 } }),
-        choice(S, "policy", "Protection", {
-          none: "None",
-          tariff: "Tariff on imports",
-          quota: "Import quota",
-          subsidy: "Subsidy to home firms",
+        spec(S, "world_price", "World price", "$", {
+          slider: { min: 1, max: 15, step: 0.5 },
+          plain: "What one unit costs in the rest of the world. At home it would be $8.",
         }),
+        choice(
+          S,
+          "policy",
+          "Protection",
+          {
+            none: "None",
+            tariff: "Tariff on imports",
+            quota: "Import quota",
+            subsidy: "Subsidy to home firms",
+          },
+          "How the government protects firms at home from imports.",
+        ),
         {
           field: spec(S, "tariff", "Tariff per unit", "$", {
             slider: { min: 0, max: 5, step: 0.25 },
+            plain: "A tax on every unit that comes in.",
           }),
           when: (v) => v.policy === "tariff",
         },
         {
           field: spec(S, "quota", "Units allowed in", "units", {
             slider: { min: 0, max: 600, step: 10 },
+            plain: "The most units that may come in.",
           }),
           when: (v) => v.policy === "quota",
         },
         {
           field: spec(S, "subsidy", "Subsidy per unit", "$", {
             slider: { min: 0, max: 5, step: 0.25 },
+            plain: "What the government pays home firms for every unit they make.",
           }),
           when: (v) => v.policy === "subsidy",
         },
