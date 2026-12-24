@@ -17,6 +17,7 @@ import { KINEMATICS_LESSONS } from "../src/lib/lessons/kinematics";
 import { KIT_LESSONS } from "../src/lib/lessons/kit";
 import * as economy from "../src/lib/lessons/labEconomy";
 import * as physics from "../src/lib/lessons/labPhysics";
+import * as quant from "../src/lib/lessons/labQuant";
 import type { LessonPlan, LessonStep } from "../src/lib/lessons/types";
 import * as units from "../src/lib/units";
 
@@ -69,6 +70,20 @@ const LESSONS = (
     ["/economy/nk3/schools", economy.SCHOOLS_LESSON],
     ["/economy/nk3/monte-carlo", economy.MONTE_CARLO_LESSON],
     ["/economy/nk3/sensitivity", economy.SENSITIVITY_LESSON],
+    ["/quant/datasets", quant.DATASETS_LESSON],
+    ["/quant/clean", quant.CLEAN_LESSON],
+    ["/quant/explore", quant.EXPLORE_LESSON],
+    ["/quant/correlation", quant.CORRELATION_LESSON],
+    ["/quant/correlation/coverage", quant.CORRELATION_COVERAGE_LESSON],
+    ["/quant/regression", quant.REGRESSION_LESSON],
+    ["/quant/regression/coverage", quant.REGRESSION_COVERAGE_LESSON],
+    ["/quant/series", quant.SERIES_LESSON],
+    ["/quant/forecast", quant.FORECAST_LESSON],
+    ["/quant/forecast/coverage", quant.FORECAST_COVERAGE_LESSON],
+    ["/quant/backtest", quant.BACKTEST_LESSON],
+    ["/quant/backtest/out-of-sample", quant.OUT_OF_SAMPLE_LESSON],
+    ["/quant/backtest/sharpe-coverage", quant.SHARPE_COVERAGE_LESSON],
+    ["/quant/overfitting", quant.OVERFITTING_LESSON],
   ] as [string, LessonPlan<never>, (string | RegExp)?][]
 ).map(([path, plan, tab]) => ({ path, tab, steps: plan.steps as readonly LessonStep<never>[] }));
 
@@ -78,7 +93,20 @@ const UNITS = Object.values(units).flatMap((u) => (Array.isArray(u) ? (u as unit
 /** Gives the setting a step asks for a value, the way its control takes it. */
 async function put(page: Page, value: string) {
   const asked = page.locator(".asked");
-  const box = asked.locator("input[type=text], select:not(.unit-choice), textarea");
+  if (await asked.locator(".recipe-editor").count()) {
+    // Cleaning steps go in through the editor's own box for a written recipe.
+    const json = asked.getByRole("textbox", { name: "Recipe JSON" });
+    if (!(await json.isVisible())) await asked.getByText("Recipe as JSON").click();
+    await json.fill(value);
+    await asked.getByRole("button", { name: "Load JSON" }).click();
+    return;
+  }
+  const tick = asked.locator("input[type=checkbox]");
+  if (await tick.count()) {
+    await tick.setChecked(value === "yes");
+    return;
+  }
+  const box = asked.locator("input:not([type=range]), select:not(.unit-choice), textarea");
   const field = (await box.count()) ? box : asked.locator("input[type=range]");
   await expect(field).toHaveCount(1);
   // A setting with units is typed in the one on screen.
@@ -92,8 +120,11 @@ async function put(page: Page, value: string) {
       ),
     );
   }
-  if ((await field.evaluate((e) => e.tagName)) === "SELECT") await field.selectOption(value);
-  else await field.fill(value);
+  if ((await field.evaluate((e) => e.tagName)) === "SELECT") {
+    await field.selectOption(value);
+    // A table of data shows as chosen once it has loaded.
+    await expect(field).toHaveValue(value);
+  } else await field.fill(value);
 }
 
 /** A sweep works for several seconds, and longer when other runs share the server. */

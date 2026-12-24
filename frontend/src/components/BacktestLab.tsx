@@ -3,11 +3,17 @@
 import type { Data } from "plotly.js";
 import { useMemo, useRef, useState } from "react";
 
-import { type BacktestRequest, type BacktestResponse, runBacktest } from "@/lib/api/client";
+import {
+  type BacktestRequest,
+  type BacktestResponse,
+  runBacktest,
+  type SampleId,
+} from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { guessDate, guessNumber } from "@/lib/quant/guess";
 import { reopenedColumns } from "@/lib/quant/reopen";
+import { BACKTEST_LESSON } from "@/lib/lessons/labQuant";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { DatasetPicker } from "./DatasetPicker";
@@ -17,11 +23,14 @@ import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
+import { Setting } from "./Setting";
 import { SaveRun } from "./RunName";
 import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
+import { useLesson } from "./Lesson";
 import { NeedsData } from "./NeedsData";
 import { useStartingRun } from "./useStartingRun";
+import { useLessonData } from "./useLessonData";
 import { useStartingSample } from "./useStartingSample";
 
 type Kind = BacktestRequest["strategy"]["kind"];
@@ -293,6 +302,30 @@ export function BacktestLab() {
   const start = useStartingSample("momentum_prices", fill);
   useStartingRun("quant.backtest.run", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
+  const table = useLessonData();
+  const lesson = useLesson({
+    plan: BACKTEST_LESSON,
+    defaults: {
+      data: "momentum_prices",
+      kind: "momentum",
+      a: "20",
+      direction: "long_only",
+      cost: "10",
+      q: "",
+    },
+    values: { data: table.data, kind, a, direction, cost: costText, q: qText },
+    fill: async (v) => {
+      await table.open(v.data as SampleId);
+      fill();
+      setKind(v.kind as Kind);
+      setA(v.a!);
+      setDirection(v.direction as Direction);
+      setCostText(v.cost!);
+      setQText(v.q!);
+    },
+    result,
+    stale,
+  });
   const problem =
     column.trim() === ""
       ? "Choose the price column."
@@ -324,6 +357,7 @@ export function BacktestLab() {
         cost_bps: cost,
         periods_per_year: q,
         save_experiment: save,
+        ...lesson.unsaved,
       });
       if (id !== latest.current) return;
       setResult(out);
@@ -396,6 +430,7 @@ export function BacktestLab() {
       </h2>
       {reopenedNotes}
       <Bench
+        lesson={lesson}
         tryThis={TRY_THIS.backtest}
         run={result}
         stale={stale}
@@ -411,60 +446,80 @@ export function BacktestLab() {
           <>
             {picker}
             <ColumnSelect
+              name="column"
+              plain="The price on each day."
               label="Price column (every value above 0)"
               columns={columns}
               value={column}
               onChange={setColumn}
             />
             <ColumnSelect
+              name="timeColumn"
+              plain="Puts the rows in order."
               label="Date column"
               columns={columns}
               value={timeColumn}
               onChange={setTimeColumn}
               none="None: use the order of the rows"
             />
-            <label>
-              Rule
-              <select value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
-                {KINDS.map(([k, label]) => (
-                  <option key={k} value={k}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {kind === "momentum" && (
+            <Setting name="kind" plain="When to own it and when not to.">
               <label>
-                Lookback L, periods
-                <input value={a} onChange={(e) => setA(e.target.value)} inputMode="numeric" />
+                Rule
+                <select value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
+                  {KINDS.map(([k, label]) => (
+                    <option key={k} value={k}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
               </label>
+            </Setting>
+            {kind === "momentum" && (
+              <Setting name="a" letter="L" plain="How far back the rule compares today’s price.">
+                <label>
+                  Lookback L, periods
+                  <input value={a} onChange={(e) => setA(e.target.value)} inputMode="numeric" />
+                </label>
+              </Setting>
             )}
             {kind === "ma_crossover" && (
               <>
-                <label>
-                  Fast window, periods
-                  <input value={a} onChange={(e) => setA(e.target.value)} inputMode="numeric" />
-                </label>
-                <label>
-                  Slow window, periods
-                  <input value={b} onChange={(e) => setB(e.target.value)} inputMode="numeric" />
-                </label>
+                <Setting name="a" plain="The average that follows the price closely.">
+                  <label>
+                    Fast window, periods
+                    <input value={a} onChange={(e) => setA(e.target.value)} inputMode="numeric" />
+                  </label>
+                </Setting>
+                <Setting name="b" plain="The average that hardly moves.">
+                  <label>
+                    Slow window, periods
+                    <input value={b} onChange={(e) => setB(e.target.value)} inputMode="numeric" />
+                  </label>
+                </Setting>
               </>
             )}
             {kind === "mean_reversion" && (
               <>
-                <label>
-                  Window, periods
-                  <input value={a} onChange={(e) => setA(e.target.value)} inputMode="numeric" />
-                </label>
-                <label>
-                  Entry threshold k, standard deviations
-                  <input
-                    value={entry}
-                    onChange={(e) => setEntry(e.target.value)}
-                    inputMode="decimal"
-                  />
-                </label>
+                <Setting name="a" plain="How many days the normal price is worked out from.">
+                  <label>
+                    Window, periods
+                    <input value={a} onChange={(e) => setA(e.target.value)} inputMode="numeric" />
+                  </label>
+                </Setting>
+                <Setting
+                  name="entry"
+                  letter="k"
+                  plain="How far from normal the price must be before the rule buys."
+                >
+                  <label>
+                    Entry threshold k, standard deviations
+                    <input
+                      value={entry}
+                      onChange={(e) => setEntry(e.target.value)}
+                      inputMode="decimal"
+                    />
+                  </label>
+                </Setting>
               </>
             )}
             {kind !== "buy_and_hold" && (
@@ -490,18 +545,29 @@ export function BacktestLab() {
                 </label>
               </fieldset>
             )}
-            <label>
-              Cost per unit traded, basis points (10 bps = 0.1%)
-              <input
-                value={costText}
-                onChange={(e) => setCostText(e.target.value)}
-                inputMode="decimal"
-              />
-            </label>
-            <label>
-              Periods per year (empty = suggested from the dates: 252 for trading days)
-              <input value={qText} onChange={(e) => setQText(e.target.value)} inputMode="numeric" />
-            </label>
+            <Setting name="cost" plain="What you pay each time you buy or sell.">
+              <label>
+                Cost per unit traded, basis points <span className="unit">(10 bps = 0.1%)</span>{" "}
+                <input
+                  value={costText}
+                  onChange={(e) => setCostText(e.target.value)}
+                  inputMode="decimal"
+                />
+              </label>
+            </Setting>
+            <Setting name="q" plain="How many rows make one year.">
+              <label>
+                Periods per year{" "}
+                <span className="unit">
+                  (empty = suggested from the dates: 252 for trading days)
+                </span>{" "}
+                <input
+                  value={qText}
+                  onChange={(e) => setQText(e.target.value)}
+                  inputMode="numeric"
+                />
+              </label>
+            </Setting>
             <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
             <p className="note">
               Timing: a rule decides at a close using prices up to that close, and trades at the

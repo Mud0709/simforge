@@ -3,10 +3,16 @@
 import type { Data, Layout } from "plotly.js";
 import { useMemo, useRef, useState } from "react";
 
-import { type OverfitRequest, type OverfitResponse, runOverfit } from "@/lib/api/client";
+import {
+  type OverfitRequest,
+  type OverfitResponse,
+  runOverfit,
+  type SampleId,
+} from "@/lib/api/client";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { guessDate, guessNumber } from "@/lib/quant/guess";
 import { reopenedColumns } from "@/lib/quant/reopen";
+import { OVERFITTING_LESSON } from "@/lib/lessons/labQuant";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { DatasetPicker } from "./DatasetPicker";
@@ -18,11 +24,14 @@ import { CsvDownloads } from "./CsvDownloads";
 import { gridFrom, gridSize, settingLabel } from "./OutOfSampleLab";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
+import { Setting } from "./Setting";
 import { SaveRun } from "./RunName";
 import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
+import { useLesson } from "./Lesson";
 import { NeedsData } from "./NeedsData";
 import { useStartingRun } from "./useStartingRun";
+import { useLessonData } from "./useLessonData";
 import { useStartingSample } from "./useStartingSample";
 
 type Grid = OverfitRequest["grid"];
@@ -672,6 +681,46 @@ export function OverfitLab() {
   const start = useStartingSample("random_walk_prices", fill);
   useStartingRun("quant.backtest.overfit", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
+  const table = useLessonData();
+  const lesson = useLesson({
+    plan: OVERFITTING_LESSON,
+    defaults: {
+      data: "random_walk_prices",
+      kind: "momentum",
+      a: "1, 5, 10, 20, 40, 60, 120",
+      share: "0.7",
+      direction: "long_only",
+      cost: "10",
+      q: "",
+      reps: "200",
+      seed: "12345",
+    },
+    values: {
+      data: table.data,
+      kind,
+      a,
+      share,
+      direction,
+      cost: costText,
+      q: qText,
+      reps: repsText,
+      seed: seedText,
+    },
+    fill: async (v) => {
+      await table.open(v.data as SampleId);
+      fill();
+      setKind(v.kind as GridKind);
+      setA(v.a!, "momentum");
+      setShare(v.share!);
+      setDirection(v.direction as Direction);
+      setCostText(v.cost!);
+      setQText(v.q!);
+      setRepsText(v.reps!);
+      setSeedText(v.seed!);
+    },
+    result,
+    stale,
+  });
   const problem =
     column.trim() === ""
       ? "Choose the price column."
@@ -717,6 +766,7 @@ export function OverfitLab() {
         null_reps: reps,
         seed,
         save_experiment: save,
+        ...lesson.unsaved,
       });
       if (id !== latest.current) return;
       setResult(out);
@@ -765,6 +815,7 @@ export function OverfitLab() {
         </p>
       )}
       <Bench
+        lesson={lesson}
         tryThis={TRY_THIS.overfitting}
         run={result}
         stale={stale}
@@ -795,54 +846,79 @@ export function OverfitLab() {
               <>
                 {picker}
                 <ColumnSelect
+                  name="column"
+                  plain="The price on each day."
                   label="Price column (every value above 0)"
                   columns={columns}
                   value={column}
                   onChange={setColumn}
                 />
                 <ColumnSelect
+                  name="timeColumn"
+                  plain="Puts the rows in order."
                   label="Date column"
                   columns={columns}
                   value={timeColumn}
                   onChange={setTimeColumn}
                   none="None: use the order of the rows"
                 />
-                <label>
-                  Rule
-                  <select value={kind} onChange={(e) => setKind(e.target.value as GridKind)}>
-                    <option value="momentum">momentum</option>
-                    <option value="ma_crossover">moving-average crossover</option>
-                    <option value="mean_reversion">mean reversion</option>
-                  </select>
-                </label>
-                {kind === "momentum" && (
+                <Setting name="kind" plain="When to own it and when not to.">
                   <label>
-                    Lookbacks to try, periods (comma-separated)
-                    <input value={a} onChange={(e) => setA(e.target.value)} />
+                    Rule
+                    <select value={kind} onChange={(e) => setKind(e.target.value as GridKind)}>
+                      <option value="momentum">momentum</option>
+                      <option value="ma_crossover">moving-average crossover</option>
+                      <option value="mean_reversion">mean reversion</option>
+                    </select>
                   </label>
+                </Setting>
+                {kind === "momentum" && (
+                  <Setting
+                    name="a"
+                    letter="L"
+                    plain="How far back the rule compares today’s price. Each one is tried."
+                  >
+                    <label>
+                      Lookbacks to try, periods <span className="unit">(comma-separated)</span>{" "}
+                      <input value={a} onChange={(e) => setA(e.target.value)} />
+                    </label>
+                  </Setting>
                 )}
                 {kind === "ma_crossover" && (
                   <>
-                    <label>
-                      Fast windows to try (comma-separated)
-                      <input value={a} onChange={(e) => setA(e.target.value)} />
-                    </label>
-                    <label>
-                      Slow windows to try (only pairs with fast below slow are used)
-                      <input value={b} onChange={(e) => setB(e.target.value)} />
-                    </label>
+                    <Setting name="a" plain="The average that follows the price closely.">
+                      <label>
+                        Fast windows to try <span className="unit">(comma-separated)</span>{" "}
+                        <input value={a} onChange={(e) => setA(e.target.value)} />
+                      </label>
+                    </Setting>
+                    <Setting name="b" plain="The average that hardly moves.">
+                      <label>
+                        Slow windows to try{" "}
+                        <span className="unit">(only pairs with fast below slow are used)</span>{" "}
+                        <input value={b} onChange={(e) => setB(e.target.value)} />
+                      </label>
+                    </Setting>
                   </>
                 )}
                 {kind === "mean_reversion" && (
                   <>
-                    <label>
-                      Windows to try (comma-separated)
-                      <input value={a} onChange={(e) => setA(e.target.value)} />
-                    </label>
-                    <label>
-                      Entry thresholds to try, SDs (comma-separated)
-                      <input value={entry} onChange={(e) => setEntry(e.target.value)} />
-                    </label>
+                    <Setting name="a" plain="How many days the normal price is worked out from.">
+                      <label>
+                        Windows to try <span className="unit">(comma-separated)</span>{" "}
+                        <input value={a} onChange={(e) => setA(e.target.value)} />
+                      </label>
+                    </Setting>
+                    <Setting
+                      name="entry"
+                      letter="k"
+                      plain="How far from normal the price must be before the rule buys."
+                    >
+                      <label>
+                        Entry thresholds to try, SDs <span className="unit">(comma-separated)</span>{" "}
+                        <input value={entry} onChange={(e) => setEntry(e.target.value)} />
+                      </label>
+                    </Setting>
                   </>
                 )}
                 {typeof grid !== "string" && (
@@ -851,10 +927,13 @@ export function OverfitLab() {
                     in-sample by luck.
                   </p>
                 )}
-                <label>
-                  Train share (0.5 to 0.9): the first part ranks the settings, the rest judges them
-                  <input value={share} onChange={(e) => setShare(e.target.value)} />
-                </label>
+                <Setting name="share" plain="The part of the prices that is used for choosing.">
+                  <label>
+                    Train share (0.5 to 0.9): the first part ranks the settings, the rest judges
+                    them
+                    <input value={share} onChange={(e) => setShare(e.target.value)} />
+                  </label>
+                </Setting>
                 <fieldset>
                   <legend>Direction</legend>
                   <label className="checkbox">
@@ -876,27 +955,41 @@ export function OverfitLab() {
                     long and short
                   </label>
                 </fieldset>
-                <label>
-                  Cost per unit traded, basis points
-                  <input value={costText} onChange={(e) => setCostText(e.target.value)} />
-                </label>
-                <label>
-                  Periods per year (empty = suggested from the dates)
-                  <input value={qText} onChange={(e) => setQText(e.target.value)} />
-                </label>
-                <label>
-                  Shuffles B (100 to 2,000)
-                  <input value={repsText} onChange={(e) => setRepsText(e.target.value)} />
-                </label>
+                <Setting name="cost" plain="What you pay each time you buy or sell.">
+                  <label>
+                    Cost per unit traded, basis points
+                    <input value={costText} onChange={(e) => setCostText(e.target.value)} />
+                  </label>
+                </Setting>
+                <Setting name="q" plain="How many rows make one year.">
+                  <label>
+                    Periods per year{" "}
+                    <span className="unit">(empty = suggested from the dates)</span>{" "}
+                    <input value={qText} onChange={(e) => setQText(e.target.value)} />
+                  </label>
+                </Setting>
+                <Setting
+                  name="reps"
+                  letter="B"
+                  plain="How often the days are shuffled, to see what luck alone gives."
+                >
+                  <label>
+                    Shuffles <span className="sr-only">B</span>{" "}
+                    <span className="unit">(100 to 2,000)</span>{" "}
+                    <input value={repsText} onChange={(e) => setRepsText(e.target.value)} />
+                  </label>
+                </Setting>
                 <p className="note">
                   Each shuffle reruns the whole search, so large grids need fewer shuffles: about
                   400 settings is only accepted at B = 100 on a short series, and the server refuses
                   a request that would take too long.
                 </p>
-                <label>
-                  Seed
-                  <input value={seedText} onChange={(e) => setSeedText(e.target.value)} />
-                </label>
+                <Setting name="seed" plain="Fixes the luck, so you can get the same run again.">
+                  <label>
+                    Seed
+                    <input value={seedText} onChange={(e) => setSeedText(e.target.value)} />
+                  </label>
+                </Setting>
                 <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
               </>
             )}

@@ -8,10 +8,12 @@ import {
   type WalkForwardResponse,
   runSharpeCoverage,
   runWalkForward,
+  type SampleId,
 } from "@/lib/api/client";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { guessDate, guessNumber } from "@/lib/quant/guess";
 import { reopenedColumns } from "@/lib/quant/reopen";
+import { OUT_OF_SAMPLE_LESSON, SHARPE_COVERAGE_LESSON } from "@/lib/lessons/labQuant";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { DatasetPicker } from "./DatasetPicker";
@@ -22,11 +24,14 @@ import { ChecksTable } from "./ChecksTable";
 import { CoverageChart } from "./CoverageChart";
 import { IntervalScene } from "./animation/IntervalScene";
 import { CsvDownloads } from "./CsvDownloads";
+import { Setting } from "./Setting";
 import { SaveRun } from "./RunName";
 import { parseBounded } from "./SeriesLab";
 import { useReopenedRun } from "./useReopenedRun";
+import { useLesson } from "./Lesson";
 import { NeedsData } from "./NeedsData";
 import { useStartingRun } from "./useStartingRun";
+import { useLessonData } from "./useLessonData";
 import { useStartingSample } from "./useStartingSample";
 
 type Grid = WalkForwardRequest["grid"];
@@ -392,6 +397,58 @@ export function OutOfSampleLab() {
   const start = useStartingSample("momentum_prices", fill);
   useStartingRun("quant.backtest.walk_forward", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
+  const table = useLessonData();
+  const lesson = useLesson({
+    plan: OUT_OF_SAMPLE_LESSON,
+    defaults: {
+      data: "momentum_prices",
+      kind: "momentum",
+      a: "5, 10, 20, 40, 60",
+      split: "walk_forward",
+      train: "250",
+      test: "125",
+      anchored: "no",
+      direction: "long_short",
+      cost: "10",
+      q: "",
+      reps: "1000",
+      block: "",
+      seed: "12345",
+    },
+    values: {
+      data: table.data,
+      kind,
+      a,
+      split: splitKind,
+      train,
+      test,
+      anchored: anchored ? "yes" : "no",
+      direction,
+      cost: costText,
+      q: qText,
+      reps: repsText,
+      block: blockText,
+      seed: seedText,
+    },
+    fill: async (v) => {
+      await table.open(v.data as SampleId);
+      fill();
+      setKind(v.kind as GridKind);
+      setA(v.a!);
+      setSplitKind(v.split as typeof splitKind);
+      setTrain(v.train!);
+      setTest(v.test!);
+      setAnchored(v.anchored === "yes");
+      setDirection(v.direction as Direction);
+      setCostText(v.cost!);
+      setQText(v.q!);
+      setRepsText(v.reps!);
+      setBlockText(v.block!);
+      setSeedText(v.seed!);
+    },
+    result,
+    stale,
+  });
   const problem =
     column.trim() === ""
       ? "Choose the price column."
@@ -438,6 +495,7 @@ export function OutOfSampleLab() {
         block,
         seed,
         save_experiment: save,
+        ...lesson.unsaved,
       });
       if (id !== latest.current) return;
       setResult(out);
@@ -483,6 +541,7 @@ export function OutOfSampleLab() {
         </p>
       )}
       <Bench
+        lesson={lesson}
         tryThis={TRY_THIS.outOfSample}
         run={result}
         stale={stale}
@@ -513,54 +572,79 @@ export function OutOfSampleLab() {
               <>
                 {picker}
                 <ColumnSelect
+                  name="column"
+                  plain="The price on each day."
                   label="Price column (every value above 0)"
                   columns={columns}
                   value={column}
                   onChange={setColumn}
                 />
                 <ColumnSelect
+                  name="timeColumn"
+                  plain="Puts the rows in order."
                   label="Date column"
                   columns={columns}
                   value={timeColumn}
                   onChange={setTimeColumn}
                   none="None: use the order of the rows"
                 />
-                <label>
-                  Rule
-                  <select value={kind} onChange={(e) => setKind(e.target.value as GridKind)}>
-                    <option value="momentum">momentum</option>
-                    <option value="ma_crossover">moving-average crossover</option>
-                    <option value="mean_reversion">mean reversion</option>
-                  </select>
-                </label>
-                {kind === "momentum" && (
+                <Setting name="kind" plain="When to own it and when not to.">
                   <label>
-                    Lookbacks to try, periods (comma-separated)
-                    <input value={a} onChange={(e) => setA(e.target.value)} />
+                    Rule
+                    <select value={kind} onChange={(e) => setKind(e.target.value as GridKind)}>
+                      <option value="momentum">momentum</option>
+                      <option value="ma_crossover">moving-average crossover</option>
+                      <option value="mean_reversion">mean reversion</option>
+                    </select>
                   </label>
+                </Setting>
+                {kind === "momentum" && (
+                  <Setting
+                    name="a"
+                    letter="L"
+                    plain="How far back the rule compares today’s price. Each one is tried."
+                  >
+                    <label>
+                      Lookbacks to try, periods <span className="unit">(comma-separated)</span>{" "}
+                      <input value={a} onChange={(e) => setA(e.target.value)} />
+                    </label>
+                  </Setting>
                 )}
                 {kind === "ma_crossover" && (
                   <>
-                    <label>
-                      Fast windows to try (comma-separated)
-                      <input value={a} onChange={(e) => setA(e.target.value)} />
-                    </label>
-                    <label>
-                      Slow windows to try (only pairs with fast below slow are used)
-                      <input value={b} onChange={(e) => setB(e.target.value)} />
-                    </label>
+                    <Setting name="a" plain="The average that follows the price closely.">
+                      <label>
+                        Fast windows to try <span className="unit">(comma-separated)</span>{" "}
+                        <input value={a} onChange={(e) => setA(e.target.value)} />
+                      </label>
+                    </Setting>
+                    <Setting name="b" plain="The average that hardly moves.">
+                      <label>
+                        Slow windows to try{" "}
+                        <span className="unit">(only pairs with fast below slow are used)</span>{" "}
+                        <input value={b} onChange={(e) => setB(e.target.value)} />
+                      </label>
+                    </Setting>
                   </>
                 )}
                 {kind === "mean_reversion" && (
                   <>
-                    <label>
-                      Windows to try (comma-separated)
-                      <input value={a} onChange={(e) => setA(e.target.value)} />
-                    </label>
-                    <label>
-                      Entry thresholds to try, SDs (comma-separated)
-                      <input value={entry} onChange={(e) => setEntry(e.target.value)} />
-                    </label>
+                    <Setting name="a" plain="How many days the normal price is worked out from.">
+                      <label>
+                        Windows to try <span className="unit">(comma-separated)</span>{" "}
+                        <input value={a} onChange={(e) => setA(e.target.value)} />
+                      </label>
+                    </Setting>
+                    <Setting
+                      name="entry"
+                      letter="k"
+                      plain="How far from normal the price must be before the rule buys."
+                    >
+                      <label>
+                        Entry thresholds to try, SDs <span className="unit">(comma-separated)</span>{" "}
+                        <input value={entry} onChange={(e) => setEntry(e.target.value)} />
+                      </label>
+                    </Setting>
                   </>
                 )}
                 {typeof grid !== "string" && (
@@ -591,20 +675,29 @@ export function OutOfSampleLab() {
                   </label>
                 </fieldset>
                 {splitKind === "holdout" ? (
-                  <label>
-                    Train share (0.5 to 0.9)
-                    <input value={share} onChange={(e) => setShare(e.target.value)} />
-                  </label>
+                  <Setting name="share" plain="The part of the prices that is used for choosing.">
+                    <label>
+                      Train share <span className="unit">(0.5 to 0.9)</span>{" "}
+                      <input value={share} onChange={(e) => setShare(e.target.value)} />
+                    </label>
+                  </Setting>
                 ) : (
                   <>
-                    <label>
-                      Train window, periods
-                      <input value={train} onChange={(e) => setTrain(e.target.value)} />
-                    </label>
-                    <label>
-                      Test window, periods
-                      <input value={test} onChange={(e) => setTest(e.target.value)} />
-                    </label>
+                    <Setting name="train" plain="How many days it chooses from.">
+                      <label>
+                        Train window, periods
+                        <input value={train} onChange={(e) => setTrain(e.target.value)} />
+                      </label>
+                    </Setting>
+                    <Setting
+                      name="test"
+                      plain="How many new days a choice is used for before it chooses again."
+                    >
+                      <label>
+                        Test window, periods
+                        <input value={test} onChange={(e) => setTest(e.target.value)} />
+                      </label>
+                    </Setting>
                     <label className="checkbox">
                       <input
                         type="checkbox"
@@ -636,26 +729,46 @@ export function OutOfSampleLab() {
                     long and short
                   </label>
                 </fieldset>
-                <label>
-                  Cost per unit traded, basis points
-                  <input value={costText} onChange={(e) => setCostText(e.target.value)} />
-                </label>
-                <label>
-                  Periods per year (empty = suggested from the dates)
-                  <input value={qText} onChange={(e) => setQText(e.target.value)} />
-                </label>
-                <label>
-                  Bootstrap resamples (200 to 5,000)
-                  <input value={repsText} onChange={(e) => setRepsText(e.target.value)} />
-                </label>
-                <label>
-                  Mean block length (empty = the smallest b with b³ at least the periods)
-                  <input value={blockText} onChange={(e) => setBlockText(e.target.value)} />
-                </label>
-                <label>
-                  Seed
-                  <input value={seedText} onChange={(e) => setSeedText(e.target.value)} />
-                </label>
+                <Setting name="cost" plain="What you pay each time you buy or sell.">
+                  <label>
+                    Cost per unit traded, basis points
+                    <input value={costText} onChange={(e) => setCostText(e.target.value)} />
+                  </label>
+                </Setting>
+                <Setting name="q" plain="How many rows make one year.">
+                  <label>
+                    Periods per year{" "}
+                    <span className="unit">(empty = suggested from the dates)</span>{" "}
+                    <input value={qText} onChange={(e) => setQText(e.target.value)} />
+                  </label>
+                </Setting>
+                <Setting
+                  name="reps"
+                  plain="How many times the result is reshuffled to see how much was luck."
+                >
+                  <label>
+                    Bootstrap resamples <span className="unit">(200 to 5,000)</span>{" "}
+                    <input value={repsText} onChange={(e) => setRepsText(e.target.value)} />
+                  </label>
+                </Setting>
+                <Setting
+                  name="block"
+                  plain="How many neighbouring days stay together in a reshuffle."
+                >
+                  <label>
+                    Mean block length{" "}
+                    <span className="unit">
+                      (empty = the smallest b with b³ at least the periods)
+                    </span>{" "}
+                    <input value={blockText} onChange={(e) => setBlockText(e.target.value)} />
+                  </label>
+                </Setting>
+                <Setting name="seed" plain="Fixes the luck, so you can get the same run again.">
+                  <label>
+                    Seed
+                    <input value={seedText} onChange={(e) => setSeedText(e.target.value)} />
+                  </label>
+                </Setting>
                 <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
               </>
             )}
@@ -724,6 +837,35 @@ export function SharpeCoverageLab() {
   const key = JSON.stringify([scenario, sharpe, n, reps, withBootstrap, bootReps, seed]);
   useStartingRun("quant.backtest.walk_forward.coverage", key, setResult, setResultKey);
   const stale = result !== null && resultKey !== key;
+  const lesson = useLesson({
+    plan: SHARPE_COVERAGE_LESSON,
+    defaults: {
+      scenario: "iid_normal",
+      sharpe: "0.1",
+      n: "250",
+      simulated: "1000",
+      bootstrap: "no",
+      seed: "12345",
+    },
+    values: {
+      scenario,
+      sharpe,
+      n,
+      simulated: reps,
+      bootstrap: withBootstrap ? "yes" : "no",
+      seed,
+    },
+    fill: (v) => {
+      setScenario(v.scenario as Scenario);
+      setSharpe(v.sharpe!);
+      setN(v.n!);
+      setReps(v.simulated!);
+      setWithBootstrap(v.bootstrap === "yes");
+      setSeed(v.seed!);
+    },
+    result,
+    stale,
+  });
   const latest = useRef(0);
 
   const reopened = useReopenedRun(COVERAGE_MODELS, (run) => {
@@ -811,6 +953,7 @@ export function SharpeCoverageLab() {
         </p>
       )}
       <Bench
+        lesson={lesson}
         tryThis={TRY_THIS.sharpeCoverage}
         run={result}
         stale={stale}
@@ -825,26 +968,41 @@ export function SharpeCoverageLab() {
         controls={
           <>
             <div className="field-row">
-              <label>
-                Returns to simulate
-                <select value={scenario} onChange={(e) => setScenario(e.target.value as Scenario)}>
-                  <option value="iid_normal">independent, normal</option>
-                  <option value="iid_t5">independent, fat-tailed (Student-t, 5 df)</option>
-                  <option value="ar1">autocorrelated (AR(1), φ = 0.3)</option>
-                </select>
-              </label>
-              <label>
-                True Sharpe ratio per period (−0.2 to 0.5)
-                <input value={sharpe} onChange={(e) => setSharpe(e.target.value)} />
-              </label>
-              <label>
-                Returns per series n (50 to 2,000)
-                <input type="number" value={n} onChange={(e) => setN(e.target.value)} />
-              </label>
-              <label>
-                Simulated series (100 to 5,000)
-                <input type="number" value={reps} onChange={(e) => setReps(e.target.value)} />
-              </label>
+              <Setting name="scenario" plain="How the invented returns behave.">
+                <label>
+                  Returns to simulate
+                  <select
+                    value={scenario}
+                    onChange={(e) => setScenario(e.target.value as Scenario)}
+                  >
+                    <option value="iid_normal">independent, normal</option>
+                    <option value="iid_t5">independent, fat-tailed (Student-t, 5 df)</option>
+                    <option value="ar1">autocorrelated (AR(1), φ = 0.3)</option>
+                  </select>
+                </label>
+              </Setting>
+              <Setting
+                name="sharpe"
+                plain="Return for each unit of risk. The page knows it, because it invents the series."
+              >
+                <label>
+                  True Sharpe ratio per period <span className="unit">(−0.2 to 0.5)</span>{" "}
+                  <input value={sharpe} onChange={(e) => setSharpe(e.target.value)} />
+                </label>
+              </Setting>
+              <Setting name="n" letter="n" plain="How many days each series has.">
+                <label>
+                  Returns per series <span className="sr-only">n</span>{" "}
+                  <span className="unit">(50 to 2,000)</span>{" "}
+                  <input type="number" value={n} onChange={(e) => setN(e.target.value)} />
+                </label>
+              </Setting>
+              <Setting name="simulated" plain="How many series the page invents.">
+                <label>
+                  Simulated series <span className="unit">(100 to 5,000)</span>{" "}
+                  <input type="number" value={reps} onChange={(e) => setReps(e.target.value)} />
+                </label>
+              </Setting>
               <label className="checkbox">
                 <input
                   type="checkbox"
@@ -854,19 +1012,23 @@ export function SharpeCoverageLab() {
                 also the stationary bootstrap (slower)
               </label>
               {withBootstrap && (
-                <label>
-                  Bootstrap resamples per series (100 to 1,000)
-                  <input
-                    type="number"
-                    value={bootReps}
-                    onChange={(e) => setBootReps(e.target.value)}
-                  />
-                </label>
+                <Setting name="bootReps" plain="How many times each series is reshuffled.">
+                  <label>
+                    Bootstrap resamples per series <span className="unit">(100 to 1,000)</span>{" "}
+                    <input
+                      type="number"
+                      value={bootReps}
+                      onChange={(e) => setBootReps(e.target.value)}
+                    />
+                  </label>
+                </Setting>
               )}
-              <label>
-                Seed
-                <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
-              </label>
+              <Setting name="seed" plain="Fixes the luck, so you can get the same run again.">
+                <label>
+                  Seed
+                  <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
+                </label>
+              </Setting>
             </div>
           </>
         }

@@ -9,12 +9,14 @@ import {
   type ForecastResponse,
   forecastSeries,
   runForecastCoverage,
+  type SampleId,
 } from "@/lib/api/client";
 import { INK } from "@/lib/charts/ink";
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
 import { guessDate, guessNumber, seasonOf } from "@/lib/quant/guess";
 import { reopenedColumns } from "@/lib/quant/reopen";
+import { FORECAST_LESSON, FORECAST_COVERAGE_LESSON } from "@/lib/lessons/labQuant";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { DatasetPicker } from "./DatasetPicker";
@@ -27,11 +29,14 @@ import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
+import { Setting } from "./Setting";
 import { SaveRun } from "./RunName";
 import { useReopenedRun } from "./useReopenedRun";
+import { useLesson } from "./Lesson";
 import { NeedsData } from "./NeedsData";
 import { parseBounded } from "./SeriesLab";
 import { useStartingRun } from "./useStartingRun";
+import { useLessonData } from "./useLessonData";
 import { useStartingSample } from "./useStartingSample";
 
 type Method = ForecastResponse["resolved"]["methods"][number];
@@ -408,6 +413,45 @@ function ForecastSection() {
   const start = useStartingSample("mauna_loa_co2", fill);
   useStartingRun("quant.series.forecast", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
+  const table = useLessonData();
+  const lesson = useLesson({
+    plan: FORECAST_LESSON,
+    defaults: {
+      data: "mauna_loa_co2",
+      log: "no",
+      horizon: "",
+      period: "as the data",
+      methods: "",
+      order: "",
+      origins: "20",
+      initial: "",
+    },
+    values: {
+      data: table.data,
+      log: log ? "yes" : "no",
+      horizon: horizonText,
+      period: periodText.trim() === table.period ? "as the data" : periodText || "none",
+      methods: chosen.join(),
+      order: orderText,
+      origins: originsText,
+      initial: initialText,
+    },
+    fill: async (v) => {
+      const columns = await table.open(v.data as SampleId);
+      setColumn(columns.value);
+      setTimeColumn(columns.date);
+      setPeriodText(columns.period ?? "");
+      setLog(false);
+      setChosen([]);
+      setHorizonText(v.horizon!);
+      setOrderText(v.order!);
+      setOriginsText(v.origins!);
+      setInitialText(v.initial!);
+      setBanded("ar");
+    },
+    result,
+    stale,
+  });
   const problem =
     column.trim() === ""
       ? "Choose the column to forecast."
@@ -464,6 +508,7 @@ function ForecastSection() {
         origins,
         initial,
         save_experiment: save,
+        ...lesson.unsaved,
       });
       if (id !== latest.current) return;
       setResult(out);
@@ -522,6 +567,7 @@ function ForecastSection() {
     <>
       <ReopenedNote reopened={reopened} testId="forecast-reopened" />
       <Bench
+        lesson={lesson}
         tryThis={TRY_THIS.forecast}
         run={result}
         stale={stale}
@@ -536,8 +582,17 @@ function ForecastSection() {
         controls={
           <>
             {picker}
-            <ColumnSelect label="Column" columns={columns} value={column} onChange={setColumn} />
             <ColumnSelect
+              name="column"
+              plain="The numbers to look at."
+              label="Column"
+              columns={columns}
+              value={column}
+              onChange={setColumn}
+            />
+            <ColumnSelect
+              name="timeColumn"
+              plain="Puts the rows in order."
               label="Date column"
               columns={columns}
               value={timeColumn}
@@ -548,22 +603,30 @@ function ForecastSection() {
               <input type="checkbox" checked={log} onChange={(e) => setLog(e.target.checked)} />
               Forecast the log (every value above 0; the point becomes the median)
             </label>
-            <label>
-              Horizon, steps ahead (empty = 10, or less for a short series)
-              <input
-                value={horizonText}
-                onChange={(e) => setHorizonText(e.target.value)}
-                inputMode="numeric"
-              />
-            </label>
-            <label>
-              Seasonal period (empty = none; 12 for monthly data with a yearly cycle)
-              <input
-                value={periodText}
-                onChange={(e) => setPeriodText(e.target.value)}
-                inputMode="numeric"
-              />
-            </label>
+            <Setting name="horizon" letter="h" plain="How far ahead to look.">
+              <label>
+                Horizon, steps ahead{" "}
+                <span className="unit">(empty = 10, or less for a short series)</span>{" "}
+                <input
+                  value={horizonText}
+                  onChange={(e) => setHorizonText(e.target.value)}
+                  inputMode="numeric"
+                />
+              </label>
+            </Setting>
+            <Setting name="period" plain="After how many rows the pattern repeats.">
+              <label>
+                Seasonal period{" "}
+                <span className="unit">
+                  (empty = none; 12 for monthly data with a yearly cycle)
+                </span>{" "}
+                <input
+                  value={periodText}
+                  onChange={(e) => setPeriodText(e.target.value)}
+                  inputMode="numeric"
+                />
+              </label>
+            </Setting>
             <fieldset>
               <legend>Methods (none ticked = every method that applies)</legend>
               {METHODS.map(([m, label]) => (
@@ -578,30 +641,41 @@ function ForecastSection() {
                 </label>
               ))}
             </fieldset>
-            <label>
-              AR order p (empty = chosen by AIC, up to 12)
-              <input
-                value={orderText}
-                onChange={(e) => setOrderText(e.target.value)}
-                inputMode="numeric"
-              />
-            </label>
-            <label>
-              Evaluation origins (0 to 200; 0 = no evaluation)
-              <input
-                value={originsText}
-                onChange={(e) => setOriginsText(e.target.value)}
-                inputMode="numeric"
-              />
-            </label>
-            <label>
-              First training window, values (empty = about half the series)
-              <input
-                value={initialText}
-                onChange={(e) => setInitialText(e.target.value)}
-                inputMode="numeric"
-              />
-            </label>
+            <Setting name="order" letter="p" plain="How many past values the AR method uses.">
+              <label>
+                AR order <span className="sr-only">p</span>{" "}
+                <span className="unit">(empty = chosen by AIC, up to 12)</span>{" "}
+                <input
+                  value={orderText}
+                  onChange={(e) => setOrderText(e.target.value)}
+                  inputMode="numeric"
+                />
+              </label>
+            </Setting>
+            <Setting
+              name="origins"
+              plain="How many times each method is tested on values that are already known."
+            >
+              <label>
+                Evaluation origins <span className="unit">(0 to 200; 0 = no evaluation)</span>{" "}
+                <input
+                  value={originsText}
+                  onChange={(e) => setOriginsText(e.target.value)}
+                  inputMode="numeric"
+                />
+              </label>
+            </Setting>
+            <Setting name="initial" plain="How many values the methods see before the first test.">
+              <label>
+                First training window, values{" "}
+                <span className="unit">(empty = about half the series)</span>{" "}
+                <input
+                  value={initialText}
+                  onChange={(e) => setInitialText(e.target.value)}
+                  inputMode="numeric"
+                />
+              </label>
+            </Setting>
             <SaveRun save={save} onChange={setSave} run={stale ? null : result} />
           </>
         }
@@ -718,6 +792,28 @@ export function ForecastCoverageLab() {
   const key = JSON.stringify([scenario, n, horizon, reps, level, seed]);
   useStartingRun("quant.series.forecast.coverage", key, setResult, setResultKey);
   const stale = result !== null && resultKey !== key;
+  const lesson = useLesson({
+    plan: FORECAST_COVERAGE_LESSON,
+    defaults: {
+      scenario: "random_walk",
+      n: "30",
+      horizon: "1",
+      reps: "5000",
+      level: "0.95",
+      seed: "12345",
+    },
+    values: { scenario, n, horizon, reps, level: String(level), seed },
+    fill: (v) => {
+      setScenario(v.scenario as Scenario);
+      setN(v.n!);
+      setHorizon(v.horizon!);
+      setReps(v.reps!);
+      setLevel(Number(v.level) as typeof level);
+      setSeed(v.seed!);
+    },
+    result,
+    stale,
+  });
   const latest = useRef(0);
 
   async function run() {
@@ -750,6 +846,7 @@ export function ForecastCoverageLab() {
     <>
       <ReopenedNote reopened={reopened} testId="forecast-coverage-reopened" />
       <Bench
+        lesson={lesson}
         tryThis={TRY_THIS.forecastCoverage}
         run={result}
         stale={stale}
@@ -763,39 +860,59 @@ export function ForecastCoverageLab() {
         controls={
           <>
             <div className="field-row">
-              <label>
-                Series to simulate
-                <select value={scenario} onChange={(e) => setScenario(e.target.value as Scenario)}>
-                  <option value="random_walk">Random walk (naive and drift intervals)</option>
-                  <option value="ar1">AR(1), φ = 0.7 (true and fitted AR intervals)</option>
-                </select>
-              </label>
-              <label>
-                History length n (20 to 1,000)
-                <input type="number" value={n} onChange={(e) => setN(e.target.value)} />
-              </label>
-              <label>
-                Steps ahead (1 to 20)
-                <input type="number" value={horizon} onChange={(e) => setHorizon(e.target.value)} />
-              </label>
-              <label>
-                Simulated series (100 to 20,000)
-                <input type="number" value={reps} onChange={(e) => setReps(e.target.value)} />
-              </label>
-              <label>
-                Interval level
-                <select
-                  value={level}
-                  onChange={(e) => setLevel(Number(e.target.value) as 0.8 | 0.95)}
-                >
-                  <option value={0.8}>80%</option>
-                  <option value={0.95}>95%</option>
-                </select>
-              </label>
-              <label>
-                Seed
-                <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
-              </label>
+              <Setting name="scenario" plain="How the invented series behaves.">
+                <label>
+                  Series to simulate
+                  <select
+                    value={scenario}
+                    onChange={(e) => setScenario(e.target.value as Scenario)}
+                  >
+                    <option value="random_walk">Random walk (naive and drift intervals)</option>
+                    <option value="ar1">AR(1), φ = 0.7 (true and fitted AR intervals)</option>
+                  </select>
+                </label>
+              </Setting>
+              <Setting name="n" letter="n" plain="How many past values the method sees.">
+                <label>
+                  History length <span className="sr-only">n</span>{" "}
+                  <span className="unit">(20 to 1,000)</span>{" "}
+                  <input type="number" value={n} onChange={(e) => setN(e.target.value)} />
+                </label>
+              </Setting>
+              <Setting name="horizon" letter="h" plain="How far ahead to look.">
+                <label>
+                  Steps ahead <span className="unit">(1 to 20)</span>{" "}
+                  <input
+                    type="number"
+                    value={horizon}
+                    onChange={(e) => setHorizon(e.target.value)}
+                  />
+                </label>
+              </Setting>
+              <Setting name="reps" plain="How many series the page invents.">
+                <label>
+                  Simulated series <span className="unit">(100 to 20,000)</span>{" "}
+                  <input type="number" value={reps} onChange={(e) => setReps(e.target.value)} />
+                </label>
+              </Setting>
+              <Setting name="level" plain="How often the range should contain what really happens.">
+                <label>
+                  Interval level
+                  <select
+                    value={level}
+                    onChange={(e) => setLevel(Number(e.target.value) as 0.8 | 0.95)}
+                  >
+                    <option value={0.8}>80%</option>
+                    <option value={0.95}>95%</option>
+                  </select>
+                </label>
+              </Setting>
+              <Setting name="seed" plain="Fixes the luck, so you can get the same run again.">
+                <label>
+                  Seed
+                  <input type="number" value={seed} onChange={(e) => setSeed(e.target.value)} />
+                </label>
+              </Setting>
             </div>
           </>
         }
