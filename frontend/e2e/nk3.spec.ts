@@ -367,8 +367,11 @@ test("one event and one slider are enough: a tougher bank swings output more", a
   await page.getByLabel("How tough is the bank on inflation?").fill("1.9");
   await run(page);
   // Period 6 by hand: r = 1.9 × (−0.5) + 0.5 × (−1) = −1.45, so x = 1.45 − 0.8 = 0.65.
-  const x = (await traces(page, "Output gap x")).find((t) => t.name === "With the shock")!;
-  expect(x.y![5]).toBeCloseTo(-1, 9);
-  expect(x.y![6]).toBeCloseTo(0.65, 9);
+  // The line slides from the last run to this one, so read it until it has arrived.
+  await expect(async () => {
+    const x = (await traces(page, "Output gap x")).find((t) => t.name === "With the shock")!;
+    expect(x.y![5]).toBeCloseTo(-1, 9);
+    expect(x.y![6]).toBeCloseTo(0.65, 9);
+  }).toPass();
   await expect(page.getByText(/The zigzag is a delay/)).toBeVisible();
 });

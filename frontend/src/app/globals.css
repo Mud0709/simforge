@@ -96,30 +96,25 @@ main:focus {
   outline: none;
 }
 
+/* The bar lines up with the page under it, which stops at 1400px. */
 .site-header {
+  --gutter: max(24px, calc((100% - 1400px) / 2 + 24px));
+  position: relative;
+  z-index: 20;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 46px;
-  padding: 0 24px;
+  gap: 32px;
+  min-height: 52px;
+  padding: 0 var(--gutter);
   border-bottom: 1px solid var(--border);
   background: var(--surface);
 }
 
 .site-nav {
-  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  flex: 1;
   align-items: center;
-  gap: 4px 8px;
-}
-
-/* Panels are placed against the whole nav (not their own button), right-aligned and never wider
-   than the screen, so a long menu such as Physics cannot run off the left edge. */
-.nav-menu {
-  position: static;
+  gap: 4px;
 }
 
 .nav-menu > summary,
@@ -127,11 +122,18 @@ main:focus {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 10px;
-  font-size: 0.93rem;
+  padding: 0 12px;
+  font-weight: 550;
+  white-space: nowrap;
   border-radius: 6px;
   cursor: pointer;
   list-style: none;
+}
+
+/* The log of your own runs stands apart from the labs. */
+.nav-link {
+  margin-left: auto;
+  margin-right: -12px;
 }
 
 .nav-menu > summary::-webkit-details-marker {
@@ -140,52 +142,116 @@ main:focus {
 
 .nav-menu > summary::after {
   content: "";
-  margin-left: 6px;
-  border: 4px solid transparent;
-  border-top-color: currentColor;
-  transform: translateY(2px);
+  width: 6px;
+  height: 6px;
+  margin: -3px 2px 0 9px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  opacity: 0.65;
+  transform: rotate(45deg);
+  transition: transform 0.16s ease-out;
 }
 
 .nav-menu[open] > summary::after {
-  transform: translateY(-2px) rotate(180deg);
+  transform: translateY(3px) rotate(225deg);
 }
 
 .nav-menu > summary[aria-current],
 .nav-link[aria-current] {
-  box-shadow: inset 0 -2px 0 var(--accent);
+  color: var(--accent);
 }
 
 .nav-menu > summary:hover,
 .nav-link:hover {
-  color: var(--accent);
+  background: var(--bg);
 }
 
+.nav-menu[open] > summary {
+  background: var(--chosen);
+  color: var(--chosen-fg);
+}
+
+/* Placed against the whole bar, so a menu is as wide as the screen and never runs off it. */
 .nav-panel {
   position: absolute;
-  right: 0;
-  top: calc(100% + 4px);
-  z-index: 20;
-  display: flex;
-  gap: 24px;
-  padding: 16px 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  flex-wrap: wrap;
-  max-width: calc(100vw - 32px);
-  max-height: calc(100vh - 96px);
+  inset: 100% 0 auto;
+  max-height: calc(100vh - 52px);
   overflow-y: auto;
+  padding: 24px var(--gutter) 28px;
+  background: var(--surface);
+  border-block: 1px solid var(--border);
+  box-shadow: 0 18px 30px -18px var(--more);
+  animation: nav-open 0.16s ease-out;
 }
 
-.nav-group a {
-  white-space: nowrap;
+@keyframes nav-open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.nav-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 40px;
+}
+
+.nav-topics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lab-figure {
+  display: block;
+  width: 128px;
+  max-width: 100%;
+  height: 56px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fig-main {
+  stroke: var(--accent);
+  stroke-width: 2.25;
+}
+
+.fig-soft {
+  stroke: var(--muted);
+  stroke-width: 1.25;
+  opacity: 0.75;
+}
+
+.fig-dot {
+  fill: #e4570f;
+}
+
+.fig-ink {
+  fill: var(--muted);
+}
+
+.fig-cell {
+  fill: var(--border);
+}
+
+.fig-gap {
+  stroke: #e4570f;
+  stroke-width: 1.5;
+}
+
+.fig-band {
+  fill: var(--accent);
+  opacity: 0.18;
 }
 
 .nav-heading {
-  margin: 0 0 6px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--muted);
+  margin: 12px 0 4px;
+  font-weight: 650;
 }
 
 .nav-group ul {
@@ -194,14 +260,53 @@ main:focus {
   list-style: none;
 }
 
-.nav-group a {
+.nav-topics a {
   display: block;
-  padding: 4px 0;
+  margin: 0 -10px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  line-height: 1.35;
 }
 
-.nav-group a[aria-current="page"] {
-  color: var(--accent);
+.nav-topics a:hover {
+  background: var(--bg);
+}
+
+.nav-topics a[aria-current="page"] {
+  background: var(--chosen);
+  color: var(--chosen-fg);
+}
+
+.nav-tiles a {
+  margin-top: 8px;
+  font-weight: 650;
+}
+
+.nav-about {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding-left: 28px;
+  border-left: 1px solid var(--border);
+}
+
+/* Room for the longest question, so the link under it stays put. */
+.nav-about p {
+  min-height: 5.2em;
+  margin: 0;
+  font-size: 1.2rem;
   font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.site-header .nav-about a {
+  color: var(--accent);
+}
+
+.site-header .nav-about a:hover {
+  text-decoration: underline;
 }
 
 :focus-visible {
@@ -219,48 +324,134 @@ main:focus {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 1.15rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  fill: none;
+}
+
+.brand-mark rect {
+  fill: #2563eb;
+}
+
+.brand-mark path {
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1 5;
+}
+
+.brand-mark circle {
+  fill: #fff;
 }
 
 /* ---- Home ---- */
-.home-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
-  gap: 32px;
-  align-items: center;
-  padding: 22px 0 34px;
+/* The simulator is as wide as the screen; everything after it keeps the usual margins. */
+main:has(> .home-hero) {
+  max-width: none;
+  padding-inline: 0;
+  padding-top: 0;
 }
 
-.home-hero h1 {
-  margin: 0 0 14px;
-  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+.home-body {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.home-scene {
+  --stage: 540px;
+  --scene-sky: #edf4fb;
+  --scene-high: #bcd6f3;
+  --scene-far: #c3d6e2;
+  --scene-near: #a9c4b4;
+  --scene-ground: #86a873;
+  --scene-edge: #5f8350;
+  --scene-grid: rgb(40 80 130 / 10%);
+  --scene-ink: #1a1d24;
+  --scene-soft: #43526a;
+  --scene-tick: #20321a;
+  --scene-path: #2563eb;
+  --scene-up: #17803d;
+  --scene-old: rgb(50 65 90 / 42%);
+  --scene-steel: #3d4656;
+  --scene-wheel: #8a5a33;
+  position: relative;
+  background: var(--scene-high);
+}
+
+@media (prefers-color-scheme: dark) {
+  .home-scene {
+    --scene-sky: #2b4068;
+    --scene-high: #10182b;
+    --scene-far: #22334f;
+    --scene-near: #1f3540;
+    --scene-ground: #2a4234;
+    --scene-edge: #4d7257;
+    --scene-grid: rgb(190 210 255 / 9%);
+    --scene-ink: #f0f3f9;
+    --scene-soft: #b3c0d8;
+    --scene-tick: #d3e2d6;
+    --scene-path: #8ab2ff;
+    --scene-up: #5fd08a;
+    --scene-old: rgb(215 225 245 / 45%);
+    --scene-steel: #aab4c6;
+    --scene-wheel: #a87546;
+  }
+}
+
+/* The heading lies over the sky but lets a drag through to the picture. */
+.home-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  /* Its height, margins included, is the sky kept clear of the path. */
+  display: flow-root;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+  color: var(--scene-ink);
+  pointer-events: none;
+}
+
+.home-sky a {
+  color: inherit;
+  font-weight: 600;
+  pointer-events: auto;
+}
+
+.home-sky h1 {
+  max-width: 20ch;
+  margin: 40px 0 14px;
+  font-size: clamp(2rem, 4.4vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
-.home-hero p {
-  max-width: 46ch;
-  margin: 0 0 14px;
-}
-
-.home-hero .button {
-  margin-top: 6px;
-}
-
-.launcher.card {
-  --stage: 330px;
-  padding: 0;
-  overflow: hidden;
+.home-sky p {
+  max-width: 60ch;
+  margin: 0 0 12px;
+  font-size: 1.05rem;
 }
 
 .launcher-controls {
   display: grid;
-  grid-template-columns: auto 1fr 1fr;
-  gap: 8px 22px;
+  grid-template-columns: auto 1fr 1fr minmax(0, 1.5fr);
+  gap: 8px 28px;
   align-items: center;
-  padding: 12px 16px 8px;
+  max-width: 1400px;
+  min-height: 104px;
+  margin: 0 auto;
+  padding: 12px 24px;
 }
 
 .launcher-controls label {
@@ -283,11 +474,22 @@ main:focus {
   margin: 4px 0 0;
 }
 
-.home-hero .launcher-answer {
-  max-width: none;
-  min-height: 3em;
+.home-hero {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.launcher-answer {
   margin: 0;
-  padding: 0 16px 12px;
+}
+
+.home-model {
+  margin: 14px 0 36px;
+  color: var(--muted);
+}
+
+.home-labs .lab-figure {
+  margin-bottom: 12px;
 }
 
 .home-heading {
@@ -760,7 +962,6 @@ section.words dl {
 }
 
 @media (max-width: 860px) {
-  .home-hero,
   .page-map,
   .first-run,
   .lab-map,
@@ -791,8 +992,14 @@ section.words dl {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .launcher.card {
-    --stage: 250px;
+  .launcher-controls {
+    grid-template-columns: auto 1fr 1fr;
+  }
+
+  /* Two lines are held for the answer, so the page doesn't jump when it changes. */
+  .launcher-answer {
+    grid-column: 1 / -1;
+    min-height: 3em;
   }
 }
 
@@ -1341,7 +1548,7 @@ td.num {
 /* The simulator: settings on the left; the picture (or the main graph) with its run bar, then
    the graph and the key numbers on the right. Sized so a laptop screen holds all of it. */
 .workspace {
-  --stage: clamp(270px, calc(100vh - 460px), 580px);
+  --stage: clamp(270px, calc(100vh - 466px), 580px);
   display: grid;
   grid-template-columns: 284px minmax(0, 1fr);
   grid-template-rows: auto 1fr;
@@ -2700,23 +2907,109 @@ section:has(> .bench) > h2 {
   }
 }
 
+@media (max-width: 1000px) {
+  .nav-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .nav-about {
+    padding: 16px 0 0;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+
+  /* No pointer to ask with on most screens this size. */
+  .nav-about p {
+    display: none;
+  }
+}
+
 /* A phone: the menus get a row of their own under the name. */
-@media (max-width: 640px) {
+@media (max-width: 720px) {
+  .site-header {
+    --gutter: 12px;
+    flex-wrap: wrap;
+    gap: 0;
+    padding-top: 4px;
+  }
+
   .site-nav {
     flex: 1 1 100%;
+    flex-wrap: wrap;
     justify-content: space-between;
     gap: 0;
   }
 
-  .nav-menu > summary,
-  .nav-link {
-    padding: 0 4px;
-    font-size: 0.85rem;
+  .nav-menu > summary {
+    padding: 0 6px;
+    font-size: 0.88rem;
+  }
+
+  .nav-menu:first-child > summary {
+    margin-left: -6px;
+  }
+
+  .nav-menu:last-of-type > summary {
+    margin-right: -6px;
   }
 
   .nav-menu > summary::after {
-    margin-left: 4px;
-    border-width: 3px;
+    margin: -3px 1px 0 5px;
+  }
+
+  .nav-link {
+    position: absolute;
+    top: 4px;
+    right: 12px;
+    font-size: 0.9rem;
+  }
+
+  .nav-panel {
+    max-height: calc(100dvh - 93px);
+    padding-block: 18px 20px;
+  }
+
+  .nav-topics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 20px;
+  }
+
+  .nav-topics.nav-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .nav-topics a {
+    padding-block: 8px;
+  }
+
+  .home-body,
+  .home-sky,
+  .launcher-controls {
+    padding-inline: 12px;
+  }
+
+  .home-scene {
+    --stage: 480px;
+  }
+
+  .home-sky h1 {
+    margin-top: 24px;
+  }
+}
+
+@media (max-width: 380px) {
+  .nav-menu > summary {
+    padding: 0 4px;
+    font-size: 0.8rem;
+  }
+
+  .nav-menu:first-child > summary {
+    margin-left: -4px;
+  }
+
+  .nav-menu:last-of-type > summary {
+    margin-right: -4px;
   }
 }
 

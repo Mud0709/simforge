@@ -8,7 +8,7 @@ import { memo, useMemo } from "react";
 import { fitTransform } from "@/lib/animation/timeline";
 import type { OrbitPath } from "@/lib/orbits/path";
 import { useSize } from "@/lib/workspace/useSize";
-import { clockText, steady, widestClock } from "@/lib/animation/steady";
+import { clockText, widestClock } from "@/lib/animation/steady";
 import { px } from "./stage";
 import { AnimationPlayer, type Frame } from "./AnimationPlayer";
 import { Reading, SceneNote } from "./SceneNote";
@@ -34,21 +34,9 @@ const STARS = Array.from({ length: 90 }, (_, i) => [
   px(((i + 1) * 0.75488) % 1),
   i % 9 === 0 ? 1.4 : 0.8,
 ]);
-const DAY = 86400;
-/** The times of a run in the unit people would use for one that long. */
-const people = (t: readonly number[]) => {
-  const [size, unit] = (t.at(-1) as number) < 2 * DAY ? [3600, " hours"] : [DAY, " days"];
-  const { text, widest } = steady(
-    t.map((s) => s / size),
-    unit,
-    4,
-  );
-  return { text: (s: number) => text(s / size), widest };
-};
 
 function OrbitSceneView({ t, x1, y1, x2, y2, path, fewSamples }: Props) {
   const tracks = useMemo(() => [{ t }], [t]);
-  const inWords = useMemo(() => people(t), [t]);
   const [ref, { width: W, height: H }] = useSize<SVGSVGElement>({ width: 900, height: 400 });
   const scene = useMemo(() => {
     // One scale on both axes, around everything drawn and the barycentre (the origin).
@@ -158,9 +146,9 @@ function OrbitSceneView({ t, x1, y1, x2, y2, path, fewSamples }: Props) {
         <SceneNote
           live={
             <>
-              t = <Reading widest={widestClock(t)}>{clockText(now, t.at(-1) as number)}</Reading> ={" "}
-              <Reading widest={inWords.widest}>{inWords.text(now)}</Reading> (sample{" "}
-              <Reading widest={String(t.length)}>{String(read.index + 1)}</Reading> of {t.length}).
+              t = <Reading widest={widestClock(t)}>{clockText(now, t.at(-1) as number)}</Reading>{" "}
+              (sample <Reading widest={String(t.length)}>{String(read.index + 1)}</Reading> of{" "}
+              {t.length}).
             </>
           }
         >
