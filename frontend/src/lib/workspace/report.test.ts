@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import type { ModelResponse } from "@/lib/api/client";
+import { ORBITS_FIELDS } from "@/lib/orbits/fields";
 import { BENCH_CASES, settingsOf } from "./settings";
 import { settingRows } from "./report";
 
@@ -45,7 +46,8 @@ describe("the settings in a report", () => {
   });
 
   it("gives a mass, a distance and a time in the units the page shows", () => {
-    expect(rows(starting("physics.orbits.two_body"))).toMatchObject({
+    const orbit = settingRows(starting("physics.orbits.two_body"), ORBITS_FIELDS);
+    expect(Object.fromEntries(orbit.map((s) => [s.label, s.value]))).toMatchObject({
       "Mass m₁": "1 Sun masses",
       "Duration T": "365.257 days",
     });
