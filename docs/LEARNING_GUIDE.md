@@ -2880,6 +2880,11 @@ highest point stays below the text. Both axes still share that one scale, so 45�
 45°. The small drawings in the menus use real formulas too (the dying swing is a cosine inside
 e^(−γt)), but with settings picked to look clear, so they are pictures and not results.
 
+**Light and dark.** Every colour on the site has a name, such as `--bg` for the background, and a
+dark theme only gives those names new values. One label on the page says which theme is on, so the
+button in the top bar has just that label to change (`lib/theme.ts`). A small script sets it before
+anything is drawn, or a dark page would flash white each time it opened.
+
 ### 12.4 A run you can stop, and a page everyone can use
 **Stopping a run.** Think of ordering food and then leaving. If nobody tells the kitchen, it keeps
 cooking. SimForge used to be that kitchen: leave the page and the server kept computing for up to

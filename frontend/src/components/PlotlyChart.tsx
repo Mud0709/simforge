@@ -3,6 +3,7 @@
 import type { Config, Data, Layout } from "plotly.js";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
+import { onThemeChange } from "@/lib/theme";
 import { describeChart, onlyRounding } from "@/lib/charts/describe";
 import { INK } from "@/lib/charts/ink";
 import { type Line, SLIDE_MS, slideFrame, slidesOf } from "@/lib/charts/slide";
@@ -180,12 +181,7 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
 
   // The colours are read when the chart is drawn, so a theme change draws it again.
   const [theme, setTheme] = useState(0);
-  useEffect(() => {
-    const dark = window.matchMedia?.("(prefers-color-scheme: dark)");
-    const redraw = () => setTheme((n) => n + 1);
-    dark?.addEventListener("change", redraw);
-    return () => dark?.removeEventListener("change", redraw);
-  }, []);
+  useEffect(() => onThemeChange(() => setTheme((n) => n + 1)), []);
 
   // One slide per figure: a redraw part-way (a letter arriving, a new theme) carries on from there.
   const motion = useRef<{ own: Data[]; before: Data[] | null; began: number } | null>(null);
