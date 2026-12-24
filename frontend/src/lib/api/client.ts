@@ -342,9 +342,21 @@ export function describeError(detail: FastApiDetail | undefined, status: number)
 /** Asks the API. A POST computes something, so it can be cancelled (`lib/api/running.ts`). */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (init?.method !== "POST") return send(path, init);
-  const { signal, done } = startRun();
+  const { signal, resent, done } = startRun();
+  const run = () => send<T>(path, { ...init, signal });
   try {
-    return await send(path, { ...init, signal });
+    return await run().catch(async (err: unknown) => {
+      // Only a lost connection, once: a refusal would be the same again. And only where the server
+      // stores nothing, because one with its own log may already have saved this run.
+      if (!(err instanceof ConnectionLost) || !RUNS_IN_BROWSER || signal.aborted) throw err;
+      resent();
+      await new Promise((resolve) => {
+        setTimeout(resolve, RESEND_AFTER);
+        signal.addEventListener("abort", resolve); // cancelled: no need to wait
+      });
+      if (signal.aborted) throw err;
+      return run();
+    });
   } catch (err) {
     if (signal.aborted) throw new ApiError(0, "Run cancelled.");
     throw err;
@@ -352,6 +364,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     done();
   }
 }
+
+/** The request got no answer, or only part of one. */
+class ConnectionLost extends ApiError {
+  constructor() {
+    super(
+      0,
+      RUNS_IN_BROWSER
+        ? "Could not reach SimForge. Check your connection and try again."
+        : "Could not reach the SimForge API. Is the backend running on :8000?",
+    );
+  }
+}
+const RESEND_AFTER = 500; // ms, for the browser to give up the broken connection
 
 async function send<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -361,12 +386,7 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { "Content-Type": "application/json", ...init?.headers },
     });
   } catch {
-    throw new ApiError(
-      0,
-      RUNS_IN_BROWSER
-        ? "Could not reach SimForge. Check your connection and try again."
-        : "Could not reach the SimForge API. Is the backend running on :8000?",
-    );
+    throw new ConnectionLost();
   }
   if (res.ok) noteAnswer();
   if (!res.ok) {
@@ -374,7 +394,12 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError(res.status, describeError(body.detail, res.status));
   }
   if (res.status === 204) return undefined as T; // nothing to read
-  return keepSavedRun((await res.json()) as T);
+  const body: unknown = await res.json().catch((err: unknown) => {
+    // A SyntaxError is a whole answer that isn't JSON. Anything else was cut off part-way, and
+    // browsers name that differently (Firefox can call it an AbortError).
+    throw err instanceof SyntaxError ? err : new ConnectionLost();
+  });
+  return keepSavedRun(body as T);
 }
 
 /** A server that stores no runs hands a saved run back in the response: keep it here, and say

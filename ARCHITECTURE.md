@@ -1169,6 +1169,9 @@ after 9 quiet minutes and 0.2 s straight after. Nearly all of it is Python loadi
   so a start loads 1,411 modules instead of 2,003. The first run that needs one waits for it instead.
 - *Say so:* after 0.6 s a run shows a moving line, the seconds so far and, after 3 s, whether
   the server was asleep (`CancelRun.tsx`).
+- *A dropped connection:* the browser sends a run once more after 0.5 s and says so (`lib/api/client.ts`).
+  Only when no whole answer came, never after a refusal, and only here: a server with its own log may
+  already have saved the run. A second drop is reported as before.
 - Not chosen: a timer that keeps the server awake all day, which would spend the free plan's hours on
   nobody.
 

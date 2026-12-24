@@ -13,6 +13,8 @@ interface Running {
    * button that is switched off during a run, so it is given back afterwards.
    */
   from: Element | null;
+  /** The connection dropped, so the run was sent a second time. */
+  resent: boolean;
 }
 
 let running: readonly Running[] = [];
@@ -23,15 +25,20 @@ const change = (next: readonly Running[]) => {
 };
 
 /** Note that a run has started; `done` must be called however it ends. */
-export function startRun(): { signal: AbortSignal; done: () => void } {
+export function startRun(): { signal: AbortSignal; resent: () => void; done: () => void } {
   const run: Running = {
     controller: new AbortController(),
     path: typeof window === "undefined" ? "" : window.location.pathname,
     from: typeof document === "undefined" ? null : document.activeElement,
+    resent: false,
   };
   change([...running, run]);
   return {
     signal: run.controller.signal,
+    resent: () => {
+      run.resent = true;
+      change([...running]);
+    },
     done: () => {
       change(running.filter((r) => r !== run));
       setTimeout(() => {
@@ -69,5 +76,13 @@ export const useRunning = () =>
   useSyncExternalStore(
     subscribe,
     () => running.length > 0,
+    () => false,
+  );
+
+/** Whether a run had to be sent again because the connection dropped. */
+export const useResent = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => running.some((r) => r.resent),
     () => false,
   );
