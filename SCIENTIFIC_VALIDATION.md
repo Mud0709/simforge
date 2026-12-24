@@ -4029,6 +4029,53 @@ Straight lines only; no test of whether r could be chance (the Quant Lab's corre
 fixed chance p and independent trials; a real quantity such as height is only roughly normal. The syllabus
 references come from secondary sources, not the official guide.
 
+## IB Foundations, third set: travelling waves, interference, monetary policy, conditional probability
+
+Models `physics.foundations.{waves,interference}`, `economy.foundations.monetary_policy` and
+`quant.foundations.probability`, all v1.0.0. Code: `backend/src/simforge/foundations/<lab>/<module>/`.
+Tests: `backend/tests/foundations/physics/test_waves_interference.py`, `economy/test_monetary_policy.py`,
+`quant/test_probability.py`, the cases in `test_registry.py` and `test_golden_digests.py`; page text in
+`frontend/src/lib/foundations/kit/kit.test.ts`.
+
+**Status of the claims.** Closed forms of ideal school models, right to rounding. `s = λD/d` is a
+**small-angle approximation** and is labelled so beside the exact places. The curves and reactions in
+monetary policy are made up: they show directions, not any real economy.
+
+### Formulas
+| Module | Formulas |
+|---|---|
+| Waves | `v = fλ`; `y = A sin 2π(t/T − x/λ)`; phase difference `360° × x/λ`, folded into 0 to 180° |
+| Interference | `Δ = 2xd/(r₁ + r₂)`, which is `r₂ − r₁` without its cancellation; places of a chosen Δ from the hyperbola `x²/a² − D²/((d/2)² − a²) = 1`, `a = Δ/2`; intensity `cos²(πΔ/λ) × (sin β/β)²`, `β = πb sin θ/λ`, relative to the middle |
+| Monetary policy | `i = i₀ − ΔM/m`, not below 0; `ΔC + ΔI = (i₀ − i)(c + k) × confidence`; then the AD-AS engine; real rate `i − expected inflation` |
+| Probability | `P(A∣B) = P(A ∩ B)/P(B)` in exact fractions of the typed decimals, rounded once |
+
+### Tested
+- **Hand-worked defaults**: λ = 0.5 m and 1.5 wavelengths; fringes 5.064 mm apart; speakers quiet at
+  0.547 m; output 935 to 960, price level 87 to 92, gap closed at 2.4%; 0.009/0.0981 = 9.17%.
+- **Independent references**: strong and weak places against SciPy root finding on the two distances;
+  the path difference against 50-digit arithmetic; wide slits against adding up many small sources;
+  conditional chances against counting every outcome of two dice, and against a simulation (statistical).
+- **Random cases** for each module, every accepted one passing its per-run checks. In random economies a
+  cut never lowers output, and the rate said to close the gap does close it.
+- **Limits of the formula**: `s = λD/d` is right to 1 part in 100,000 for the laser's first bright fringe,
+  while the speakers' third loud place lies more than 50% further out than it says; a test holds both.
+- **Refusals** say what to change: a point too far away to draw, slits wider than their gap, more money
+  removed than there is, shares above 1, a clue that can never happen.
+
+### Per-run checks
+| Module | Checks |
+|---|---|
+| Waves | `copy` (the point repeats the source later), `moves_on` (by speed × time) |
+| Interference | `paths`, `arrows` (two waves added as arrows), `fringe_…` (each place put back into the path lengths) |
+| Monetary policy | the AD-AS checks; `closes_gap`; `money_market` when the bank changes the supply of money |
+| Probability | `all_branches`, `after_clue`, `odds` (Bayes by odds) |
+
+### Known limitations
+A sine wave that never fades; two equal, coherent sources; the one-slit factor is the far-field
+(Fraunhofer) formula, so it needs a screen far away compared with `b²/λ`; no exchange-rate channel and no
+delay in monetary policy; chances taken as exactly known. The syllabus references come from secondary
+sources, not the official guides.
+
 ## IB Foundations: additions to the first pages (P1, P3, P9, E1-E3, E8, Q1)
 
 No number that a released model gave before has changed, so the versions stay at 1.0.0 and older saved runs
@@ -5129,3 +5176,47 @@ or "within tolerance". Two reasons:
   lost on reload, because the server never stores the file.
 - Assumed, not tested: Plotly's built-in PNG download is enough for chart images, and large
   responses pass the frontend proxy.
+
+## IB Foundations, fourth set: springs, fluids, resistance, background and decay chains
+
+Models `physics.foundations.{springs,fluid,resistance,background}`, all v1.0.0. Code:
+`backend/src/simforge/foundations/physics/<module>/`. Tests:
+`backend/tests/foundations/physics/test_springs_fluids_resistance_decay.py`, the cases in `test_registry.py` and
+`test_golden_digests.py`; page text in `frontend/src/lib/foundations/kit/kit.test.ts`.
+
+**Status of the claims.** Closed forms of ideal school models, right to rounding. **Not exact physics:** Stokes'
+law is the limit of very slow flow; the page flags a Reynolds number of 1 or more, and just below 1 the speed is still
+about 10% too high (estimated from the Schiller-Naumann drag fit). Leaving out the fluid that is set moving makes
+the time to the terminal speed too short, about 2 times for wood in glycerol; the answer says so. The thermistor and light-sensor curves are typical fits with typical starting numbers.
+
+### Formulas
+| Module | Formulas |
+|---|---|
+| Springs | `F = kx`; `E = ½kx²`; `x = mg/k`; launch `v = x√(k/m)` after `(π/2)√(m/k)` |
+| Fluid | `Fb = ρVg`; `v = 2r²gΔρ/(9η)`; `v(t) = v(1 − e^(−t/τ))`, `τ = m/(6πηr)`; Reynolds number `2rρv/η` |
+| Resistance | `R = ρL/A`; `R = R₂₅e^(B(1/T − 1/298.15))`; `R = R₁₀(10/lux)^γ`; `V₁ = V R₁/(R₁ + R₂)` |
+| Background | measured = source + background; daughters `N₀λ₁(e^(−λ₁t) − e^(−λ₂t))/(λ₂ − λ₁)`, written so that equal half-lives work |
+
+### Tested
+- **Hand-worked cases** for each module: 9.81 cm and 0.241 J; 0.25 J and 1 m/s; 1.018 cm/s; 8.754 Ω; a
+  thermistor at 25 °C sharing the voltage equally; 140 counts and an apparent half-life of 5.76 min; 500 daughters
+  at 10 min.
+- **Independent references**: the launch, the fall and the decay chain against a numerical solution of their
+  differential equations; the moment with most daughters against a search.
+- **Random cases** for each module, every accepted one passing its per-run checks.
+
+### Per-run checks
+| Module | Checks |
+|---|---|
+| Springs | `area` (1000 strips under the force line); `balanced` when it hangs; `energy_kept` during the launch |
+| Fluid | `balance` (the textbook formula against the force balance), `small_steps` (Newton's second law in 2000 steps) |
+| Resistance | `end_to_end` and `side_by_side` (a hundred pieces, a hundred strands); `loop` and `reading` with a sensor |
+| Background | `one_half_life`, `looks_halved`; `peak` and `two_halves` for a chain |
+
+Most of these are consistency checks: the same quantity by a second route, which catches a coding or rounding error
+but not a wrong assumption. The equation solvers in the tests are the independent evidence.
+
+### Known limitations
+A spring without mass or friction that obeys Hooke's law at any stretch; a smooth ball far from walls, without
+the extra fluid it has to set in motion; a wire at one temperature, ideal meter and supply; averages without the
+scatter of real counts, and a detector that catches the same share throughout. The syllabus references come from secondary sources.

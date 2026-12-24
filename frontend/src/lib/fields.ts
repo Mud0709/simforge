@@ -34,6 +34,10 @@ export interface NumericFieldSpec {
   choices?: readonly { label: string; value: number }[];
   /** Units to show and type it in; the form's own text stays in `unit` (SI). */
   units?: Units;
+  /** The letter the subject writes it with, shown large; the label ends with the same letter. */
+  letter?: string;
+  /** One plain line for someone who has never met this quantity. */
+  plain?: string;
 }
 
 /** Surface gravity to three figures (Earth: standard gravity), in m/s². */
@@ -53,7 +57,7 @@ export function spec(
   name: string,
   label: string,
   unit: string,
-  control: Pick<NumericFieldSpec, "slider" | "choices" | "units"> = {},
+  control: Pick<NumericFieldSpec, "slider" | "choices" | "units" | "letter" | "plain"> = {},
 ): NumericFieldSpec {
   const prop = schemas[schema]?.properties[name];
   if (!prop || typeof prop.default !== "number") {

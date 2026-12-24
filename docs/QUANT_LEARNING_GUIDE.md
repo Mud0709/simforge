@@ -49,6 +49,7 @@ in Part 8, without solutions on purpose: send me your working and I'll give feed
 - [Part 19 — IB Foundations Q2: can one thing predict the other?](#part-19--ib-foundations-q2-can-one-thing-predict-the-other)
 - [Part 20 — IB Foundations Q3: how many tries until luck evens out?](#part-20--ib-foundations-q3-how-many-tries-until-luck-evens-out)
 - [Part 21 — IB Foundations Q1 again: data in classes](#part-21--ib-foundations-q1-again-data-in-classes)
+- [Part 22 — IB Foundations Q4: how much does a clue change the chance?](#part-22--ib-foundations-q4-how-much-does-a-clue-change-the-chance)
 - [Changelog](#changelog)
 
 ---
@@ -2409,7 +2410,41 @@ values themselves give 15, 19 and 23. In an exam, "use the graph to estimate" as
 
 ---
 
+## Part 22 — IB Foundations Q4: how much does a clue change the chance?
+
+`/foundations/quant/probability`, model `quant.foundations.probability` v1.0.0.
+
+### 22.1 A positive test **[IB AA 4.11]**
+One person in a hundred has an illness. The test finds 90% of ill people, and wrongly flags 9% of healthy
+ones. Yours is positive. Most people guess about 90%. Count 1,000 people instead: 10 are ill and 9 of them
+test positive; 990 are healthy and about 89 of them test positive. So of 98 positives, 9 are ill: about 9%.
+
+### 22.2 The formula is that count **[IB AA 4.6, 4.11]**
+"Given B" means: throw away everyone who is not in B, then look at the share of A.
+
+`P(A|B) = P(A ∩ B) ÷ P(B)`
+
+It is not the same as `P(B|A)`. The 90% was `P(B|A)`, the chance of a positive test for someone ill.
+
+### 22.3 Independent **[IB AA 4.6]**
+If the clue changes nothing, `P(A|B) = P(A)`, the two are **independent**. The same thing written another way:
+`P(A ∩ B) = P(A) × P(B)`. The page decides this with exact fractions, because 0.1 × 0.2 in ordinary
+computer arithmetic is not exactly 0.02.
+
+### 22.4 Bayes' theorem **[IB AA 4.13, HL]**
+Three machines make bulbs. The clue is that a bulb is faulty. Each machine's branch has the chance
+`share × fault rate`; add the three to get P(faulty), then ask what part each one is. That is all Bayes'
+theorem does: it turns `P(B|A)` round into `P(A|B)`.
+
+**Checkpoint:** in 22.1, why does making the illness more common make the same test more convincing?
+
+### 22.5 Exercises (no solutions)
+- **EQ22.1** Which would help more in 22.1: catching 100% of ill people, or halving the false alarms?
+- **EQ22.2** Two events can't happen together, and neither is impossible. Are they independent?
+
 ## Changelog
+- **2026-12-24 (IB Foundations Q4):** Part 22 added: conditional probability, independence and
+  Bayes' theorem.
 - **2026-12-24:** Part 6.3 says how the data is changed on any Quant page, and when a program may guess a
   column.
 - **2026-12-23:** Part 6.3 says how a page opens on a stored profile, why columns are picked from a list and

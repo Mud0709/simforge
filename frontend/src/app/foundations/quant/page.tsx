@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageTransition } from "@/components/PageTransition";
 import { ModuleCards } from "@/components/ModuleCards";
 import { MATHS } from "@/lib/nav/foundations";
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "IB Foundations: Quant" };
 /** IB Foundations, Quant modules (Track A): IB Mathematics analysis and approaches. */
 export default function FoundationsQuantPage() {
   return (
-    <>
+    <PageTransition>
       <header className="page-header">
         <p className="eyebrow">
           <Link href="/foundations">IB Foundations</Link>
@@ -21,6 +22,6 @@ export default function FoundationsQuantPage() {
         </p>
       </header>
       <ModuleCards modules={MATHS} />
-    </>
+    </PageTransition>
   );
 }
