@@ -88,7 +88,7 @@ const WATCHABLE_S: readonly [number, number] = [1, 30];
 /**
  * The speed a new run starts at. The page keeps the one it had, so changing a setting does not
  * change the speed as well. Only a run that would flash by or drag on at that speed gets its own
- * default instead, and `replaced` then holds the old speed so the page can say so. A speed someone
+ * default instead, for that run only, and `replaced` then holds the page's speed so it can say so. A speed someone
  * picked is kept even then, unless it is no longer in the list for a run this long.
  */
 export function startingRate(

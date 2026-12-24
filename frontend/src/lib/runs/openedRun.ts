@@ -70,7 +70,9 @@ export const useOpenedRun = () =>
 export function useNowShown(shown: ModelResponse | null) {
   const now = useOpenedRun();
   useEffect(() => {
-    if (shown && now?.result.status === "shown" && now.result.response !== shown)
+    if (!shown || !now) return;
+    const { result } = now;
+    if (result.status === "failed" || (result.status === "shown" && result.response !== shown))
       resultOf(now.run, { status: "replaced" });
   }, [shown, now]);
   useEffect(() => {

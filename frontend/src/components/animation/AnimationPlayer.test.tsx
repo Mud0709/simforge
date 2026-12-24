@@ -314,7 +314,11 @@ describe("AnimationPlayer", () => {
       expect(note()).toBeNull();
       view.rerender(page(3, 0.8));
       expect(speed()).toHaveValue("0.1");
-      expect(note()).toHaveTextContent(/\(Real time\) .* 0\.8 s .* too short .* now 0\.1×/);
+      expect(note()).toHaveTextContent(/\(Real time\) .* 0\.8 s .* too short .* plays at 0\.1×/);
+      // That speed was only for the short run: the next one is back in real time.
+      view.rerender(page(4, 2.6));
+      expect(speed()).toHaveValue("1");
+      expect(note()).toBeNull();
     });
 
     it("keeps a speed that was picked, also for a run it plays in under a second", async () => {

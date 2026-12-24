@@ -41,7 +41,7 @@ describe("what a page keeps for a reload", () => {
     expect(keptRun()).toBeNull();
   });
 
-  it("leaves out the Quant pages that read a table", () => {
+  it("leaves out the Quant Lab pages", () => {
     expect(canComeBack("quant.backtest")).toBe(false);
     expect(canComeBack("quant.foundations.regression")).toBe(true);
     expect(canComeBack("physics.projectile")).toBe(true);

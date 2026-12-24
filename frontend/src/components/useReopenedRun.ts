@@ -13,7 +13,7 @@ import {
 } from "@/lib/api/client";
 import { loadSample, useQuantData } from "@/lib/quant/dataset";
 import { usedBy } from "@/lib/quant/reopen";
-import { keptRun } from "@/lib/runs/keptRun";
+import { forgetKept, keptRun } from "@/lib/runs/keptRun";
 import { formHolds, resultNote, resultOf, useOpenedRun } from "@/lib/runs/openedRun";
 import { KeptNote } from "./KeptNote";
 
@@ -126,6 +126,12 @@ export function useReopenedRun(
       })
       .catch((err: unknown) => {
         if (!current) return;
+        if (isBack && err instanceof ApiError && err.status === 404) {
+          // Deleted meanwhile: nothing to bring back, so the page opens on its defaults.
+          forgetKept();
+          window.location.reload();
+          return;
+        }
         setBack(isBack);
         setError(err instanceof ApiError ? err.message : "Unexpected error");
       });
@@ -175,16 +181,11 @@ export function useReopenedRun(
     if (held) setReopened(null);
   }
 
-  const failed = error
-    ? "Your last run could not be opened again."
-    : opened?.result.status === "failed"
-      ? resultNote(opened.result)
-      : null;
   return {
     note: back
       ? opened?.result.status === "replaced"
         ? null
-        : createElement(KeptNote, { problem: failed })
+        : createElement(KeptNote, { result: opened?.result, lost: error !== null })
       : note && `${note.start} ${resultNote(opened?.result)}${note.end}`,
     error,
     forget,

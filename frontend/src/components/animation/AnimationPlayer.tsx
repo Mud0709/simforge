@@ -144,7 +144,10 @@ export function AnimationPlayer({
   }, [playing, clock]);
 
   const speed = lab?.speed;
-  useEffect(() => speed?.set({ rate: start.rate, picked: start.picked }), [speed, start]);
+  useEffect(() => {
+    // A speed that only this run needed is not the page's: the next run tries the page's again.
+    if (start.replaced === null) speed?.set({ rate: start.rate, picked: start.picked });
+  }, [speed, start]);
 
   // Tell the graphs where the picture is.
   const playback = lab?.playback;
@@ -331,10 +334,10 @@ export function AnimationPlayer({
       </p>
       {start.replaced !== null && rate === start.rate && !reduced && (
         <p className="note" data-testid="speed-note">
-          At the last speed ({rateName(start.replaced)}) this run would take{" "}
+          At this page&apos;s speed ({rateName(start.replaced)}) this run would take{" "}
           {Number((tEnd / start.replaced).toPrecision(2)).toLocaleString("en")} s to play, too{" "}
-          {tEnd / start.replaced < tEnd / start.rate ? "short" : "long"} to follow, so the speed is
-          now {rateName(start.rate)}. A speed you pick stays for the next run.
+          {tEnd / start.replaced < tEnd / start.rate ? "short" : "long"} to follow, so it plays at{" "}
+          {rateName(start.rate)}. A speed you pick stays for the next run.
         </p>
       )}
       {reduced && (

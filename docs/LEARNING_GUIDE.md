@@ -5759,8 +5759,8 @@ available rate: plays in … s".
 **The next run keeps the speed.** That rule is for a page's first run. If every run used it, changing
 the launch speed could change the playback speed too, and you could no longer compare two runs by eye.
 So a new run plays at the speed the page already had. There is one exception: a run that would then be
-over in less than 1 s, or take more than 30 s, gets its own first rate, and a line under the picture
-says why. Example: a ball thrown at 6 m/s at 45° is in the air for `2 × 6 × sin 45° / 9.81 = 0.87 s`
+over in less than 1 s, or take more than 30 s, gets its own first rate, just for that run, and a line
+under the picture says why. Example: a ball thrown at 6 m/s at 45° is in the air for `2 × 6 × sin 45° / 9.81 = 0.87 s`
 (a little less with air resistance), so after a real-time run it plays at `0.1×`. A speed **you** pick
 is kept even then, as long as it is in the list for the new run (within about 100 times of its first
 rate). The limits 1 s and 30 s are display choices, like the 8 above.

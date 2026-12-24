@@ -33,7 +33,7 @@ Merge #96 (`feature/teach-suvat-page`), #98 (`feature/faster-public-site`) and t
 - Branch `fix/playback-speed-settings`. A new run keeps the page's speed; it changes by itself only when
   the run would play in under 1 s or over 30 s, and the page then says so (ARCHITECTURE decision 23).
 - A reload brings the last saved run, its settings and the speed back, with a button for the defaults
-  (decision 42). Not for changes that were never run, nor for Quant pages that read a table.
+  (decision 42). Not for changes that were never run, nor for the Quant Lab pages.
 - Open: a report that picking a speed put the settings back to their defaults. Not reproduced in
   Chromium or WebKitGTK; a reload would have looked the same.
 

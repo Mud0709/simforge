@@ -52,6 +52,6 @@ export function forgetOtherPages() {
   if (!read()) forgetKept();
 }
 
-/** A run that a page can rebuild from its record alone; the Quant pages also need their data. */
+/** Runs a page rebuilds from their record alone. Most Quant Lab pages also need their table. */
 export const canComeBack = (modelId: string) =>
   !modelId.startsWith("quant.") || modelId.startsWith("quant.foundations.");
