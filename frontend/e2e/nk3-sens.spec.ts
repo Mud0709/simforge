@@ -444,7 +444,7 @@ test("a run reopens from ?run= with its inputs in the form and the panel, and ru
   const runId = ((await response.json()) as { metadata: { run_id: string } }).metadata.run_id;
   const firstBase = norm(await sens(page).getByTestId("sens-base").innerText());
 
-  // Reopen: a fresh page, the stored inputs fill the NK form and the panel; no result yet.
+  // Reopen: a fresh page, the stored inputs fill the NK form and the panel, and its result is back.
   await page.goto(`/economy/nk3/sensitivity?run=${runId}`);
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();
   await expect(page.getByLabel(/^Rate sensitivity a/)).toHaveValue("1.15");
@@ -461,8 +461,8 @@ test("a run reopens from ?run= with its inputs in the form and the panel, and ru
   await expect(field(/^Sweep from/)).toHaveValue("0.1");
   await expect(field(/^Sweep to/)).toHaveValue("3");
   await expect(field(/^Sweep points/)).toHaveValue("21");
-  await expect(sens(page).getByRole("table", { name: "Tornado values" })).toHaveCount(0);
-  await expect(sens(page).getByTestId("sens-base")).toHaveCount(0);
+  await expect(sens(page).getByRole("table", { name: "Tornado values" })).toBeVisible();
+  expect(norm(await sens(page).getByTestId("sens-base").innerText())).toBe(firstBase);
 
   // Run again: the same inputs give the same base (the model is deterministic), no stale note.
   await runSens(page);

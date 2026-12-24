@@ -9,6 +9,7 @@ import {
   keepRun,
   labelRun,
   listRuns,
+  removeRun,
 } from "./browserRuns";
 
 const run = (id: string, over: Partial<LoggedRun> = {}): LoggedRun => ({
@@ -40,6 +41,20 @@ describe("runs kept in this browser", () => {
     expect(ids(listRuns({ lab: "physics", limit: 2, offset: 1 }))).toEqual(["2", "1"]);
     expect(findRun("2")?.run.run_id).toBe("2");
     expect(findRun("9")).toBeNull();
+  });
+
+  it("removes one run and leaves the others as they were", () => {
+    ["1", "2", "3"].forEach((id) => keep(id));
+    labelRun("3", { name: "mine" });
+    expect(removeRun("2")).toBe(true);
+    expect(ids(listRuns())).toEqual(["3", "1"]);
+    expect(findRun("3")).toMatchObject({ text: JSON.stringify(run("3")), run: { name: "mine" } });
+    expect(removeRun("2")).toBe(false);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    expect(removeRun("1")).toBe(false);
+    expect(findRun("1")).not.toBeNull();
   });
 
   it("drops the oldest run past the limit", () => {

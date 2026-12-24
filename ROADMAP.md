@@ -199,7 +199,10 @@ Performance work and a job queue only if measurement shows a need.
   practice question with working; orbits and gas take everyday units; the New Keynesian page opens on
   two plain settings; New Keynesian, Multiplier and Solow play through time (built 2026-12-24 on
   `feature/pages-explain-themselves`; ARCHITECTURE decisions 39 and 41).
-- The rest of the phase (named studies, report export, Docker) is not started.
+- **Saved runs and data** 🔜: a saved run opens on its result and can be deleted, any result prints as a
+  one-page report, and the Quant pages change their data in place (built 2026-12-24 on
+  `feature/saved-runs-and-dataset-picker`; ARCHITECTURE decisions 42 and 43).
+- The rest of the phase (named studies, Docker) is not started.
 
 ---
 

@@ -292,7 +292,7 @@ test("save, reopen from ?run=, pin as the reference run, and export CSV", async 
   await page.getByRole("button", { name: "Run model" }).click();
   const referenceId = await shownRunId(page);
 
-  // Reopen: the stored inputs fill a fresh page, and nothing runs until Run is pressed.
+  // Reopen: the stored inputs fill a fresh page, which shows the saved run again.
   await page.goto(`/economy/nk3?run=${referenceId}`);
   await expect(page.getByText(/Loaded the inputs of run/)).toBeVisible();
   await expect(page.getByLabel(/^Rate sensitivity a/)).toHaveValue("1.15");
@@ -303,10 +303,12 @@ test("save, reopen from ?run=, pin as the reference run, and export CSV", async 
   await expect(page.getByLabel(/^Horizon/)).toHaveValue("33");
   await unfold(region(page, "Parameters"), "All settings");
   await expect(page.getByRole("group", { name: /^Shock \d+$/ })).toHaveCount(1);
-  await expect(page.getByRole("status").filter({ hasText: "Showing run" })).toHaveCount(0);
+  expect(await shownRunId(page)).toBe(referenceId);
 
   await page.getByRole("button", { name: "Run model" }).click();
-  await shownRunId(page);
+  await expect
+    .poll(async () => shownRunId(page), { message: "a new run is shown" })
+    .not.toBe(referenceId);
   const reference = page.getByRole("region", { name: "Reference run" });
   await reference.getByRole("button", { name: "Pin as reference run" }).click();
   await expect(page).toHaveURL(new RegExp(`[?&]ref=${await shownRunId(page)}`));

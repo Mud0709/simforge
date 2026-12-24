@@ -6,6 +6,7 @@ import {
   keepRun,
   labelRun,
   listRuns,
+  removeRun,
 } from "@/lib/runs/browserRuns";
 import { startRun } from "./running";
 import type { components } from "./schema";
@@ -366,6 +367,7 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
     const body = (await res.json().catch(() => ({}))) as { detail?: FastApiDetail };
     throw new ApiError(res.status, describeError(body.detail, res.status));
   }
+  if (res.status === 204) return undefined as T; // nothing to read
   return keepSavedRun((await res.json()) as T);
 }
 
@@ -774,6 +776,15 @@ export async function labelExperiment(runId: string, labels: RunLabels): Promise
     method: "PATCH",
     body: JSON.stringify(labels),
   });
+}
+
+/** Remove a saved run for good. */
+export async function deleteExperiment(runId: string): Promise<void> {
+  if (RUNS_IN_BROWSER) {
+    if (!removeRun(runId)) throw new ApiError(404, "Could not delete the run in this browser.");
+    return;
+  }
+  return request(`/experiments/${encodeURIComponent(runId)}`, { method: "DELETE" });
 }
 
 /** Rerun a saved run and get the reproducibility verdict. */

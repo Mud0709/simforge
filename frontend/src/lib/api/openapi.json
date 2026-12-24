@@ -31568,6 +31568,40 @@
       }
     },
     "/api/v1/experiments/{run_id}": {
+      "delete": {
+        "description": "Remove a saved run for good. A replay of it stays, and still names the run it repeated.",
+        "operationId": "delete_experiment_api_v1_experiments__run_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Experiment",
+        "tags": [
+          "experiments"
+        ]
+      },
       "get": {
         "operationId": "get_experiment_api_v1_experiments__run_id__get",
         "parameters": [

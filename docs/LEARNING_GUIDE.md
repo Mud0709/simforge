@@ -2069,9 +2069,9 @@ It splits on commas and spaces, then rejects non-numbers, non-positive values, v
 (`steps.ts:7-13` reads `openapi.json`), so the frontend and backend can't disagree about
 what's allowed.
 
-### [2] Sending it: `frontend/src/lib/api/client.ts:337-317`
+### [2] Sending it: `frontend/src/lib/api/client.ts:338-372`
 
-<!-- src: frontend/src/lib/api/client.ts:337-348 -->
+<!-- src: frontend/src/lib/api/client.ts:338-349 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (init?.method !== "POST") return send(path, init);
@@ -2092,7 +2092,7 @@ flag the browser watches: raise it and the request is dropped. `finally` runs ei
 as over. `request<T>` has a *type parameter*: `T` is "whatever type the caller expects back". The sending
 itself is the next function:
 
-<!-- src: frontend/src/lib/api/client.ts:350-370 -->
+<!-- src: frontend/src/lib/api/client.ts:351-372 -->
 ```ts
 async function send<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -2113,6 +2113,7 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
     const body = (await res.json().catch(() => ({}))) as { detail?: FastApiDetail };
     throw new ApiError(res.status, describeError(body.detail, res.status));
   }
+  if (res.status === 204) return undefined as T; // nothing to read
   return keepSavedRun((await res.json()) as T);
 }
 ```
@@ -2121,6 +2122,7 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
 - `catch`: the network itself failed (server not running), so say that in plain words.
 - `!res.ok`: status 400 or above means the server refused. `describeError` turns its JSON `detail`
   into a readable message.
+- Status 204 means "done, and there is nothing to send back": the answer to deleting a run.
 - The last line parses the reply.
 
 `runIntegratorStudy` calls `request` with `method: "POST"` and
@@ -3179,7 +3181,9 @@ full numbers stay in the stored record and the JSON export.
 
 ### 16.2 Reopening a run
 `/economy/solow?run=<id>` asks the API for that run and fills the form with its stored inputs.
-It does **not** run it: you see what will be computed and press Run yourself. An uploaded
+It then asks for the result again (`POST /experiments/{id}/outputs`, 17.1), because the log keeps the
+recipe and not the meal: the inputs, a fingerprint of the outputs, and no curves. The page compares the new
+fingerprint with the old one and says whether the result is identical. An uploaded
 dataset was never stored (privacy, Part 6 of the Quant guide), so that page asks for the file. The
 Quant pages keep the reopened settings while you fetch it, and fill in the columns if it is the
 same file (compared by its SHA-256 fingerprint, not its name).
@@ -3189,7 +3193,7 @@ Clicking "Physics" and then quickly "Economy" sends two requests. If the Physics
 second, it must not overwrite the Economy list. Each request remembers whether it is still
 wanted:
 
-<!-- src: frontend/src/components/ExperimentLog.tsx:138-150 -->
+<!-- src: frontend/src/components/ExperimentLog.tsx:170-182 -->
 ```tsx
   useEffect(() => {
     let current = true;
@@ -3208,10 +3212,10 @@ wanted:
 
 | Line | Meaning |
 |---|---|
-| 139 | This request's own flag, created when the effect runs. |
-| 142 | When its reply arrives, it is used only if the flag is still `true`. |
-| 147-149 | React calls this cleanup when `lab` changes (or the page closes), so an outdated request's flag becomes `false` and its reply is dropped. |
-| 150 | The effect reruns whenever `lab` changes. |
+| 171 | This request's own flag, created when the effect runs. |
+| 174 | When its reply arrives, it is used only if the flag is still `true`. |
+| 179-181 | React calls this cleanup when `lab` changes (or the page closes), so an outdated request's flag becomes `false` and its reply is dropped. |
+| 182 | The effect reruns whenever `lab` changes. |
 
 This kind of bug is called a **race condition**: the result depends on which of two things
 finishes first.
@@ -3225,12 +3229,22 @@ fingerprints are the scientific record. The page shows labels as plain text: a n
 containing `<b>` is displayed as the characters `<b>`, never as bold, so a note cannot inject
 code into the page.
 
-### 16.5 Checkpoint
+### 16.5 Deleting, and a page to hand in
+**Delete** sends the HTTP method `DELETE` to the run's address. The page asks first, because a deleted
+run is gone from the database too. A run on the public site lives in your browser, so there the browser
+deletes it and the server is never asked.
+
+**One-page report** turns a result into one sheet: the question, the answer, a graph, the key numbers, the
+settings and the run's fingerprint. No PDF software was added. The page changes into the sheet, and the
+browser's own print window prints it or saves it as a PDF. The graph gives way when the text is long:
+its height shrinks until everything fits on A4.
+
+### 16.6 Checkpoint
 1. Why does the log page not need changing when a new model is added?
-2. In 16.3, what would the page show if line 130 were deleted and the Physics reply arrived
+2. In 16.3, what would the page show if line 174 were deleted and the Physics reply arrived
    last?
 
-### 16.6 Exercises
+### 16.7 Exercises
 - **E16.1** Reopen a projectile run, change nothing and run it. Compare the new run's input
   hash with the original's in the log. Should they match? Why?
 - **E16.2** Replay a run, then tick "Save replays" and replay it again. How do the two show

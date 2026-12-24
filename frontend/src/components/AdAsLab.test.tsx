@@ -619,7 +619,7 @@ describe("AdAsLab: save, reopen and reference run (slice check 4)", () => {
     );
   });
 
-  it("reopens a stored run from ?run=: fills the form and the shocks, runs nothing", async () => {
+  it("reopens a stored run from ?run=: fills the form and the shocks, asks only for its result", async () => {
     const calls = mockApi(record("economy.ad_as", STORED));
     window.history.pushState({}, "", "/economy/ad-as?run=0123456789abcdef");
     render(<AdAsLab />);
@@ -635,7 +635,10 @@ describe("AdAsLab: save, reopen and reference run (slice check 4)", () => {
     expect(within(g1).getByLabelText(/^Persistence/)).toHaveValue("0.5");
     expect(within(g2).getByLabelText("Kind")).toHaveValue("fiscal");
     expect(within(g2).getByLabelText(/^Start period/)).toHaveValue("2");
-    expect(calls.filter((c) => c.startsWith("POST"))).toEqual([]);
+    // Its result is worked out again; no new run is made.
+    expect(calls.filter((c) => c.startsWith("POST"))).toEqual([
+      expect.stringMatching(/\/experiments\/0123456789abcdef\/outputs$/),
+    ]);
   });
 
   it("refuses a run from another model", async () => {

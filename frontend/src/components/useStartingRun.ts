@@ -2,7 +2,9 @@
 
 import { useEffect, type Dispatch, type SetStateAction } from "react";
 
-import type { ModelId, ResponseOf } from "@/lib/api/models";
+import { ApiError, type ModelResponse, recomputeOutputs } from "@/lib/api/client";
+import { isModelResponse, type ModelId, type ResponseOf } from "@/lib/api/models";
+import { asSaved, resultOf, useOpenedRun } from "@/lib/runs/openedRun";
 import { opensSavedRun, startingRun } from "@/lib/starting/starting";
 
 /**
@@ -10,7 +12,10 @@ import { opensSavedRun, startingRun } from "@/lib/starting/starting";
  * at, and something to compare the first run with, before anyone presses Run. `key` is the
  * page's own string for its default settings: the one from the render that turned this on, so a page
  * that turns it on later than its first render must build it from the defaults, not from the form. A run the
- * visitor makes first always wins, and a page opened on a saved run waits for that one.
+ * visitor makes first always wins.
+ *
+ * A page opened on a saved run shows that run instead: the log keeps no curves, so its result is
+ * worked out again from the stored inputs once the form holds them (`lib/runs/openedRun.ts`).
  */
 export function useStartingRun<K extends ModelId>(
   modelId: K,
@@ -34,4 +39,28 @@ export function useStartingRun<K extends ModelId>(
     // The defaults are the settings of the render that turned this on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled]);
+
+  const opened = useOpenedRun();
+  const saved = opened && opened.result.status !== "needs-data" ? opened.run : undefined;
+  useEffect(() => {
+    if (!saved || saved.model_id !== modelId) return;
+    let current = true;
+    recomputeOutputs(saved.run_id)
+      .then((out) => {
+        const response: ModelResponse = asSaved(out);
+        if (!current || !isModelResponse(response, modelId)) return;
+        setResult((shown) => shown ?? response);
+        setResultKey?.((shown) => shown ?? key);
+        resultOf(saved, { status: "shown", identical: out.digest_match, response });
+      })
+      .catch((err: unknown) => {
+        const message = err instanceof ApiError ? err.message : "Unexpected error";
+        if (current) resultOf(saved, { status: "failed", message });
+      });
+    return () => {
+      current = false;
+    };
+    // `key` is the one from the render in which the form first held the saved settings.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [saved]);
 }
