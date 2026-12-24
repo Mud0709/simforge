@@ -3,10 +3,22 @@ import { type NumericFieldSpec, spec } from "@/lib/fields";
 
 /** The government intervention lab's fields (Track A, A3), as the form shows them. */
 export const INTERVENTION_CURVE_FIELDS = [
-  spec("InterventionRequest", "demand_intercept", "Demand intercept a", "units"),
-  spec("InterventionRequest", "demand_slope", "Demand slope b", "units per $1"),
-  spec("InterventionRequest", "supply_intercept", "Supply intercept c", "units"),
-  spec("InterventionRequest", "supply_slope", "Supply slope d", "units per $1"),
+  spec("InterventionRequest", "demand_intercept", "Demand intercept a", "units", {
+    letter: "a",
+    plain: "How many people would buy if it were free.",
+  }),
+  spec("InterventionRequest", "demand_slope", "Demand slope b", "units per $1", {
+    letter: "b",
+    plain: "How many fewer they buy when it costs $1 more.",
+  }),
+  spec("InterventionRequest", "supply_intercept", "Supply intercept c", "units", {
+    letter: "c",
+    plain: "Sets where supply starts. Minus means firms need a price above 0.",
+  }),
+  spec("InterventionRequest", "supply_slope", "Supply slope d", "units per $1", {
+    letter: "d",
+    plain: "How many more firms sell when the price is $1 higher.",
+  }),
 ] as const satisfies readonly NumericFieldSpec[];
 
 export type InterventionKind =
@@ -24,23 +36,45 @@ export const INTERVENTION_KINDS: { kind: InterventionKind; label: string }[] = [
 
 /** One amount field per kind, so switching kind keeps what was typed for each. */
 export const INTERVENTION_AMOUNT_FIELDS: Record<InterventionKind, NumericFieldSpec> = {
-  tax: { ...spec("Tax", "per_unit", "Tax per unit t", "$ per unit"), name: "tax_per_unit" },
+  tax: {
+    ...spec("Tax", "per_unit", "Tax per unit t", "$ per unit", {
+      letter: "t",
+      plain: "What the government takes on every unit sold.",
+    }),
+    name: "tax_per_unit",
+  },
   percentage_tax: {
     ...spec("PercentageTax", "percent", "Tax rate", "% of the price", {
       slider: { min: 1, max: 100, step: 1 },
+      plain: "The tax as a share of the price, like VAT.",
     }),
     name: "tax_percent",
   },
   subsidy: {
-    ...spec("Subsidy", "per_unit", "Subsidy per unit s", "$ per unit"),
+    ...spec("Subsidy", "per_unit", "Subsidy per unit s", "$ per unit", {
+      letter: "s",
+      plain: "What the government adds on every unit sold.",
+    }),
     name: "subsidy_per_unit",
   },
   price_ceiling: {
-    ...spec("PriceCeiling", "price", "Maximum price", "$"),
+    ...spec("PriceCeiling", "price", "Maximum price", "$", {
+      plain: "Nobody may ask more than this.",
+    }),
     name: "ceiling_price",
   },
-  price_floor: { ...spec("PriceFloor", "price", "Minimum price", "$"), name: "floor_price" },
-  minimum_wage: { ...spec("MinimumWage", "wage", "Minimum wage", "$"), name: "minimum_wage" },
+  price_floor: {
+    ...spec("PriceFloor", "price", "Minimum price", "$", {
+      plain: "Nobody may sell for less than this.",
+    }),
+    name: "floor_price",
+  },
+  minimum_wage: {
+    ...spec("MinimumWage", "wage", "Minimum wage", "$", {
+      plain: "The lowest wage a firm may pay.",
+    }),
+    name: "minimum_wage",
+  },
 };
 
 /** What the amount is called in each policy's request. */

@@ -1,5 +1,5 @@
 /** Lessons of the IB economics pages built from the kit. */
-import { money } from "@/lib/foundations/kit/build";
+import { money } from "@/lib/foundations/kit/money";
 import type { KitResponses } from "@/lib/foundations/kit/types";
 import { num, percent } from "@/lib/workspace/answers/words";
 import type { LessonPlan } from "./types";

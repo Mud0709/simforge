@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 
 import { ApiError, type MarketResponse, simulateMarket } from "@/lib/api/client";
+import { MARKET_LESSON } from "@/lib/lessons/ibOlder";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import {
   MARKET_CURVE_FIELDS,
@@ -14,6 +15,7 @@ import {
 } from "@/lib/foundations/marketFields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { MarketAssumptions, MarketCharts, MarketSummary, MarketValidation } from "./MarketResults";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
@@ -45,6 +47,18 @@ export function MarketLab() {
   );
   const hasErrors = Object.values(errors).some((e) => e !== null);
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: MARKET_LESSON,
+    defaults: toMarketFormValues({}),
+    values: values,
+    fill: (v) => {
+      setValues(v);
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -53,7 +67,7 @@ export function MarketLab() {
     setStatus("running");
     setApiError(null);
     try {
-      setResult(await simulateMarket(toMarketRequest(values)));
+      setResult(await simulateMarket({ ...toMarketRequest(values), ...lesson.unsaved }));
       setResultKey(key);
     } catch (err) {
       // The server refuses a market with no positive equilibrium and says what to change.
@@ -67,6 +81,7 @@ export function MarketLab() {
     <NumberField
       key={f.name}
       field={f}
+      asked={lesson.asked === f.name}
       value={values[f.name] ?? ""}
       error={touched ? (errors[f.name] ?? null) : null}
       onChange={(v) => setValues((prev) => ({ ...prev, [f.name]: v }))}
@@ -111,10 +126,11 @@ export function MarketLab() {
         </button>
       }
       parameters={form}
+      lesson={lesson}
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (

@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 
 import { ApiError, type InterventionResponse, simulateIntervention } from "@/lib/api/client";
+import { INTERVENTION_LESSON } from "@/lib/lessons/ibOlder";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import {
   INTERVENTION_AMOUNT_FIELDS,
@@ -22,6 +23,7 @@ import {
   InterventionSummary,
   InterventionValidation,
 } from "./InterventionResults";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
@@ -35,6 +37,11 @@ const SENTENCE_FIELDS = [
   ...INTERVENTION_CURVE_FIELDS,
   ...Object.values(INTERVENTION_AMOUNT_FIELDS),
 ];
+
+/** The form as one list of settings, which is how a lesson fills it in. */
+const flat = ({ values, ...rest }: InterventionForm) => ({ ...values, ...rest });
+const unflat = ({ kind, side, ...values }: Record<string, string>) =>
+  ({ kind, side, values }) as InterventionForm;
 
 /** IB Foundations A3: taxes, subsidies and price controls (Econ 2.7). */
 export function InterventionLab() {
@@ -60,6 +67,18 @@ export function InterventionLab() {
   );
   const hasErrors = Object.values(errors).some((e) => e !== null);
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: INTERVENTION_LESSON,
+    defaults: flat(toInterventionForm({})),
+    values: flat(form),
+    fill: (v) => {
+      setForm(unflat(v));
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -68,7 +87,7 @@ export function InterventionLab() {
     setStatus("running");
     setApiError(null);
     try {
-      setResult(await simulateIntervention(request));
+      setResult(await simulateIntervention({ ...request, ...lesson.unsaved }));
       setResultKey(key);
     } catch (err) {
       // The server refuses a policy outside its domain (such as a tax that ends trade) and
@@ -83,6 +102,7 @@ export function InterventionLab() {
     <NumberField
       key={f.name}
       field={f}
+      asked={lesson.asked === f.name}
       value={form.values[f.name] ?? ""}
       error={touched ? (errors[f.name] ?? null) : null}
       onChange={(v) => setForm((p) => ({ ...p, values: { ...p.values, [f.name]: v } }))}
@@ -157,10 +177,11 @@ export function InterventionLab() {
         </button>
       }
       parameters={formEl}
+      lesson={lesson}
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (
