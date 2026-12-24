@@ -55,13 +55,21 @@ export const deflection: KitModule<R> = {
     {
       legend: "The particle",
       fields: [
-        choice(S, "particle", "Particle", {
-          electron: "Electron (−e)",
-          proton: "Proton (+e)",
-          alpha: "Alpha particle (+2e)",
-        }),
+        choice(
+          S,
+          "particle",
+          "Particle",
+          {
+            electron: "Electron (−e)",
+            proton: "Proton (+e)",
+            alpha: "Alpha particle (+2e)",
+          },
+          "An electron is negative and very light. The other two are positive and heavy.",
+        ),
         spec(S, "speed", "Speed as it enters", "million m/s", {
           slider: { min: 0.5, max: 30, step: 0.5 },
+          letter: "v",
+          plain: "How fast it flies in between the plates.",
         }),
       ],
     },
@@ -70,12 +78,18 @@ export const deflection: KitModule<R> = {
       fields: [
         spec(S, "voltage", "Voltage of the top plate", "V", {
           slider: { min: -1000, max: 1000, step: 20 },
+          letter: "V",
+          plain: "Above 0 the top plate is positive. Below 0 it is negative.",
         }),
         spec(S, "gap", "Distance between the plates", "cm", {
           slider: { min: 0.5, max: 10, step: 0.5 },
+          letter: "d",
+          plain: "Closer plates make a stronger field.",
         }),
         spec(S, "length", "Length of the plates", "cm", {
           slider: { min: 1, max: 20, step: 0.5 },
+          letter: "L",
+          plain: "How long the particle is being pushed.",
         }),
       ],
     },
@@ -84,6 +98,8 @@ export const deflection: KitModule<R> = {
       fields: [
         spec(S, "magnetic", "Magnetic field into the page", "mT", {
           slider: { min: -5, max: 5, step: 0.1 },
+          letter: "B",
+          plain: "It pushes a moving charge at right angles to its motion.",
         }),
       ],
     },
