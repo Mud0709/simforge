@@ -79,6 +79,10 @@ export function MotionLineScene({ curves: c }: { curves: Curves }) {
                     <circle cx={x - 15} cy={floor - 9} r={9} />
                     <circle cx={x + 15} cy={floor - 9} r={9} />
                   </g>
+                  <Arrow from={[toX(0), floor + 38]} to={[x, floor + 38]} colour={COLOURS.orange} />
+                  <Label x={(toX(0) + x) / 2} y={floor + 58} colour={COLOURS.orange}>
+                    s = {metres.text(c.s[said]!)}
+                  </Label>
                   <Arrow
                     from={[x, floor - 60]}
                     to={[x + arrow(v, fastest), floor - 60]}

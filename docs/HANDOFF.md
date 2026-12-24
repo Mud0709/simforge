@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, twelve new IB pages; the last four on `feature/ib-commons-phillips-chance-sampling`
+Last updated: 2026-12-24, fourteen new IB pages; the last two on `feature/ib-electric-fields`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,9 +9,9 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge #91 (`feature/ib-interference-monetary-probability`), then #95
-(`feature/ib-springs-fluids-resistance-decay`), which contains it, then the pull request of
-`feature/ib-commons-phillips-chance-sampling`, which contains both, each once its CI is green.
+Merge #96 (`feature/teach-suvat-page`), #98 (`feature/faster-public-site`) and then #99
+(`feature/ib-commons-phillips-chance-sampling`), which contains both, then the pull request of
+`feature/ib-electric-fields`, which contains #99, each once its CI is green. Then time a first run on the live site after a quiet spell.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -23,13 +23,38 @@ Merge #91 (`feature/ib-interference-monetary-probability`), then #95
   that is 0 to rounding is shown as undefined, not as p near 0.
 - **Discs (decided 2026-12-23):** resting rule built as v1.1.0; stored v1.0.0 disc runs open but
   can't be rerun. Open: a heavy disc squeezing a much lighter one still reaches the event cap.
-- **Older note:** a NumPy upgrade changes seeded draws (re-pin those golden runs).
+- **Older notes:** a NumPy upgrade changes seeded draws (re-pin those golden runs); the ruleset
+  without required checks is unchanged; the gas page's default run takes about
+  7 s on a cloud machine (it was 13 s) and longer on the public site.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## Last task: twelve IB pages (2026-12-24)
-- **This branch:** shared resources (Econ 2.8), the Phillips curve (3.3 HL), expected value (AA 4.7) and sampling
-  (AA 4.1); the IB AD-AS page links to the Multiplier. Next: electric fields (D.2, D.3).
+## In review: six more IB pages (2026-12-24)
+- **This branch:** the electric field of two charges (D.2) and a charge between two plates (D.3), which links to the
+  charged particle in a magnetic field.
+- **#99:** shared resources (Econ 2.8), the Phillips curve (3.3 HL), expected value (AA 4.7) and sampling
+  (AA 4.1); the IB AD-AS page links to the Multiplier.
+
+## Also in review: a faster public site (2026-12-24)
+- **Cause, measured:** a run after 9 quiet minutes took 8.3 s, the next 0.2 s: the host stops the server when
+  idle. Awake, the slow pages are gas (30 s), orbit integrators (4.7 s) and the resonance sweep (4.3 s).
+- **Now:** a page with models wakes the server when it opens; the server loads 1,411 modules, not 2,003; a run
+  shows a moving line, the seconds and the reason for a wait; the gas engine is about twice as fast with
+  identical numbers; pages load a 1.4 MB build of Plotly instead of 4.6 MB (ARCHITECTURE decisions 7, 37).
+- **Measured on the preview, once:** first run after a cold start 4.0 to 4.5 s, gas 5.6 s.
+
+## Also in review: a lesson on the kinematics page (2026-12-24)
+- Branch `feature/teach-suvat-page`, in review. Settings show their letter and a plain line; a
+  short lesson runs on the simulator (ARCHITECTURE decision 45). Approved on
+  this page; the other pages follow in their own PRs.
+
+## Before that: moving between pages (2026-12-24)
+- Pages fade and rise into each other in about 0.3 s, and a chosen question travels to the next page's
+  title (ARCHITECTURE decision 44). Results do not wait for it, and reduced motion turns it off.
+- A page that isn't a `ModelPage` or `LabIndex` needs its own `PageTransition`; a browser test checks.
+- Lab pages now show the menus' drawings.
+
+## Before that: eight IB pages (2026-12-24)
 - **#95:** springs (A.2, A.3), a ball in a fluid (A.2), resistance of wires and sensors (B.5), background count
   and decay chains (E.3), a Sankey diagram on the energy page, and four learning log drafts. Reviewed.
 - **#91:** travelling waves (C.2), two-source interference (C.3), monetary policy (Econ 3.5), conditional
@@ -41,22 +66,7 @@ Merge #91 (`feature/ib-interference-monetary-probability`), then #95
 - **Three stars, one path** (`/physics/three-body`): three equal stars on one figure eight; move one or
   change its mass and see how long the eight lasts. Runs stop where two accuracies no longer agree.
 
-## Also: saved runs, a report and changing the data in place (2026-12-24)
-- **Saved runs** open on their result, worked out again and compared with the original's fingerprint, and
-  can be deleted from the log (ARCHITECTURE decision 42).
-- **One-page report:** any result prints on one A4 page or saves as a PDF, with no new dependency.
-- **Dataset picker** on all nine Quant pages that read a table: columns are filled in when one choice is
-  sensible and asked for when not; the old result stays until the next run (decision 43).
-
-## Earlier the same day
-- **Pages that explain themselves (#92):** each IB page shows its formula with the run's numbers and a
-  practice question checked against the model; a new IB page needs both (decision 41). Orbits and gas
-  take everyday units, and the New Keynesian page opens on two plain settings.
-- **The top of the site (#90):** menus open as panels with a drawing per topic, and the home page opens on
-  a full-width scene. A new topic in `lib/nav/menus.ts` needs a drawing in `LabFigure.tsx`.
-- No model's numbers changed in any of these, so versions stay the same.
-
 ## Learning handoff
-- **What it is:** four pages about what happens when many people each decide for themselves, or when chance does.
-- **Key concept:** bias and scatter. More data shrinks scatter and leaves bias as it was.
-- **Trade-off:** the school and the sea are made up, so the truth is known; real surveys and seas never show it.
+- **What it is:** two pages about electric fields: where two of them cancel, and what one does to a flying charge.
+- **Key concept:** fields add as arrows and potentials add as numbers, so zero field and zero potential are different places.
+- **Trade-off:** the plates' field stops sharply at their ends, so the path is an exact formula; a real field bulges out.

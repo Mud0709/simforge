@@ -2089,9 +2089,9 @@ It splits on commas and spaces, then rejects non-numbers, non-positive values, v
 (`steps.ts:7-13` reads `openapi.json`), so the frontend and backend can't disagree about
 what's allowed.
 
-### [2] Sending it: `frontend/src/lib/api/client.ts:338-372`
+### [2] Sending it: `frontend/src/lib/api/client.ts:343-378`
 
-<!-- src: frontend/src/lib/api/client.ts:342-353 -->
+<!-- src: frontend/src/lib/api/client.ts:343-354 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (init?.method !== "POST") return send(path, init);
@@ -2112,7 +2112,7 @@ flag the browser watches: raise it and the request is dropped. `finally` runs ei
 as over. `request<T>` has a *type parameter*: `T` is "whatever type the caller expects back". The sending
 itself is the next function:
 
-<!-- src: frontend/src/lib/api/client.ts:355-376 -->
+<!-- src: frontend/src/lib/api/client.ts:356-378 -->
 ```ts
 async function send<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -2129,6 +2129,7 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
         : "Could not reach the SimForge API. Is the backend running on :8000?",
     );
   }
+  if (res.ok) noteAnswer();
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { detail?: FastApiDetail };
     throw new ApiError(res.status, describeError(body.detail, res.status));
@@ -2140,6 +2141,7 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
 
 - `fetch` sends an HTTP request to `/api/v1` + `path`; the header says the body is JSON.
 - `catch`: the network itself failed (server not running), so say that in plain words.
+- `noteAnswer` remembers that the server is awake (12.4).
 - `!res.ok`: status 400 or above means the server refused. `describeError` turns its JSON `detail`
   into a readable message.
 - Status 204 means "done, and there is nothing to send back": the answer to deleting a run.
@@ -2933,6 +2935,14 @@ that makes them work. On a slow connection you can type in between. The box then
 while the code, arriving late, still believed 20, and ran that. Now a tiny script comes with the first
 part. It notes what you did and repeats it when the code is there (`lib/early.ts`).
 
+**A server that falls asleep.** The public site's server is a shop that shuts when nobody has come in for
+a few minutes. The next customer waits while the lights go on: Python has to load its libraries, and on
+the live site that took about 8 s (**observed**), against 0.2 s for the run itself. Three things help.
+The page knocks as soon as you open it, so the server starts while you are still reading
+(`lib/api/waking.ts`). It has less to load, because the big data libraries now wait until a run needs
+them. And if you do have to wait, the page says how long it has been and why. *Check yourself:* why does
+the second run after a break feel so much faster than the first, when the physics is the same?
+
 **Smooth orbits.** Halley's comet is stored at equal steps of *time*, and it moves about 60 times faster
 near the Sun than far away. So the points were furthest apart where the path bends most, and the
 curve had corners. The page now adds points between the samples, on the exact ellipse, for drawing
@@ -2951,6 +2961,38 @@ Units need the opposite care. The Sun's mass reads better as 1 than as 1.98841e3
 SI number, because saved runs are compared by their exact inputs. Only the box on screen is converted.
 
 **Checkpoint.** Why would rounding the stored number to match the box break the replay of an old run?
+
+### 12.4b Moving between pages without a wait
+Click a question in a list and it glides to its place under the next page's title. In a film, an
+object that stays on screen across a cut tells you that you are still following the same thing. The
+same trick works here: you can see that the page you opened is about the question you chose.
+
+The browser does it with two pictures. It takes a picture of the old page, the new page is put in,
+and then it fades from the picture to the real thing. So the new page is **already loading**
+under the animation, and its results don't wait for it. Only clicks do, for about 0.3 s.
+
+One trap was hidden there. React runs a page's start-up jobs, such as fetching its first result,
+after the page has been drawn, and by default it put them off until the animation was over. Nothing
+looked broken, but the result came about 0.35 s later. Only timing it before and after showed that. A small
+update at the start of the animation makes React do the jobs at once.
+
+Some people feel ill when things slide on a screen, and their computer can tell a website so
+(`prefers-reduced-motion`). For them the page simply changes.
+
+### 12.4c A lesson inside the simulator
+A page can be correct and still say nothing to someone who has never met "initial velocity". The
+kinematics page now offers a lesson of a few steps. Each step sets the sliders, runs the model, says one
+idea and asks for one change. The reply comes only if you changed that setting and no other. This is the
+control-variables rule again: if two things moved, the page can't say which one mattered.
+
+The best step is the turning point. With u = 4 m/s and a = −2 m/s², the velocity is 0 at 2 s, but the
+acceleration is still −2 m/s². "Not moving" and "not accelerating" are different statements, and mixing
+them up is one of the most common mistakes in A.1.
+
+Colour does part of the teaching. Displacement is orange, velocity blue and acceleration green, in the
+settings, on the arrows and on the graphs, so your eye can connect them before you know the words.
+
+**Checkpoint.** A ball is thrown straight up. What are v and a at the very top?
 
 ### 12.5 Checkpoint
 The physics integrators had a *discretisation* error that shrank with the step size. Why does
@@ -6717,7 +6759,7 @@ disc collides, every prediction involving it is now wrong, but rather than searc
 them, the engine just notes that the counter moved on: a popped prediction whose counters do not
 match is **stale** and skipped.
 
-<!-- src: backend/src/simforge/physics/kinetic/engine_gas.py:183-191 -->
+<!-- src: backend/src/simforge/physics/kinetic/engine_gas.py:219-227 -->
 ```python
     def _valid(self, e: _Entry) -> bool:
         _, _, _, i, j, _, ci, cj = e
@@ -6729,6 +6771,11 @@ match is **stale** and skipped.
             if self._valid(e):
                 return e
 ```
+
+Most of a run is one small calculation, "when will these two discs touch?", done millions of times. Calling
+Part 25's function for it cost more than the arithmetic inside, so the engine has that formula written out in
+its loop, and pairs that are moving apart leave before any square root. The run takes about half as long and every
+number is the same to the last digit (**tested**).
 
 How do we know the new engine is right? It is **cross-checked** against Part 25's engine, an
 independent implementation of the same rules: the same next event over 1,000 random states
@@ -8176,6 +8223,9 @@ a tenth of the speed of light, relativity would change the numbers by about half
 **Added with the rest of the IB physics pages (2026-12-23):** Parts F7 to F13 (slope, energy,
 standing waves, Doppler, heating, gas laws, circuits), and F14 (a moving trolley, a collision in a
 plane, the map of a gravitational field).
+
+**Added with the faster public site (2026-12-24):** "A server that falls asleep" in 12.4, and in 28.7 why
+the gas engine writes one formula out in its loop.
 
 **Earlier (cancelling and accessibility):**
 - **Added 12.4** (stopping a run, describing a graph in words, keeping the keyboard's place, smooth

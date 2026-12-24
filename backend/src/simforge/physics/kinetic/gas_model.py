@@ -99,7 +99,9 @@ EVENT_BASE = 20
 PAIR_WALL_COEFF = 1.3
 # The limit is the costliest preset's work (same_speed, 12,886,191), rounded up: no request
 # costs more than a preset, about 13-14 s on the machine above. Raising it lengthens the worst
-# request; lowering it below a preset would refuse that preset.
+# request; lowering it below a preset would refuse that preset. Since 2026-12-24 the same work
+# takes about half the time (the pair formula is written out in the engine's loop): these
+# constants still rank requests and keep the limit, but a unit is now well under 1 µs.
 WORK_LIMIT_GAS = 12_900_000
 BLOCKS = 20
 EQUILIBRATION_COLLISIONS = 10  # pair collisions every disc must have before statistics (D5)

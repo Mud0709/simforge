@@ -11,7 +11,6 @@ from dataclasses import dataclass
 
 import numpy as np
 import numpy.typing as npt
-from statsmodels.tsa.seasonal import STL
 
 from simforge.quant.series.numerics import pow2_scale
 
@@ -40,6 +39,8 @@ def windows(period: int) -> tuple[int, int]:
 
 
 def stl(x: FloatArray, period: int, robust: bool) -> Decomposition:
+    from statsmodels.tsa.seasonal import STL  # slow to load, and few runs need it
+
     trend_w, low_w = windows(period)
     scale = pow2_scale(x)
     fit = STL(

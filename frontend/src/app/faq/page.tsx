@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { PageTransition } from "@/components/PageTransition";
 import { LabPicture } from "@/components/LabPicture";
 import { MAX_RUNS, RUNS_IN_BROWSER } from "@/lib/runs/browserRuns";
 
@@ -119,7 +120,7 @@ const GROUPS: {
 
 export default function FaqPage() {
   return (
-    <div className="site-page">
+    <PageTransition className="site-page">
       <header className="page-header">
         <h1>Questions</h1>
         <p>
@@ -143,6 +144,6 @@ export default function FaqPage() {
           </div>
         </section>
       ))}
-    </div>
+    </PageTransition>
   );
 }

@@ -229,7 +229,10 @@ Plotly gives zoom, pan, hover and export for free, which suits exploratory scien
 (`lib/charts/ink.ts`), which the wrapper turns into the theme's text colour. The wrapper is about 50 lines
 instead of a dependency on `react-plotly.js`. It also says what a chart cannot show: a note
 under a log axis counts the values of 0 or below that are left out, and a failed load of the
-library is an alert, not an empty box (2026-12-10). An unexpected error while drawing a page
+library is an alert, not an empty box (2026-12-10). Pages load `plotly.js-cartesian-dist-min` (1.4 MB),
+Plotly's own build without 3D, maps and WebGL; only a chart of more than 2,000 points
+(`scattergl`) or a scatter matrix (`splom`) loads the whole library (4.6 MB) (2026-12-24). A new trace type must be
+in the small build or in `NOT_FLAT`: the small build draws an unknown one as an empty graph, with no error. An unexpected error while drawing a page
 reaches the app's error boundary (`app/error.tsx`) instead of blanking the page.
 
 ### 8. Tooling
@@ -1115,8 +1118,9 @@ Plan and decisions D1-D8: `docs/plans/ROADMAP_4_5_PLAN.md`; model `physics.kinet
 - **A second engine, not a mode of 4.2's** (fork 1): 4.2 recomputes every pair at every event
   (O(N²)), fine for eight discs, too slow for 200. The gas engine keeps a heap of candidate events
   and a collision counter per disc; an entry whose counters have moved on is stale and skipped,
-  and the heap is compacted when stale entries outnumber live ones three to one. It imports 4.2's
-  pair routine `_pair` (contact time and closing speed) and re-implements the short elastic impulse, wall rule and overlap measure, so
+  and the heap is compacted when stale entries outnumber live ones three to one. It writes 4.2's
+  pair formula `_pair` (contact time and closing speed) out in its inner loop, which halves the time of a
+  run (2026-12-24; a test holds the two equal to the last bit), and re-implements the short elastic impulse, wall rule and overlap measure, so
   4.2's engine, golden digests and stored runs are untouched. A test ties the two engines
   together: the same next event over 1,000 random states.
 - **Scale-free simultaneity window:** 4.2's τ = 4ε·max(t, 1 s) never drops below about 10⁻¹⁵ s,
@@ -1151,8 +1155,18 @@ its own log refuses a sent run. `metadata` is outside the output digest, so no d
 (`backend/hosted.py`), everything else to Next.js, so there is still one origin and no CORS. The
 host installs the libraries (about 280 MB) but not SimForge's own package, so `hosted.py` puts `src`
 on the import path. Alternatives: one shared list (strangers could read and rename
-runs) and no saving online. Considered and not chosen: a host that sleeps when idle, and a
-fractional CPU for the ~10 s gas run.
+runs) and no saving online. Considered and not chosen: a fractional CPU for the ~10 s gas run.
+
+**The host sleeps when idle.** Measured on the public site on 2026-12-24: a projectile run took 8.3 s
+after 9 quiet minutes and 0.2 s straight after. Nearly all of it is Python loading its libraries.
+- *Start early:* `WakeServer` asks for `/api/v1/health` when a page with models opens, and again when a
+  setting changes after 4 quiet minutes (`lib/api/waking.ts`). It does nothing on a server of your own.
+- *Load less:* pandas, statsmodels and `scipy.signal` are imported inside the functions that use them,
+  so a start loads 1,411 modules instead of 2,003. The first run that needs one waits for it instead.
+- *Say so:* after 0.6 s a run shows a moving line, the seconds so far and, after 3 s, whether
+  the server was asleep (`CancelRun.tsx`).
+- Not chosen: a timer that keeps the server awake all day, which would spend the free plan's hours on
+  nobody.
 
 ### 38. A run can be cancelled, and every page works without a mouse or sight (roadmap 7.3)
 **Cancelling.** Closing the connection is the signal, so there is no job id and no queue.
@@ -1336,6 +1350,40 @@ file's profile and change how it is read.
 - The names of the samples are kept in the frontend, so the list needs no request; a browser test compares
   them with the server's.
 
+### 44. Moving between pages is animated by the browser, inside each page
+**Decision (2026-12-24).** `PageTransition` goes round what a page draws: the old page fades out as
+the new one rises 12 px, in about 0.3 s. A question chosen from a list travels to its place under the
+new page's title (`CarriedQuestion`), and a lab's drawing to the top of its own page. It uses React's
+`ViewTransition` and the browser's View Transitions, so there is no new dependency; a browser without them
+changes page at once, as before.
+- **Results do not wait for it.** The new page loads under the animation. React holds a page's
+  effects, and so the request for its first result, until an animation ends unless something updates, so
+  `PageTransition` updates at the start. Measured on a production build on one machine (median of 7),
+  the first result came 42 to 49 ms after the click, against 35 to 48 ms with no animation and 370 to
+  391 ms without that update.
+- **It sits in each page, not in the root layout.** Swapping pages from the layout also remade the
+  layouts between, and the Quant layout keeps the file someone has opened, which was lost.
+- **Clicks:** the browser gives the arriving page no clicks until the animation ends, so it is kept short.
+- **Back and Forward** get a plain fade, because React leaves them out; a phone's own swipe gets none.
+- **Reduced motion** turns all of it off.
+**Rejected:** an animation library (a new dependency for the same effect), and sliding whole pages
+sideways, which suggests an order that the pages don't have.
+
+### 45. A lesson runs on the simulator, and a letter keeps one colour
+Built 2026-12-24 on the kinematics page first; the other pages follow.
+- **A step is data** (`lib/lessons/`): the settings it starts from, one idea, one change to make, a
+  test for that change and a reply from the run's numbers. `progress` answers only if the asked
+  setting is the only one that moved, so a reply can't describe another experiment.
+- **A lesson uses the real model.** Each step sends an ordinary request with `save_experiment: false`:
+  exercises don't fill the experiment log.
+- **While it runs the page shows less** (`learning` on `Workspace`): the lesson, the settings, the
+  picture and the graphs, and the formula only when the step is about it.
+- **Settings for a newcomer** (`letter` and `plain` on a field): the quantity's letter, large, and one
+  plain line. s, v (with u) and a have the same colour on the settings, the picture and the graphs. A
+  field without them looks as before, so other pages are unchanged.
+**Rejected:** a separate tutorial page (it takes the reader away from the simulator) and a tour that
+starts by itself (someone who knows the topic would have to close it every time).
+
 ## API endpoints
 
 | Method | Path | Purpose |
@@ -1460,7 +1508,7 @@ file's profile and change how it is read.
    `execute(entry, ...)` from the endpoint, and add the entry to `api/registry.py`. The
    registry test then checks that stored inputs rebuild the same computation.
 4. Run `make api-types`, then build the UI in `frontend/src/components/` inside `Workspace`
-   (a study: inside `Bench`), with its route in `src/app/` and its entry in
+   (a study: inside `Bench`), in a `ModelPage` (it brings the page transition), with its route in `src/app/` and its entry in
    `lib/nav/menus.ts` (a new topic also needs a drawing in `LabFigure.tsx`), with form fields declared through `spec()` in `lib/fields.ts`. Add the model to the
    response union in `api/outputs.py` and `lib/api/models.ts`, give it CSV tables
    (`lib/export/tables.ts`), reference curves (`lib/reference/overlay.ts`) and its stored

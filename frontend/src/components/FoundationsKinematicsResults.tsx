@@ -4,6 +4,7 @@ import type { Data } from "plotly.js";
 import { memo, useMemo } from "react";
 
 import type { FoundationsKinematicsResponse } from "@/lib/api/client";
+import { COLOURS } from "@/lib/foundations/kit/build";
 import { formatSig } from "@/lib/format";
 import { heightMarks, pathMarks } from "@/lib/workspace/flightMarks";
 import { followPath, followTime } from "@/lib/workspace/follow";
@@ -34,9 +35,14 @@ function ChartsView({ result: r }: Props) {
   const line = useMemo(() => {
     const c = r.line_curves;
     if (!c) return null;
-    const tr = (y: readonly number[], name: string, yaxis: string): Data =>
-      ({ x: c.t, y, name, mode: "lines", yaxis }) as Data;
-    return [tr(c.s, "s (m)", "y"), tr(c.v, "v (m/s)", "y2"), tr(c.a, "a (m/s²)", "y3")];
+    const tr = (y: readonly number[], name: string, yaxis: string, color: string): Data =>
+      ({ x: c.t, y, name, mode: "lines", yaxis, line: { color } }) as Data;
+    // The colours of the letters beside the settings and of the arrows in the picture.
+    return [
+      tr(c.s, "s (m)", "y", COLOURS.orange),
+      tr(c.v, "v (m/s)", "y2", COLOURS.blue),
+      tr(c.a, "a (m/s²)", "y3", COLOURS.green),
+    ];
   }, [r.line_curves]);
   const path = useMemo(() => {
     const c = r.projectile_curves;
@@ -51,9 +57,22 @@ function ChartsView({ result: r }: Props) {
         line: { dash: "dash" },
       } as Data);
     }
+    // The colours of the two velocity arrows in the picture.
     const vel: Data[] = [
-      { x: c.t, y: c.vx, name: "Horizontal velocity", mode: "lines" } as Data,
-      { x: c.t, y: c.vy, name: "Vertical velocity", mode: "lines" } as Data,
+      {
+        x: c.t,
+        y: c.vx,
+        name: "Horizontal velocity",
+        mode: "lines",
+        line: { color: COLOURS.blue },
+      } as Data,
+      {
+        x: c.t,
+        y: c.vy,
+        name: "Vertical velocity",
+        mode: "lines",
+        line: { color: COLOURS.green },
+      } as Data,
     ];
     const p = r.projectile;
     if (!p) return null;
