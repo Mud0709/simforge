@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 
 import { DISCS_LESSON } from "@/lib/lessons/labPhysics";
 import { flatRows, pick, takeRows } from "@/lib/lessons/rows";
@@ -44,7 +44,7 @@ type DiscRow = Record<DiscKey, string>;
 interface Props {
   /** A saved discs run to load (reopened by the page), and the page's note or error about it. */
   reopenedRun: LoggedRun | null;
-  reopened: { note: string | null; error: string | null };
+  reopened: { note: ReactNode; error: string | null };
 }
 
 const SENTENCE_FIELDS = [...DISCS_FIELDS, ...Object.values(DISC_FIELDS)];

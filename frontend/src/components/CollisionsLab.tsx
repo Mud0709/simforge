@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 
 import { LINE_LESSON } from "@/lib/lessons/labPhysics";
 import { flatRows, takeRows } from "@/lib/lessons/rows";
@@ -47,7 +47,7 @@ const WALLS = [WALL_FIELD("left_wall", "Left wall"), WALL_FIELD("right_wall", "R
 const INITIAL = toFormValues({});
 
 type BlockRow = Record<BlockKey, string>;
-type Reopened = { note: string | null; error: string | null };
+type Reopened = { note: ReactNode; error: string | null };
 
 const SENTENCE_FIELDS = [...LINE_FIELDS, ...Object.values(BLOCK_FIELDS)];
 

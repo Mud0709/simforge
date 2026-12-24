@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Response } from "@playwright/test";
 
-import { holdStill } from "./helpers";
+import { holdStill, runSaved } from "./helpers";
 
 // Full stack for the animation (roadmap 2.6): browser -> Next.js -> FastAPI -> SciPy. The
 // expected numbers are the API's own series, read from the response the page received (the
@@ -193,4 +193,26 @@ test.describe("reduced motion", () => {
       await expect(marker(page, "numerical")).toHaveAttribute("data-sample", "1");
     });
   }
+});
+
+test("a picked speed and the settings both stay through the next runs", async ({ page }) => {
+  await page.goto("/physics/projectile");
+  const speed = page.getByLabel("Playback rate");
+  const initial = page.getByLabel("Initial speed", { exact: false }).first();
+  const launch = page.getByRole("button", { name: "Launch", exact: true });
+  await expect(speed).toHaveValue("1");
+
+  // 2 * 6 * sin(45 deg) / 9.81 = 0.87 s in the air, less with drag: too short to follow in real time.
+  await initial.fill("6");
+  await runSaved(page, launch);
+  await expect(speed).toHaveValue("0.1");
+  await expect(page.getByTestId("speed-note")).toContainText("too short to follow");
+
+  await speed.selectOption("1");
+  await expect(initial).toHaveValue("6");
+  await expect(page.getByTestId("speed-note")).toHaveCount(0);
+  await initial.fill("7");
+  await runSaved(page, launch);
+  await expect(speed).toHaveValue("1");
+  await expect(initial).toHaveValue("7");
 });
