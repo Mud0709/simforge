@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useMemo, useState } from "react";
 
 import {
   ApiError,
@@ -20,11 +20,13 @@ import { shockFields } from "@/lib/economy/costPush";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
+import { Nk3Scene } from "./animation/Nk3Scene";
 import { NumberField } from "./NumberField";
+import { Nk3Simple } from "./Nk3Simple";
 import { Nk3Assumptions, Nk3Charts, Nk3Summary, Nk3Validation } from "./Nk3Results";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { ShockListEditor, type ShockValues } from "./ShockListEditor";
-import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
+import { MoreSettings, STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
@@ -39,12 +41,17 @@ const PAGE_MODELS = ["economy.nk3"] as const;
 /** A form value as a number, or null while it is empty or not a number (nothing is shown then). */
 const parsed = (raw: string | undefined) => (raw?.trim() ? Number(raw) : Number.NaN);
 
-/** The stability condition kappa a phi_pi < 2(1 - a phi_x) from the form: a hint, the server decides. */
-function StabilityHint({ values }: { values: FormValues }) {
+/** Both sides of the stability condition kappa a phi_pi < 2(1 - a phi_x), from the form. */
+function stability(values: FormValues): { lhs: number; rhs: number } | null {
   const [a, kappa, phiPi, phiX] = ["a", "kappa", "phi_pi", "phi_x"].map((n) => parsed(values[n]));
   if (![a, kappa, phiPi, phiX].every((v) => Number.isFinite(v))) return null;
-  const lhs = kappa! * a! * phiPi!;
-  const rhs = 2 * (1 - a! * phiX!);
+  return { lhs: kappa! * a! * phiPi!, rhs: 2 * (1 - a! * phiX!) };
+}
+
+/** The stability condition with the form's numbers: a hint, the server decides. */
+function StabilityHint({ sides }: { sides: ReturnType<typeof stability> }) {
+  if (!sides) return null;
+  const { lhs, rhs } = sides;
   return (
     <p className="note">
       Stability needs 0 &lt; κ·a·φ_π &lt; 2(1 − a·φ_x): here{" "}
@@ -156,6 +163,7 @@ export function Nk3Lab() {
     />
   );
 
+  const sides = stability(values);
   const form = (
     <form id="lab-form" onSubmit={onSubmit} noValidate aria-label="NK model inputs">
       {reopened.note && <p className="note">{reopened.note}</p>}
@@ -164,39 +172,54 @@ export function Nk3Lab() {
           {reopened.error}
         </p>
       )}
-      <fieldset>
-        <legend>Economy, policy rule and horizon</legend>
-        {NK3_FIELDS.map(field)}
-      </fieldset>
-      <ShockListEditor
+      <Nk3Simple
         shocks={shocks}
-        onChange={setShocks}
-        kinds={NK3_SHOCK_KINDS}
-        fields={NK3_SHOCK_FIELDS}
-        defaultShock={NK3_DEFAULT_SHOCK}
-        maxShocks={NK3_MAX_SHOCKS}
-        showErrors={touched}
+        onShocks={setShocks}
+        phiPi={values.phi_pi ?? ""}
+        onPhiPi={(v) => setValues((prev) => ({ ...prev, phi_pi: v }))}
+        settles={!sides || sides.lhs < sides.rhs}
       />
-      <p className="note">
-        This is a model, not a real economy. Sizes are in log points (demand, fiscal) or percentage
-        points (monetary, cost-push). A shock is present from its start period; its persistence ρ is
-        the share still present next period (1 = permanent, 0 = one-off).
-      </p>
-      <p className="note">
-        Demand and fiscal shifts enter identically here (both move d_t). The label records the
-        cause.
-      </p>
-      <p className="note">
-        Cost-push is an inflation shock: s_t adds to this period&apos;s inflation, so prices rise
-        while output falls. It must fade (persistence at most 0.9).
-      </p>
-      <StabilityHint values={values} />
+      <MoreSettings title="All settings" invalid={touched && hasErrors}>
+        <fieldset>
+          <legend>Economy, policy rule and horizon</legend>
+          {NK3_FIELDS.map(field)}
+        </fieldset>
+        <ShockListEditor
+          shocks={shocks}
+          onChange={setShocks}
+          kinds={NK3_SHOCK_KINDS}
+          fields={NK3_SHOCK_FIELDS}
+          defaultShock={NK3_DEFAULT_SHOCK}
+          maxShocks={NK3_MAX_SHOCKS}
+          showErrors={touched}
+        />
+        <p className="note">
+          This is a model, not a real economy. Sizes are in log points (demand, fiscal) or
+          percentage points (monetary, cost-push). A shock is present from its start period; its
+          persistence ρ is the share still present next period (1 = permanent, 0 = one-off).
+        </p>
+        <p className="note">
+          Demand and fiscal shifts enter identically here (both move d_t). The label records the
+          cause.
+        </p>
+        <p className="note">
+          Cost-push is an inflation shock: s_t adds to this period&apos;s inflation, so prices rise
+          while output falls. It must fade (persistence at most 0.9).
+        </p>
+        <StabilityHint sides={sides} />
+      </MoreSettings>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
         </p>
       )}
     </form>
+  );
+
+  // Built once per run, so a form edit does not redraw it.
+  const scene = useMemo(
+    () => result && <Nk3Scene key={result.metadata.run_id} result={result} />,
+    [result],
   );
 
   return (
@@ -219,6 +242,7 @@ export function Nk3Lab() {
           <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
+      scene={scene}
       visualisation={
         result && (
           <Nk3Charts result={result} reference={referenceRun.response} previous={previous} />

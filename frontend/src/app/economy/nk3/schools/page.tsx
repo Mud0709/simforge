@@ -10,7 +10,7 @@ export default function Nk3SchoolsPage() {
   return (
     <ModelPage
       title="Schools of thought"
-      words={["logPoints", "phillips"]}
+      words={["logPoints", "phillips", "rateSensitivity", "rule"]}
       lead="Does the answer depend on which school you ask?"
       links={
         <>

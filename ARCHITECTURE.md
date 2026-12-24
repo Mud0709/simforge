@@ -1235,6 +1235,13 @@ Real datasets are bundled files with a named source and a licence that allows it
 (`samples/README.md`), read like any other sample. **Rejected:** fetching them live, which needs the
 network, changes results from day to day and breaks replay.
 
+Four economies play their own computed periods this way: AD-AS, the New Keynesian model (three bars
+around normal), the multiplier (each period's extra output split into the change itself, ΔA, and
+income spent again, b·ΔY of the period before) and Solow (the saving curve against the line of what
+keeps capital level). The multiplier's split and the Solow line are worked out in the browser from
+the run's own numbers, with the model's own rule. The IB pages that only compare two equilibria
+still have no path to play.
+
 ### 40. The later IB Foundations modules share one kit (Track A)
 Twelve small modules across all three labs need the same response, form, reopening, comparison and
 export, so these are written once (2026-12-23):
@@ -1249,6 +1256,26 @@ export, so these are written once (2026-12-23):
 - **Test data** `kit/fixtures.json` holds real responses, written by
   `backend/scripts/export_kit_fixtures.py`; expected numbers in the tests are worked by hand.
 - Earlier Foundations modules keep their own components; nothing is moved for its own sake.
+
+### 41. A page explains itself from the run's own numbers
+Built 2026-12-24, all in the browser; no model or request changed.
+- **The formula with this run's numbers** (`lib/worked/`, `WorkedFormula`): each IB page writes its
+  formula, puts the run's inputs in and shows the result. `workedLine` evaluates the printed line
+  itself and adds digits until it gives the run's answer to the figures shown; if it never does, the
+  line is left out, so a page cannot print a sum that is wrong.
+- **A practice question** (`lib/practice/`, `Practice`): the questions are data in `questions.json`,
+  each with the request that has the same numbers. A backend test runs the model on every request and
+  compares, so an answer key cannot drift from the model. Marking accepts 1% and names a known slip.
+- **Units people use** (`lib/units.ts`, `units` on a field): only what is shown changes. The form keeps
+  the SI text, so requests, hashes and replays are as before. The playback clock picks its unit by the run's length, so an orbit
+  counts in days (`clockText`).
+- **A plain way into a hard model** (`Nk3Simple`): two controls write the same shock and the same φ_π
+  as the full list, which is folded below. There is one state, so the two cannot disagree.
+- **The sentence after a run** talks about the numbers a setting is about (`about` and `spoken` in
+  `readings.ts`), which may be several.
+- **Words** (`lib/words.ts`): one plain line per term; a test fails for a word no page shows.
+**Rejected:** asking the backend for these texts. They restate numbers it already sends, and a new
+field would change every stored output.
 
 ## API endpoints
 
@@ -1367,6 +1394,8 @@ export, so these are written once (2026-12-23):
    `node scripts/starting-runs.mjs <model id>` with the app running. Remake the file whenever the
    model or the page's defaults change. A `Bench` page also names its settings in
    `lib/workspace/settings.ts`.
+   Name the terms its page shows in `lib/words.ts`. An IB page also gets its formula in
+   `lib/worked/` and a question in `lib/practice/questions.json` (a test fails without one).
 5. Add a chapter to the lab's learning guide (`docs/`).
 
 ## Deliberately not included (yet)

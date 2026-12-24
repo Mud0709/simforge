@@ -2,17 +2,18 @@ import type { SliderRange } from "@/lib/workspace/slider";
 import type { GasRequest, GasSpecies } from "@/lib/api/client";
 import openapi from "@/lib/api/openapi.json";
 import { type NumericFieldSpec, spec } from "@/lib/fields";
+import { ATOM_MASSES, ATOM_SIZES } from "@/lib/units";
 
 /**
  * The gas form's fields (roadmap 4.5), with bounds and defaults from the contract. Lengths are
- * in metres and masses in kilograms (plan D3: SI units), so the form takes e-notation such as
- * 1.88e-10. A species' fields have bounds but no default (the request's default list supplies
+ * in metres and masses in kilograms (plan D3: SI units); the boxes show nanometres and atomic
+ * mass units. A species' fields have bounds but no default (the request's default list supplies
  * them), so they are built here from the schema's bounds, as the discs view's are.
  */
 export const GAS_FIELDS = [
-  spec("GasRequest", "radius", "Disc radius R", "m"),
-  spec("GasRequest", "box_width", "Box width L_x", "m"),
-  spec("GasRequest", "box_height", "Box height L_y", "m"),
+  spec("GasRequest", "radius", "Disc radius R", "m", { units: ATOM_SIZES }),
+  spec("GasRequest", "box_width", "Box width L_x", "m", { units: ATOM_SIZES }),
+  spec("GasRequest", "box_height", "Box height L_y", "m", { units: ATOM_SIZES }),
   spec("GasRequest", "temperature", "Starting temperature T₀", "K"),
   spec("GasRequest", "max_events", "Events", ""),
   spec("GasRequest", "seed", "Random seed", ""),
@@ -45,6 +46,7 @@ export const SPECIES_FIELDS: Record<SpeciesKey, NumericFieldSpec> = Object.fromE
         label,
         unit,
         slider: SLIDERS[k] ?? null,
+        ...(k === "mass" ? { units: ATOM_MASSES } : {}),
         description: p.description ?? "",
         default: 0,
         min: p.minimum,

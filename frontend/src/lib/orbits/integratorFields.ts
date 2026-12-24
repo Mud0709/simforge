@@ -1,22 +1,29 @@
 import type { OrbitIntegratorMethod, OrbitIntegratorRequest } from "@/lib/api/client";
 import openapi from "@/lib/api/openapi.json";
 import { type NumericFieldSpec, spec } from "@/lib/fields";
+import { DISTANCES, MASSES, SPEEDS } from "@/lib/units";
+
+/** Metres in one AU. */
+const AU = DISTANCES[2]!.per;
 
 /**
  * The long-run integrator form's fields (roadmap 4.4): bounds and defaults come from the
  * contract. The orbit is the 4.3 relative state of body 2 seen from body 1 at t = 0.
  */
 export const INTEGRATOR_FIELDS = [
-  spec("OrbitIntegratorRequest", "m1", "Mass m₁", "kg"),
-  spec("OrbitIntegratorRequest", "m2", "Mass m₂", "kg"),
+  spec("OrbitIntegratorRequest", "m1", "Mass m₁", "kg", { units: MASSES }),
+  spec("OrbitIntegratorRequest", "m2", "Mass m₂", "kg", { units: MASSES }),
   spec("OrbitIntegratorRequest", "x0", "Relative position x₀", "m", {
-    slider: { min: 2e10, max: 3e11, step: 1e9 },
+    units: DISTANCES,
+    slider: { min: 0.1 * AU, max: 2 * AU, step: 0.01 * AU },
   }),
-  spec("OrbitIntegratorRequest", "y0", "Relative position y₀", "m"),
+  spec("OrbitIntegratorRequest", "y0", "Relative position y₀", "m", { units: DISTANCES }),
   spec("OrbitIntegratorRequest", "vx0", "Relative velocity, x", "m/s", {
+    units: SPEEDS,
     slider: { min: -20000, max: 20000, step: 200 },
   }),
   spec("OrbitIntegratorRequest", "vy0", "Relative velocity, y", "m/s", {
+    units: SPEEDS,
     slider: { min: 10000, max: 42000, step: 200 },
   }),
   spec("OrbitIntegratorRequest", "orbits", "Orbits", "periods"),

@@ -1,0 +1,247 @@
+/** The main formulas of the IB Economics pages, with the numbers of the run on screen. */
+import type { Formula, Formulas, Print } from "./types";
+
+/** Where Qd = a − bP meets Qs = c + dP. */
+const crossing = (a: number, b: number, c: number, d: number, n: Print) =>
+  `(${n(a)} − ${n(c)}) ÷ (${n(b)} + ${n(d)})`;
+const MEETS = "a − bP = c + dP, so P = (a − c) ÷ (b + d)";
+const LINES = "Demand is Qd = a − bP and supply is Qs = c + dP.";
+
+export const economy: Formulas = {
+  "economy.foundations.market": ({ parameters: p, after, demand_elasticity: e }) => [
+    {
+      finds: "New equilibrium price",
+      formula: MEETS,
+      numbers: (n) =>
+        crossing(
+          after.demand_intercept,
+          p.demand_slope!,
+          after.supply_intercept,
+          p.supply_slope!,
+          n,
+        ),
+      value: after.equilibrium_price,
+      unit: "$",
+      where: LINES,
+    },
+    ...(e
+      ? [
+          {
+            finds: `Price elasticity of demand for a ${Math.abs(p.price_change_pct!)}% price ${p.price_change_pct! > 0 ? "rise" : "fall"}`,
+            formula: "PED = % change in quantity ÷ % change in price",
+            numbers: (n) =>
+              `(${n(e.quantity_after)} − ${n(e.quantity_before)}) ÷ ${n(e.quantity_before)} × 100 ÷ ${n(p.price_change_pct!)}`,
+            value: e.ped_ib,
+          } satisfies Formula,
+        ]
+      : []),
+  ],
+
+  "economy.foundations.intervention": ({ parameters: p, before: b, after: a, binding }) => {
+    const { kind } = p.intervention!;
+    if (!binding) return [];
+    if (kind === "price_ceiling" || kind === "price_floor" || kind === "minimum_wage") {
+      const price = a.consumer_price;
+      const short = kind === "price_ceiling";
+      return [
+        {
+          finds: short
+            ? "Shortage"
+            : kind === "minimum_wage"
+              ? "People without a job"
+              : "Surplus the government buys",
+          formula: short ? "Qd − Qs = (a − bP) − (c + dP)" : "Qs − Qd = (c + dP) − (a − bP)",
+          numbers: (n) => {
+            const demand = `(${n(p.demand_intercept!)} − ${n(p.demand_slope!)} × ${n(price)})`;
+            const supply = `(${n(p.supply_intercept!)} + ${n(p.supply_slope!)} × ${n(price)})`;
+            return short ? `${demand} − ${supply}` : `${supply} − ${demand}`;
+          },
+          value: Math.abs(a.excess_demand),
+          where: LINES,
+        },
+      ];
+    }
+    const wedge = Math.abs(a.consumer_price - a.producer_price);
+    return [
+      {
+        finds: "Price sellers keep",
+        formula: kind === "subsidy" ? "Ps = Pc + subsidy" : "Ps = Pc − tax",
+        numbers: (n) => `${n(a.consumer_price)} ${kind === "subsidy" ? "+" : "−"} ${n(wedge)}`,
+        value: a.producer_price,
+        unit: "$",
+        where: "Pc is the price buyers pay.",
+      },
+      {
+        finds: "Welfare lost",
+        formula: `½ × ${kind === "subsidy" ? "subsidy" : "tax"} per unit × change in quantity`,
+        numbers: (n) =>
+          `0.5 × ${n(wedge)} × ` +
+          (kind === "subsidy"
+            ? `(${n(a.quantity_traded)} − ${n(b.quantity_traded)})`
+            : `(${n(b.quantity_traded)} − ${n(a.quantity_traded)})`),
+        value: a.deadweight_loss,
+        unit: "$",
+        where: "It is the area of the triangle between demand and supply.",
+      },
+    ];
+  },
+
+  "economy.foundations.inequality": (r) => [
+    {
+      finds: "Gini coefficient before tax",
+      formula: "G = A ÷ (A + B)",
+      numbers: (n) => `${n(r.area_a_before)} ÷ (${n(r.area_a_before)} + ${n(r.area_b_before)})`,
+      value: r.gini_before,
+      where:
+        "A is the area between the line of equality and the Lorenz curve, and B is the area under the curve.",
+    },
+  ],
+
+  "economy.foundations.ad_as": ({ parameters: p, result: { after: a } }) => [
+    {
+      finds: "Spending when the price level is 100, in $ billion",
+      formula: "AD = C + I + G + (X − M)",
+      numbers: (n) =>
+        `${n(p.consumption! + p.consumption_change!)} + ${n(p.investment! + p.investment_change!)} + ` +
+        `${n(p.government! + p.government_change!)} + ${n(p.net_exports! + p.net_exports_change!)}`,
+      value: a.spending,
+      where: "Each part includes the change you made to it.",
+    },
+    ...(a.region === "full"
+      ? []
+      : [
+          {
+            finds: "Output gap, in $ billion",
+            formula: "gap = Y − Yp",
+            numbers: (n: Print) => `${n(a.output)} − ${n(a.potential_output)}`,
+            value: a.output_gap,
+            where: "Y is output and Yp is potential output.",
+          },
+        ]),
+  ],
+
+  "economy.foundations.exchange_rate": ({ parameters: p, result: r }) => [
+    {
+      finds:
+        p.system === "fixed" ? "The rate without the central bank, $ per £" : "New rate, $ per £",
+      formula: "a − bR = c + dR, so R = (a − c) ÷ (b + d)",
+      numbers: (n) =>
+        crossing(
+          p.demand_intercept! + p.demand_shift!,
+          p.demand_slope!,
+          p.supply_intercept! + p.supply_shift!,
+          p.supply_slope!,
+          n,
+        ),
+      value: r.market_rate_after,
+      where: "Pounds wanted are a − bR and pounds offered are c + dR, with the shifts added.",
+    },
+    {
+      finds: "British good in dollars",
+      formula: "price in $ = price in £ × rate",
+      numbers: (n) => `${n(p.export_price!)} × ${n(r.rate_after)}`,
+      value: r.export_price_after,
+      unit: "$",
+    },
+    {
+      finds: "American good in pounds",
+      formula: "price in £ = price in $ ÷ rate",
+      numbers: (n) => `${n(p.import_price!)} ÷ ${n(r.rate_after)}`,
+      value: r.import_price_after,
+      unit: "£",
+    },
+  ],
+
+  "economy.foundations.externalities": ({ parameters: p, result: r }) => [
+    {
+      finds: "Welfare lost with no policy",
+      formula: "½ × (Q in the market, minus the best Q) × external amount per unit",
+      numbers: (n) => {
+        const [big, small] = [r.market.quantity, r.best.quantity].sort((x, y) => y - x) as [
+          number,
+          number,
+        ];
+        return `0.5 × (${n(big)} − ${n(small)}) × ${n(p.external_amount!)}`;
+      },
+      value: r.market.welfare_loss,
+      unit: "$",
+      where: "It is the area of the triangle between the social and private curves.",
+    },
+    ...(p.policy === "tax" || p.policy === "subsidy"
+      ? [
+          {
+            finds: p.policy === "tax" ? "Tax collected" : "Cost of the subsidy",
+            formula: `${p.policy} per unit × quantity`,
+            numbers: (n: Print) => `${n(p.policy_rate!)} × ${n(r.after.quantity)}`,
+            value: Math.abs(r.government_revenue),
+            unit: "$",
+          },
+        ]
+      : []),
+  ],
+
+  "economy.foundations.trade": ({ parameters: p, result: r }) => [
+    {
+      finds: r.exporter ? "Units exported" : "Units imported",
+      formula: r.exporter ? "Qs − Qd = (c + dP) − (a − bP)" : "Qd − Qs = (a − bP) − (c + dP)",
+      numbers: (n) => {
+        const demand = `(${n(p.demand_intercept!)} − ${n(p.demand_slope!)} × ${n(r.after.buyers_pay)})`;
+        const supply = `(${n(p.supply_intercept!)} + ${n(p.supply_slope!)} × ${n(r.after.firms_get)})`;
+        return r.exporter ? `${supply} − ${demand}` : `${demand} − ${supply}`;
+      },
+      value: Math.abs(r.after.imports),
+      where: LINES,
+    },
+    {
+      finds: "Gain from free trade",
+      formula: "½ × units traded × change in price",
+      numbers: (n) => {
+        const [high, low] = [r.no_trade.buyers_pay, r.free_trade.buyers_pay].sort(
+          (x, y) => y - x,
+        ) as [number, number];
+        return `0.5 × ${n(Math.abs(r.free_trade.imports))} × (${n(high)} − ${n(low)})`;
+      },
+      value: r.gain_from_trade,
+      unit: "$",
+      where: "The price change is from no trade to free trade.",
+    },
+    ...(p.policy === "tariff" && r.after.imports > 0
+      ? [
+          {
+            finds: "Tariff collected",
+            formula: "tariff × units imported",
+            numbers: (n: Print) => `${n(p.tariff!)} × ${n(r.after.imports)}`,
+            value: r.after.government,
+            unit: "$",
+          },
+        ]
+      : []),
+  ],
+
+  "economy.foundations.gdp": ({ parameters: p, result: r }) => [
+    {
+      finds: "Real GDP in year 2, in $ billion",
+      formula: "real GDP = nominal GDP ÷ deflator × 100",
+      numbers: (n) => `${n(p.nominal_gdp_2!)} ÷ ${n(p.deflator_2!)} × 100`,
+      value: r.year_2.real_gdp,
+    },
+    {
+      finds: "Real GDP growth",
+      formula: "(year 2 − year 1) ÷ year 1 × 100",
+      numbers: (n) =>
+        `(${n(r.year_2.real_gdp)} − ${n(r.year_1.real_gdp)}) ÷ ${n(r.year_1.real_gdp)} × 100`,
+      value: r.growth.real_gdp * 100,
+      unit: "%",
+    },
+    {
+      finds: "Inflation from the price index",
+      formula: "each weight × its price change, added up, ÷ all the weights",
+      numbers: (n) =>
+        `(${n(p.food_weight!)} × ${n(p.food_rise!)} + ${n(p.housing_weight!)} × ${n(p.housing_rise!)} + ` +
+        `${n(p.transport_weight!)} × ${n(p.transport_rise!)} + ${n(p.other_weight!)} × ${n(p.other_rise!)}) ÷ ` +
+        n(p.food_weight! + p.housing_weight! + p.transport_weight! + p.other_weight!),
+      value: r.inflation * 100,
+      unit: "%",
+    },
+  ],
+};

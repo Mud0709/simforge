@@ -114,8 +114,8 @@ test("too few collisions: the page says 'not equilibrated' and draws no histogra
   // eta' = 200 pi (1.88e-10)^2 / ((6.4971e-6 - 3.76e-10)(3.7604e-9 - 3.76e-10)) = 0.00101.
   await page.goto("/physics/gas");
   await page.locator("#field-s1-count").fill("200");
-  await page.locator("#field-g-box_width").fill("6.4971e-6");
-  await page.locator("#field-g-box_height").fill("3.7604e-9");
+  await page.locator("#field-g-box_width").fill("6497.1");
+  await page.locator("#field-g-box_height").fill("3.7604");
   await page.locator("#field-g-max_events").fill("10000");
   await page.getByRole("button", { name: "Run simulation" }).click();
   await runFinished(page);
@@ -137,8 +137,8 @@ test("the animation plays 200 discs and its caption says the frames skip collisi
 }) => {
   await page.goto("/physics/gas");
   await page.locator("#field-s1-count").fill("200");
-  await page.locator("#field-g-box_width").fill("2.145e-8");
-  await page.locator("#field-g-box_height").fill("2.145e-8");
+  await page.locator("#field-g-box_width").fill("21.45");
+  await page.locator("#field-g-box_height").fill("21.45");
   await page.locator("#field-g-max_events").fill("10000");
   await page.getByRole("button", { name: "Run simulation" }).click();
   await runFinished(page);
@@ -161,15 +161,15 @@ test("a saved run reopens from the experiment log with its inputs", async ({ pag
   // Values no other test uses. Valid: N = 14 + 6 = 20; R = 1.93e-10, a 4.2e-9 m square box
   // (>= 20 R = 3.86e-9); reachable side 4.2e-9 - 3.86e-10 = 3.814e-9, so
   // eta' = 20 pi (1.93e-10)^2 / (3.814e-9)^2 = 0.161 (inside [0.001, 0.4]); mass ratio
-  // 6.5e-26 / 6.7e-27 = 9.7 (at most 100).
+  // 39.14 / 4.035 = 9.7 (at most 100).
   const inputs: Record<string, string> = {
     "#field-s1-count": "14",
-    "#field-s1-mass": "6.7e-27",
+    "#field-s1-mass": "4.035",
     "#field-s2-count": "6",
-    "#field-s2-mass": "6.5e-26",
-    "#field-g-radius": "1.93e-10",
-    "#field-g-box_width": "4.2e-9",
-    "#field-g-box_height": "4.2e-9",
+    "#field-s2-mass": "39.14",
+    "#field-g-radius": "0.193",
+    "#field-g-box_width": "4.2",
+    "#field-g-box_height": "4.2",
     "#field-g-temperature": "333",
     "#field-g-seed": "41",
     "#field-g-max_events": "10000",
@@ -221,8 +221,8 @@ test("a refused request shows the server's reason (a packing fraction above 0.4)
   // is 3.9e-9 - 3.76e-10 = 3.524e-9, so eta' = 100 pi (1.88e-10)^2 / (3.524e-9)^2 = 0.894, above
   // the 0.4 maximum: the server refuses and the page shows its message.
   await page.locator("#field-s1-count").fill("100");
-  await page.locator("#field-g-box_width").fill("3.9e-9");
-  await page.locator("#field-g-box_height").fill("3.9e-9");
+  await page.locator("#field-g-box_width").fill("3.9");
+  await page.locator("#field-g-box_height").fill("3.9");
   await page.getByRole("button", { name: "Run simulation" }).click();
   await expect(page.getByRole("alert").filter({ hasText: /packing fraction/ })).toBeVisible();
 });

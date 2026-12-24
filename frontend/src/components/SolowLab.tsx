@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useMemo, useState } from "react";
 
 import { ApiError, type SolowRequest, type SolowResponse, simulateSolow } from "@/lib/api/client";
 import {
@@ -12,6 +12,7 @@ import {
 } from "@/lib/economy/solowFields";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
+import { SolowScene } from "./animation/SolowScene";
 import { NumberField } from "./NumberField";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { SolowAssumptions, SolowCharts, SolowSummary, SolowValidation } from "./SolowResults";
@@ -150,6 +151,12 @@ export function SolowLab() {
     </form>
   );
 
+  // Built once per run, so a form edit does not redraw it.
+  const scene = useMemo(
+    () => result && <SolowScene key={result.metadata.run_id} result={result} />,
+    [result],
+  );
+
   return (
     <Workspace
       tryThis={TRY_THIS.solow}
@@ -170,6 +177,7 @@ export function SolowLab() {
           <ReferenceRunPanel run={referenceRun} current={result} />
         )
       }
+      scene={scene}
       visualisation={
         result && (
           <SolowCharts result={result} reference={referenceRun.response} previous={previous} />

@@ -184,7 +184,7 @@ export function GasLab() {
           </button>
         )}
         <p className="note">
-          Masses are in kg: an argon atom is about 6.63e-26 kg and a helium atom about 6.65e-27 kg.
+          An argon atom is about 40 u and a helium atom about 4 u, where 1 u is 1.66 × 10⁻²⁷ kg.
         </p>
       </fieldset>
       <fieldset>

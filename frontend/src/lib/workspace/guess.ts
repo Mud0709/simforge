@@ -19,7 +19,8 @@ function amount({ value }: Reading): number | null {
 export function guessTopic(shown: ModelResponse | null, edited: string | null): Reading | null {
   const r = shown && readings(shown);
   if (!r) return null;
-  const about = edited ? r.about?.[edited] : undefined;
+  // The first number the sentence will name, when a setting is about several.
+  const about = edited ? [r.about?.[edited] ?? []].flat()[0] : undefined;
   const found = about && [...r.items, ...(r.spoken ?? [])].find((i) => readingId(i) === about);
   const topic = found || r.items[0];
   return topic && amount(topic) !== null ? topic : null;
@@ -41,7 +42,9 @@ const reading = (r: ModelResponse, id: string) => {
 /** Which way a number went between two runs, or null when they do not both have it. */
 export function wayOf(id: string, previous: ModelResponse, current: ModelResponse): Way | null {
   const [a, b] = [reading(previous, id), reading(current, id)];
-  if (!a || !b || a.unit !== b.unit) return null;
+  if (!a || !b) return null;
+  if (a.unit !== b.unit)
+    return a.si === undefined || b.si === undefined ? null : b.si > a.si ? "up" : "down";
   const [from, to] = [amount(a), amount(b)];
   if (from === null || to === null) return null;
   // The change sentence calls two numbers the same at 6 figures, so the guess does too.

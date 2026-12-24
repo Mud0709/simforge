@@ -295,6 +295,15 @@ k alone would not have been enough.
 it grow faster or slower than a rich one with the same parameters? This is called
 **convergence**; look up whether real data support it.
 
+### 4.5 The same story as a moving picture **[IB Econ]**
+The picture on the page has two lines. **Saved** is `s·k^α`: it bends, because each extra machine adds
+less than the one before. **Needed to stay level** is `(n + g + ng + δ)·k`: it is straight, because twice
+the machines need twice the replacing. Where Saved is higher, capital grows, so the dot moves right.
+The dot stops where they cross, and that is the steady state of Part 3. In the policy year only the
+Saved curve jumps up. The dot jumps with it, then takes decades to move along to the new crossing.
+
+**Checkpoint.** Which of the two lines moves if population growth rises? Which way does the dot go?
+
 ---
 
 ## Part 5 — The savings-policy experiment
@@ -1299,6 +1308,17 @@ server answers 422. (Showing the explosion would be a fine lesson; it is left to
 
 **Checkpoint 13.C.** At the defaults, the page accepts `φ_π` up to just below 2. What
 bound must `φ_x` stay below (with `φ_π` left at 0.5)? Use the condition.
+
+**On the page.** The page opens on two controls: what happens, and how tough the bank is on inflation
+(this is `φ_π`). Try the slider at 0.1, 1 and 1.9 with "People spend more". Gentle: hardly any swing,
+but inflation is still well above target many periods later. Tough: inflation is held down, and output
+swings up and down for a long time. In the middle both die out soonest (the spectral radius is 0.97,
+0.71 and 0.97). The zigzag is a delay, not a mistake in the model: the bank reacts now, spending
+answers one period later, and by then the reason has partly gone. Think of a shower whose water takes
+a few seconds to warm up.
+
+**Checkpoint 13.E.** If spending reacted to the interest rate in the same period, would you still
+expect a zigzag? Say why before you look at the equations.
 
 ### 13.5 The steady-state inflation gap from a fixed `r*` **[IB Econ]**
 Make the demand shock **permanent** (persistence 1) and look at the dashed lines. Output returns to

@@ -9,6 +9,7 @@ export default function MultiplierPage() {
   return (
     <ModelPage
       title="Multiplier model"
+      words={["mpc", "importShare", "spentAgain"]}
       lead="How far does extra spending spread?"
       about={
         <>

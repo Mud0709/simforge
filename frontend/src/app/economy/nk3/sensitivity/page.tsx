@@ -10,7 +10,15 @@ export default function Nk3SensitivityPage() {
   return (
     <ModelPage
       title="Sensitivity"
-      words={["spectralRadius", "sacrificeRatio", "phillips", "okun", "rule"]}
+      words={[
+        "spectralRadius",
+        "sacrificeRatio",
+        "phillips",
+        "okun",
+        "rule",
+        "tornado",
+        "rateSensitivity",
+      ]}
       lead="Which setting matters most?"
       links={
         <>

@@ -167,6 +167,10 @@ async function run() {
   await screen.findByText(/Run complete/);
 }
 
+/** Chooses the unit a box is shown in. */
+const setUnit = (label: string, unit: string) =>
+  userEvent.selectOptions(screen.getByLabelText(`Unit: ${label}`), unit);
+
 async function setText(el: HTMLElement, text: string) {
   await userEvent.clear(el);
   await userEvent.type(el, text);
@@ -186,13 +190,13 @@ describe("OrbitsLab: the form", () => {
     mockApi();
     render(<OrbitsLab />);
     // Defaults from TwoBodyRequest in backend/src/simforge/physics/orbits/schemas.py.
-    expect(field(/^Mass m₁/)).toHaveValue("1.988409870698051e+30");
-    expect(field(/^Mass m₂/)).toHaveValue("5.9722e+24");
-    expect(field(/^Relative position x₀/)).toHaveValue("147099733358.89624");
+    expect(field(/^Mass m₁/)).toHaveValue("1");
+    expect(field(/^Mass m₂/)).toHaveValue("1");
+    expect(field(/^Relative position x₀/)).toHaveValue("0.983301");
     expect(field(/^Relative position y₀/)).toHaveValue("0");
     expect(field(/^Relative velocity, x/)).toHaveValue("0");
-    expect(field(/^Relative velocity, y/)).toHaveValue("30286.35009294769");
-    expect(field(/^Duration/)).toHaveValue("31558195.965114955");
+    expect(field(/^Relative velocity, y/)).toHaveValue("30.2864");
+    expect(field(/^Duration/)).toHaveValue("365.257");
     expect(field(/^Samples/)).toHaveValue("401");
   });
 
@@ -201,7 +205,7 @@ describe("OrbitsLab: the form", () => {
     render(<OrbitsLab />);
     await setText(field(/^Mass m₁/), "0");
     await userEvent.click(screen.getByRole("button", { name: "Run simulation" }));
-    expect(screen.getByText(/Must be ≥ 1/)).toBeInTheDocument();
+    expect(screen.getByText("Must be ≥ 1 kg")).toBeInTheDocument();
     expect(posts(fetchMock)).toHaveLength(0);
   });
 
@@ -219,8 +223,9 @@ describe("OrbitsLab: running", () => {
   it("submits the request built from the fields", async () => {
     const fetchMock = mockApi();
     render(<OrbitsLab />);
+    await setUnit("Mass m₂", "kg");
     await setText(field(/^Mass m₂/), "2e30");
-    await setText(field(/^Relative velocity, y/), "25000");
+    await setText(field(/^Relative velocity, y/), "25");
     await setText(field(/^Samples/), "50");
     await run();
     const calls = posts(fetchMock);
@@ -369,9 +374,9 @@ describe("OrbitsLab: the presets", () => {
     const fetchMock = mockApi({ presets: PRESETS });
     render(<OrbitsLab />);
     await userEvent.click(await screen.findByRole("button", { name: "equal binary" }));
-    expect(field(/^Mass m₂/)).toHaveValue("1.9884e+30");
-    expect(field(/^Relative velocity, y/)).toHaveValue("25000");
-    expect(field(/^Duration/)).toHaveValue("100000000");
+    expect(field(/^Mass m₂/)).toHaveValue("0.999995");
+    expect(field(/^Relative velocity, y/)).toHaveValue("25");
+    expect(field(/^Duration/)).toHaveValue("1157.41");
     expect(screen.getByText(PRESETS[1]!.note)).toBeInTheDocument();
     expect(posts(fetchMock)).toHaveLength(0);
   });
@@ -420,13 +425,13 @@ describe("OrbitsLab: reopening a saved run with ?run=", () => {
     open();
     render(<OrbitsLab />);
     expect(await screen.findByText(/Loaded the inputs of run 01234567/)).toBeInTheDocument();
-    expect(field(/^Mass m₁/)).toHaveValue("3e+30");
-    expect(field(/^Mass m₂/)).toHaveValue("4e+29");
-    expect(field(/^Relative position x₀/)).toHaveValue("250000000000");
-    expect(field(/^Relative position y₀/)).toHaveValue("10000000000");
-    expect(field(/^Relative velocity, x/)).toHaveValue("-100");
-    expect(field(/^Relative velocity, y/)).toHaveValue("22000");
-    expect(field(/^Duration/)).toHaveValue("50000000");
+    expect(field(/^Mass m₁/)).toHaveValue("1.50874");
+    expect(field(/^Mass m₂/)).toHaveValue("0.201166");
+    expect(field(/^Relative position x₀/)).toHaveValue("1.67115");
+    expect(field(/^Relative position y₀/)).toHaveValue("0.0668459");
+    expect(field(/^Relative velocity, x/)).toHaveValue("-0.1");
+    expect(field(/^Relative velocity, y/)).toHaveValue("22");
+    expect(field(/^Duration/)).toHaveValue("578.704");
     expect(field(/^Samples/)).toHaveValue("123");
     expect(posts(fetchMock)).toHaveLength(0);
     await run();

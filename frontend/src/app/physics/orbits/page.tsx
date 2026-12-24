@@ -10,6 +10,7 @@ export default function OrbitsPage() {
   return (
     <ModelPage
       title="Two-body orbits"
+      words={["eccentricity", "au"]}
       lead="What decides the shape of an orbit?"
       links={<Link href="/physics/orbits/integrators">See how solvers drift from this orbit</Link>}
       about={
