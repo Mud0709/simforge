@@ -9,8 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge in this order once CI is green: #89 (`fix/steady-scene-captions`, contains #88), #90
-(`feature/site-header`), then #92 (`feature/pages-explain-themselves`, contains both).
+Merge in this order once CI is green: #90 (`feature/site-header`), then #92
+(`feature/pages-explain-themselves`, contains it). #88 and #89 are merged.
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
@@ -40,7 +40,6 @@ Merge in this order once CI is green: #89 (`fix/steady-scene-captions`, contains
 
 ## Before that (2026-12-24)
 - Faults of the second whole-site review fixed (#88); captions stay readable during playback (#89).
-
 - **Top of the site (#90):** full-width menus with a drawing per topic, and the launcher as the home
   page's opening scene. A new topic in `lib/nav/menus.ts` needs a drawing in `LabFigure.tsx`.
 
