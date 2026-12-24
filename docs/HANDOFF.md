@@ -26,6 +26,11 @@ Merge #92 (`feature/pages-explain-themselves`) once CI is green. #88, #89 and #9
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
+## In review: a lesson on the kinematics page (2026-12-24)
+- Branch `feature/teach-suvat-page`, pushed, no PR. Settings show their letter and a plain line; a
+  short lesson runs on the simulator (ARCHITECTURE decision 44). One page only: the author's verdict
+  decides whether other pages follow.
+
 ## Last task: pages that explain themselves (2026-12-24)
 - **IB pages:** the formula with this run's numbers, and a practice question with working (58 questions,
   each checked against the model). A new IB page needs both (ARCHITECTURE decision 41).

@@ -6,6 +6,7 @@ import type { NumericFieldSpec } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
 import { type Unit, type Units, inUnit, readable, toSi, unitFor } from "@/lib/units";
 import { sliderRange } from "@/lib/workspace/slider";
+import { Letter } from "./Letters";
 
 export function NumberField({
   field,
@@ -13,6 +14,7 @@ export function NumberField({
   error,
   onChange,
   idPrefix = "",
+  asked = false,
 }: {
   field: NumericFieldSpec;
   value: string;
@@ -20,6 +22,8 @@ export function NumberField({
   onChange: (v: string) => void;
   /** Keeps ids unique when two forms with a field of the same name share a page. */
   idPrefix?: string;
+  /** The setting a lesson asks to change now. */
+  asked?: boolean;
 }) {
   const id = `field-${idPrefix}${field.name}`;
   const shown = useShown(field, value, onChange);
@@ -31,9 +35,24 @@ export function NumberField({
       : range.min
     : 0;
   return (
-    <div className={shown.text.length > 9 ? "field number long" : "field number"}>
+    <div
+      className={
+        (shown.text.length > 9 ? "field number long" : "field number") +
+        (field.letter ? " lettered" : "") +
+        (asked ? " asked" : "")
+      }
+    >
+      {field.letter && <Letter big>{field.letter}</Letter>}
       <label htmlFor={id}>
-        {field.label} {!field.units && field.unit && <span className="unit">({field.unit})</span>}
+        {field.letter ? (
+          <>
+            {field.label.slice(0, -field.letter.length)}
+            <span className="sr-only">{field.letter}</span>
+          </>
+        ) : (
+          field.label
+        )}{" "}
+        {!field.units && field.unit && <span className="unit">({field.unit})</span>}
       </label>
       <input
         id={id}
@@ -46,10 +65,11 @@ export function NumberField({
         style={{ width: `calc(${Math.min(24, Math.max(6, shown.text.length + 1))}ch + 14px)` }}
         aria-invalid={error !== null}
         aria-describedby={
-          [shown.unit && `${id}-unit`, error && `${id}-error`].filter(Boolean).join(" ") ||
-          undefined
+          [shown.unit && `${id}-unit`, field.plain && `${id}-plain`, error && `${id}-error`]
+            .filter(Boolean)
+            .join(" ") || undefined
         }
-        title={field.description}
+        title={field.plain ? undefined : field.description}
         onChange={(e) => shown.type(e.target.value)}
       />
       {shown.unit && (
@@ -69,6 +89,11 @@ export function NumberField({
             <option key={u.label}>{u.label}</option>
           ))}
         </select>
+      )}
+      {field.plain && (
+        <p className="plain" id={`${id}-plain`}>
+          {field.plain}
+        </p>
       )}
       {range && (
         <input
