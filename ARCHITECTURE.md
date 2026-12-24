@@ -352,7 +352,8 @@ the run before the visitor's first one. It is not saved and has no run id of its
 written by `scripts/starting-runs.mjs`, which presses each page's own run button, so the defaults are
 kept in one place. `tests/api/test_starting_runs.py` needs one file per model and computes each one again:
 a model that changes without its file being remade fails there. `e2e/starting-runs.spec.ts` checks
-the other half: that each page's form still sends the stored request. A page opened on a saved run skips it.
+the other half: that each page's form still sends the stored request. A page opened on a saved run shows
+that run instead (decision 42).
 
 **Guess first.** While the settings differ from the result, `GuessFirst` asks whether the headline number
 will go up, down or stay the same. It can be ignored. `lib/workspace/guess.ts` marks the guess from the two
@@ -451,9 +452,9 @@ its SHA-256 before use and passes it to the model's rebuild under `recipe_suppli
 limit has room for a 32 KiB recipe escaped six-fold, so an oversized recipe is a 422 that
 names the limit, never a bare 413. The browser keeps the chosen file, options and recipe in a
 `QuantDataProvider` around every `/quant` page, in memory only.
-The provider also holds the saved run last reopened: a Quant page sends the user to the dataset
-page to choose the file again, and `useReopenedRun` applies the kept run when they come back. A
-run stores the file's SHA-256 and column positions, so `lib/quant/reopen.ts` fills in the column
+The provider also holds the saved run last reopened, so its settings are applied again once its file is
+chosen, on the page itself or on the dataset page (decision 43). A run
+stores the file's SHA-256 and column positions, so `lib/quant/reopen.ts` fills in the column
 names only when the chosen file has that hash and no recipe was used. The hash, not the file's
 name, also decides whether a result on the page is stale.
 
@@ -571,11 +572,11 @@ one-line **headline** from a stored summary (computed when the log is read, so o
 one too; an unknown model or an older summary shape gets "—"), and says whether a replay
 needs a file (`replay_needs_file`, true for an uploaded dataset). The page filters by lab,
 loads 50 runs at a time, replays a run in place and links to `/<page>?run=<id>`, where the
-lab page fills its form from the stored inputs without running anything. A run can carry a
+lab page fills its form from the stored inputs and shows its result (decision 42). A run can carry a
 **name** and a **note** (schema v3, migrated like v2: backup, one transaction). They are
 labels, not part of the scientific record: `PATCH` can change only them, and the page shows
 them as plain text. With no authentication, anyone using the deployment can edit labels;
-deletion stays deferred because it could destroy records. A row that no longer parses as a
+deletion came later (decision 42). A row that no longer parses as a
 record (only possible if the database is edited outside SimForge: a non-object `inputs`, a
 non-finite number, bad JSON) raises `UnreadableRecordError`: the list shows it as a placeholder
 (its identity columns, no data, a note saying it cannot be read) so pages keep their size, and
@@ -1277,6 +1278,48 @@ Built 2026-12-24, all in the browser; no model or request changed.
 **Rejected:** asking the backend for these texts. They restate numbers it already sends, and a new
 field would change every stored output.
 
+### 42. A saved run opens on its result, can be deleted, and prints as one page
+**Opening (2026-12-24).** The log keeps inputs and no curves (decision 5). `useReopenedRun` fills in
+the form, `lib/runs/openedRun.ts` holds the run being opened, and `useStartingRun` asks for
+`POST /experiments/{id}/outputs` in place of the page's starting run. The page says whether the
+result is identical to the saved one (`digest_match`), differs, or can't be worked out. Only an
+identical result keeps the saved run's id; any other is shown as an unsaved run. A run on an uploaded
+file can't be shown until the file is chosen again. Storing the curves was the alternative: it would show
+old results of changed models, but the log would grow by megabytes and v1 to v3 runs would have none.
+
+**Deleting.** `DELETE /experiments/{run_id}` removes one row, also an unreadable one. On the public site the
+server stores nothing, so the browser removes its own copy (`removeRun`). The log asks first,
+because nothing can bring a run back. There are no accounts, so on a shared server anyone can delete
+any run; that is why it was left out until the public site stopped storing runs. CORS still allows no
+`DELETE` from another website.
+
+**The report.** `RunReport` shows the question, the answer, one graph, the key numbers, the settings
+and the run's identity on one A4 page and hands it to the browser's own print window, which also saves
+PDFs, so there is no PDF library. It draws from what the page already shows (`ReportGraphs`
+collects the open graph), so it can't disagree with it. It is offered only while the result
+belongs to the settings on screen.
+To stay on one page the graph gets shorter first, then the text gets smaller, down to 7.5pt: how
+much room the text needs depends on the fonts of the reader's computer.
+
+### 43. The data is changed on the page that uses it
+**Decision (2026-12-24).** `DatasetPicker` sits at the top of all nine Quant pages that read a
+table: the built-in samples, or a CSV file of the reader's own. The dataset page stays the place to see a
+file's profile and change how it is read.
+- **Columns are filled in only when one answer is sensible** (`lib/quant/guess.ts`): the column
+  already chosen, the only one named as a price, or the only one of numbers (above 0, where the page
+  needs prices). Otherwise the box stays empty and the page asks. Either way it says which
+  columns it took. Picking the first column of numbers was rejected: `Close` and `Adj Close` give two
+  different backtests, and nobody would notice.
+- **The old result stays**, marked as the previous data's, until the page is run again.
+- **Settings that belong to one table** don't follow to the next: the period and periods per year are
+  cleared, and cleaning steps are put aside with their dataset and come back with it (`switchTo`).
+- **A saved run on a file** gets its own columns, by position, when that very file is chosen
+  (SHA-256) and read the same way, and never a guess. Settings changed since are kept on top.
+- **A saved run on a sample** brings that sample with it, whatever data was in use, so its result
+  always stands beside its own data.
+- The names of the samples are kept in the frontend, so the list needs no request; a browser test compares
+  them with the server's.
+
 ## API endpoints
 
 | Method | Path | Purpose |
@@ -1371,6 +1414,7 @@ field would change every stored output.
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |
 | GET | `/api/v1/experiments?lab=&limit=&offset=` | The log, newest first, with each model's one-line headline |
 | PATCH | `/api/v1/experiments/{run_id}` | Set a run's name and note (nothing else can change) |
+| DELETE | `/api/v1/experiments/{run_id}` | Remove a run for good: 204, or 404 if there is none |
 | POST | `/api/v1/experiments/{run_id}/replay` | Rerun a stored run; verdict identical / within tolerance / differs |
 | POST | `/api/v1/experiments/{run_id}/outputs` | Recompute a stored run's full response, with whether it is bit-identical; saves nothing |
 | GET | `/api/v1/experiments/{run_id}/export` | The run record as a versioned JSON download (`export_version: 1`) |

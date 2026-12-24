@@ -1,15 +1,16 @@
 "use client";
 
 import type { Data } from "plotly.js";
-import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 
 import { type BacktestRequest, type BacktestResponse, runBacktest } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
+import { guessDate, guessNumber } from "@/lib/quant/guess";
 import { reopenedColumns } from "@/lib/quant/reopen";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
+import { DatasetPicker } from "./DatasetPicker";
 import { Bench, BenchDetails } from "./Bench";
 import { ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
@@ -350,6 +351,26 @@ export function BacktestLab() {
     </>
   );
 
+  const picker = (
+    <DatasetPicker
+      testId="backtest-dataset"
+      doing="Backtesting"
+      resultKey={resultKey}
+      reopened={reopened}
+      onPick={(d) => {
+        const price = guessNumber(d, column, {
+          label: "Price column",
+          above0: true,
+        });
+        const date = guessDate(d);
+        setColumn(price.name);
+        setTimeColumn(date.name);
+        setQText("");
+        return `${price.note} ${date.note}`;
+      }}
+    />
+  );
+
   if (!dataset || start.waiting) {
     return (
       <>
@@ -361,7 +382,9 @@ export function BacktestLab() {
             sample="momentum_prices"
             title="Prices with momentum"
             onUse={fill}
-          />
+          >
+            {picker}
+          </NeedsData>
         </div>
       </>
     );
@@ -386,11 +409,7 @@ export function BacktestLab() {
         error={error}
         controls={
           <>
-            <p>
-              Backtesting <strong data-testid="backtest-dataset">{dataset.label}</strong>
-              {recipe.length > 0 ? `, cleaned by a recipe of ${recipe.length} step(s)` : ""}.{" "}
-              <Link href="/quant/datasets">Change the file or the recipe</Link>.
-            </p>
+            {picker}
             <ColumnSelect
               label="Price column (every value above 0)"
               columns={columns}

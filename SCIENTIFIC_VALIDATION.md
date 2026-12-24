@@ -4928,8 +4928,8 @@ each fail a test.
 - `within_tolerance` covers the summary only; time series are not stored, so not compared.
 - Model versions were not bumped when PRs #8 and #9 changed some outputs (the t = 0 landing
   fix, check notes). A v1 record affected by those fixes replays as `differs`, which is true.
-- Deleting runs is deferred: with no authentication, a delete endpoint would let anyone
-  delete anyone's runs. To remove runs, stop the server and edit or delete the SQLite file.
+- A deleted run can't be brought back or replayed. With no accounts, anyone who can use a shared
+  server can delete any run on it; the public site stores no runs, so this can't happen there.
 
 ## Comparison and export (roadmap 1.6)
 
@@ -4974,6 +4974,25 @@ median of about **1.47 s** over 5 repeats, on an Intel Xeon 2.10 GHz cloud conta
 timed in-process through FastAPI's test client, so it includes the HTTP layer but no network
 or browser time. This is one measurement on one machine, not a bound: a slower computer, or a
 busy one, will take longer. The page shows "Recomputing reference run …" while it waits.
+
+### A saved run opened on its page
+The page shows the recomputed response above, never a stored curve, and says so: "worked out again and is
+identical to the saved one" needs `digest_match` true; false and null have sentences of their own, and
+such a result doesn't carry the saved run's id.
+
+**Tested** (`frontend/e2e/saved-runs.spec.ts`): for the default run of every page that saves runs, the
+result appears with nothing pressed, the page calls it identical, and the form matches it (no
+"previous settings" mark). The same test prints the report and counts one A4 page. Deleting is tested over
+HTTP for a readable run, an unreadable one and a missing one (`backend/tests/api/test_run_delete.py`), and
+in the browser. **Not tested:** the report's length for settings other than the defaults, where a
+long answer could reach a second page.
+
+### Columns filled in for a new dataset
+Which column is the price is a guess, not a fact about the file, so the rule fills one in only when a
+single column qualifies, and the page names it. **Tested** (`frontend/src/lib/quant/guess.test.ts`,
+`frontend/e2e/dataset-picker.spec.ts`): one, several and no candidates, a column with values at or below
+0 never offered as prices, and a file with `Close` and `Adj Close` left for the reader to decide. **Limit:**
+a file whose only column of numbers isn't a price is still filled in, and named.
 
 ### CSV: what is written is the number that was computed
 **Guaranteed by the language specification, and tested.** Each number is written with

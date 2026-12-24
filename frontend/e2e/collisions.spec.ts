@@ -245,8 +245,9 @@ test("a saved run reopens from the experiment log with ?run= and its inputs", as
   // The untouched fields come back too (preset values: block 2 mass is 1.7 here, block 1 width 1).
   await expect(page.locator("#field-b1-width")).toHaveValue("1");
   await expect(page.locator("#field-b2-width")).toHaveValue("0.5");
-  // Nothing runs until the user presses Run.
-  await expect(results(page).getByText("Collisions (all kinds)")).toHaveCount(0);
+  // Its result is back too, with nothing pressed.
+  expect(await shownRunId(page)).toBe(runId);
+  await expect(results(page).getByText("Collisions (all kinds)")).toBeVisible();
 });
 
 test("a refused request shows the server's reason (overlapping blocks)", async ({ page }) => {
@@ -560,8 +561,9 @@ test("discs: a saved run reopens from the experiment log on the discs page with 
   // The untouched fields come back too (preset values: disc 2's radius is 0.5, e_w and the cap).
   await expect(page.locator("#field-d2-radius")).toHaveValue("0.5");
   await expect(page.locator("#field-d-max_events")).toHaveValue("1000");
-  // Nothing runs until the user presses Run.
-  await expect(results(page).getByText("Collisions (all kinds)")).toHaveCount(0);
+  // Its result is back too, with nothing pressed.
+  expect(await shownRunId(page)).toBe(runId);
+  await expect(results(page).getByText("Collisions (all kinds)")).toBeVisible();
 });
 
 test("a saved blocks run reopens on the blocks page", async ({ page }) => {

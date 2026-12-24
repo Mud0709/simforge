@@ -2,6 +2,7 @@
 
 import { useMemo, type ReactNode } from "react";
 
+import { useNowShown } from "@/lib/runs/openedRun";
 import type { ModelResponse, ValidationCheck } from "@/lib/api/client";
 import { useRunning } from "@/lib/api/running";
 import { readings } from "@/lib/workspace/readings";
@@ -10,6 +11,8 @@ import { checksWarning } from "@/lib/workspace/warnings";
 import { AnswerPoints } from "./AnswerPoints";
 import { CancelRun } from "./CancelRun";
 import { GuessFirst, useGuess } from "./GuessFirst";
+import { ReportGraphs } from "./ReportGraphs";
+import { RunReport } from "./RunReport";
 import { WhatHappened } from "./WhatHappened";
 import { KeyNumbers, TryThis, useDetailsOpen, usePreviousRun, useShowAnswer } from "./Workspace";
 
@@ -52,55 +55,59 @@ export function Bench({
   const previous = usePreviousRun(run);
   const guess = useGuess(previous, run);
   const numbers = useMemo(() => (run ? readings(run) : null), [run]);
+  useNowShown(run);
   const shown = useShowAnswer<HTMLDivElement>(run);
   return (
     <AnswerPoints previous={previous} current={stale ? null : run}>
-      <p className="sr-only" aria-live="polite">
-        {running ? "Running…" : children ? "The results are on this page." : ""}
-      </p>
-      <div className="bench">
-        <div className="card bench-controls">
-          {tryThis.length > 0 && <TryThis questions={tryThis} heading="h2" />}
-          {guess.watch(controls)}
+      <ReportGraphs>
+        <p className="sr-only" aria-live="polite">
+          {running ? "Running…" : children ? "The results are on this page." : ""}
+        </p>
+        <div className="bench">
+          <div className="card bench-controls">
+            {tryThis.length > 0 && <TryThis questions={tryThis} heading="h2" />}
+            {guess.watch(controls)}
+          </div>
+          {/* A strip of its own, so a phone can keep it at the bottom of the screen. */}
+          <div className="card bench-run">
+            {(action || problem || error) && (
+              <div className="run-bar">
+                {action}
+                <CancelRun />
+                {problem && (
+                  <p className="api-error" role="alert">
+                    {problem}
+                  </p>
+                )}
+                {error && (
+                  <p className="api-error" role="alert">
+                    {error}
+                  </p>
+                )}
+              </div>
+            )}
+            {stale && <GuessFirst {...guess.ask} />}
+          </div>
+          <div className="card bench-result">
+            {run && (
+              <div ref={shown} className="bench-answer">
+                {!stale && (
+                  <WhatHappened
+                    previous={previous}
+                    current={run}
+                    fields={settingsOf(run)}
+                    cases={cases}
+                    guess={guess.outcome}
+                  />
+                )}
+                {numbers && <KeyNumbers numbers={numbers} stale={stale} />}
+              </div>
+            )}
+            {children ? children : <p className="bench-empty">{empty}</p>}
+            <RunReport run={stale ? null : run} fields={settingsOf(run)} cases={cases} />
+          </div>
         </div>
-        {/* A strip of its own, so a phone can keep it at the bottom of the screen. */}
-        <div className="card bench-run">
-          {(action || problem || error) && (
-            <div className="run-bar">
-              {action}
-              <CancelRun />
-              {problem && (
-                <p className="api-error" role="alert">
-                  {problem}
-                </p>
-              )}
-              {error && (
-                <p className="api-error" role="alert">
-                  {error}
-                </p>
-              )}
-            </div>
-          )}
-          {stale && <GuessFirst {...guess.ask} />}
-        </div>
-        <div className="card bench-result">
-          {run && (
-            <div ref={shown} className="bench-answer">
-              {!stale && (
-                <WhatHappened
-                  previous={previous}
-                  current={run}
-                  fields={settingsOf(run)}
-                  cases={cases}
-                  guess={guess.outcome}
-                />
-              )}
-              {numbers && <KeyNumbers numbers={numbers} stale={stale} />}
-            </div>
-          )}
-          {children ? children : <p className="bench-empty">{empty}</p>}
-        </div>
-      </div>
+      </ReportGraphs>
     </AnswerPoints>
   );
 }

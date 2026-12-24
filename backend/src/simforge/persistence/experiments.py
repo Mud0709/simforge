@@ -200,6 +200,12 @@ class ExperimentRepository:
             )
         return self.get(run_id) if cursor.rowcount else None
 
+    def delete(self, run_id: str) -> bool:
+        """Remove one run for good, readable or not. False if there is no such run."""
+        with _connect(self._path) as conn:
+            cursor = conn.execute("DELETE FROM experiments WHERE run_id = ?", (run_id,))
+        return cursor.rowcount > 0
+
     def get(self, run_id: str) -> ExperimentRecord | None:
         with _connect(self._path) as conn:
             row = conn.execute("SELECT * FROM experiments WHERE run_id = ?", (run_id,)).fetchone()
@@ -254,6 +260,9 @@ class BrowserKeptRuns(ExperimentRepository):
         self, run_id: str, *, name: str | None, note: str | None
     ) -> ExperimentRecord | None:
         return None
+
+    def delete(self, run_id: str) -> bool:
+        return False
 
     def get(self, run_id: str) -> ExperimentRecord | None:
         return None
