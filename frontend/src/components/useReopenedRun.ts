@@ -12,6 +12,7 @@ import {
   getExperiment,
 } from "@/lib/api/client";
 import { loadSample, useQuantData } from "@/lib/quant/dataset";
+import { formHolds, resultNote, useOpenedRun } from "@/lib/runs/openedRun";
 
 /** The built-in sample a Quant run used, when that is all it needs to be run again. */
 function sampleOf(run: LoggedRun): { id: SampleId; options: ParseOptions } | null {
@@ -28,8 +29,8 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 /**
  * If the page was opened with `?run=<id>`, fetch that run and hand it to `apply` (which fills
- * the form). Nothing is run: the user presses Run. Returns a note to show, or an error if the
- * run is missing or belongs to another model.
+ * the form); `useStartingRun` then shows its result. Returns a note to show, or an error if the run
+ * is missing or belongs to another model.
  *
  * The Quant pages send the user to the dataset page to choose the file again, and coming back
  * has no `?run`. So the reopened run is kept beside the dataset (in memory) and applied again,
@@ -40,7 +41,8 @@ export function useReopenedRun(
   apply: (run: LoggedRun) => string | void,
   form: FormState = NO_FORM,
 ): { note: string | null; error: string | null; forget: () => void } {
-  const [note, setNote] = useState<string | null>(null);
+  const [note, setNote] = useState<{ start: string; end: string } | null>(null);
+  const opened = useOpenedRun();
   const [error, setError] = useState<string | null>(null);
   const { dataset, setDataset, reopened, setReopened, editsRef } = useQuantData();
   // Loading a sample changes the dataset `apply` reads, so the newest one is called.
@@ -76,20 +78,24 @@ export function useReopenedRun(
           if (!current) return;
           if (chosen) flushSync(() => setDataset(chosen));
         }
-        const extra = latestApply.current(run);
+        // At once, so the form already holds the settings when the result is asked for.
+        const extra = flushSync(() => latestApply.current(run));
         applied.current = run.run_id;
         setReopened(run);
-        setNote(
-          `Loaded the inputs of run ${shortId} (saved ` +
-            `${run.created_at.slice(0, 16).replace("T", " ")} UTC). Press Run to compute it ` +
-            `again.${extra ? ` ${extra}` : ""}`,
-        );
+        setNote({
+          start:
+            `Loaded the inputs of run ${shortId} (saved ` +
+            `${run.created_at.slice(0, 16).replace("T", " ")} UTC).`,
+          end: extra ? ` ${extra}` : "",
+        });
+        if (runId) formHolds(run);
       })
       .catch((err: unknown) => {
         if (current) setError(err instanceof ApiError ? err.message : "Unexpected error");
       });
     return () => {
       current = false;
+      formHolds(null);
     };
     // Reads the URL once, when the page opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -121,5 +127,9 @@ export function useReopenedRun(
     if (reopened !== null && modelIds.includes(reopened.model_id)) setReopened(null);
   }
 
-  return { note, error, forget };
+  return {
+    note: note && `${note.start} ${resultNote(opened?.result)}${note.end}`,
+    error,
+    forget,
+  };
 }

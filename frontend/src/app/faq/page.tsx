@@ -109,8 +109,8 @@ const GROUPS: {
       {
         q: "Can I delete a saved run?",
         a: RUNS_IN_BROWSER
-          ? "Not one at a time yet. Clearing this site's data in your browser settings deletes them all."
-          : "Not from the app yet.",
+          ? "Yes. Press Delete beside it in Experiments. Clearing this site's data in your browser settings deletes them all at once. A deleted run can't be brought back."
+          : "Yes. Press Delete beside it in Experiments. A deleted run can't be brought back.",
       },
     ],
   },

@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import {
   ApiError,
@@ -8,6 +9,7 @@ import {
   type LoggedRun,
   type ReplayRequest,
   type ReplayResponse,
+  deleteExperiment,
   exportUrl,
   labelExperiment,
   listExperiments,
@@ -101,6 +103,27 @@ export function ExperimentLog() {
   const [replays, setReplays] = useState<Record<string, ReplayState>>({});
   const [editing, setEditing] = useState<Editing | null>(null);
 
+  const [deleting, setDeleting] = useState<{ runId: string; error: string | null } | null>(null);
+  const list = useRef<HTMLDivElement>(null);
+
+  async function remove(runId: string) {
+    try {
+      await deleteExperiment(runId);
+    } catch (err) {
+      const error = err instanceof ApiError ? err.message : "Could not delete the run.";
+      setDeleting({ runId, error });
+      return;
+    }
+    const at = runs?.findIndex((r) => r.run_id === runId) ?? 0;
+    flushSync(() => {
+      setDeleting(null);
+      setRuns((prev) => prev?.filter((r) => r.run_id !== runId) ?? prev);
+    });
+    // The button that was pressed is gone: carry on from the run that took its place.
+    const left = list.current?.querySelectorAll<HTMLElement>(".delete-run") ?? [];
+    (left[Math.min(at, left.length - 1)] ?? list.current)?.focus();
+  }
+
   async function saveLabels(edit: Editing) {
     try {
       const updated = await labelExperiment(edit.runId, { name: edit.name, note: edit.note });
@@ -183,7 +206,7 @@ export function ExperimentLog() {
   }
 
   return (
-    <div className="card">
+    <div className="card" ref={list} tabIndex={-1}>
       <div className="log-bar">
         <div className="lab-filter choices" role="group" aria-label="Show runs from">
           {LABS.map((l) => (
@@ -322,9 +345,45 @@ export function ExperimentLog() {
                         >
                           Export JSON
                         </a>
+                        <button
+                          type="button"
+                          className="link delete-run"
+                          onClick={() => setDeleting({ runId: r.run_id, error: null })}
+                        >
+                          Delete
+                        </button>
                       </div>
                     </td>
                   </tr>
+                  {deleting?.runId === r.run_id && (
+                    <tr className="replay-row">
+                      <td colSpan={4}>
+                        <div
+                          className="confirm-delete"
+                          role="group"
+                          aria-label={`Delete run ${r.run_id.slice(0, 8)}`}
+                        >
+                          <p>Delete this run? It can&rsquo;t be brought back.</p>
+                          {/* The question opens under the button just pressed: start on its answer. */}
+                          <button type="button" autoFocus onClick={() => void remove(r.run_id)}>
+                            Delete run
+                          </button>
+                          <button
+                            type="button"
+                            className="secondary"
+                            onClick={() => setDeleting(null)}
+                          >
+                            Keep it
+                          </button>
+                          {deleting.error && (
+                            <p className="api-error" role="alert">
+                              {deleting.error}
+                            </p>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )}
                   {recipeReplay?.runId === r.run_id && (
                     <tr className="replay-row">
                       <td colSpan={4}>

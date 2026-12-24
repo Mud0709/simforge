@@ -2196,6 +2196,15 @@ button.secondary[aria-pressed="true"] {
   }
 }
 
+.confirm-delete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.confirm-delete p {
+  margin: 0;
+}
 .replay-row td {
   white-space: normal;
 }
