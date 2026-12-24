@@ -109,6 +109,8 @@ describe("colours written in the components", () => {
       "animation/OrbitRaceScene.tsx #0d1220",
       // Written on the ice and steam blocks, which are pale in both themes.
       "foundations/HeatingScene.tsx #0f172a",
+      // An unlit screen: the fringes are light on it, in both themes.
+      "foundations/InterferenceScene.tsx #10131a",
     ]);
     const dir = path.resolve(__dirname);
     const faint = (readdirSync(dir, { recursive: true }) as string[])
