@@ -1,16 +1,18 @@
 """IB Foundations Physics over HTTP, the modules on the shared kit: P2 slopes, P4 energy, P6
 travelling and standing waves, interference and the Doppler effect, P7 heating and gas laws, P8
-circuits, P12 springs, P13 fluids, P14 resistance and sensors, P15 background and decay chains."""
+circuits, P12 springs, P13 fluids, P14 resistance and sensors, P15 background and
+decay chains, P16 two charges, P17 a charge between two plates."""
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from fastapi import APIRouter
 
 from simforge.api.dependencies import Repository
-from simforge.api.routes.foundations_kit import exact, kit_entry, rounding
-from simforge.api.runs import execute
+from simforge.api.routes.foundations_kit import LABEL, exact, kit_entry, rounding
+from simforge.api.runs import Tolerance, execute
 from simforge.core import formatting as fmt
 from simforge.core.schemas import ModelInfo
 from simforge.foundations.physics.background import model as background
@@ -19,11 +21,23 @@ from simforge.foundations.physics.background.schemas import (
     BackgroundRequest,
     BackgroundResponse,
 )
+from simforge.foundations.physics.charges import model as charges
+from simforge.foundations.physics.charges.schemas import (
+    ChargesInputs,
+    ChargesRequest,
+    ChargesResponse,
+)
 from simforge.foundations.physics.circuits import model as circuits
 from simforge.foundations.physics.circuits.schemas import (
     CircuitsInputs,
     CircuitsRequest,
     CircuitsResponse,
+)
+from simforge.foundations.physics.deflection import model as deflection
+from simforge.foundations.physics.deflection.schemas import (
+    DeflectionInputs,
+    DeflectionRequest,
+    DeflectionResponse,
 )
 from simforge.foundations.physics.doppler import model as doppler
 from simforge.foundations.physics.doppler.schemas import (
@@ -140,6 +154,47 @@ def _springs_headline(s: dict[str, Any]) -> str:
     if s["situation"] == "launch":
         return f"Trolley leaves the spring at {fmt.words(s['launch_speed'])} m/s"
     return f"Spring stretches by {fmt.words(100 * s['extension'])} cm"
+
+
+def _charges_headline(s: dict[str, Any]) -> str:
+    verb = "attract" if s["attract"] else "repel"
+    where = (
+        "nowhere zero"
+        if s["zero_at"] is None
+        else f"zero {fmt.words(s['zero_at'])} cm from charge 1"
+    )
+    return f"The charges {verb} each other; the field is {where}"
+
+
+def _deflection_headline(s: dict[str, Any]) -> str:
+    if s["outcome"] == "through":
+        return f"It gets through, {fmt.words(abs(s['deflection']))} cm off its line"
+    if s["outcome"] == "back":
+        return "It turns round and comes back out"
+    return f"It hits the {s['outcome']} plate"
+
+
+def _charges_size(inputs: dict[str, Any]) -> float:
+    """The larger potential at the point in volts, which two charges can cancel to nearly 0."""
+    x, y, d = (float(inputs[k]) for k in ("point_x", "point_y", "distance"))
+    one = abs(float(inputs["charge_1"])) / math.hypot(x, y)
+    two = abs(float(inputs["charge_2"])) / math.hypot(x - d, y)
+    return 900 * max(one, two)
+
+
+def _deflection_tolerances(inputs: dict[str, Any], summary: dict[str, Any]) -> dict[str, Tolerance]:
+    reason = (
+        "Sines and a search for the end of the path can differ in the last digits between CPUs."
+    )
+    close = Tolerance(relative=1e-10, absolute=0.0, reason=reason)
+    return {
+        "outcome": LABEL,
+        # It can end where it began, so its scale is the gap between the plates.
+        "deflection": Tolerance(relative=1e-10, absolute=1e-10 * inputs["gap"], reason=reason),
+        "time": close,
+        "speed_out": close,
+        "straight_field": close,
+    }
 
 
 def _fluid_headline(s: dict[str, Any]) -> str:
@@ -278,6 +333,23 @@ BACKGROUND = kit_entry(
     rounding(lambda i: i["source_rate"] + i["background_rate"] + i["nuclei"]),
 )
 
+CHARGES = kit_entry(
+    charges,
+    ChargesRequest,
+    ChargesInputs,
+    ChargesResponse,
+    _charges_headline,
+    rounding(_charges_size),
+)
+DEFLECTION = kit_entry(
+    deflection,
+    DeflectionRequest,
+    DeflectionInputs,
+    DeflectionResponse,
+    _deflection_headline,
+    _deflection_tolerances,
+)
+
 
 @router.get("/slope/info")
 def slope_info() -> ModelInfo:
@@ -411,3 +483,23 @@ def background_info() -> ModelInfo:
 @router.post("/background/simulate")
 async def simulate_background(request: BackgroundRequest, repo: Repository) -> BackgroundResponse:
     return await execute(BACKGROUND, request, repo, save=request.save_experiment)
+
+
+@router.get("/charges/info")
+def charges_info() -> ModelInfo:
+    return charges.MODEL_INFO
+
+
+@router.post("/charges/simulate")
+async def simulate_charges(request: ChargesRequest, repo: Repository) -> ChargesResponse:
+    return await execute(CHARGES, request, repo, save=request.save_experiment)
+
+
+@router.get("/deflection/info")
+def deflection_info() -> ModelInfo:
+    return deflection.MODEL_INFO
+
+
+@router.post("/deflection/simulate")
+async def simulate_deflection(request: DeflectionRequest, repo: Repository) -> DeflectionResponse:
+    return await execute(DEFLECTION, request, repo, save=request.save_experiment)

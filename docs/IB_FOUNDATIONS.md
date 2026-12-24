@@ -564,6 +564,19 @@ only: P10 shows the randomness.
 - **Syllabus:** Physics E.3: background radiation, count rate, and a daughter that decays too.
 - **Validation:** hand-worked cases; chains against an equation solver; the peak against a search.
 
+#### P16. The electric field of two charges (cost S)
+**Status: built (2026-12-24)** as `physics.foundations.charges`, page `/foundations/physics/charges`. Not built:
+charged spheres, electron orbits and Millikan's experiment.
+- **Syllabus:** Physics D.2: Coulomb's law, electric field strength and field lines; HL potential, potential
+  energy and equipotentials. The gravity page (P9) has D.1.
+- **Validation:** hand-worked cases with `k` from the measured ε₀; the slope of the potential; symmetry.
+
+#### P17. A charge between two plates (cost S)
+**Status: built (2026-12-24)** as `physics.foundations.deflection`, page `/foundations/physics/deflection`. It links to
+the Physics lab's charged particle for circles in a magnetic field.
+- **Syllabus:** Physics D.3: uniform fields, the force on a moving charge, crossed fields. Not built: wires.
+- **Validation:** hand-worked cases; paths against Newton's second law with the vector force, solved numerically.
+
 #### P11. Measurement uncertainty and graphing (cost M; high IA value)
 **Status: built (2026-12-15)** as `physics.foundations.uncertainty` and
 `physics.foundations.graphing`, pages `/foundations/physics/uncertainty` and

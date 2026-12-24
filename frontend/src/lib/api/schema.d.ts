@@ -834,6 +834,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/physics/charges/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Charges Info */
+    get: operations["charges_info_api_v1_foundations_physics_charges_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/charges/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Charges */
+    post: operations["simulate_charges_api_v1_foundations_physics_charges_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/physics/circuits/info": {
     parameters: {
       query?: never;
@@ -964,6 +998,40 @@ export interface paths {
     put?: never;
     /** Simulate Foundations Decay */
     post: operations["simulate_foundations_decay_api_v1_foundations_physics_decay_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/deflection/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Deflection Info */
+    get: operations["deflection_info_api_v1_foundations_physics_deflection_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/deflection/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Deflection */
+    post: operations["simulate_deflection_api_v1_foundations_physics_deflection_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -3837,6 +3905,162 @@ export interface components {
         [key: string]: string;
       };
     };
+    /** ChargesInputs */
+    ChargesInputs: {
+      /**
+       * Charge 1
+       * @description Charge 1, in nC.
+       * @default 4
+       */
+      charge_1?: number;
+      /**
+       * Charge 2
+       * @description Charge 2, in nC.
+       * @default 1
+       */
+      charge_2?: number;
+      /**
+       * Distance
+       * @description Distance between the charges, in cm.
+       * @default 6
+       */
+      distance?: number;
+      /**
+       * Point X
+       * @description Your point: how far from charge 1 towards charge 2, in cm.
+       * @default 4
+       */
+      point_x?: number;
+      /**
+       * Point Y
+       * @description Your point: how far above the line through the charges, in cm.
+       * @default 3
+       */
+      point_y?: number;
+    };
+    /** ChargesRequest */
+    ChargesRequest: {
+      /**
+       * Charge 1
+       * @description Charge 1, in nC.
+       * @default 4
+       */
+      charge_1?: number;
+      /**
+       * Charge 2
+       * @description Charge 2, in nC.
+       * @default 1
+       */
+      charge_2?: number;
+      /**
+       * Distance
+       * @description Distance between the charges, in cm.
+       * @default 6
+       */
+      distance?: number;
+      /**
+       * Point X
+       * @description Your point: how far from charge 1 towards charge 2, in cm.
+       * @default 4
+       */
+      point_x?: number;
+      /**
+       * Point Y
+       * @description Your point: how far above the line through the charges, in cm.
+       * @default 3
+       */
+      point_y?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+    };
+    /** ChargesResponse */
+    ChargesResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["ChargesInputs"];
+      result: components["schemas"]["ChargesResult"];
+      summary: components["schemas"]["ChargesSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** ChargesResult */
+    ChargesResult: {
+      /** Attract */
+      attract: boolean;
+      /**
+       * Energy
+       * @description Electric potential energy of the pair, in J (HL).
+       */
+      energy: number;
+      /**
+       * Field
+       * @description The two added as vectors.
+       */
+      field: [number, number];
+      /**
+       * Field 1
+       * @description Field of charge 1 at your point, right and up, in N/C.
+       */
+      field_1: [number, number];
+      /**
+       * Field 2
+       * @description Field of charge 2 there.
+       */
+      field_2: [number, number];
+      /**
+       * Field Strength
+       * @description Its size, in N/C.
+       */
+      field_strength: number;
+      /**
+       * Force
+       * @description Size of the force on each charge, in N.
+       */
+      force: number;
+      /**
+       * Potential
+       * @description Electric potential at your point, in V (HL).
+       */
+      potential: number;
+      /**
+       * Zero At
+       * @description Where the field is zero, from charge 1 towards charge 2, in cm. None for equal and opposite charges.
+       */
+      zero_at: number | null;
+    };
+    /** ChargesSummary */
+    ChargesSummary: {
+      /** Attract */
+      attract: boolean;
+      /** Field Strength */
+      field_strength: number;
+      /** Force */
+      force: number;
+      /** Potential */
+      potential: number;
+      /** Zero At */
+      zero_at: number | null;
+    };
     /** CircuitsInputs */
     CircuitsInputs: {
       /**
@@ -4932,6 +5156,195 @@ export interface components {
        * @description V: variance (ddof 1) of the settings' per-period in-sample Sharpe ratios.
        */
       variance: number | null;
+    };
+    /** DeflectionInputs */
+    DeflectionInputs: {
+      /**
+       * Gap
+       * @description Distance between the plates, in cm.
+       * @default 2
+       */
+      gap?: number;
+      /**
+       * Length
+       * @description Length of the plates, in cm.
+       * @default 6
+       */
+      length?: number;
+      /**
+       * Magnetic
+       * @description Magnetic field between the plates, in mT. Positive points into the page.
+       * @default 0
+       */
+      magnetic?: number;
+      /**
+       * Particle
+       * @description An electron, a proton, or an alpha particle (He nucleus).
+       * @default electron
+       * @enum {string}
+       */
+      particle?: "electron" | "proton" | "alpha";
+      /**
+       * Speed
+       * @description Speed as it enters, in millions of m/s.
+       * @default 20
+       */
+      speed?: number;
+      /**
+       * Voltage
+       * @description Voltage of the top plate against the bottom one, in V.
+       * @default 200
+       */
+      voltage?: number;
+    };
+    /** DeflectionRequest */
+    DeflectionRequest: {
+      /**
+       * Gap
+       * @description Distance between the plates, in cm.
+       * @default 2
+       */
+      gap?: number;
+      /**
+       * Length
+       * @description Length of the plates, in cm.
+       * @default 6
+       */
+      length?: number;
+      /**
+       * Magnetic
+       * @description Magnetic field between the plates, in mT. Positive points into the page.
+       * @default 0
+       */
+      magnetic?: number;
+      /**
+       * Particle
+       * @description An electron, a proton, or an alpha particle (He nucleus).
+       * @default electron
+       * @enum {string}
+       */
+      particle?: "electron" | "proton" | "alpha";
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Speed
+       * @description Speed as it enters, in millions of m/s.
+       * @default 20
+       */
+      speed?: number;
+      /**
+       * Voltage
+       * @description Voltage of the top plate against the bottom one, in V.
+       * @default 200
+       */
+      voltage?: number;
+    };
+    /** DeflectionResponse */
+    DeflectionResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["DeflectionInputs"];
+      result: components["schemas"]["DeflectionResult"];
+      summary: components["schemas"]["DeflectionSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** DeflectionResult */
+    DeflectionResult: {
+      /**
+       * Acceleration
+       * @description As it enters, up is positive, in m/s².
+       */
+      acceleration: number;
+      /**
+       * Angle
+       * @description Angle above its first direction as it leaves, in °.
+       */
+      angle: number | null;
+      /**
+       * Deflection
+       * @description How far up it has moved by then, in cm.
+       */
+      deflection: number;
+      /**
+       * Distance
+       * @description How far along the plates it got, in cm.
+       */
+      distance: number;
+      /**
+       * Electric Force
+       * @description On the particle, up is positive, in N.
+       */
+      electric_force: number;
+      /**
+       * Field
+       * @description Size of the electric field, V/d, in V/m.
+       */
+      field: number;
+      /**
+       * Gun Voltage
+       * @description Voltage that gives this particle its first speed from rest, in V.
+       */
+      gun_voltage: number;
+      /**
+       * Magnetic Force
+       * @description As it enters, up is positive, in N.
+       */
+      magnetic_force: number;
+      /**
+       * Outcome
+       * @description It leaves at the far end, hits a plate, or comes back out where it entered.
+       * @enum {string}
+       */
+      outcome: "through" | "top" | "bottom" | "back";
+      /**
+       * Speed Out
+       * @description Speed at the end, in millions of m/s.
+       */
+      speed_out: number;
+      /**
+       * Straight Field
+       * @description Magnetic field that would keep it going straight, E/v, in mT.
+       */
+      straight_field: number;
+      /**
+       * Time
+       * @description Time between the plates, in s.
+       */
+      time: number;
+    };
+    /** DeflectionSummary */
+    DeflectionSummary: {
+      /** Deflection */
+      deflection: number;
+      /** Outcome */
+      outcome: string;
+      /** Speed Out */
+      speed_out: number;
+      /** Straight Field */
+      straight_field: number;
+      /** Time */
+      time: number;
     };
     /** Degradation */
     Degradation: {
@@ -16061,7 +16474,9 @@ export interface components {
         | components["schemas"]["CommonsResponse"]
         | components["schemas"]["PhillipsResponse"]
         | components["schemas"]["ExpectedValueResponse"]
-        | components["schemas"]["SamplingResponse"];
+        | components["schemas"]["SamplingResponse"]
+        | components["schemas"]["ChargesResponse"]
+        | components["schemas"]["DeflectionResponse"];
     };
     /**
      * ReferenceLine
@@ -21699,6 +22114,59 @@ export interface operations {
       };
     };
   };
+  charges_info_api_v1_foundations_physics_charges_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_charges_api_v1_foundations_physics_charges_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChargesRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChargesResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   circuits_info_api_v1_foundations_physics_circuits_info_get: {
     parameters: {
       query?: never;
@@ -21889,6 +22357,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FoundationsDecayResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  deflection_info_api_v1_foundations_physics_deflection_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_deflection_api_v1_foundations_physics_deflection_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DeflectionRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DeflectionResponse"];
         };
       };
       /** @description Validation Error */

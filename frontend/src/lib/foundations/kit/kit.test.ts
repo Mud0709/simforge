@@ -626,6 +626,36 @@ describe("shared resources, the Phillips curve, expected value and sampling", ()
   });
 });
 
+describe("electric fields", () => {
+  it("says where the field of two charges is zero", () => {
+    // Distances as the roots of the charges: 2 to 1.
+    expect(say("charges: default")).toMatch(/^The field is zero between.*4 cm.*smaller.*apart/);
+    expect(say("charges: opposite")).toMatch(/outside.*beyond charge 2 and 12 cm.*together/);
+    expect(say("charges: small first")).toMatch(/beyond charge 1 and 6 cm/);
+    expect(say("charges: equal")).toMatch(/3 cm from charge 1.*halfway/);
+    expect(say("charges: dipole")).toMatch(/zero nowhere.*equal and opposite/);
+    expect(marked("charges: default")).toHaveLength(1);
+    expect(marked("charges: dipole")).toHaveLength(0);
+  });
+  it("breaks the field's line at each charge", () => {
+    const [chart] = KIT["physics.foundations.charges"].charts(run("charges: default") as never);
+    const y = (chart!.data[0] as { y: (number | null)[] }).y;
+    expect(y.filter((v) => v === null)).toHaveLength(2);
+  });
+  it("says whether the particle gets through", () => {
+    expect(say("deflection: default")).toMatch(
+      /^The electron gets through, bent 0\.79\d* cm up.*14\.8°.*positive plate.*0\.5 mT into/,
+    );
+    expect(say("deflection: hits")).toMatch(/^The electron doesn't get through.*top plate after/);
+    expect(say("deflection: down")).toMatch(/hits the bottom plate/);
+    expect(say("deflection: straight")).toMatch(/straight line.*cancel.*v = E ÷ B/);
+    expect(say("deflection: off")).toMatch(/no field to push it/);
+    expect(say("deflection: proton")).toMatch(/cm down.*positive, so.*negative plate/);
+    expect(say("deflection: circle")).toMatch(/turns without getting faster/);
+    expect(say("deflection: bent back")).toMatch(/magnetic force is the stronger/);
+  });
+});
+
 describe("a list of numbers", () => {
   const limits = { min: 3, max: 5 };
   it("reads numbers however they are separated", () => {

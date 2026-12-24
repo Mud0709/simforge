@@ -3198,6 +3198,57 @@
  },
  {
   "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "charge_1": 3.7,
+   "charge_2": -1.3,
+   "distance": 7.1,
+   "point_x": 2.9,
+   "point_y": -1.7
+  },
+  "model_id": "physics.foundations.charges",
+  "model_version": "1.0.0",
+  "output_digest": "bcad1a1ebbc55a3922f3f3ac72941b825d941d59ae19bac92f6c40ee36265634",
+  "summary": {
+   "attract": true,
+   "field_strength": 33207.12875353544,
+   "force": 8.575704045154138e-06,
+   "potential": 731.3813571779262,
+   "zero_at": 17.4339648590073
+  }
+ },
+ {
+  "environment": {
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "numpy_version": "2.5.4",
+   "platform": "linux-x86_64",
+   "scipy_version": "1.18.1"
+  },
+  "inputs": {
+   "gap": 2.0,
+   "length": 4.7,
+   "magnetic": 9.3,
+   "particle": "proton",
+   "speed": 0.61,
+   "voltage": 170.0
+  },
+  "model_id": "physics.foundations.deflection",
+  "model_version": "1.0.0",
+  "output_digest": "7042dcd0fd7eb0cafa147f791c3b3d7a2bf01205946f03ccbf133c1b4d208072",
+  "summary": {
+   "deflection": -0.08028504227998404,
+   "outcome": "through",
+   "speed_out": 0.611070669350603,
+   "straight_field": 13.934426229508198,
+   "time": 7.701907484767476e-08
+  }
+ },
+ {
+  "environment": {
    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
    "numpy_version": "2.5.4",
    "platform": "linux-x86_64",

@@ -64,6 +64,22 @@ export const PHYSICS: readonly ModuleCard[] = [
       "where the fields of two bodies cancel.",
   },
   {
+    name: "Electric field of two charges",
+    syllabus: "D.2 (potential and energy HL)",
+    href: "/foundations/physics/charges",
+    question: "Where is the field of two charges zero?",
+    description:
+      "Place two charges and see their field, the force between them and the spot where the field vanishes.",
+  },
+  {
+    name: "Charge between two plates",
+    syllabus: "D.3 (SL and HL)",
+    href: "/foundations/physics/deflection",
+    question: "Will the particle get through?",
+    description:
+      "Shoot an electron, a proton or an alpha particle between charged plates. Then use a magnetic field to keep it straight.",
+  },
+  {
     name: "Simple harmonic motion",
     syllabus: "C.1 (SL; phase angle and energy HL)",
     href: "/foundations/physics/shm",
