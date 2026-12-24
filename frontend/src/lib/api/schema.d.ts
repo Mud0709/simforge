@@ -16810,7 +16810,7 @@ export interface components {
       repeats?: number;
       /**
        * Sample Size
-       * @description Students asked.
+       * @description Students asked, in tens.
        * @default 40
        */
       sample_size?: number;
@@ -16856,7 +16856,7 @@ export interface components {
       repeats?: number;
       /**
        * Sample Size
-       * @description Students asked.
+       * @description Students asked, in tens.
        * @default 40
        */
       sample_size?: number;

@@ -583,11 +583,15 @@ describe("shared resources, the Phillips curve, expected value and sampling", ()
     expect(say("commons: limit")).toMatch(/12 boats fish instead of 24.*700 t.*400 t.*the most/);
     expect(say("commons: loose")).toMatch(/30 boats changes nothing.*only 24 boats/);
     expect(say("commons: closed")).toMatch(/keeps every boat away.*all 1000 t.*With 12 boats/);
+    // 19,000 a boat: worth it only above 950 t, so 2 boats, and one boat would be best.
+    expect(say("commons: few come")).toMatch(
+      /hardly run low.*2 boats, with 950 t.*With only 1 boat /,
+    );
     // 5 boats leave 875 t and earn 5 x (17,500 - 8000); 18 leave 550 t: 18 x (11,000 - 8000).
     expect(say("commons: few")).toMatch(/\$47,500 a year.*A few more boats.*\$72,000, with 12/);
     expect(say("commons: many")).toMatch(/\$54,000 a year.*Fewer boats/);
     expect(say("commons: tax")).toMatch(/tax of \$6000 a boat.*12 boats fish/);
-    expect(say("commons: dear boats")).toMatch(/^Nobody fishes here/);
+    expect(say("commons: dear boats")).toMatch(/^Fishing doesn't pay here/);
   });
 
   it("the Phillips curve", () => {
@@ -598,6 +602,7 @@ describe("shared resources, the Phillips curve, expected value and sampling", ()
     expect(say("phillips: flat")).toMatch(/^With a flat curve.*stays at 2%/);
     expect(say("phillips: cost")).toMatch(/both get worse.*5% to 7%.*2% to 4%.*stagflation/);
     expect(say("phillips: cost, same jobs")).toMatch(/whole curve: unemployment stays.*2% to 6%/);
+    expect(say("phillips: along")).toMatch(/^Costs haven't risen.*5% to 7%.*2% to 0%/);
     expect(say("phillips: no cost")).toMatch(/^Nothing has changed/);
   });
 
@@ -611,10 +616,13 @@ describe("shared resources, the Phillips curve, expected value and sampling", ()
     expect(say("sampling: default")).toMatch(/at random\..*the truth is 8\..*stratified sample it/);
     expect(say("sampling: stratified")).toMatch(/simple random sample it would be/);
     expect(say("sampling: convenience")).toMatch(/speak badly.*starting with the youngest/);
+    expect(say("sampling: quota saved")).toMatch(/the truth is 8\. Nothing pulls/);
+    expect(say("sampling: quota, many")).toMatch(/run out/);
+    expect(say("sampling: small")).toMatch(/only roughly/);
     expect(say("sampling: quota")).toMatch(/right number from each year, but/);
     // Nothing to tell the students apart: they are all like the youngest, who sleep 9 hours.
     expect(say("sampling: same")).toMatch(/all of them sleep 9 hours/);
-    expect(say("sampling: alike")).toMatch(/comes close here/);
+    expect(say("sampling: alike")).toMatch(/9 hours, and the truth is 9\. Nothing pulls/);
   });
 });
 

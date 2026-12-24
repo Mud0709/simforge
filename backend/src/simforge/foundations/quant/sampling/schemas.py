@@ -15,17 +15,19 @@ Method = Literal["random", "systematic", "stratified", "quota", "convenience"]
 
 class SamplingInputs(KitInputs):
     method: Method = Field(default="random", description="How the students are chosen.")
-    sample_size: int = Field(default=40, ge=4, le=500, description="Students asked.")
+    sample_size: int = Field(
+        default=40, ge=10, le=500, multiple_of=10, description="Students asked, in tens."
+    )
     difference: Num = Field(
         default=1.0,
         ge=0,
-        le=2,
+        le=1.5,
         description="How many hours less each older year group sleeps.",
     )
     spread: Num = Field(
         default=1.0,
         ge=0,
-        le=3,
+        le=1.5,
         description="How much students of one year differ, in hours (standard deviation).",
     )
     easy_extra: Num = Field(

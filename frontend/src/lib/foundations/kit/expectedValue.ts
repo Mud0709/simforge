@@ -13,7 +13,7 @@ function answer({ parameters: p, result: r }: R): string {
   const [worth, price] = apart(r.expected, p.price!, money);
   const played = `In ${p.games!.toLocaleString("en")} simulated games the average prize was ${money(r.average)}.`;
   if (r.fair)
-    return `This game is fair: a prize is worth ${worth} on average, exactly what a game costs. In the long run you neither gain nor lose. ${played}`;
+    return `This game is fair: a prize is worth ${worth} on average, exactly what a game costs. On average you neither gain nor lose. ${played}`;
   const gap = money(Math.abs(r.gain));
   return r.gain < 0
     ? `This game is not worth playing for the money. A prize is worth ${worth} on average and a game costs ${price}, so you lose ${gap} a game on average. ${played}`
@@ -70,7 +70,7 @@ export const expectedValue: KitModule<R> = {
     },
   ],
   charts: (run) => {
-    const { result: r, lines } = run;
+    const { parameters: p, result: r, lines } = run;
     const names = prizesOf(run).map((v, i) => `Prize ${i + 1}: ${money(v)}`);
     const bar = (name: string, y: number[], color: string) => ({
       type: "bar" as const,
@@ -92,7 +92,7 @@ export const expectedValue: KitModule<R> = {
           xaxis: { title: { text: "Games played" }, type: "log" },
           yaxis: { title: { text: "Money ($)" }, rangemode: "tozero" },
         },
-        note: "Each step to the right on this scale multiplies the number of games. Luck rules at first; later the average stays close to the expected value.",
+        note: `Each step to the right on this scale multiplies the number of games. ${p.games! < 500 ? "With so few games luck still rules: play more to see the average settle." : "Luck rules at first; later the average stays closer to the expected value."}`,
       },
       {
         tab: "Prizes",
@@ -101,7 +101,7 @@ export const expectedValue: KitModule<R> = {
           bar("Chance", r.chances, COLOURS.green),
           bar(
             "Share of the played games",
-            r.won.map((n) => n / run.parameters.games!),
+            r.won.map((n) => n / p.games!),
             COLOURS.blue,
           ),
         ],

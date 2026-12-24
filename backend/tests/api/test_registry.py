@@ -823,7 +823,7 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
     (  # Track A, Q6
         "quant.foundations.sampling",
         "/api/v1/foundations/quant/sampling/simulate",
-        {"method": "stratified", "sample_size": 37, "repeats": 60, "seed": 5},
+        {"method": "stratified", "sample_size": 30, "repeats": 60, "seed": 5},
         None,
     ),
     (

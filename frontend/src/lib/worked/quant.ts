@@ -187,7 +187,8 @@ export const quant: Formulas = {
         numbers: (n) => `${n(r.expected)} − ${n(p.price!)}`,
         value: r.gain,
         unit: "$",
-        where: "The game is fair when this is 0.",
+        where:
+          "The game is fair when this is 0. If X stands for your gain and not for the prize, that is E(X) = 0.",
       },
       {
         finds: "Variance of a prize (HL)",

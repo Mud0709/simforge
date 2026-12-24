@@ -3104,7 +3104,7 @@
   },
   "model_id": "economy.foundations.commons",
   "model_version": "1.0.0",
-  "output_digest": "3583d8802c775e5c005fb17a11f54a7381fb78d5535f488691860ac7969437f4",
+  "output_digest": "9254e739321aa00043649bb8ecfe0973a0e033d7e85c88a568a36949b783727f",
   "summary": {
    "best_boats": 8.76878612716763,
    "boats": 9.6242774566474,
@@ -3181,18 +3181,18 @@
    "easy_extra": 0.5,
    "method": "stratified",
    "repeats": 60,
-   "sample_size": 37,
+   "sample_size": 30,
    "seed": 5,
    "spread": 1.0
   },
   "model_id": "quant.foundations.sampling",
   "model_version": "1.0.0",
-  "output_digest": "1348138fd40f5f1ed90e111d96cc31cff7b76dd860b9e01dc1024be5dd3f4a3a",
+  "output_digest": "04f0e5fb9036de89c0e43122846a3ca736101cceb9325836daa43dd0bf10f564",
   "summary": {
-   "lean": 0.002435271515359716,
+   "lean": 0.015520654955578195,
    "method": "stratified",
-   "sample_mean": 7.667642350231848,
-   "scatter": 0.17649200379214353,
+   "sample_mean": 8.076042177460618,
+   "scatter": 0.15979137440218405,
    "true_mean": 8.0
   }
  },

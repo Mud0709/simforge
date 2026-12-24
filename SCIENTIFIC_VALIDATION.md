@@ -5260,6 +5260,8 @@ made up. The Phillips curve is a straight line by assumption, not an estimate.
 
 ### Known limitations
 The speed at which boats join (30% a year at most) is chosen, and so are the shape and length of the road. A rule
-is obeyed at no cost. Expectations follow after one step. A survey's students always answer, and honestly. Quota
+is obeyed at no cost. Slow
+or very profitable seas have not settled after the 60 years drawn; the page then says so. Expectations follow
+after one step. A survey's students always answer, and honestly. Quota
 and convenience samples take the same students every time, so their scatter is 0 by construction; real ones would
-also scatter. The syllabus references come from secondary sources.
+also scatter. Samples come in tens, so that a stratified one copies the four years exactly. The syllabus references come from secondary sources.

@@ -91,7 +91,7 @@ is in `CLAUDE.md`).
 - 178-208: Phase 7: Integration and visual polish ⏳
 - 209-250: Track A: IB Foundations (ADDITIVE) ⏳
 
-## `SCIENTIFIC_VALIDATION.md` (5265 lines)
+## `SCIENTIFIC_VALIDATION.md` (5267 lines)
 - 6-32: Principles
 - 33-226: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 38-49: Model
@@ -440,11 +440,11 @@ is in `CLAUDE.md`).
   - 5198-5205: Tested
   - 5206-5216: Per-run checks
   - 5217-5221: Known limitations
-- 5222-5265: IB Foundations, fifth set: shared resources, the Phillips curve, expected value and sampling
+- 5222-5267: IB Foundations, fifth set: shared resources, the Phillips curve, expected value and sampling
   - 5234-5241: Formulas
   - 5242-5252: Tested
   - 5253-5260: Per-run checks
-  - 5261-5265: Known limitations
+  - 5261-5267: Known limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (2718 lines)
 - 17-66: How to use this guide
@@ -1189,7 +1189,7 @@ is in `CLAUDE.md`).
 - 581-589: Roadmap 1.1: Economy Lab, Solow growth model
 - 590-596: Phase 0: Physics foundation, integrator study and angle sweep
 
-## `docs/QUANT_LEARNING_GUIDE.md` (2592 lines)
+## `docs/QUANT_LEARNING_GUIDE.md` (2594 lines)
 - 18-58: How to use this guide
   - 29-58: Contents
 - 59-84: Part 0 — What the Quant Lab does now, and where it is going
@@ -1335,18 +1335,18 @@ is in `CLAUDE.md`).
   - 2431-2435: 22.3 Independent **[IB AA 4.6]**
   - 2436-2442: 22.4 Bayes' theorem **[IB AA 4.13, HL]**
   - 2443-2446: 22.5 Exercises (no solutions)
-- 2447-2483: Part 23 — IB Foundations Q5: is this game worth playing?
+- 2447-2484: Part 23 — IB Foundations Q5: is this game worth playing?
   - 2451-2465: 23.1 An average before you play **[IB AA 4.7]**
-  - 2466-2469: 23.2 Fair **[IB AA 4.7]**
-  - 2470-2474: 23.3 Luck fades slowly
-  - 2475-2479: 23.4 How different the games are **[IB AA 4.14, HL]**
-  - 2480-2483: 23.5 Exercises (no solutions)
-- 2484-2531: Part 24 — IB Foundations Q6: can a few students speak for a school?
-  - 2489-2509: 24.1 Five ways to choose **[IB AA 4.1]**
-  - 2510-2516: 24.2 Bias and scatter **[IB AA 4.1]**
-  - 2517-2526: 24.3 Why stratified beats random here
-  - 2527-2531: 24.4 Exercises (no solutions)
-- 2532-2592: Changelog
+  - 2466-2470: 23.2 Fair **[IB AA 4.7]**
+  - 2471-2475: 23.3 Luck fades slowly
+  - 2476-2480: 23.4 How different the games are **[IB AA 4.14, HL]**
+  - 2481-2484: 23.5 Exercises (no solutions)
+- 2485-2533: Part 24 — IB Foundations Q6: can a few students speak for a school?
+  - 2490-2510: 24.1 Five ways to choose **[IB AA 4.1]**
+  - 2511-2518: 24.2 Bias and scatter **[IB AA 4.1]**
+  - 2519-2528: 24.3 Why stratified beats random here
+  - 2529-2533: 24.4 Exercises (no solutions)
+- 2534-2594: Changelog
 
 ## `docs/plans/ROADMAP_2_1_PLAN.md` (368 lines)
 - 20-34: What 2.1 builds

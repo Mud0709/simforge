@@ -8,23 +8,39 @@ type R = KitResponses["economy.foundations.commons"];
 const S = "CommonsRequest";
 const boats = (v: number) => `${whole(v)} boat${whole(v) === "1" ? "" : "s"}`;
 
+/** Whether the 60 years of the picture end before the fish or the boats have settled. */
+export function unsettled({
+  parameters: p,
+  result: r,
+  lines,
+}: Pick<R, "parameters" | "result" | "lines">) {
+  const end = (id: string) => lines.find((l) => l.id === id)!.y.at(-1)!;
+  return (
+    Math.abs(end("fish") - r.settled.fish) > 0.05 * p.fish_at_first! ||
+    Math.abs(end("boats") - r.settled.boats) > Math.max(0.5, 0.1 * r.settled.boats)
+  );
+}
+
 function answer({ parameters: p, result: r }: R): string {
   const { free, best, settled: s } = r;
   if (free.boats === 0)
-    return `Nobody fishes here. Even with all ${whole(p.fish_at_first!)} t of fish in the sea, a boat would catch less than the ${money(p.boat_cost!)} a year it costs.`;
+    return `Fishing doesn't pay here, so nobody keeps at it. Even with all ${whole(p.fish_at_first!)} t of fish in the sea, a boat would catch less than the ${money(p.boat_cost!)} a year it costs.`;
   const most = `${boats(best.boats)} there would be ${whole(best.fish)} t, and fishing would earn ${money(best.surplus)} a year more than it costs.`;
   const [left, before] = apart(s.fish, free.fish);
-  if (p.policy === "none")
-    return `Shared fish run low because no boat pays for the fish it takes from the others. Boats keep coming until one more would earn nothing: that is at ${boats(free.boats)}, with ${left} t of fish left. With only ${most}`;
+  const low = free.fish < 0.6 * p.fish_at_first!;
+  const come = low
+    ? `Shared fish run low because no boat pays for the fish it takes from the others. Boats keep coming until one more would earn nothing: that is at ${boats(free.boats)}, with ${left} t of fish left.`
+    : `Shared fish hardly run low here, because boats are too dear for many to come. They stop coming when one more would earn nothing: that is at ${boats(free.boats)}, with ${left} t of fish left.`;
+  if (p.policy === "none") return `${come} With only ${most}`;
   const rule =
     p.policy === "limit" ? `A limit of ${boats(p.licences!)}` : `A tax of ${money(p.tax!)} a boat`;
   if (!r.policy_bites)
     return p.policy === "limit"
-      ? `${rule} changes nothing, because only ${boats(free.boats)} would come anyway. Fish still run low, with ${left} t left. With only ${most}`
-      : `Without a tax, boats keep coming until one more would earn nothing: that is at ${boats(free.boats)}, with ${left} t of fish left. With only ${most}`;
+      ? `${rule} changes nothing, because only ${boats(free.boats)} would come anyway. ${left} t of fish are left. With only ${most}`
+      : `${come} With only ${most}`;
   if (s.boats === 0)
     return `${rule} keeps every boat away, so all ${left} t of fish stay in the sea and nobody gains from them. With ${most}`;
-  const keeps = `${rule} stops the fish from running low: ${boats(s.boats)} fish instead of ${whole(free.boats)}, and ${left} t are left instead of ${before} t.`;
+  const keeps = `${rule} leaves more fish in the sea: ${boats(s.boats)} fish instead of ${whole(free.boats)}, and ${left} t are left instead of ${before} t.`;
   if (near(s.boats, best.boats))
     return `${keeps} The catch then sells for ${money(s.surplus)} a year more than the boats cost, the most this sea can give.`;
   const now = `The catch then sells for ${money(s.surplus)} a year more than the boats cost.`;
@@ -128,7 +144,12 @@ export const commons: KitModule<R> = {
       trace: "Anyone may fish",
       at: () => 0,
     },
-    { chart: "Revenue", phrase: /low: [\d.,]+ boats?/, trace: "With your rule", at: () => 0 },
+    {
+      chart: "Revenue",
+      phrase: /in the sea: [\d.,]+ boats?/,
+      trace: "With your rule",
+      at: () => 0,
+    },
     {
       chart: "Revenue",
       phrase: /instead of [\d.,]*\d(?=, and)/,
@@ -149,6 +170,9 @@ export const commons: KitModule<R> = {
     },
   ],
   charts: ({ parameters: p, result: r, lines }) => {
+    const stock = lines.find((l) => l.id === "fish")!.y;
+    const dips =
+      r.settled.boats >= 2 && Math.min(...stock) < r.settled.fish - 0.02 * p.fish_at_first!;
     const free = r.free.boats > 0;
     return [
       {
@@ -179,7 +203,7 @@ export const commons: KitModule<R> = {
           xaxis: { title: { text: "Time (years)" } },
           yaxis: { title: { text: "Fish (tonnes)" }, range: [0, 1.05 * p.fish_at_first!] },
         },
-        note: "Fishing starts in year 0. Too many boats come while there are still plenty of fish, so the stock first falls too far.",
+        note: `Fishing starts with 2 boats or fewer.${dips ? " Many boats come while there are still plenty of fish, so the stock first falls too far." : ""}${unsettled({ parameters: p, result: r, lines }) ? ` After these 60 years it still hasn't settled at ${whole(r.settled.fish)} t.` : ""}`,
       },
       {
         tab: "Boats",

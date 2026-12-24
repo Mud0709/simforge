@@ -77,10 +77,14 @@ BINS = 40
 
 
 def _unit_values() -> np.ndarray:
-    """One fixed draw for every student, with mean 0 and spread 1 inside each year."""
+    """One fixed draw for every student, with mean 0 and spread 1 inside each year.
+
+    Neighbours are a pair, one as far above the mean as the other is below. So the students who
+    stand first, and are easy to find, differ from the others only by what the settings give them.
+    """
     rng = np.random.default_rng(41)
-    parts = [rng.standard_normal(n) for n in SIZES]
-    return np.concatenate([(p - p.mean()) / p.std() for p in parts])
+    halves = [rng.standard_normal(n // 2) for n in SIZES]
+    return np.concatenate([np.column_stack([h, -h]).ravel() / h.std(mean=0.0) for h in halves])
 
 
 UNIT = _unit_values()
@@ -99,12 +103,8 @@ def school(r: SamplingInputs) -> np.ndarray:
 
 
 def quotas(n: int) -> list[int]:
-    """n split like the years: round down, then add to the largest remainders."""
-    counts = [n * s // SCHOOL for s in SIZES]
-    order = sorted(range(4), key=lambda i: (-(n * SIZES[i] % SCHOOL), i))
-    for i in order[: n - sum(counts)]:
-        counts[i] += 1
-    return counts
+    """n split like the years. It comes out whole, because n is a multiple of ten."""
+    return [n * size // SCHOOL for size in SIZES]
 
 
 def pick(method: Method, n: int, rng: np.random.Generator) -> np.ndarray:
@@ -126,6 +126,11 @@ def pick(method: Method, n: int, rng: np.random.Generator) -> np.ndarray:
     return np.concatenate(parts)
 
 
+def _clean(hours: float) -> float:
+    """0 for what is only rounding: a millionth of a second of sleep is not a result."""
+    return 0.0 if abs(hours) < 1e-9 else hours
+
+
 def run(r: SamplingInputs) -> KitRun[SamplingResult, SamplingSummary]:
     start = clock()
     hours = school(r)
@@ -145,8 +150,8 @@ def run(r: SamplingInputs) -> KitRun[SamplingResult, SamplingSummary]:
         results[method] = MethodResult(
             method=method,
             centre=centre,
-            lean=centre - true,
-            scatter=0.0 if fixed else float(means[method].std()),
+            lean=_clean(centre - true),
+            scatter=0.0 if fixed else _clean(float(means[method].std())),
         )
     chosen = results[r.method]
     groups = np.searchsorted(STARTS, first, side="right") - 1

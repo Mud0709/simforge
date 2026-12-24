@@ -1,7 +1,7 @@
 /** IB Foundations Q6: sampling, and the bias of a sample that was easy to take (Maths AA 4.1). */
 import { INK } from "@/lib/charts/ink";
 import { spec } from "@/lib/fields";
-import { apart, choice, COLOURS, near, traces } from "./build";
+import { apart, choice, COLOURS, traces } from "./build";
 import type { KitModule, KitResponses } from "./types";
 
 type R = KitResponses["quant.foundations.sampling"];
@@ -16,7 +16,7 @@ const METHODS = {
 type Method = keyof typeof METHODS;
 const HOW = {
   random: "asking students at random",
-  systematic: "asking every so many-th student on the list",
+  systematic: "going down the list in even steps",
   stratified: "asking students at random, the right number from each year",
 };
 
@@ -32,8 +32,10 @@ function answer({ parameters: p, result: r }: R): string {
       method === "convenience"
         ? "It asks whoever is easiest to find, starting with the youngest"
         : "It asks the right number from each year, but only the ones who are easiest to find";
-    if (Math.abs(r.chosen.lean) < 0.05)
-      return `${result} It comes close here because the students who are easy to find sleep about as long as the others. In a real survey you couldn't know that, so a few students should be picked by chance.`;
+    if (p.easy_extra === 0 && (method === "quota" || p.difference === 0))
+      return `${result} Nothing pulls the answer to one side here, because the students who are easy to find sleep like the others. In a real survey you couldn't know that, so let chance pick the students.`;
+    if (Math.abs(r.chosen.lean) < 0.2 * p.easy_extra!)
+      return `${result} It comes close here because so many are asked that those who are easy to find run out. With fewer students the answer leans to one side.`;
     return `A few students can speak badly for a school if you don't leave the choice to chance. ${result} ${who}. Asking again finds the same people and the same answer.`;
   }
   const misses = (m: string) => r.methods.find((x) => x.method === m)!.scatter;
@@ -43,7 +45,12 @@ function answer({ parameters: p, result: r }: R): string {
     Math.abs(misses(other) / r.chosen.scatter - 1) < 0.1
       ? ""
       : `; with ${other === "random" ? "a simple random" : "a stratified"} sample it would be ${theirs}`;
-  return `A few students can speak for a whole school if chance picks them, here by ${HOW[method]}. ${result} Over ${p.repeats!.toLocaleString("en")} such surveys, the typical miss is ${mine} hours${compare}.`;
+  // An hour is a lot of sleep: half of one is where a sample stops speaking clearly.
+  const well =
+    r.chosen.scatter < 0.5
+      ? "can speak for a whole school"
+      : "can speak only roughly for a school, even";
+  return `A few students ${well} if chance picks them, here by ${HOW[method]}. ${result} Over ${p.repeats!.toLocaleString("en")} such surveys, the typical miss is ${mine} hours${compare}.`;
 }
 
 export const sampling: KitModule<R> = {
@@ -52,17 +59,17 @@ export const sampling: KitModule<R> = {
       legend: "The survey",
       fields: [
         choice(S, "method", "How to choose the students", METHODS),
-        spec(S, "sample_size", "Students asked", "", { slider: { min: 4, max: 200, step: 4 } }),
+        spec(S, "sample_size", "Students asked", "", { slider: { min: 10, max: 200, step: 10 } }),
       ],
     },
     {
       legend: "The school",
       fields: [
         spec(S, "difference", "Sleep lost with each year of age", "hours", {
-          slider: { min: 0, max: 2, step: 0.1 },
+          slider: { min: 0, max: 1.5, step: 0.1 },
         }),
         spec(S, "spread", "Differences inside a year", "hours", {
-          slider: { min: 0, max: 3, step: 0.1 },
+          slider: { min: 0, max: 1.5, step: 0.1 },
         }),
         spec(S, "easy_extra", "Extra sleep of the easy to find", "hours", {
           slider: { min: 0, max: 2, step: 0.1 },
@@ -141,9 +148,12 @@ export const sampling: KitModule<R> = {
           xaxis: { title: { text: "Mean sleep in the survey (hours)" } },
           yaxis: { title: { text: "Number of surveys" }, rangemode: "tozero" },
         },
-        note: near(r.chosen.scatter + 1, 1)
-          ? "One tall bar: every survey asks the same students, so all of them are wrong by the same amount."
-          : "Each survey asks other students and gets another mean. They gather around the truth.",
+        note:
+          p.method === "quota" || p.method === "convenience"
+            ? "One tall bar: every survey asks the same students and gets the same answer, so repeating it can't show how far off it is."
+            : r.chosen.scatter === 0
+              ? "One tall bar: every survey gives the same answer, because nothing sets one sample apart from another."
+              : "Each survey asks other students and gets another mean. They gather around the truth.",
       },
       {
         tab: "All five ways",
@@ -161,7 +171,7 @@ export const sampling: KitModule<R> = {
           ),
         ],
         layout: { barmode: "group", yaxis: { title: { text: "Hours" } } },
-        note: "Bias is a lean to one side that a bigger sample doesn't cure. Scatter is luck, and it shrinks as more students are asked.",
+        note: "Bias is a lean to one side, and asking more students in the same way is no sure cure. Scatter is luck, and it shrinks as more students are asked.",
       },
     ];
   },

@@ -1,5 +1,6 @@
 /** E11: the shared sea, year by year: how many fish are left and how many boats come for them. */
 import { COLOURS, whole } from "@/lib/foundations/kit/build";
+import { unsettled } from "@/lib/foundations/kit/commons";
 import type { KitResponses } from "@/lib/foundations/kit/types";
 import { AnimationPlayer } from "../animation/AnimationPlayer";
 import { INK, px } from "../animation/stage";
@@ -38,7 +39,7 @@ export function CommonsScene({ run }: { run: R }) {
           <Stage
             label="Boats on the water and the fish that are left under them"
             live={`Year ${year}: ${whole(Math.round(boats.y[at]!))} boats and ${whole(Math.round(fish.y[at]!))} t of fish.`}
-            note={`Each fish stands for 1% of the ${whole(full)} t there would be without fishing${each > 1 ? `, and each boat for ${each}` : ""}.`}
+            note={`Each fish stands for 1% of the ${whole(full)} t there would be without fishing${each > 1 ? `, and each boat for ${each}` : ""}.${unsettled(run) ? ` Later it settles at ${whole(run.result.settled.boats)} boats and ${whole(run.result.settled.fish)} t.` : ""}`}
           >
             {(W, H) => {
               const surface = 0.34 * H;

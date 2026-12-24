@@ -2464,7 +2464,8 @@ The numbers are kept as exact fractions, because in binary 0.3 × 2 + 0.15 × 5 
 last digit, and then a fair game would not look fair.
 
 ### 23.2 Fair **[IB AA 4.7]**
-A game is **fair** when the expected gain is 0, so when the price equals `E(X)`. At $3 you lose $0.65 a game
+A game is **fair** when the expected gain is 0, so when the price equals `E(X)`.
+Here `X` is the prize. If a question calls your *gain* `X`, price already taken off, then fair means `E(X) = 0`. At $3 you lose $0.65 a game
 on average. That is not what happens in any single game: most games lose $3, and one in twenty wins $17.
 
 ### 23.3 Luck fades slowly
@@ -2510,13 +2511,14 @@ point: we know the true mean, 8 hours of sleep, and can see how far each survey 
 ### 24.2 Bias and scatter **[IB AA 4.1]**
 Repeat the survey 500 times. Two things can go wrong. The answers can **scatter** around the truth: luck, and
 it shrinks when you ask more students. Or they can all lean to one side: **bias**. The convenience sample says
-9.51 hours every time, because it only meets the youngest. Asking 200 instead of 40 still leaves it an hour off.
+9.5 hours every time, because it only meets the youngest. Asking 200 instead of 40 still leaves it an hour off.
 
 Quota sampling gets the years right, so it leans less. But the easy to find sleep longer, and it can't know.
+It improves only once so many are asked that the easy ones run out.
 
 ### 24.3 Why stratified beats random here
 A random sample can happen to catch too many of the youngest. A stratified one can't, so that part of the
-luck is gone: a typical miss of 0.16 hours instead of 0.22. If every year slept the same, there would be
+luck is gone: a typical miss of 0.15 hours instead of 0.22. If every year slept the same, there would be
 nothing to gain.
 
 A systematic sample does as well here, because the list is sorted by year: every 25th student gives each year

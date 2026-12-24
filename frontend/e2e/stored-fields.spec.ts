@@ -864,7 +864,7 @@ const CASES: [string, string, Record<string, unknown>][] = [
   [
     "quant.foundations.sampling (quota)",
     "/foundations/quant/sampling/simulate",
-    { method: "quota", sample_size: 37, difference: 0.7, repeats: 60, seed: 5 },
+    { method: "quota", sample_size: 30, difference: 0.7, repeats: 60, seed: 5 },
   ],
   [
     "quant.foundations.probability (three sources)",

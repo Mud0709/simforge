@@ -28548,7 +28548,7 @@
           "difference": {
             "default": 1.0,
             "description": "How many hours less each older year group sleeps.",
-            "maximum": 2.0,
+            "maximum": 1.5,
             "minimum": 0.0,
             "title": "Difference",
             "type": "number"
@@ -28584,9 +28584,10 @@
           },
           "sample_size": {
             "default": 40,
-            "description": "Students asked.",
+            "description": "Students asked, in tens.",
             "maximum": 500.0,
-            "minimum": 4.0,
+            "minimum": 10.0,
+            "multipleOf": 10.0,
             "title": "Sample Size",
             "type": "integer"
           },
@@ -28601,7 +28602,7 @@
           "spread": {
             "default": 1.0,
             "description": "How much students of one year differ, in hours (standard deviation).",
-            "maximum": 3.0,
+            "maximum": 1.5,
             "minimum": 0.0,
             "title": "Spread",
             "type": "number"
@@ -28616,7 +28617,7 @@
           "difference": {
             "default": 1.0,
             "description": "How many hours less each older year group sleeps.",
-            "maximum": 2.0,
+            "maximum": 1.5,
             "minimum": 0.0,
             "title": "Difference",
             "type": "number"
@@ -28652,9 +28653,10 @@
           },
           "sample_size": {
             "default": 40,
-            "description": "Students asked.",
+            "description": "Students asked, in tens.",
             "maximum": 500.0,
-            "minimum": 4.0,
+            "minimum": 10.0,
+            "multipleOf": 10.0,
             "title": "Sample Size",
             "type": "integer"
           },
@@ -28674,7 +28676,7 @@
           "spread": {
             "default": 1.0,
             "description": "How much students of one year differ, in hours (standard deviation).",
-            "maximum": 3.0,
+            "maximum": 1.5,
             "minimum": 0.0,
             "title": "Spread",
             "type": "number"

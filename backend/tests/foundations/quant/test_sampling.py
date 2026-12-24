@@ -7,6 +7,7 @@ from typing import Any
 
 import numpy as np
 import pytest
+from pydantic import ValidationError
 
 from simforge.foundations.quant.sampling import model
 from simforge.foundations.quant.sampling.schemas import SamplingInputs
@@ -31,12 +32,32 @@ def test_the_school_by_hand() -> None:
 def test_a_stratified_sample_copies_the_school() -> None:
     assert run(method="stratified").result.picked_groups == [16, 12, 8, 4]
     assert run(method="quota").result.picked_groups == [16, 12, 8, 4]
-    # 10 students: 4, 3, 2, 1. 7 students: 2.8, 2.1, 1.4, 0.7, so 2 + 2 + 1 + 0 and the two
-    # largest remainders, 0.8 and 0.7, get one more.
-    assert model.quotas(10) == [4, 3, 2, 1]
-    assert model.quotas(7) == [3, 2, 1, 1]
-    for n in range(4, 501):
-        assert sum(model.quotas(n)) == n
+    for n in range(10, 501, 10):
+        shares = model.quotas(n)
+        assert sum(shares) == n
+        assert [x * 1000 for x in shares] == [n * size for size in (400, 300, 200, 100)]
+
+
+def test_sizes_that_no_stratified_sample_could_copy_are_refused() -> None:
+    # 7 students can't be split 4 : 3 : 2 : 1, and rounding would lean to the younger years.
+    with pytest.raises(ValidationError, match="multiple of 10"):
+        SamplingInputs(sample_size=37)
+
+
+def test_students_who_are_only_easy_to_find_do_no_harm() -> None:
+    r = by_method(easy_extra=0, spread=1.5)
+    assert r["quota"].lean == 0
+    assert r["convenience"].lean == pytest.approx(1, rel=1e-12)  # the youngest: 9 against 8
+    assert by_method(easy_extra=0, difference=0)["convenience"].lean == 0
+
+
+def test_nobody_sleeps_less_than_nothing_or_more_than_a_day() -> None:
+    for difference in (0, 1.5):
+        for extra in (0, 2):
+            hours = model.school(
+                SamplingInputs(difference=difference, spread=1.5, easy_extra=extra)
+            )
+            assert 0 < hours.min() < hours.max() < 24
 
 
 def test_the_fixed_samples_by_hand() -> None:
@@ -49,7 +70,7 @@ def test_the_fixed_samples_by_hand() -> None:
     assert r["quota"].scatter == r["convenience"].scatter == 0
 
 
-@pytest.mark.parametrize("n", [20, 40, 250])
+@pytest.mark.parametrize("n", [10, 40, 250])
 def test_the_scatter_of_random_and_stratified_samples(n: int) -> None:
     """The formulas for samples without replacement, worked out from the list itself."""
     repeats = 2000
@@ -83,7 +104,7 @@ def test_systematic_samples_take_every_nth() -> None:
     scatter = by_method(repeats=2000)["systematic"].scatter
     assert scatter == pytest.approx(float(np.std(every)), rel=5 / math.sqrt(4000))
     # A size that doesn't divide 1000 still asks that many different students.
-    for n in (7, 333, 499):
+    for n in (30, 330, 490):
         assert len(set(run(method="systematic", sample_size=n, repeats=10).result.picked)) == n
 
 
@@ -104,8 +125,8 @@ def test_the_numbers_do_not_depend_on_which_method_is_shown() -> None:
 
 
 def test_checks_at_the_limits() -> None:
-    for n in (4, 500):
-        for difference, spread, extra in ((0, 0, 0), (2, 3, 2)):
+    for n in (10, 500):
+        for difference, spread, extra in ((0, 0, 0), (1.5, 1.5, 2)):
             out = run(
                 sample_size=n, difference=difference, spread=spread, easy_extra=extra, repeats=10
             )

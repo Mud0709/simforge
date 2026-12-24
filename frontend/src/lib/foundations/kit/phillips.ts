@@ -20,6 +20,8 @@ function answer({ parameters: p, result: { before: b, short: s, long: l } }: R):
   if (p.event === "cost") {
     if (p.cost_push === 0 && s.unemployment === b.unemployment)
       return `Nothing has changed yet. Unemployment stays at its natural rate, ${pc(b.unemployment, 3)}, and inflation at the ${pc(b.inflation, 3)} people expect.`;
+    if (p.cost_push === 0)
+      return `Costs haven't risen, so the curve stays where it is and the economy only moves along it: ${jobs} and ${prices}. Later both go back to where they were.`;
     const both = s.unemployment > b.unemployment && s.inflation > b.inflation;
     const start = both
       ? "Dearer production leaves no trade between inflation and jobs, because both get worse"

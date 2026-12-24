@@ -36,9 +36,9 @@ ASSUMPTIONS = [
     ),
     Assumption(
         id="join",
-        statement="Boats join while boats make a profit and leave when they make a loss, at most "
-        "30% of them a year. The last licences are taken more slowly. That sets how fast things "
-        "settle, not where.",
+        statement="Fishing starts with 2 boats in a full sea. Boats join while boats make a profit "
+        "and leave when they make a loss, at most 30% of them a year. The last licences are taken "
+        "more slowly. That sets how fast things settle, not where.",
     ),
     Assumption(id="same", statement="All boats are alike, and the price does not depend on them."),
     Assumption(
