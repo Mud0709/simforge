@@ -437,6 +437,81 @@ describe("binomial and normal distributions", () => {
   });
 });
 
+describe("waves, monetary policy and conditional probability", () => {
+  it("travelling waves", () => {
+    // λ = 1/2 = 0.5 m, so 0.75 m is one and a half of them; 0.6 m is 1.2, and 0.2 x 360 = 72.
+    expect(say("waves: default")).toMatch(/0\.5 m, .*1\.5 wavelengths away.*opposite/);
+    expect(say("waves: in step")).toMatch(/2 wavelengths away.*together/);
+    expect(say("waves: between")).toMatch(/1\.2 wavelengths away.*72°/);
+    expect(say("waves: source")).toMatch(/the source itself/);
+    expect(marked("waves: default")[0]![0]).toBeCloseTo(0.75, 9);
+  });
+  it("two-source interference", () => {
+    // s = 633 nm x 2 m / 0.25 mm = 5.064 mm, so the first dark place is at half of it, 2.532.
+    const light = say("interference: default");
+    expect(light).toMatch(/first 2\.53 mm.*5 mm out.*0\.987 wavelengths.*almost in step.*bright/);
+    expect(say("interference: dark")).toMatch(/0\.5 wavelengths, so they arrive opposite.*dark/);
+    expect(say("interference: middle")).toMatch(/both paths are equal/);
+    // Three waves out, at the zero of slits a third as wide as their gap.
+    expect(say("interference: missing")).toMatch(/3 wavelengths.*slits this wide send almost no/);
+    // β = π x 0.08 x 10.1/(2000 x 633e-6) = 2.005, so sin²β/β² = 0.205 of the light.
+    expect(say("interference: dim")).toMatch(/almost in step, but slits this wide send less light/);
+    // λ = 0.4 m: the hyperbola 0.1 √(1 + 16/(0.75² − 0.1²)) = 0.547 m.
+    expect(say("interference: speakers")).toMatch(/first 0\.547 m.*quiet/);
+    // Speakers 0.1 m apart never make a path 0.2 m longer.
+    expect(say("interference: one speaker")).toMatch(/cancel nowhere.*partly add up/);
+    const [dark, place] = marked("interference: default") as [number[], number[]];
+    expect(Math.abs(dark[0]! - 2.532)).toBeLessThan(0.05); // the nearest calculated point
+    expect(place[0]).toBe(5);
+  });
+  it("monetary policy", () => {
+    // One point is worth 20 + 30 = 50: AD 870 -> 920, on the slope of AS Y = 500 + 5P.
+    expect(say("monetary-policy: default")).toMatch(
+      /5% to 4%.*\$50 billion more.*\$935 billion to \$960 billion.*87 to 92.*2\.4%/,
+    );
+    expect(marked("monetary-policy: default")).toEqual([
+      [935, 87],
+      [960, 92],
+      [400, 5], // the same two moments in the money market
+      [420, 4],
+    ]);
+    expect(say("monetary-policy: closes")).toMatch(/2\.4%.*gap is closed/);
+    expect(say("monetary-policy: floor")).toMatch(/can't go below 0%/);
+    expect(say("monetary-policy: trap")).toMatch(/already 0%.*nobody spends more/);
+    expect(say("monetary-policy: worried")).toMatch(/nobody reacts/);
+    expect(say("monetary-policy: unmoved")).toMatch(
+      /dearer, but nobody reacts.*only works through/,
+    );
+    expect(say("monetary-policy: shy")).toMatch(/\$20 billion more.*Even a rate of 0%/);
+    expect(say("monetary-policy: too hot")).toMatch(/dearer.*7% to close the inflationary gap/);
+    const r = run("monetary-policy: money");
+    const market = kitModule(r).charts(r)[1]!;
+    expect(market.title).toMatch(/money/i);
+    expect(market.data.length).toBeGreaterThanOrEqual(3);
+  });
+  it("conditional probability", () => {
+    // 0.009 / (0.009 + 0.0891) = 9.17%.
+    expect(say("probability: default")).toMatch(/1% to 9\.17%.*98 test positive, and 9 of/);
+    expect(say("probability: useless")).toMatch(/changes nothing.*independent/);
+    // 18 of the 40 in B, against 30 of all 80.
+    expect(say("probability: table")).toMatch(/37\.5% to 45%.*40 people.*18/);
+    // 0.005 / (0.005 + 0.006 + 0.01) = 23.8%, and 0.01 / 0.021 = 47.6%.
+    expect(say("probability: three")).toMatch(/50% to 23\.8%.*source is now 3.*20%.*47\.6%/);
+    // 0.1 x 0.9 = 0.9 x 0.1.
+    expect(say("probability: even")).toMatch(/90 of those.*as many false alarms as real/);
+    // In 100,000 people: 10 ill, 9 of them found, and 10 false alarms.
+    expect(say("probability: rare")).toMatch(/Of 100,000 people, about 19 .*and 9 of those/);
+    // Only 10% are healthy, so they aren't "so common".
+    expect(say("probability: bad")).toMatch(/\. The false alarms outnumber the real cases/);
+    // The counts typed in, not those of the picture's 1,000.
+    expect(say("probability: many")).toMatch(/4,000 people.*1,800 of them/);
+    // 0.01/0.02 = 50% again, though sources 2 and 3 move.
+    expect(say("probability: one unmoved")).toMatch(/source 1 at 50%.*is still 1/);
+    // 0.3 x 0.02 = 0.2 x 0.03, each 0.006 of 0.017.
+    expect(say("probability: shared")).toMatch(/Sources 2 and 3 are.*35\.3% each/);
+  });
+});
+
 describe("a list of numbers", () => {
   const limits = { min: 3, max: 5 };
   it("reads numbers however they are separated", () => {

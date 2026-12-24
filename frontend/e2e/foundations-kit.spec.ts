@@ -37,6 +37,14 @@ const PAGES: [path: string, answer: RegExp, letters: number][] = [
   ["physics/circuits", /1\.5 A.*1 A.*0\.5 A/, 3],
   // Sxy/Sxx = 151/42 = 3.6 and 61 + 3.6 = 64.6.
   ["quant/correlation", /^x predicts y roughly.*r = 0\.809.*y = 64\.6/, 1],
+  // 1/2 = 0.5 m: 0.75 m is 1.5 wavelengths.
+  ["physics/waves", /^The wave moves on.*0\.5 m.*1\.5 wavelengths/, 1],
+  // 633 nm x 2 m / 0.25 mm = 5.064 mm between bright fringes; dark halfway.
+  ["physics/interference", /^The waves cancel.*first 2\.53 mm.*0\.987 wavelengths/, 2],
+  // One point off adds 20 + 30 to spending; half of it becomes output on the sloping part.
+  ["economy/monetary-policy", /^Cutting the interest rate.*\$935 billion.*\$960 billion/, 2],
+  // 9 ill among 98.1 positives in 1000.
+  ["quant/probability", /^A positive test moves.*1% to 9\.17%/, 0],
   // (210 + 252 + 210)/1024 = 65.6%. The letter is on the second graph.
   ["quant/distributions", /^After 1,000 tries.*exact chance is 65\.6%/, 0],
 ];

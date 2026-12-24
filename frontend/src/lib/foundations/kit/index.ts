@@ -11,10 +11,14 @@ import { doppler } from "./doppler";
 import { energy } from "./energy";
 import { gasLaws } from "./gasLaws";
 import { heating } from "./heating";
+import { interference } from "./interference";
+import { monetaryPolicy } from "./monetaryPolicy";
+import { probability } from "./probability";
 import { regression } from "./regression";
 import { slope } from "./slope";
 import { standingWaves } from "./standingWaves";
 import { trade } from "./trade";
+import { waves } from "./waves";
 import type { KitId, KitModule, KitResponse, KitResponses } from "./types";
 
 export const KIT: { readonly [K in KitId]: KitModule<KitResponses[K]> } = {
@@ -32,6 +36,10 @@ export const KIT: { readonly [K in KitId]: KitModule<KitResponses[K]> } = {
   "physics.foundations.circuits": circuits,
   "quant.foundations.regression": regression,
   "quant.foundations.distributions": distributions,
+  "economy.foundations.monetary_policy": monetaryPolicy,
+  "physics.foundations.waves": waves,
+  "physics.foundations.interference": interference,
+  "quant.foundations.probability": probability,
 };
 
 /** The definition that belongs to this response. */

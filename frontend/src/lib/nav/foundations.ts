@@ -57,6 +57,22 @@ export const PHYSICS: readonly ModuleCard[] = [
       "small-angle period is shown beside its exact one.",
   },
   {
+    name: "Travelling waves",
+    syllabus: "C.2 (SL and HL)",
+    href: "/foundations/physics/waves",
+    question: "What moves when a wave passes?",
+    description:
+      "Send a wave through a medium and watch one point of it. See why the graph along the wave and the graph over time are not the same.",
+  },
+  {
+    name: "Two-source interference",
+    syllabus: "C.3 (SL; wide slits HL)",
+    href: "/foundations/physics/interference",
+    question: "Where do two waves cancel?",
+    description:
+      "Shine light through two slits, or walk past two speakers, and find where the waves add up and where they cancel.",
+  },
+  {
     name: "Standing waves",
     syllabus: "C.4 (SL and HL)",
     href: "/foundations/physics/standing-waves",
@@ -177,6 +193,14 @@ export const ECONOMICS: readonly ModuleCard[] = [
       "supply curves.",
   },
   {
+    name: "Monetary policy",
+    syllabus: "3.5 (money market HL)",
+    href: "/foundations/economy/monetary-policy",
+    question: "How do interest rates steer the economy?",
+    description:
+      "Change the interest rate or the supply of money and follow it through spending to output and prices. Find the rate that closes the gap.",
+  },
+  {
     name: "Exchange rates",
     syllabus: "4.5 (fixed rates HL)",
     href: "/foundations/economy/exchange-rate",
@@ -223,6 +247,14 @@ export const MATHS: readonly ModuleCard[] = [
     description:
       "Type in pairs of numbers and watch a line turn until it fits them best. Then use it to " +
       "predict, and see when you shouldn’t.",
+  },
+  {
+    name: "Conditional probability",
+    syllabus: "Maths AA 4.6 and 4.11 (Bayes’ theorem HL 4.13)",
+    href: "/foundations/quant/probability",
+    question: "How much does a clue change the chance?",
+    description:
+      "Work out what a positive test really means, check whether two events are independent, and turn P(B|A) round into P(A|B).",
   },
   {
     name: "Binomial and normal distributions",

@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, wind and three stars on `feature/projectile-wind-and-figure-eight`
+Last updated: 2026-12-24, four IB pages on `feature/ib-interference-monetary-probability`, with wind and three stars merged in
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,8 +9,9 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge #92 (`feature/pages-explain-themselves`), then #94 (`feature/saved-runs-and-dataset-picker`), then
-#93 (`feature/projectile-wind-and-figure-eight`), which contains both, each once its CI is green.
+Merge #93 (`feature/projectile-wind-and-figure-eight`), then #91
+(`feature/ib-interference-monetary-probability`), which contains it, then #95
+(`feature/ib-springs-fluids-resistance-decay`), which contains both, each once its CI is green.
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
@@ -27,13 +28,17 @@ Merge #92 (`feature/pages-explain-themselves`), then #94 (`feature/saved-runs-an
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## Last task: wind on the projectiles and the figure-eight orbit (2026-12-24)
+## Last task: four IB pages (2026-12-24)
+- Travelling waves (C.2), two-source interference (C.3), monetary policy (Econ 3.5), conditional
+  probability (AA 4.6, 4.11, 4.13), each with a picture, a worked formula, practice questions and a guide chapter.
+
+## Before that: wind on the projectiles and the figure-eight orbit (2026-12-24)
 - **Wind:** a steady, level wind on both projectile pages. With none, every number is as before, so versions
   stay. The best-angle, integrator and drag-comparison pages are still air only.
 - **Three stars, one path** (`/physics/three-body`): three equal stars on one figure eight; move one or
   change its mass and see how long the eight lasts. Runs stop where two accuracies no longer agree.
 
-## Before that: saved runs, a report and changing the data in place (2026-12-24)
+## Also: saved runs, a report and changing the data in place (2026-12-24)
 - **Saved runs** open on their result, worked out again and compared with the original's fingerprint, and
   can be deleted from the log (ARCHITECTURE decision 42).
 - **One-page report:** any result prints on one A4 page or saves as a PDF, with no new dependency.

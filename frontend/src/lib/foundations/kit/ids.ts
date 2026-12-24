@@ -16,6 +16,10 @@ export const KIT_PAGES: Readonly<Record<KitId, string>> = {
   "physics.foundations.circuits": "/foundations/physics/circuits",
   "quant.foundations.regression": "/foundations/quant/correlation",
   "quant.foundations.distributions": "/foundations/quant/distributions",
+  "economy.foundations.monetary_policy": "/foundations/economy/monetary-policy",
+  "physics.foundations.waves": "/foundations/physics/waves",
+  "physics.foundations.interference": "/foundations/physics/interference",
+  "quant.foundations.probability": "/foundations/quant/probability",
 };
 
 export const KIT_IDS = Object.keys(KIT_PAGES) as KitId[];

@@ -92,4 +92,8 @@ export const PAGES = [
   page("physics.foundations.circuits", "/foundations/physics/circuits", "Run"),
   page("quant.foundations.regression", "/foundations/quant/correlation", "Run"),
   page("quant.foundations.distributions", "/foundations/quant/distributions", "Run"),
+  page("economy.foundations.monetary_policy", "/foundations/economy/monetary-policy", "Run"),
+  page("physics.foundations.waves", "/foundations/physics/waves", "Run"),
+  page("physics.foundations.interference", "/foundations/physics/interference", "Run"),
+  page("quant.foundations.probability", "/foundations/quant/probability", "Run"),
 ];

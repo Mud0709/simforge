@@ -31,6 +31,7 @@ from simforge.api.routes.foundations_economy_kit import (
     EXTERNALITIES,
     FOUNDATIONS_AD_AS,
     GDP,
+    MONETARY_POLICY,
     TRADE,
 )
 from simforge.api.routes.foundations_physics import COLLISIONS as FOUNDATIONS_COLLISIONS
@@ -46,11 +47,17 @@ from simforge.api.routes.foundations_physics_kit import (
     ENERGY,
     GAS_LAWS,
     HEATING,
+    INTERFERENCE,
     SLOPE,
     STANDING_WAVES,
+    WAVES,
 )
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
-from simforge.api.routes.foundations_quant_kit import DISTRIBUTIONS, FOUNDATIONS_REGRESSION
+from simforge.api.routes.foundations_quant_kit import (
+    DISTRIBUTIONS,
+    FOUNDATIONS_REGRESSION,
+    PROBABILITY,
+)
 from simforge.api.routes.kinetic import GAS
 from simforge.api.routes.orbit_integrators import ORBIT_INTEGRATORS
 from simforge.api.routes.orbits import TWO_BODY
@@ -100,6 +107,7 @@ from simforge.foundations.economy.gdp.schemas import GdpResponse
 from simforge.foundations.economy.inequality.schemas import InequalityResponse
 from simforge.foundations.economy.intervention.schemas import InterventionResponse
 from simforge.foundations.economy.market.schemas import MarketResponse
+from simforge.foundations.economy.monetary_policy.schemas import MonetaryPolicyResponse
 from simforge.foundations.economy.trade.schemas import TradeResponse
 from simforge.foundations.physics.circuits.schemas import CircuitsResponse
 from simforge.foundations.physics.collisions.schemas import FoundationsCollisionsResponse
@@ -110,13 +118,16 @@ from simforge.foundations.physics.gas_laws.schemas import GasLawsResponse
 from simforge.foundations.physics.graphing.schemas import FoundationsGraphingResponse
 from simforge.foundations.physics.gravity.schemas import FoundationsGravityResponse
 from simforge.foundations.physics.heating.schemas import HeatingResponse
+from simforge.foundations.physics.interference.schemas import InterferenceResponse
 from simforge.foundations.physics.kinematics.schemas import FoundationsKinematicsResponse
 from simforge.foundations.physics.shm.schemas import FoundationsShmResponse
 from simforge.foundations.physics.slope.schemas import SlopeResponse
 from simforge.foundations.physics.standing_waves.schemas import StandingWavesResponse
 from simforge.foundations.physics.uncertainty.schemas import FoundationsUncertaintyResponse
+from simforge.foundations.physics.waves.schemas import WavesResponse
 from simforge.foundations.quant.descriptive.schemas import DescriptiveResponse
 from simforge.foundations.quant.distributions.schemas import DistributionsResponse
+from simforge.foundations.quant.probability.schemas import ProbabilityResponse
 from simforge.foundations.quant.regression.schemas import FoundationsRegressionResponse
 from simforge.persistence.experiments import ExperimentRecord, ExperimentRepository
 from simforge.physics.charged.schemas import ChargedResponse
@@ -235,7 +246,11 @@ ModelResponse = Annotated[
     | Annotated[GasLawsResponse, Tag(GAS_LAWS.info.id)]
     | Annotated[CircuitsResponse, Tag(CIRCUITS.info.id)]
     | Annotated[FoundationsRegressionResponse, Tag(FOUNDATIONS_REGRESSION.info.id)]
-    | Annotated[DistributionsResponse, Tag(DISTRIBUTIONS.info.id)],
+    | Annotated[DistributionsResponse, Tag(DISTRIBUTIONS.info.id)]
+    | Annotated[WavesResponse, Tag(WAVES.info.id)]
+    | Annotated[InterferenceResponse, Tag(INTERFERENCE.info.id)]
+    | Annotated[MonetaryPolicyResponse, Tag(MONETARY_POLICY.info.id)]
+    | Annotated[ProbabilityResponse, Tag(PROBABILITY.info.id)],
     Discriminator(_model_id),
 ]
 

@@ -1392,15 +1392,19 @@ file's profile and change how it is read.
 | GET, POST | `/api/v1/foundations/economy/exchange-rate/info`, `.../simulate` | IB Foundations E6: a floating or fixed rate after shifts, and what goods cost |
 | GET, POST | `/api/v1/foundations/economy/trade/info`, `.../simulate` | IB Foundations E7: no trade, free trade and a tariff, quota or subsidy |
 | GET, POST | `/api/v1/foundations/economy/gdp/info`, `.../simulate` | IB Foundations E9: nominal, real and per-person growth, and a weighted price index |
+| GET, POST | `/api/v1/foundations/economy/monetary-policy/info`, `.../simulate` | IB Foundations E10: an interest rate or money supply change, traced to output and prices |
 | GET, POST | `/api/v1/foundations/physics/slope/info`, `.../simulate` | IB Foundations P2: forces on a block on a slope, whether it slides, and the pushes that hold or move it |
 | GET, POST | `/api/v1/foundations/physics/energy/info`, `.../simulate` | IB Foundations P4: energy along a track with resistance, or the efficiency of a motor |
 | GET, POST | `/api/v1/foundations/physics/standing-waves/info`, `.../simulate` | IB Foundations P6: harmonics of a string, an open or a closed pipe |
 | GET, POST | `/api/v1/foundations/physics/doppler/info`, `.../simulate` | IB Foundations P6: a moving source or listener of sound, or light |
+| GET, POST | `/api/v1/foundations/physics/waves/info`, `.../simulate` | IB Foundations P6: a travelling wave and one watched point |
+| GET, POST | `/api/v1/foundations/physics/interference/info`, `.../simulate` | IB Foundations P6: two slits or two speakers, exact path lengths and the pattern |
 | GET, POST | `/api/v1/foundations/physics/heating/info`, `.../simulate` | IB Foundations P7: temperature and phase of a heated sample over time |
 | GET, POST | `/api/v1/foundations/physics/gas-laws/info`, `.../simulate` | IB Foundations P7: an ideal gas before and after one change |
 | GET, POST | `/api/v1/foundations/physics/circuits/info`, `.../simulate` | IB Foundations P8: three resistors on a real cell, in series, parallel or both |
 | GET, POST | `/api/v1/foundations/quant/correlation/info`, `.../simulate` | IB Foundations Q2: Pearson's r, both regression lines and a prediction, from two lists of numbers |
 | GET, POST | `/api/v1/foundations/quant/distributions/info`, `.../simulate` | IB Foundations Q3: seeded binomial or normal tries beside the exact chances |
+| GET, POST | `/api/v1/foundations/quant/probability/info`, `.../simulate` | IB Foundations Q4: conditional probability from a test, a table or three sources |
 | POST | `/api/v1/foundations/physics/shm/simulate` | IB Foundations P5: SHM of a spring or a small-angle pendulum over two periods (x, v, a, energies), the 2.3 engine's x, the pendulum's exact period, and per-run checks |
 | GET | `/api/v1/foundations/physics/uncertainty/info`, `.../presets` | IB Foundations P11: model metadata and presets |
 | POST | `/api/v1/foundations/physics/uncertainty/simulate` | IB Foundations P11: two measurements combined by +, −, ×, ÷ or a power: the IB rule, the true worst case, the quadrature spread, a seeded sample and per-run checks |

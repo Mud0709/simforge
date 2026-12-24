@@ -1,5 +1,6 @@
 """IB Foundations Physics over HTTP, the modules on the shared kit: P2 slopes, P4 energy, P6
-standing waves and the Doppler effect, P7 heating and gas laws, P8 circuits."""
+travelling and standing waves, interference and the Doppler effect, P7 heating and gas laws, P8
+circuits."""
 
 from __future__ import annotations
 
@@ -38,6 +39,12 @@ from simforge.foundations.physics.heating.schemas import (
     HeatingRequest,
     HeatingResponse,
 )
+from simforge.foundations.physics.interference import model as interference
+from simforge.foundations.physics.interference.schemas import (
+    InterferenceInputs,
+    InterferenceRequest,
+    InterferenceResponse,
+)
 from simforge.foundations.physics.slope import model as slope
 from simforge.foundations.physics.slope.schemas import SlopeInputs, SlopeRequest, SlopeResponse
 from simforge.foundations.physics.standing_waves import model as standing_waves
@@ -46,6 +53,8 @@ from simforge.foundations.physics.standing_waves.schemas import (
     StandingWavesRequest,
     StandingWavesResponse,
 )
+from simforge.foundations.physics.waves import model as waves
+from simforge.foundations.physics.waves.schemas import WavesInputs, WavesRequest, WavesResponse
 
 router = APIRouter(prefix="/foundations/physics", tags=["foundations"])
 
@@ -69,6 +78,18 @@ def _energy_headline(s: dict[str, Any]) -> str:
 
 def _standing_waves_headline(s: dict[str, Any]) -> str:
     return f"Harmonic {s['harmonic']} at {fmt.words(s['frequency'])} Hz"
+
+
+def _waves_headline(s: dict[str, Any]) -> str:
+    return (
+        f"Waves {fmt.words(s['wavelength'])} m long; the point is "
+        f"{fmt.words(s['phase_difference'])}° out of step with the source"
+    )
+
+
+def _interference_headline(s: dict[str, Any]) -> str:
+    doing = {"in_step": "add up", "opposite": "cancel", "between": "partly cancel"}[s["meeting"]]
+    return f"The waves {doing}: {fmt.words(s['waves_difference'])} wavelengths of path difference"
 
 
 def _doppler_headline(s: dict[str, Any]) -> str:
@@ -123,6 +144,24 @@ STANDING_WAVES = kit_entry(
     StandingWavesResponse,
     _standing_waves_headline,
     exact,
+)
+WAVES = kit_entry(
+    waves,
+    WavesRequest,
+    WavesInputs,
+    WavesResponse,
+    _waves_headline,
+    # The phase difference is what is left of up to 20 waves of 360 degrees.
+    rounding(lambda i: 360 * i["place"] * i["frequency"] / i["wave_speed"]),
+)
+INTERFERENCE = kit_entry(
+    interference,
+    InterferenceRequest,
+    InterferenceInputs,
+    InterferenceResponse,
+    _interference_headline,
+    # The intensity is at most 1 and can come out near 0 where the waves cancel.
+    rounding(lambda i: 1.0),
 )
 DOPPLER = kit_entry(
     doppler,
@@ -228,3 +267,25 @@ def circuits_info() -> ModelInfo:
 @router.post("/circuits/simulate")
 async def simulate_circuits(request: CircuitsRequest, repo: Repository) -> CircuitsResponse:
     return await execute(CIRCUITS, request, repo, save=request.save_experiment)
+
+
+@router.get("/waves/info")
+def waves_info() -> ModelInfo:
+    return waves.MODEL_INFO
+
+
+@router.post("/waves/simulate")
+async def simulate_waves(request: WavesRequest, repo: Repository) -> WavesResponse:
+    return await execute(WAVES, request, repo, save=request.save_experiment)
+
+
+@router.get("/interference/info")
+def interference_info() -> ModelInfo:
+    return interference.MODEL_INFO
+
+
+@router.post("/interference/simulate")
+async def simulate_interference(
+    request: InterferenceRequest, repo: Repository
+) -> InterferenceResponse:
+    return await execute(INTERFERENCE, request, repo, save=request.save_experiment)

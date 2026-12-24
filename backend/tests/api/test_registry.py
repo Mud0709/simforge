@@ -737,6 +737,47 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         {"trials": 23, "chance": 0.31, "least": 5, "most": 9, "tries": 731, "seed": 77},
         None,
     ),
+    (  # Track A, P6
+        "physics.foundations.waves",
+        "/api/v1/foundations/physics/waves/simulate",
+        {
+            "kind": "longitudinal",
+            "amplitude": 2.3,
+            "frequency": 7.1,
+            "wave_speed": 3.9,
+            "place": 1.9,
+        },
+        None,
+    ),
+    (  # Track A, P6: slits wide enough to fade the pattern
+        "physics.foundations.interference",
+        "/api/v1/foundations/physics/interference/simulate",
+        {
+            "wavelength": 589.0,
+            "slit_gap": 0.31,
+            "screen": 1.7,
+            "screen_place": -7.9,
+            "slit_width": 0.07,
+        },
+        None,
+    ),
+    (  # Track A, E10
+        "economy.foundations.monetary_policy",
+        "/api/v1/foundations/economy/monetary-policy/simulate",
+        {
+            "policy": "money",
+            "money_change": -17.0,
+            "supply_model": "neoclassical",
+            "starting_rate": 3.7,
+        },
+        None,
+    ),
+    (  # Track A, Q4
+        "quant.foundations.probability",
+        "/api/v1/foundations/quant/probability/simulate",
+        {"kind": "three", "share_1": 0.37, "share_2": 0.21, "chance_3": 0.013},
+        None,
+    ),
     (
         "physics.three_body.figure_eight",
         "/api/v1/physics/three-body/figure-eight/simulate",

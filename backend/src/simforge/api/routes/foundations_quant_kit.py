@@ -1,5 +1,5 @@
 """IB Foundations Maths over HTTP, the modules on the shared kit: Q2 regression, Q3 binomial and
-normal distributions."""
+normal distributions, Q4 conditional probability."""
 
 from __future__ import annotations
 
@@ -17,6 +17,12 @@ from simforge.foundations.quant.distributions.schemas import (
     DistributionsInputs,
     DistributionsRequest,
     DistributionsResponse,
+)
+from simforge.foundations.quant.probability import model as probability
+from simforge.foundations.quant.probability.schemas import (
+    ProbabilityInputs,
+    ProbabilityRequest,
+    ProbabilityResponse,
 )
 from simforge.foundations.quant.regression import model as regression
 from simforge.foundations.quant.regression.schemas import (
@@ -38,6 +44,11 @@ def _distributions_headline(s: dict[str, Any]) -> str:
         f"{fmt.words(100 * s['share'])}% of the tries landed in the range, against an exact chance "
         f"of {fmt.words(100 * s['probability'])}%"
     )
+
+
+def _probability_headline(s: dict[str, Any]) -> str:
+    before, after = fmt.words(100 * s["p_a"]), fmt.words(100 * s["a_given_b"])
+    return f"The clue moves the chance from {before}% to {after}%"
 
 
 def _distributions_tolerances(
@@ -77,6 +88,19 @@ FOUNDATIONS_REGRESSION = kit_entry(
         )
     },
 )
+PROBABILITY = kit_entry(
+    probability,
+    ProbabilityRequest,
+    ProbabilityInputs,
+    ProbabilityResponse,
+    _probability_headline,
+    lambda inputs, summary: {
+        "*": Tolerance.exact(
+            "Exact fractions, each rounded once at the end: a replay on any CPU gives the same "
+            "bits."
+        )
+    },
+)
 DISTRIBUTIONS = kit_entry(
     distributions,
     DistributionsRequest,
@@ -109,3 +133,15 @@ async def simulate_distributions(
     request: DistributionsRequest, repo: Repository
 ) -> DistributionsResponse:
     return await execute(DISTRIBUTIONS, request, repo, save=request.save_experiment)
+
+
+@router.get("/probability/info")
+def probability_info() -> ModelInfo:
+    return probability.MODEL_INFO
+
+
+@router.post("/probability/simulate")
+async def simulate_probability(
+    request: ProbabilityRequest, repo: Repository
+) -> ProbabilityResponse:
+    return await execute(PROBABILITY, request, repo, save=request.save_experiment)

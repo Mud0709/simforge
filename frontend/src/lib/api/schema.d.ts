@@ -664,6 +664,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/economy/monetary-policy/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Monetary Policy Info */
+    get: operations["monetary_policy_info_api_v1_foundations_economy_monetary_policy_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/monetary-policy/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Monetary Policy */
+    post: operations["simulate_monetary_policy_api_v1_foundations_economy_monetary_policy_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/economy/trade/info": {
     parameters: {
       query?: never;
@@ -1072,6 +1106,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/physics/interference/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Interference Info */
+    get: operations["interference_info_api_v1_foundations_physics_interference_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/interference/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Interference */
+    post: operations["simulate_interference_api_v1_foundations_physics_interference_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/physics/kinematics/info": {
     parameters: {
       query?: never;
@@ -1293,6 +1361,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/physics/waves/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Waves Info */
+    get: operations["waves_info_api_v1_foundations_physics_waves_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/waves/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Waves */
+    post: operations["simulate_waves_api_v1_foundations_physics_waves_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/quant/correlation/info": {
     parameters: {
       query?: never;
@@ -1389,6 +1491,40 @@ export interface paths {
     put?: never;
     /** Simulate Distributions */
     post: operations["simulate_distributions_api_v1_foundations_quant_distributions_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/quant/probability/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Probability Info */
+    get: operations["probability_info_api_v1_foundations_quant_probability_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/quant/probability/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Probability */
+    post: operations["simulate_probability_api_v1_foundations_quant_probability_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -3026,6 +3162,32 @@ export interface components {
        * @description Annualised; approximate.
        */
       sharpe: [number, number] | null;
+    };
+    /**
+     * Branch
+     * @description A, not A, or one of the sources.
+     */
+    Branch: {
+      /**
+       * After
+       * @description Given B: with_clue / P(B).
+       */
+      after: number;
+      /**
+       * Chance
+       * @description Before the clue.
+       */
+      chance: number;
+      /**
+       * Clue Chance
+       * @description Chance of B given this branch; null when the branch never happens.
+       */
+      clue_chance: number | null;
+      /**
+       * With Clue
+       * @description Chance of this branch and B together.
+       */
+      with_clue: number;
     };
     /** BuyAndHoldSpec */
     BuyAndHoldSpec: {
@@ -7781,6 +7943,32 @@ export interface components {
        */
       x2: number[];
     };
+    /** Fringe */
+    Fringe: {
+      /**
+       * Formula Place
+       * @description From s = λD/d, in m.
+       */
+      formula_place: number;
+      /** Intensity */
+      intensity: number;
+      /**
+       * Kind
+       * @description Strong: the waves arrive in step. Weak: they cancel.
+       * @enum {string}
+       */
+      kind: "strong" | "weak";
+      /**
+       * Place
+       * @description Exact distance from the middle, in m.
+       */
+      place: number;
+      /**
+       * Waves Difference
+       * @description Path difference in wavelengths: n or n + ½.
+       */
+      waves_difference: number;
+    };
     /** GasBlocks */
     GasBlocks: {
       /**
@@ -9470,6 +9658,242 @@ export interface components {
        */
       velocity_scale: number;
     };
+    /** InterferenceInputs */
+    InterferenceInputs: {
+      /**
+       * Frequency
+       * @description Sound: frequency f, in Hz.
+       * @default 850
+       */
+      frequency?: number;
+      /**
+       * Line Distance
+       * @description Sound: distance from the speakers to the line the listener walks along, in m.
+       * @default 4
+       */
+      line_distance?: number;
+      /**
+       * Listener
+       * @description Sound: where the listener stands, in m from the middle.
+       * @default 0.55
+       */
+      listener?: number;
+      /**
+       * Screen
+       * @description Light: distance D to the screen, in m.
+       * @default 2
+       */
+      screen?: number;
+      /**
+       * Screen Place
+       * @description Light: where on the screen to look, in mm from the middle.
+       * @default 5
+       */
+      screen_place?: number;
+      /**
+       * Slit Gap
+       * @description Light: distance d between the slits, in mm.
+       * @default 0.25
+       */
+      slit_gap?: number;
+      /**
+       * Slit Width
+       * @description Light: width b of each slit, in mm; 0 for slits too narrow to matter.
+       * @default 0
+       */
+      slit_width?: number;
+      /**
+       * Sound Speed
+       * @description Sound: speed of the waves, in m/s.
+       * @default 340
+       */
+      sound_speed?: number;
+      /**
+       * Speaker Gap
+       * @description Sound: distance between the speakers, in m.
+       * @default 1.5
+       */
+      speaker_gap?: number;
+      /**
+       * Wavelength
+       * @description Light: wavelength λ, in nm.
+       * @default 633
+       */
+      wavelength?: number;
+      /**
+       * Waves
+       * @description Light through two slits, or sound from two speakers.
+       * @default light
+       * @enum {string}
+       */
+      waves?: "light" | "sound";
+    };
+    /** InterferenceRequest */
+    InterferenceRequest: {
+      /**
+       * Frequency
+       * @description Sound: frequency f, in Hz.
+       * @default 850
+       */
+      frequency?: number;
+      /**
+       * Line Distance
+       * @description Sound: distance from the speakers to the line the listener walks along, in m.
+       * @default 4
+       */
+      line_distance?: number;
+      /**
+       * Listener
+       * @description Sound: where the listener stands, in m from the middle.
+       * @default 0.55
+       */
+      listener?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Screen
+       * @description Light: distance D to the screen, in m.
+       * @default 2
+       */
+      screen?: number;
+      /**
+       * Screen Place
+       * @description Light: where on the screen to look, in mm from the middle.
+       * @default 5
+       */
+      screen_place?: number;
+      /**
+       * Slit Gap
+       * @description Light: distance d between the slits, in mm.
+       * @default 0.25
+       */
+      slit_gap?: number;
+      /**
+       * Slit Width
+       * @description Light: width b of each slit, in mm; 0 for slits too narrow to matter.
+       * @default 0
+       */
+      slit_width?: number;
+      /**
+       * Sound Speed
+       * @description Sound: speed of the waves, in m/s.
+       * @default 340
+       */
+      sound_speed?: number;
+      /**
+       * Speaker Gap
+       * @description Sound: distance between the speakers, in m.
+       * @default 1.5
+       */
+      speaker_gap?: number;
+      /**
+       * Wavelength
+       * @description Light: wavelength λ, in nm.
+       * @default 633
+       */
+      wavelength?: number;
+      /**
+       * Waves
+       * @description Light through two slits, or sound from two speakers.
+       * @default light
+       * @enum {string}
+       */
+      waves?: "light" | "sound";
+    };
+    /** InterferenceResponse */
+    InterferenceResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["InterferenceInputs"];
+      result: components["schemas"]["InterferenceResult"];
+      summary: components["schemas"]["InterferenceSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** InterferenceResult */
+    InterferenceResult: {
+      /**
+       * Fringes
+       * @description The nearest strong and weak places on one side.
+       */
+      fringes: components["schemas"]["Fringe"][];
+      /**
+       * Intensity
+       * @description As a fraction of the middle's, where it is largest.
+       */
+      intensity: number;
+      /**
+       * Meeting
+       * @description In step or opposite: within 1/20 of a wavelength of it.
+       * @enum {string}
+       */
+      meeting: "in_step" | "between" | "opposite";
+      /**
+       * Path Difference
+       * @description How much further one wave travels to the chosen place, in m.
+       */
+      path_difference: number;
+      /**
+       * Phase Difference
+       * @description Between the two waves there, in degrees, from 0 (in step) to 180 (opposite).
+       */
+      phase_difference: number;
+      /**
+       * Spacing
+       * @description Fringe spacing s = λD/d, in m: a small-angle formula.
+       */
+      spacing: number;
+      /**
+       * Strong Places
+       * @description How many strong places there are on each side of the middle.
+       */
+      strong_places: number;
+      /**
+       * Wavelength
+       * @description In m.
+       */
+      wavelength: number;
+      /**
+       * Waves Difference
+       * @description The same in wavelengths.
+       */
+      waves_difference: number;
+    };
+    /** InterferenceSummary */
+    InterferenceSummary: {
+      /** Intensity */
+      intensity: number;
+      /** Meeting */
+      meeting: string;
+      /** Path Difference */
+      path_difference: number;
+      /** Spacing */
+      spacing: number;
+      /** Waves */
+      waves: string;
+      /** Waves Difference */
+      waves_difference: number;
+    };
     /**
      * InterpolatedConventions
      * @description What the Quant lab's profiler, NumPy's default percentile and Excel's QUARTILE.INC and
@@ -10576,6 +11000,293 @@ export interface components {
        * @description Compare today's price with L periods ago.
        */
       lookback: number;
+    };
+    /** MonetaryPolicyInputs */
+    MonetaryPolicyInputs: {
+      /**
+       * Ad Slope
+       * @description How much less is bought per index point on the price level, in $ billion.
+       * @default 5
+       */
+      ad_slope?: number;
+      /**
+       * Confidence
+       * @description How much of the usual reaction happens, in %: low when households and firms are too worried to borrow.
+       * @default 100
+       */
+      confidence?: number;
+      /**
+       * Consumption Response
+       * @description Consumption gained for each percentage point off the rate, in $ billion.
+       * @default 20
+       */
+      consumption_response?: number;
+      /**
+       * Expected Inflation
+       * @description Inflation people expect, in % a year. It only sets the real interest rate.
+       * @default 2
+       */
+      expected_inflation?: number;
+      /**
+       * Investment Response
+       * @description Investment gained for each percentage point off the rate, in $ billion.
+       * @default 30
+       */
+      investment_response?: number;
+      /**
+       * Money Change
+       * @description Change in the supply of money, in $ billion.
+       * @default 20
+       */
+      money_change?: number;
+      /**
+       * Money Response
+       * @description Extra money people want to hold for each percentage point off the rate, in $ billion.
+       * @default 20
+       */
+      money_response?: number;
+      /**
+       * Money Supply
+       * @description Money before the change, in $ billion.
+       * @default 400
+       */
+      money_supply?: number;
+      /**
+       * Policy
+       * @description Set the interest rate, or change the supply of money and let the money market find the rate (HL).
+       * @default rate
+       * @enum {string}
+       */
+      policy?: "rate" | "money";
+      /**
+       * Potential Output
+       * @description Output at full employment, $ billion.
+       * @default 1000
+       */
+      potential_output?: number;
+      /**
+       * Rate Change
+       * @description Change in the interest rate, in percentage points.
+       * @default -1
+       */
+      rate_change?: number;
+      /**
+       * Spending
+       * @description Total spending before the change at a price level of 100, in $ billion.
+       * @default 870
+       */
+      spending?: number;
+      /**
+       * Sras Slope
+       * @description Neoclassical only: how much more firms make in the short run per index point on the price level, in $ billion.
+       * @default 10
+       */
+      sras_slope?: number;
+      /**
+       * Starting Rate
+       * @description Interest rate before the change, in % a year.
+       * @default 5
+       */
+      starting_rate?: number;
+      /**
+       * Supply Model
+       * @description Which aggregate supply curve to use.
+       * @default keynesian
+       * @enum {string}
+       */
+      supply_model?: "keynesian" | "neoclassical";
+    };
+    /** MonetaryPolicyRequest */
+    MonetaryPolicyRequest: {
+      /**
+       * Ad Slope
+       * @description How much less is bought per index point on the price level, in $ billion.
+       * @default 5
+       */
+      ad_slope?: number;
+      /**
+       * Confidence
+       * @description How much of the usual reaction happens, in %: low when households and firms are too worried to borrow.
+       * @default 100
+       */
+      confidence?: number;
+      /**
+       * Consumption Response
+       * @description Consumption gained for each percentage point off the rate, in $ billion.
+       * @default 20
+       */
+      consumption_response?: number;
+      /**
+       * Expected Inflation
+       * @description Inflation people expect, in % a year. It only sets the real interest rate.
+       * @default 2
+       */
+      expected_inflation?: number;
+      /**
+       * Investment Response
+       * @description Investment gained for each percentage point off the rate, in $ billion.
+       * @default 30
+       */
+      investment_response?: number;
+      /**
+       * Money Change
+       * @description Change in the supply of money, in $ billion.
+       * @default 20
+       */
+      money_change?: number;
+      /**
+       * Money Response
+       * @description Extra money people want to hold for each percentage point off the rate, in $ billion.
+       * @default 20
+       */
+      money_response?: number;
+      /**
+       * Money Supply
+       * @description Money before the change, in $ billion.
+       * @default 400
+       */
+      money_supply?: number;
+      /**
+       * Policy
+       * @description Set the interest rate, or change the supply of money and let the money market find the rate (HL).
+       * @default rate
+       * @enum {string}
+       */
+      policy?: "rate" | "money";
+      /**
+       * Potential Output
+       * @description Output at full employment, $ billion.
+       * @default 1000
+       */
+      potential_output?: number;
+      /**
+       * Rate Change
+       * @description Change in the interest rate, in percentage points.
+       * @default -1
+       */
+      rate_change?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Spending
+       * @description Total spending before the change at a price level of 100, in $ billion.
+       * @default 870
+       */
+      spending?: number;
+      /**
+       * Sras Slope
+       * @description Neoclassical only: how much more firms make in the short run per index point on the price level, in $ billion.
+       * @default 10
+       */
+      sras_slope?: number;
+      /**
+       * Starting Rate
+       * @description Interest rate before the change, in % a year.
+       * @default 5
+       */
+      starting_rate?: number;
+      /**
+       * Supply Model
+       * @description Which aggregate supply curve to use.
+       * @default keynesian
+       * @enum {string}
+       */
+      supply_model?: "keynesian" | "neoclassical";
+    };
+    /** MonetaryPolicyResponse */
+    MonetaryPolicyResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["MonetaryPolicyInputs"];
+      result: components["schemas"]["MonetaryPolicyResult"];
+      summary: components["schemas"]["MonetaryPolicySummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** MonetaryPolicyResult */
+    MonetaryPolicyResult: {
+      after: components["schemas"]["Economy"];
+      /**
+       * At Floor
+       * @description The policy aimed below 0, and the rate stopped there: it can't go lower.
+       */
+      at_floor: boolean;
+      before: components["schemas"]["Economy"];
+      /**
+       * Closing Rate
+       * @description The interest rate at which output would equal potential output; below 0 when cuts alone can't do it, null when spending doesn't react at all.
+       */
+      closing_rate: number | null;
+      /** Consumption Change */
+      consumption_change: number;
+      /**
+       * Inflation
+       * @description Change in the price level as a fraction of its start.
+       */
+      inflation: number;
+      /** Investment Change */
+      investment_change: number;
+      money_after: components["schemas"]["MoneyMarket"];
+      money_before: components["schemas"]["MoneyMarket"];
+      /** Output Change */
+      output_change: number;
+    };
+    /** MonetaryPolicySummary */
+    MonetaryPolicySummary: {
+      /** Closing Rate */
+      closing_rate: number | null;
+      /** Interest Rate After */
+      interest_rate_after: number;
+      /** Interest Rate Before */
+      interest_rate_before: number;
+      /** Output After */
+      output_after: number;
+      /** Output Before */
+      output_before: number;
+      /** Policy */
+      policy: string;
+      /** Price Level After */
+      price_level_after: number;
+      /** Price Level Before */
+      price_level_before: number;
+    };
+    /** MoneyMarket */
+    MoneyMarket: {
+      /**
+       * Interest Rate
+       * @description Nominal, in % a year.
+       */
+      interest_rate: number;
+      /**
+       * Money
+       * @description Supply of money, in $ billion.
+       */
+      money: number;
+      /**
+       * Real Rate
+       * @description Nominal rate minus expected inflation.
+       */
+      real_rate: number;
     };
     /** MonteCarloRequest */
     MonteCarloRequest: {
@@ -13162,6 +13873,269 @@ export interface components {
        */
       situation: "shortage" | "surplus" | "equilibrium";
     };
+    /** ProbabilityInputs */
+    ProbabilityInputs: {
+      /**
+       * Base
+       * @description P(A): the share of people who are ill.
+       * @default 0.01
+       */
+      base?: number;
+      /**
+       * Both
+       * @description People in A and in B.
+       * @default 18
+       */
+      both?: number;
+      /**
+       * Chance 1
+       * @description Chance that an item from source 1 is faulty.
+       * @default 0.01
+       */
+      chance_1?: number;
+      /**
+       * Chance 2
+       * @description Chance that an item from source 2 is faulty.
+       * @default 0.02
+       */
+      chance_2?: number;
+      /**
+       * Chance 3
+       * @description Chance that an item from source 3 is faulty.
+       * @default 0.05
+       */
+      chance_3?: number;
+      /**
+       * False Alarm
+       * @description P(B|A'): the chance that a healthy person tests positive.
+       * @default 0.09
+       */
+      false_alarm?: number;
+      /**
+       * Hit
+       * @description P(B|A): the chance that an ill person tests positive.
+       * @default 0.9
+       */
+      hit?: number;
+      /**
+       * Kind
+       * @description A test for an illness, a group counted twice, or three possible sources (HL).
+       * @default test
+       * @enum {string}
+       */
+      kind?: "test" | "table" | "three";
+      /**
+       * Neither
+       * @description People in neither.
+       * @default 28
+       */
+      neither?: number;
+      /**
+       * Only A
+       * @description People in A but not in B.
+       * @default 12
+       */
+      only_a?: number;
+      /**
+       * Only B
+       * @description People in B but not in A.
+       * @default 22
+       */
+      only_b?: number;
+      /**
+       * Share 1
+       * @description Share of all items that come from source 1.
+       * @default 0.5
+       */
+      share_1?: number;
+      /**
+       * Share 2
+       * @description Share from source 2. Source 3 makes the rest.
+       * @default 0.3
+       */
+      share_2?: number;
+    };
+    /** ProbabilityRequest */
+    ProbabilityRequest: {
+      /**
+       * Base
+       * @description P(A): the share of people who are ill.
+       * @default 0.01
+       */
+      base?: number;
+      /**
+       * Both
+       * @description People in A and in B.
+       * @default 18
+       */
+      both?: number;
+      /**
+       * Chance 1
+       * @description Chance that an item from source 1 is faulty.
+       * @default 0.01
+       */
+      chance_1?: number;
+      /**
+       * Chance 2
+       * @description Chance that an item from source 2 is faulty.
+       * @default 0.02
+       */
+      chance_2?: number;
+      /**
+       * Chance 3
+       * @description Chance that an item from source 3 is faulty.
+       * @default 0.05
+       */
+      chance_3?: number;
+      /**
+       * False Alarm
+       * @description P(B|A'): the chance that a healthy person tests positive.
+       * @default 0.09
+       */
+      false_alarm?: number;
+      /**
+       * Hit
+       * @description P(B|A): the chance that an ill person tests positive.
+       * @default 0.9
+       */
+      hit?: number;
+      /**
+       * Kind
+       * @description A test for an illness, a group counted twice, or three possible sources (HL).
+       * @default test
+       * @enum {string}
+       */
+      kind?: "test" | "table" | "three";
+      /**
+       * Neither
+       * @description People in neither.
+       * @default 28
+       */
+      neither?: number;
+      /**
+       * Only A
+       * @description People in A but not in B.
+       * @default 12
+       */
+      only_a?: number;
+      /**
+       * Only B
+       * @description People in B but not in A.
+       * @default 22
+       */
+      only_b?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Share 1
+       * @description Share of all items that come from source 1.
+       * @default 0.5
+       */
+      share_1?: number;
+      /**
+       * Share 2
+       * @description Share from source 2. Source 3 makes the rest.
+       * @default 0.3
+       */
+      share_2?: number;
+    };
+    /** ProbabilityResponse */
+    ProbabilityResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["ProbabilityInputs"];
+      result: components["schemas"]["ProbabilityResult"];
+      summary: components["schemas"]["ProbabilitySummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** ProbabilityResult */
+    ProbabilityResult: {
+      /** A Given B */
+      a_given_b: number;
+      /**
+       * Branches
+       * @description A and not A; or sources 1 to 3.
+       */
+      branches: components["schemas"]["Branch"][];
+      /**
+       * Crowd
+       * @description How many people the crowd has.
+       */
+      crowd: number;
+      /**
+       * Independent
+       * @description Decided with exact fractions, not rounded numbers.
+       */
+      independent: boolean;
+      /**
+       * P A
+       * @description P(A), or the chance of source 1.
+       */
+      p_a: number;
+      /** P B */
+      p_b: number;
+      /**
+       * P Both
+       * @description P(A and B).
+       */
+      p_both: number;
+      /**
+       * P Either
+       * @description P(A or B).
+       */
+      p_either: number;
+      /**
+       * People
+       * @description A crowd split like the chances: with B and without B, for each branch.
+       */
+      people: number[][];
+      /**
+       * Product
+       * @description P(A) x P(B): equal to P(A and B) when independent.
+       */
+      product: number;
+      /**
+       * Rounded
+       * @description The split had to be rounded to whole people.
+       */
+      rounded: boolean;
+    };
+    /** ProbabilitySummary */
+    ProbabilitySummary: {
+      /** A Given B */
+      a_given_b: number;
+      /** Independent */
+      independent: boolean;
+      /** Kind */
+      kind: string;
+      /** P A */
+      p_a: number;
+      /** P B */
+      p_b: number;
+      /** P Both */
+      p_both: number;
+    };
     /** ProfileRequest */
     ProfileRequest: {
       options?: components["schemas"]["ParseOptions"];
@@ -13894,7 +14868,11 @@ export interface components {
         | components["schemas"]["GasLawsResponse"]
         | components["schemas"]["CircuitsResponse"]
         | components["schemas"]["FoundationsRegressionResponse"]
-        | components["schemas"]["DistributionsResponse"];
+        | components["schemas"]["DistributionsResponse"]
+        | components["schemas"]["WavesResponse"]
+        | components["schemas"]["InterferenceResponse"]
+        | components["schemas"]["MonetaryPolicyResponse"]
+        | components["schemas"]["ProbabilityResponse"];
     };
     /**
      * ReferenceLine
@@ -17061,6 +18039,152 @@ export interface components {
        */
       train: number;
     };
+    /** WavesInputs */
+    WavesInputs: {
+      /**
+       * Amplitude
+       * @description Amplitude A, in cm.
+       * @default 5
+       */
+      amplitude?: number;
+      /**
+       * Frequency
+       * @description Frequency f, in Hz.
+       * @default 2
+       */
+      frequency?: number;
+      /**
+       * Kind
+       * @description Whether the medium swings across the wave's direction or along it.
+       * @default transverse
+       * @enum {string}
+       */
+      kind?: "transverse" | "longitudinal";
+      /**
+       * Place
+       * @description How far from the source the watched point is, in m.
+       * @default 0.75
+       */
+      place?: number;
+      /**
+       * Wave Speed
+       * @description Wave speed v, in m/s.
+       * @default 1
+       */
+      wave_speed?: number;
+    };
+    /** WavesRequest */
+    WavesRequest: {
+      /**
+       * Amplitude
+       * @description Amplitude A, in cm.
+       * @default 5
+       */
+      amplitude?: number;
+      /**
+       * Frequency
+       * @description Frequency f, in Hz.
+       * @default 2
+       */
+      frequency?: number;
+      /**
+       * Kind
+       * @description Whether the medium swings across the wave's direction or along it.
+       * @default transverse
+       * @enum {string}
+       */
+      kind?: "transverse" | "longitudinal";
+      /**
+       * Place
+       * @description How far from the source the watched point is, in m.
+       * @default 0.75
+       */
+      place?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Wave Speed
+       * @description Wave speed v, in m/s.
+       * @default 1
+       */
+      wave_speed?: number;
+    };
+    /** WavesResponse */
+    WavesResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["WavesInputs"];
+      result: components["schemas"]["WavesResult"];
+      summary: components["schemas"]["WavesSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** WavesResult */
+    WavesResult: {
+      /**
+       * Delay
+       * @description How long the wave takes to reach the point, in s.
+       */
+      delay: number;
+      /**
+       * Period
+       * @description T = 1/f, in s.
+       */
+      period: number;
+      /**
+       * Phase Difference
+       * @description Between the source and the point, in degrees, from 0 (in step) to 180.
+       */
+      phase_difference: number;
+      /**
+       * Top Speed
+       * @description Fastest the medium moves, 2πfA, in m/s.
+       */
+      top_speed: number;
+      /**
+       * Wavelength
+       * @description λ = v/f, in m.
+       */
+      wavelength: number;
+      /**
+       * Waves Between
+       * @description Wavelengths between the source and the point.
+       */
+      waves_between: number;
+    };
+    /** WavesSummary */
+    WavesSummary: {
+      /** Kind */
+      kind: string;
+      /** Period */
+      period: number;
+      /** Phase Difference */
+      phase_difference: number;
+      /** Top Speed */
+      top_speed: number;
+      /** Wavelength */
+      wavelength: number;
+    };
     /**
      * WindProjectileParameters
      * @description A single flight's settings. The studies that share ``ProjectileParameters`` (the angle
@@ -18502,6 +19626,59 @@ export interface operations {
       };
     };
   };
+  monetary_policy_info_api_v1_foundations_economy_monetary_policy_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_monetary_policy_api_v1_foundations_economy_monetary_policy_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MonetaryPolicyRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MonetaryPolicyResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   trade_info_api_v1_foundations_economy_trade_info_get: {
     parameters: {
       query?: never;
@@ -19120,6 +20297,59 @@ export interface operations {
       };
     };
   };
+  interference_info_api_v1_foundations_physics_interference_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_interference_api_v1_foundations_physics_interference_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InterferenceRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InterferenceResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   foundations_kinematics_info_api_v1_foundations_physics_kinematics_info_get: {
     parameters: {
       query?: never;
@@ -19451,6 +20681,59 @@ export interface operations {
       };
     };
   };
+  waves_info_api_v1_foundations_physics_waves_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_waves_api_v1_foundations_physics_waves_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WavesRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WavesResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   correlation_info_api_v1_foundations_quant_correlation_info_get: {
     parameters: {
       query?: never;
@@ -19597,6 +20880,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["DistributionsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  probability_info_api_v1_foundations_quant_probability_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_probability_api_v1_foundations_quant_probability_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ProbabilityRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProbabilityResponse"];
         };
       };
       /** @description Validation Error */
