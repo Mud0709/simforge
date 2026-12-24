@@ -3157,7 +3157,7 @@ Clicking "Physics" and then quickly "Economy" sends two requests. If the Physics
 second, it must not overwrite the Economy list. Each request remembers whether it is still
 wanted:
 
-<!-- src: frontend/src/components/ExperimentLog.tsx:161-173 -->
+<!-- src: frontend/src/components/ExperimentLog.tsx:170-182 -->
 ```tsx
   useEffect(() => {
     let current = true;
@@ -3176,10 +3176,10 @@ wanted:
 
 | Line | Meaning |
 |---|---|
-| 162 | This request's own flag, created when the effect runs. |
-| 165 | When its reply arrives, it is used only if the flag is still `true`. |
-| 170-172 | React calls this cleanup when `lab` changes (or the page closes), so an outdated request's flag becomes `false` and its reply is dropped. |
-| 173 | The effect reruns whenever `lab` changes. |
+| 171 | This request's own flag, created when the effect runs. |
+| 174 | When its reply arrives, it is used only if the flag is still `true`. |
+| 179-181 | React calls this cleanup when `lab` changes (or the page closes), so an outdated request's flag becomes `false` and its reply is dropped. |
+| 182 | The effect reruns whenever `lab` changes. |
 
 This kind of bug is called a **race condition**: the result depends on which of two things
 finishes first.
@@ -3205,7 +3205,7 @@ its height shrinks until everything fits on A4.
 
 ### 16.6 Checkpoint
 1. Why does the log page not need changing when a new model is added?
-2. In 16.3, what would the page show if line 165 were deleted and the Physics reply arrived
+2. In 16.3, what would the page show if line 174 were deleted and the Physics reply arrived
    last?
 
 ### 16.7 Exercises
