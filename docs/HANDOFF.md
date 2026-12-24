@@ -9,9 +9,7 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge #93 (`feature/projectile-wind-and-figure-eight`), then #91
-(`feature/ib-interference-monetary-probability`), which contains it, then #95
-(`feature/ib-springs-fluids-resistance-decay`), which contains both, each once its CI is green.
+Merge #97 (`feature/page-transitions`) once its CI is green. #91, #93 and #95 are merged.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
