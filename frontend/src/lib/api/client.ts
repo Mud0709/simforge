@@ -12,10 +12,12 @@ import type { components } from "./schema";
 
 type Schemas = components["schemas"];
 export type ProjectileParameters = Schemas["ProjectileParameters"];
+export type WindProjectileParameters = Schemas["WindProjectileParameters"];
 export type SolverSettings = Schemas["SolverSettings"];
 export type ProjectileRequest = Schemas["ProjectileRequest"];
 export type ProjectileResponse = Schemas["ProjectileResponse"];
 export type QuadraticDragParameters = Schemas["QuadraticDragParameters"];
+export type WindQuadraticDragParameters = Schemas["WindQuadraticDragParameters"];
 export type QuadraticDragRequest = Schemas["QuadraticDragRequest"];
 export type QuadraticDragResponse = Schemas["QuadraticDragResponse"];
 export type QuadraticAngleSweepRequest = Schemas["QuadraticAngleSweepRequest"];
@@ -115,6 +117,8 @@ export type PendulumRequest = Schemas["PendulumRequest"];
 export type PendulumResponse = Schemas["PendulumResponse"];
 export type ChargedRequest = Schemas["ChargedRequest"];
 export type ChargedResponse = Schemas["ChargedResponse"];
+export type FigureEightRequest = Schemas["FigureEightRequest"];
+export type FigureEightResponse = Schemas["FigureEightResponse"];
 export type PiRequest = Schemas["PiRequest"];
 export type PiResponse = Schemas["PiResponse"];
 export type DragComparisonRequest = Schemas["DragComparisonRequest"];
@@ -838,6 +842,17 @@ export function simulateCharged(body: ChargedRequest): Promise<ChargedResponse> 
 
 export function listChargedPresets(): Promise<SettingsPreset[]> {
   return request("/physics/charged-particle/presets");
+}
+
+export function simulateFigureEight(body: FigureEightRequest): Promise<FigureEightResponse> {
+  return request("/physics/three-body/figure-eight/simulate", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function listFigureEightPresets(): Promise<SettingsPreset[]> {
+  return request("/physics/three-body/figure-eight/presets");
 }
 
 export function simulatePi(body: PiRequest): Promise<PiResponse> {

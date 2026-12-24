@@ -42,6 +42,7 @@ import type {
   OrbitIntegratorResponse,
   PendulumResponse,
   ChargedResponse,
+  FigureEightResponse,
   PiResponse,
   DragComparisonResponse,
   TwoBodyResponse,
@@ -1010,6 +1011,39 @@ export function chargedTables(r: ChargedResponse): Table[] {
         col("radius", s.radius, u, "position"),
         col("period", s.period, u, "time"),
       ],
+    },
+  ];
+}
+
+/** Three stars on one path: where each was, their energy, and the shape loop by loop. */
+export function figureEightTables(r: FigureEightResponse): Table[] {
+  const { curves: c, units: u } = r;
+  const place = (key: "x1" | "y1" | "x2" | "y2" | "x3" | "y3") => col(key, c[key], u, "distance");
+  return [
+    {
+      name: "stars",
+      label: "stars (numerical solution)",
+      columns: [
+        col("t", c.t, u, "time"),
+        ...(["x1", "y1", "x2", "y2", "x3", "y3"] as const).map(place),
+        col("closest", c.closest, u, "distance"),
+        col("kinetic", c.kinetic, u, "energy"),
+        col("potential", c.potential, u, "energy"),
+      ],
+    },
+    {
+      name: "loops",
+      label: "turn and shape of the eight, loop by loop",
+      columns: [
+        col("loop", c.loop, u, ""),
+        col("turn", c.turn, u, "turn"),
+        col("misfit", c.misfit, u, "misfit"),
+      ],
+    },
+    {
+      name: "perfect_eight",
+      label: "the perfect figure eight",
+      columns: [col("x", c.eight_x, u, "distance"), col("y", c.eight_y, u, "distance")],
     },
   ];
 }
@@ -2006,6 +2040,7 @@ export type ExportableResponse =
   | TwoBodyResponse
   | PendulumResponse
   | ChargedResponse
+  | FigureEightResponse
   | PiResponse
   | DragComparisonResponse
   | OrbitIntegratorResponse
@@ -2069,6 +2104,8 @@ export function exportTables(response: ExportableResponse): Table[] {
       return pendulumTables(response as PendulumResponse);
     case "physics.charged_particle":
       return chargedTables(response as ChargedResponse);
+    case "physics.three_body.figure_eight":
+      return figureEightTables(response as FigureEightResponse);
     case "physics.collisions.pi":
       return piTables(response as PiResponse);
     case "physics.projectile.drag_comparison":

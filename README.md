@@ -113,6 +113,11 @@ twice the speed. *Collisions that count π* (`/physics/collisions/pi`): 3, 31, 3
 collisions, counted one by one. *Two kinds of drag* (`/physics/projectile/drag-comparison`): one
 throw with no air, drag that grows with speed and drag that grows with speed squared.
 
+**Three stars on one path** (`/physics/three-body`, `POST /api/v1/physics/three-body/figure-eight/simulate`).
+Three equal stars follow each other round one figure eight. Move one star or change its mass and the
+eight turns, or falls apart. A run stops where two solutions of different accuracy no longer agree.
+The two projectile pages (linear and quadratic drag) also take a steady wind.
+
 **Kinetic-theory gas** (`/physics/gas`, `POST /api/v1/physics/kinetic/gas/simulate`). Up to 200
 smooth, perfectly elastic discs (one or two species, one radius) in a box, in SI units, run for
 many collisions by an event-driven engine. The page shows each species' speed histogram against the

@@ -72,6 +72,7 @@ simforge/
 │   │   │   ├── discs_model.py         work budget, exact samples, bookkeeping, checks CD-C1 to CD-C4
 │   │   │   └── discs_schemas.py       discs request/response contract, input limits and presets
 │   │   ├── physics/orbits/          two-body orbits from Kepler's equation (4.3); route in api/routes/orbits.py, page /physics/orbits; long-run integrator comparison (4.4, integrator_*.py), page /physics/orbits/integrators
+│   │   ├── physics/three_body/      three equal stars on one figure-eight path (numerical, two accuracies); route in api/routes/physics_more.py, page /physics/three-body
 │   │   ├── physics/kinetic/         hard-disc gas (4.5): engine_gas.py (event queue), speed_law.py, gas_schemas.py, gas_model.py; route api/routes/kinetic.py, page /physics/gas
 │   │   ├── quant/profiling/         Dataset profile: limits.py, parsing.py (bytes -> text table),
 │   │   │                              inference.py (cell and column types), statistics.py,
@@ -421,6 +422,10 @@ move above 10¹²-fold, or a projectile with a drag rate between 0 and 1e-200 s�
 The options added on 2026-12-23 to three IB models (taxes, inequality, describing data) are an
 exception too: no earlier number changes, but the responses gain fields and edited text, so an
 older run replays as "within tolerance" and not "identical".
+The wind added on 2026-12-24 to `physics.projectile` and `physics.projectile.quadratic_drag` is the
+same kind of exception: with no wind (the default) every number is bit-identical to before, and the
+response gains one input, `wind_speed`. Only these two requests take it; their parameter classes
+subclass the shared ones, so the sweeps, the integrator study and the drag comparison refuse it.
 Because there is no authentication, the
 experiment log is visible to anyone using the deployment; no stronger isolation is claimed. The
 public site therefore stores no runs (decision 37).
@@ -1219,13 +1224,19 @@ are the same. Changing readings sit on their own line (`SceneNote`), each in a s
 widest text (`Reading`, `lib/animation/steady.ts`), so nothing beside them moves.
 **Rejected:** hiding the readings until the run ends, which would hide the numbers people watch for.
 
-Four pages have settings that are a plain list of numbers. They share `SettingsLab`: each gives its
+Five pages have settings that are a plain list of numbers. They share `SettingsLab`: each gives its
 fields, scene, graphs and table, and nothing else. A page with cases, editors or files keeps its own
 lab. **Rejected:** moving the older labs onto it now, which would change tested pages for no gain.
 
 Real datasets are bundled files with a named source and a licence that allows it
 (`samples/README.md`), read like any other sample. **Rejected:** fetching them live, which needs the
 network, changes results from day to day and breaks replay.
+
+**Three stars (2026-12-24).** The figure eight is unstable to large changes, so a long run can turn into
+rounding noise that still looks smooth. `three_body/model.py` solves each run at two accuracies and cuts it
+where they part; the response says why it ended (`ending`). The stars are numbered 1 to 3, because the
+letters A, B, C mark places on graphs. **Rejected:** a fixed time limit, which cuts good runs and keeps
+bad ones.
 
 ### 40. The later IB Foundations modules share one kit (Track A)
 Twelve small modules across all three labs need the same response, form, reopening, comparison and
@@ -1333,6 +1344,7 @@ export, so these are written once (2026-12-23):
 | POST | `/api/v1/physics/charged-particle/simulate` | A charged particle circling in a uniform magnetic field |
 | POST | `/api/v1/physics/collisions/pi/simulate` | Two blocks and a wall: collisions counted against the digits of π |
 | POST | `/api/v1/physics/projectile/drag-comparison/simulate` | One throw with no air, linear drag and quadratic drag |
+| POST | `/api/v1/physics/three-body/figure-eight/simulate` | Three equal stars on one figure-eight path, and what a small change does to it |
 | GET | `/api/v1/experiments`, `/api/v1/experiments/{run_id}` | Experiment log |
 | GET | `/api/v1/experiments?lab=&limit=&offset=` | The log, newest first, with each model's one-line headline |
 | PATCH | `/api/v1/experiments/{run_id}` | Set a run's name and note (nothing else can change) |

@@ -143,6 +143,8 @@ function ProjectileChartsView({
         <p className="note">
           The dashed line should be flat: energy lost to drag is accounted for, so any drift is
           numerical error (integration error, plus interpolation between solver steps).
+          {!!result.parameters.wind_speed &&
+            " The work against drag goes down while the wind pushes the ball along."}
         </p>
       </Graph>
     </GraphTabs>
@@ -209,7 +211,10 @@ export function ProjectileValidation({ result }: Props) {
         </div>
         <div>
           <dt>Max energy-balance residual</dt>
-          <dd>{formatExp(comparison.max_energy_balance_residual)} × E₀</dd>
+          <dd>
+            {formatExp(comparison.max_energy_balance_residual)} ×{" "}
+            {result.parameters.wind_speed ? "the largest energy" : "E₀"}
+          </dd>
         </div>
         <div>
           <dt>Solver work</dt>

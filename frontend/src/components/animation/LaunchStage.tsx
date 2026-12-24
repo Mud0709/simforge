@@ -17,6 +17,8 @@ export interface Launch {
   angle: number;
   height: number;
   gravity: number;
+  /** Along the ground, m/s: positive away from the launcher. */
+  wind?: number;
 }
 
 /** The launch settings of a projectile request, in the picture's terms. */
@@ -25,11 +27,13 @@ export const launchOf = (p: {
   launch_angle_deg?: number;
   launch_height?: number;
   gravity?: number;
+  wind_speed?: number;
 }): Launch => ({
   speed: p.initial_speed ?? 0,
   angle: p.launch_angle_deg ?? 0,
   height: p.launch_height ?? 0,
   gravity: p.gravity ?? 9.80665,
+  wind: p.wind_speed ?? 0,
 });
 
 export interface Path {
@@ -88,6 +92,7 @@ function vacuumReach({ speed, angle, height, gravity: g }: Launch) {
 }
 
 const maxOf = (v: readonly number[]) => v.reduce((a, b) => Math.max(a, b), 0);
+const minOf = (v: readonly number[]) => v.reduce((a, b) => Math.min(a, b), 0);
 
 export function LaunchStage({ launch, flight, ghost, before, onAim, label, title }: Props) {
   const [ref, { width: W, height: H }] = useSize<SVGSVGElement>({ width: 900, height: 400 });
@@ -125,11 +130,17 @@ export function LaunchStage({ launch, flight, ghost, before, onAim, label, title
     before ? maxOf(before.y) : 0,
     launch.height || 0,
   );
-  const spanX = Math.max(reachX, reachY / 4, 1e-6) * 1.14;
+  // 0 unless a headwind blew a ball back past the launcher.
+  const back = Math.min(
+    flight ? minOf(flight.x) : 0,
+    ghost ? minOf(ghost.x) : 0,
+    before ? minOf(before.x) : 0,
+  );
+  const spanX = Math.max(reachX - back, reachY / 4, 1e-6) * 1.14;
   const spanY = Math.max(reachY * 1.2, reachX / 8, 1e-6);
   const s = Math.min((W - left - 34) / spanX, (H - GROUND - 22) / spanY);
   const base = H - GROUND;
-  const X = (x: number) => left + x * s;
+  const X = (x: number) => left + (x - back) * s;
   const Y = (y: number) => base - y * s;
   const points = (p: Path, upTo = p.x.length - 1) =>
     p.x
@@ -148,7 +159,8 @@ export function LaunchStage({ launch, flight, ghost, before, onAim, label, title
 
   const stepM = niceStep((W - left) / s, small ? 5 : 10);
   const across: number[] = [];
-  for (let k = 0; X(k * stepM) < W - 14 && k < 60; k++) across.push(k * stepM);
+  const firstMark = Math.ceil((back - (left - 14) / s) / stepM);
+  for (let k = Math.min(0, firstMark); X(k * stepM) < W - 14 && k < 60; k++) across.push(k * stepM);
   const up: number[] = [];
   for (let k = 1; Y(k * stepM) > 14 && k < 60; k++) up.push(k * stepM);
 
@@ -367,8 +379,45 @@ export function LaunchStage({ launch, flight, ghost, before, onAim, label, title
           <path strokeWidth={4} d={`M${x0 - 14} ${y0 + 16}h28`} />
         </g>
       )}
+      {Number.isFinite(launch.wind) && !!launch.wind && (
+        <WindMark wind={launch.wind} x={W / 2} colour={w.ink} halo={w.sky} />
+      )}
       {front}
     </svg>
+  );
+}
+
+/** The wind's direction and speed, at the top of the sky. */
+function WindMark({
+  wind,
+  x,
+  colour,
+  halo,
+}: {
+  wind: number;
+  x: number;
+  colour: string;
+  halo: string;
+}) {
+  const half = 18 + Math.min(Math.abs(wind), 30);
+  const way = Math.sign(wind);
+  return (
+    <g data-testid="wind">
+      <Arrow from={[x - way * half, 34]} to={[x + way * half, 34]} colour={colour} />
+      <text
+        x={x}
+        y={20}
+        textAnchor="middle"
+        fontSize={13}
+        fontWeight={650}
+        fill={colour}
+        stroke={halo}
+        strokeWidth={4}
+        paintOrder="stroke"
+      >
+        {`${wind > 0 ? "Wind" : "Headwind"} ${plain(Math.abs(wind))} m/s`}
+      </text>
+    </g>
   );
 }
 
@@ -438,7 +487,8 @@ function FlightLayer({
   const ground = base + 14;
   const range =
     f.range === undefined ? null : readingText({ label: "", value: f.range, unit: "m" });
-  const rangeText = `Range ${range}`;
+  const rangeText =
+    f.range !== undefined && f.range < 0 ? `Landed ${range?.slice(1)} behind` : `Range ${range}`;
   const measured = rangeText.length * 8;
   const different = ghost !== null && ghost.label !== "";
 
@@ -533,13 +583,13 @@ function FlightLayer({
         )}
       {done && range && (
         <g data-testid="range-mark">
-          {bx - x0 > 30 && (
+          {Math.abs(bx - x0) > 30 && (
             <>
               <Arrow from={[(x0 + bx) / 2, ground]} to={[bx, ground]} colour={w.tick} width={2} />
               <Arrow from={[(x0 + bx) / 2, ground]} to={[x0, ground]} colour={w.tick} width={2} />
             </>
           )}
-          {bx - x0 > measured + 70 ? (
+          {Math.abs(bx - x0) > measured + 70 ? (
             <>
               <rect
                 x={(x0 + bx - measured) / 2 - 7}

@@ -41,6 +41,34 @@ class QuadraticSetup:
     mass: float  # kg
     drag_constant: float  # kg/m (c in F = -c|v|v); 0 means vacuum
     gravity: float  # m/s^2
+    wind_speed: float = 0.0  # m/s along +x; negative blows back towards the launcher
+
+    # The flight as seen by someone drifting with the wind ("the air frame"): the air is still
+    # there and gravity is the same, so every exact reference for still air holds for it, with
+    # the launch velocity (vx0 - wind, vy0). In still air these are the launch values themselves.
+    @property
+    def air_vx0(self) -> float:
+        """|vx0 - wind|, taken as exactly 0 when only rounding is left (1e-12 of the terms)."""
+        if self.wind_speed == 0:
+            return self.vx0
+        ax = abs(self.vx0 - self.wind_speed)
+        return 0.0 if ax <= 1e-12 * abs(self.wind_speed) else ax
+
+    @property
+    def air_speed0(self) -> float:
+        if self.wind_speed == 0:
+            return self.initial_speed
+        return math.hypot(self.air_vx0, self.vy0)
+
+    @property
+    def air_angle_rad(self) -> float:
+        if self.wind_speed == 0:
+            return self.launch_angle_rad
+        return math.atan2(self.vy0, self.air_vx0)
+
+    @property
+    def is_vertical_in_air(self) -> bool:
+        return self.is_vertical if self.wind_speed == 0 else self.air_vx0 == 0
 
     @property
     def is_vertical(self) -> bool:
@@ -95,6 +123,19 @@ def integrate(
         power = c * (vx * vx + vy * vy) ** 1.5
         return np.array([vx, vy, ax, ay - g, power])
 
+    wind = setup.wind_speed
+
+    def rhs_in_wind(_t: float, s: FloatArray) -> FloatArray:
+        vx, vy = float(s[2]), float(s[3])
+        # Drag acts on the velocity through the air, a = v - wind; W is the work done against
+        # it over the ground, c |a| a . v, and is negative while the wind pushes the ball along.
+        a = vx - wind
+        ax, ay = drag_acceleration(a, vy, kappa)
+        power = c * math.sqrt(a * a + vy * vy) * (a * vx + vy * vy)
+        return np.array([vx, vy, ax, ay - g, power])
+
     y0 = np.array([0.0, setup.launch_height, setup.vx0, setup.vy0, 0.0])
     # Looked up at call time, so a test can spy on the shared landing logic.
-    return landing.solve_to_landing(rhs, y0, method=method, rtol=rtol, atol=atol, t_max=t_max)
+    return landing.solve_to_landing(
+        rhs if wind == 0 else rhs_in_wind, y0, method=method, rtol=rtol, atol=atol, t_max=t_max
+    )

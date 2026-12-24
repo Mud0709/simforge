@@ -103,6 +103,11 @@ export const MENUS: NavMenu[] = [
             question: "Which method keeps the planet in its orbit?",
           },
           {
+            href: "/physics/three-body",
+            label: "Three stars, one path",
+            question: "Can three stars chase each other round a figure eight?",
+          },
+          {
             href: "/physics/charged-particle",
             label: "Charge in a magnetic field",
             question: "What sets the size and time of the circle?",

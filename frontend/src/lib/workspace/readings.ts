@@ -42,6 +42,9 @@ export interface Readings {
 
 const FORMULA = "From exact formulas";
 
+/** The perfect eight turns by a billionth of a degree, which is rounding. */
+export const noTinyTurn = (degrees: number) => (Math.abs(degrees) < 1e-6 ? 0 : degrees);
+
 const SWING_SIZE = "The size of each swing compared with the one before";
 const AT_PRICE = "The result at the price you chose to look at";
 
@@ -139,6 +142,23 @@ export function readings(r: ModelResponse): Readings | null {
         { label: "Way round", value: m.direction },
       ],
       how: "From exact formulas, checked against a numerical solution",
+    };
+  }
+  if (isModelResponse(r, "physics.three_body.figure_eight")) {
+    const m = r.motion;
+    return {
+      items: [
+        { label: "Loops on the figure eight", value: m.loops_on_the_eight },
+        { label: "Time for one loop", value: m.period, unit: "years" },
+        {
+          label: "Turn of the figure eight",
+          value: m.turned == null ? "no whole loop" : noTinyTurn(m.turned),
+          unit: "°",
+        },
+        { label: "Closest two stars came", value: m.closest, unit: "au" },
+      ],
+      how: "Step by step, checked with a more accurate solution",
+      about: { star_mass: "Time for one loop", size: "Time for one loop" },
     };
   }
   if (isModelResponse(r, "physics.collisions.pi")) {
@@ -641,7 +661,9 @@ function effectOf(r: ModelResponse, before: Reading, now: Reading): string {
     !isModelResponse(r, "physics.projectile") ||
     now.label !== "Range" ||
     typeof a !== "number" ||
-    typeof b !== "number"
+    typeof b !== "number" ||
+    a < 0 ||
+    b < 0
   )
     return `${now.label} ${movement(before, now)}.`;
   // Under a micrometre is the rounding of the calculation, not a longer throw.

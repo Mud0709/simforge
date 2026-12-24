@@ -31,8 +31,9 @@ export default function QuadraticDragPage() {
             the motion. Set <i>c</i> = 0 to take the air away.
           </p>
           <p>
-            Limits: there is no wind, spin or lift, and the drag constant stays the same at every
-            speed. The air is as thick at the top of the flight as at the ground.
+            Limits: the wind blows steadily along the ground, there is no spin or lift, and the drag
+            constant stays the same at every speed. The air is as thick at the top of the flight as
+            at the ground.
           </p>
         </>
       }

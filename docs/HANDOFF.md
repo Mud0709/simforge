@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, second review's faults fixed on `fix/second-review-faults`
+Last updated: 2026-12-24, wind and three stars on `feature/projectile-wind-and-figure-eight`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -10,7 +10,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 
 ## Next action
 Merge the pull request of `fix/second-review-faults` into `main` once its CI is green. Then merge
-the one of `fix/steady-scene-captions`, which contains it. PR #82 (which
+the one of `fix/steady-scene-captions`, which contains it, then the one of
+`feature/projectile-wind-and-figure-eight`, which contains both. PR #82 (which
 held #79, #81, #83 and #84) and PR #87 are merged. After that, choose which new features and IB
 topics from the second review to build.
 
@@ -29,11 +30,17 @@ topics from the second review to build.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
+## Last task: wind on the projectiles and the figure-eight orbit (2026-12-24)
+- **Wind:** a steady, level wind on both projectile pages. With none, every number is as before, so versions
+  stay. The best-angle, integrator and drag-comparison pages are still air only.
+- **Three stars, one path** (`/physics/three-body`): three equal stars on one figure eight; move one or
+  change its mass and see how long the eight lasts. Runs stop where two accuracies no longer agree.
+
 ## Also built: readable words during playback (2026-12-24)
 - Captions, labels and the clock change at most four times a second while a run plays, and nothing
   beside them moves (ARCHITECTURE decision 39). Kept at full speed: the big counter on the π page.
 
-## Last task: faults found by the second whole-site review (2026-12-24)
+## Before that: faults found by the second whole-site review (2026-12-24)
 - **Run button:** pages whose picture stands still (slope, Doppler, gravity, energy) lost it after a
   run; the workspace now adds one whenever the picture brings none.
 - **Wrong or clashing words:** AD-AS says whether wages rise or fall in the long run, and calls the gap
@@ -50,7 +57,6 @@ topics from the second review to build.
 - `orbits.integrators` is version 1.1.0; its older runs are view-only.
 
 ## Learning handoff
-- **What it is:** one place that guarantees the run button, instead of trusting every picture to.
-- **Key concept:** a rule that each new part must remember will be forgotten; a rule the frame checks
-  can't be.
-- **Trade-off:** the frame has to count the bars after drawing, which is a little more machinery.
+- **What it is:** drag that listens to the air instead of the ground, and an orbit that is exact but fragile.
+- **Key concept:** solve twice at different accuracy; where the two part, stop believing the picture.
+- **Trade-off:** every three-star run costs two solutions, and wild ones stop early.
