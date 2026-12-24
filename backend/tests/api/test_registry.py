@@ -826,6 +826,18 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         {"method": "stratified", "sample_size": 30, "repeats": 60, "seed": 5},
         None,
     ),
+    (  # Track A, P16
+        "physics.foundations.charges",
+        "/api/v1/foundations/physics/charges/simulate",
+        {"charge_1": 3.7, "charge_2": -1.3, "distance": 7.1, "point_x": 2.9, "point_y": -1.7},
+        None,
+    ),
+    (  # Track A, P17
+        "physics.foundations.deflection",
+        "/api/v1/foundations/physics/deflection/simulate",
+        {"particle": "proton", "speed": 0.61, "voltage": 170, "magnetic": 9.3, "length": 4.7},
+        None,
+    ),
     (
         "physics.three_body.figure_eight",
         "/api/v1/physics/three-body/figure-eight/simulate",

@@ -4,11 +4,12 @@ import { exportTables } from "@/lib/export/tables";
 import { compareRuns } from "@/lib/reference/compare";
 import { marksFor } from "@/lib/workspace/points";
 import { KIT, kitModule } from ".";
+import { atPoint } from "./charges";
 import fixtures from "./fixtures.json";
 import { readList, startsOf } from "./build";
 import { KIT_IDS } from "./ids";
 import { named } from "./names";
-import { type ChartSpec, type KitResponse, isChoice, isList } from "./types";
+import { type ChartSpec, type KitResponse, type KitResponses, isChoice, isList } from "./types";
 
 // Real responses, written by backend/scripts/export_kit_fixtures.py. The numbers expected of the
 // answers below are worked by hand from the page's starting settings, not read from the file.
@@ -623,6 +624,51 @@ describe("shared resources, the Phillips curve, expected value and sampling", ()
     // Nothing to tell the students apart: they are all like the youngest, who sleep 9 hours.
     expect(say("sampling: same")).toMatch(/all of them sleep 9 hours/);
     expect(say("sampling: alike")).toMatch(/9 hours, and the truth is 9\. Nothing pulls/);
+  });
+});
+
+describe("electric fields", () => {
+  it("says where the field of two charges is zero", () => {
+    // Distances as the roots of the charges: 2 to 1.
+    expect(say("charges: default")).toMatch(/^The field is zero between.*4 cm.*smaller.*apart/);
+    expect(say("charges: opposite")).toMatch(/outside.*beyond charge 2 and 12 cm.*together/);
+    expect(say("charges: small first")).toMatch(/beyond charge 1 and 6 cm/);
+    expect(say("charges: equal")).toMatch(/3 cm from charge 1.*halfway/);
+    expect(say("charges: dipole")).toMatch(/zero nowhere.*equal and opposite/);
+    expect(marked("charges: default")).toHaveLength(1);
+    expect(marked("charges: dipole")).toHaveLength(0);
+  });
+  it("breaks the field's line at each charge", () => {
+    const [chart] = KIT["physics.foundations.charges"].charts(run("charges: default") as never);
+    const y = (chart!.data[0] as { y: (number | null)[] }).y;
+    expect(y.filter((v) => v === null)).toHaveLength(2);
+  });
+  it("shows 0, not rounding, where the field is zero", () => {
+    const at = run("charges: at the zero") as KitResponses["physics.foundations.charges"];
+    expect(atPoint(at)).toMatchObject({ field: [0, 0], strength: 0 });
+    expect(atPoint(at).potential).toBeGreaterThan(0);
+  });
+  it("leaves out a zero that is too far for the graph, and says so", () => {
+    const [chart] = KIT["physics.foundations.charges"].charts(run("charges: far zero") as never);
+    expect(chart!.data).toHaveLength(1);
+    expect(chart!.note).toMatch(/too far away for this graph/);
+    expect(marked("charges: far zero")).toHaveLength(0);
+  });
+  it("says that forces cancel only where they do", () => {
+    expect(say("deflection: weak")).toMatch(/too weak to bend it much/);
+    expect(say("deflection: nearly")).toMatch(/almost cancel.*333\.?\d* mT/);
+  });
+  it("says whether the particle gets through", () => {
+    expect(say("deflection: default")).toMatch(
+      /^The electron gets through, bent 0\.79\d* cm up.*14\.8°.*positive plate.*0\.5 mT into/,
+    );
+    expect(say("deflection: hits")).toMatch(/^The electron doesn't get through.*top plate after/);
+    expect(say("deflection: down")).toMatch(/hits the bottom plate/);
+    expect(say("deflection: straight")).toMatch(/straight line.*cancel.*v = E ÷ B/);
+    expect(say("deflection: off")).toMatch(/no field to push it/);
+    expect(say("deflection: proton")).toMatch(/cm down.*positive, so.*negative plate/);
+    expect(say("deflection: circle")).toMatch(/turns without getting faster/);
+    expect(say("deflection: bent back")).toMatch(/magnetic force is the stronger/);
   });
 });
 

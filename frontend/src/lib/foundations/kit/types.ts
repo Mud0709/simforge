@@ -39,6 +39,8 @@ export interface KitResponses {
   "economy.foundations.phillips": Schemas["PhillipsResponse"];
   "quant.foundations.expected_value": Schemas["ExpectedValueResponse"];
   "quant.foundations.sampling": Schemas["SamplingResponse"];
+  "physics.foundations.charges": Schemas["ChargesResponse"];
+  "physics.foundations.deflection": Schemas["DeflectionResponse"];
   "quant.foundations.probability": Schemas["ProbabilityResponse"];
 }
 export type KitId = keyof KitResponses;

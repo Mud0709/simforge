@@ -2399,6 +2399,328 @@
         "title": "ChargedResponse",
         "type": "object"
       },
+      "ChargesInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "charge_1": {
+            "default": 4.0,
+            "description": "Charge 1, in nC.",
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Charge 1",
+            "type": "number"
+          },
+          "charge_2": {
+            "default": 1.0,
+            "description": "Charge 2, in nC.",
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Charge 2",
+            "type": "number"
+          },
+          "distance": {
+            "default": 6.0,
+            "description": "Distance between the charges, in cm.",
+            "maximum": 1000.0,
+            "minimum": 0.1,
+            "title": "Distance",
+            "type": "number"
+          },
+          "point_x": {
+            "default": 4.0,
+            "description": "Your point: how far from charge 1 towards charge 2, in cm.",
+            "maximum": 5000.0,
+            "minimum": -5000.0,
+            "title": "Point X",
+            "type": "number"
+          },
+          "point_y": {
+            "default": 3.0,
+            "description": "Your point: how far above the line through the charges, in cm.",
+            "maximum": 5000.0,
+            "minimum": -5000.0,
+            "title": "Point Y",
+            "type": "number"
+          }
+        },
+        "title": "ChargesInputs",
+        "type": "object"
+      },
+      "ChargesRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "charge_1": {
+            "default": 4.0,
+            "description": "Charge 1, in nC.",
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Charge 1",
+            "type": "number"
+          },
+          "charge_2": {
+            "default": 1.0,
+            "description": "Charge 2, in nC.",
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Charge 2",
+            "type": "number"
+          },
+          "distance": {
+            "default": 6.0,
+            "description": "Distance between the charges, in cm.",
+            "maximum": 1000.0,
+            "minimum": 0.1,
+            "title": "Distance",
+            "type": "number"
+          },
+          "point_x": {
+            "default": 4.0,
+            "description": "Your point: how far from charge 1 towards charge 2, in cm.",
+            "maximum": 5000.0,
+            "minimum": -5000.0,
+            "title": "Point X",
+            "type": "number"
+          },
+          "point_y": {
+            "default": 3.0,
+            "description": "Your point: how far above the line through the charges, in cm.",
+            "maximum": 5000.0,
+            "minimum": -5000.0,
+            "title": "Point Y",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          }
+        },
+        "title": "ChargesRequest",
+        "type": "object"
+      },
+      "ChargesResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/ChargesInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ChargesResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ChargesSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "ChargesResponse",
+        "type": "object"
+      },
+      "ChargesResult": {
+        "additionalProperties": false,
+        "properties": {
+          "attract": {
+            "title": "Attract",
+            "type": "boolean"
+          },
+          "energy": {
+            "description": "Electric potential energy of the pair, in J (HL).",
+            "title": "Energy",
+            "type": "number"
+          },
+          "field": {
+            "description": "The two added as vectors.",
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Field",
+            "type": "array"
+          },
+          "field_1": {
+            "description": "Field of charge 1 at your point, right and up, in N/C.",
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Field 1",
+            "type": "array"
+          },
+          "field_2": {
+            "description": "Field of charge 2 there.",
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Field 2",
+            "type": "array"
+          },
+          "field_strength": {
+            "description": "Its size, in N/C.",
+            "title": "Field Strength",
+            "type": "number"
+          },
+          "force": {
+            "description": "Size of the force on each charge, in N.",
+            "title": "Force",
+            "type": "number"
+          },
+          "potential": {
+            "description": "Electric potential at your point, in V (HL).",
+            "title": "Potential",
+            "type": "number"
+          },
+          "zero_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the field is zero, from charge 1 towards charge 2, in cm. None for equal and opposite charges.",
+            "title": "Zero At"
+          }
+        },
+        "required": [
+          "force",
+          "attract",
+          "energy",
+          "field_1",
+          "field_2",
+          "field",
+          "field_strength",
+          "potential",
+          "zero_at"
+        ],
+        "title": "ChargesResult",
+        "type": "object"
+      },
+      "ChargesSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "attract": {
+            "title": "Attract",
+            "type": "boolean"
+          },
+          "field_strength": {
+            "title": "Field Strength",
+            "type": "number"
+          },
+          "force": {
+            "title": "Force",
+            "type": "number"
+          },
+          "potential": {
+            "title": "Potential",
+            "type": "number"
+          },
+          "zero_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zero At"
+          }
+        },
+        "required": [
+          "force",
+          "attract",
+          "field_strength",
+          "potential",
+          "zero_at"
+        ],
+        "title": "ChargesSummary",
+        "type": "object"
+      },
       "CircuitsInputs": {
         "additionalProperties": false,
         "properties": {
@@ -4522,6 +4844,338 @@
           "dsr"
         ],
         "title": "DeflatedSharpe",
+        "type": "object"
+      },
+      "DeflectionInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "gap": {
+            "default": 2.0,
+            "description": "Distance between the plates, in cm.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Gap",
+            "type": "number"
+          },
+          "length": {
+            "default": 6.0,
+            "description": "Length of the plates, in cm.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Length",
+            "type": "number"
+          },
+          "magnetic": {
+            "default": 0.0,
+            "description": "Magnetic field between the plates, in mT. Positive points into the page.",
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Magnetic",
+            "type": "number"
+          },
+          "particle": {
+            "default": "electron",
+            "description": "An electron, a proton, or an alpha particle (He nucleus).",
+            "enum": [
+              "electron",
+              "proton",
+              "alpha"
+            ],
+            "title": "Particle",
+            "type": "string"
+          },
+          "speed": {
+            "default": 20.0,
+            "description": "Speed as it enters, in millions of m/s.",
+            "maximum": 30.0,
+            "minimum": 0.01,
+            "title": "Speed",
+            "type": "number"
+          },
+          "voltage": {
+            "default": 200.0,
+            "description": "Voltage of the top plate against the bottom one, in V.",
+            "maximum": 5000.0,
+            "minimum": -5000.0,
+            "title": "Voltage",
+            "type": "number"
+          }
+        },
+        "title": "DeflectionInputs",
+        "type": "object"
+      },
+      "DeflectionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "gap": {
+            "default": 2.0,
+            "description": "Distance between the plates, in cm.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Gap",
+            "type": "number"
+          },
+          "length": {
+            "default": 6.0,
+            "description": "Length of the plates, in cm.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Length",
+            "type": "number"
+          },
+          "magnetic": {
+            "default": 0.0,
+            "description": "Magnetic field between the plates, in mT. Positive points into the page.",
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Magnetic",
+            "type": "number"
+          },
+          "particle": {
+            "default": "electron",
+            "description": "An electron, a proton, or an alpha particle (He nucleus).",
+            "enum": [
+              "electron",
+              "proton",
+              "alpha"
+            ],
+            "title": "Particle",
+            "type": "string"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "speed": {
+            "default": 20.0,
+            "description": "Speed as it enters, in millions of m/s.",
+            "maximum": 30.0,
+            "minimum": 0.01,
+            "title": "Speed",
+            "type": "number"
+          },
+          "voltage": {
+            "default": 200.0,
+            "description": "Voltage of the top plate against the bottom one, in V.",
+            "maximum": 5000.0,
+            "minimum": -5000.0,
+            "title": "Voltage",
+            "type": "number"
+          }
+        },
+        "title": "DeflectionRequest",
+        "type": "object"
+      },
+      "DeflectionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/DeflectionInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/DeflectionResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/DeflectionSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "DeflectionResponse",
+        "type": "object"
+      },
+      "DeflectionResult": {
+        "additionalProperties": false,
+        "properties": {
+          "acceleration": {
+            "description": "As it enters, up is positive, in m/s\u00b2.",
+            "title": "Acceleration",
+            "type": "number"
+          },
+          "angle": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Angle above its first direction as it leaves, in \u00b0.",
+            "title": "Angle"
+          },
+          "deflection": {
+            "description": "How far up it has moved by then, in cm.",
+            "title": "Deflection",
+            "type": "number"
+          },
+          "distance": {
+            "description": "How far along the plates it got, in cm.",
+            "title": "Distance",
+            "type": "number"
+          },
+          "electric_force": {
+            "description": "On the particle, up is positive, in N.",
+            "title": "Electric Force",
+            "type": "number"
+          },
+          "field": {
+            "description": "Size of the electric field, V/d, in V/m.",
+            "title": "Field",
+            "type": "number"
+          },
+          "gun_voltage": {
+            "description": "Voltage that gives this particle its first speed from rest, in V.",
+            "title": "Gun Voltage",
+            "type": "number"
+          },
+          "magnetic_force": {
+            "description": "As it enters, up is positive, in N.",
+            "title": "Magnetic Force",
+            "type": "number"
+          },
+          "outcome": {
+            "description": "It leaves at the far end, hits a plate, or comes back out where it entered.",
+            "enum": [
+              "through",
+              "top",
+              "bottom",
+              "back"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "speed_out": {
+            "description": "Speed at the end, in millions of m/s.",
+            "title": "Speed Out",
+            "type": "number"
+          },
+          "straight_field": {
+            "description": "Magnetic field that would keep it going straight, E/v, in mT.",
+            "title": "Straight Field",
+            "type": "number"
+          },
+          "time": {
+            "description": "Time between the plates, in s.",
+            "title": "Time",
+            "type": "number"
+          }
+        },
+        "required": [
+          "field",
+          "electric_force",
+          "magnetic_force",
+          "acceleration",
+          "outcome",
+          "time",
+          "deflection",
+          "distance",
+          "angle",
+          "speed_out",
+          "straight_field",
+          "gun_voltage"
+        ],
+        "title": "DeflectionResult",
+        "type": "object"
+      },
+      "DeflectionSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "deflection": {
+            "title": "Deflection",
+            "type": "number"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "speed_out": {
+            "title": "Speed Out",
+            "type": "number"
+          },
+          "straight_field": {
+            "title": "Straight Field",
+            "type": "number"
+          },
+          "time": {
+            "title": "Time",
+            "type": "number"
+          }
+        },
+        "required": [
+          "outcome",
+          "deflection",
+          "time",
+          "speed_out",
+          "straight_field"
+        ],
+        "title": "DeflectionSummary",
         "type": "object"
       },
       "Degradation": {
@@ -27091,6 +27745,12 @@
               },
               {
                 "$ref": "#/components/schemas/SamplingResponse"
+              },
+              {
+                "$ref": "#/components/schemas/ChargesResponse"
+              },
+              {
+                "$ref": "#/components/schemas/DeflectionResponse"
               }
             ],
             "title": "Response"
@@ -37612,6 +38272,68 @@
         ]
       }
     },
+    "/api/v1/foundations/physics/charges/info": {
+      "get": {
+        "operationId": "charges_info_api_v1_foundations_physics_charges_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Charges Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/charges/simulate": {
+      "post": {
+        "operationId": "simulate_charges_api_v1_foundations_physics_charges_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChargesRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChargesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Charges",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
     "/api/v1/foundations/physics/circuits/info": {
       "get": {
         "operationId": "circuits_info_api_v1_foundations_physics_circuits_info_get",
@@ -37845,6 +38567,68 @@
           }
         },
         "summary": "Simulate Foundations Decay",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/deflection/info": {
+      "get": {
+        "operationId": "deflection_info_api_v1_foundations_physics_deflection_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Deflection Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/deflection/simulate": {
+      "post": {
+        "operationId": "simulate_deflection_api_v1_foundations_physics_deflection_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeflectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeflectionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Deflection",
         "tags": [
           "foundations"
         ]

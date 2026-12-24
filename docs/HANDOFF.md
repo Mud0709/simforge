@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, twelve new IB pages; the last four on `feature/ib-commons-phillips-chance-sampling`
+Last updated: 2026-12-24, fourteen new IB pages; the last two on `feature/ib-electric-fields`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -10,8 +10,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 
 ## Next action
 Merge #96 (`feature/teach-suvat-page`), #98 (`feature/faster-public-site`) and then #99
-(`feature/ib-commons-phillips-chance-sampling`), which contains both, each once its CI is green. Then time a
-first run on the live site after a quiet spell.
+(`feature/ib-commons-phillips-chance-sampling`), which contains both, then the pull request of
+`feature/ib-electric-fields`, which contains #99, each once its CI is green. Then time a first run on the live site after a quiet spell.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -29,9 +29,11 @@ first run on the live site after a quiet spell.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## In review: four more IB pages (2026-12-24)
-- **This branch:** shared resources (Econ 2.8), the Phillips curve (3.3 HL), expected value (AA 4.7) and sampling
-  (AA 4.1); the IB AD-AS page links to the Multiplier. Next: electric fields (D.2, D.3).
+## In review: six more IB pages (2026-12-24)
+- **This branch:** the electric field of two charges (D.2) and a charge between two plates (D.3), which links to the
+  charged particle in a magnetic field.
+- **#99:** shared resources (Econ 2.8), the Phillips curve (3.3 HL), expected value (AA 4.7) and sampling
+  (AA 4.1); the IB AD-AS page links to the Multiplier.
 
 ## Also in review: a faster public site (2026-12-24)
 - **Cause, measured:** a run after 9 quiet minutes took 8.3 s, the next 0.2 s: the host stops the server when
@@ -65,6 +67,6 @@ first run on the live site after a quiet spell.
   change its mass and see how long the eight lasts. Runs stop where two accuracies no longer agree.
 
 ## Learning handoff
-- **What it is:** four pages about what happens when many people each decide for themselves, or when chance does.
-- **Key concept:** bias and scatter. More data shrinks scatter and leaves bias as it was.
-- **Trade-off:** the school and the sea are made up, so the truth is known; real surveys and seas never show it.
+- **What it is:** two pages about electric fields: where two of them cancel, and what one does to a flying charge.
+- **Key concept:** fields add as arrows and potentials add as numbers, so zero field and zero potential are different places.
+- **Trade-off:** the plates' field stops sharply at their ends, so the path is an exact formula; a real field bulges out.

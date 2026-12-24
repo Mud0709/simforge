@@ -45,6 +45,10 @@ const PAGES: [path: string, answer: RegExp, letters: number][] = [
   ["physics/springs", /^The spring stores 0\.241 J.*4\.91 N.*9\.81 cm.*0\.481 J/, 1],
   // 2 x 0.001² x 9.81 x 6540/(9 x 1.4) = 1.02 cm/s.
   ["physics/fluid", /^It falls at 1\.02 cm\/s.*99%/, 1],
+  // The distances are as the roots of the charges, 2 to 1: 4 of the 6 cm.
+  ["physics/charges", /^The field is zero between.*4 cm from charge 1.*9\.99 µN/, 1],
+  // 1.76e11 C/kg x 10,000 V/m x (3 ns)²/2 = 0.79 cm.
+  ["physics/deflection", /^The electron gets through, bent 0\.791 cm.*14\.8°.*0\.5 mT/, 1],
   // 1.1e-6/(π x 0.0002²) = 8.75 ohms.
   ["physics/resistance", /^Its material, length and thickness set it.*8\.75 Ω.*0\.685 A/, 1],
   // 400 halved twice, plus 40.
