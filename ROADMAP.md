@@ -30,12 +30,12 @@ clear purpose).
 ### Physics Lab
 | Area | Contents |
 |---|---|
-| Projectile motion | ✅ linear drag (exact, adaptive and fixed-step solutions) · ✅ range against launch angle · ✅ quadratic drag (numerical, checked against the exact vertical flight, the c → 0 limit, terminal speed, the energy balance and a conserved quantity) · ✅ angle sweep for both drag laws (each law on its own page; quadratic: a grid of numerical runs with a refined best angle and an accuracy estimate) · ✅ drag-law comparison, both kinds matched at launch · Core: best angle against drag strength · Ext: wind |
+| Projectile motion | ✅ linear drag (exact, adaptive and fixed-step solutions) · ✅ range against launch angle · ✅ quadratic drag (numerical, checked against the exact vertical flight, the c → 0 limit, terminal speed, the energy balance and a conserved quantity) · ✅ angle sweep for both drag laws (each law on its own page; quadratic: a grid of numerical runs with a refined best angle and an accuracy estimate) · ✅ drag-law comparison, both kinds matched at launch · Core: best angle against drag strength · ✅ steady wind, both drag laws |
 | Oscillators | Core ✅: simple, damped and driven harmonic oscillator, resonance curve · ✅ nonlinear pendulum (elliptic-integral period) |
 | Numerical methods workbench | ✅ Euler, RK4, implicit-drag Verlet convergence study (projectile) · ✅ symplectic Euler and velocity Verlet, long-run energy drift and event-location error, on a generic driver used by two models (the oscillator and the projectile) · Core: other time-stepping models on the same driver (orbits, later) · Ext: Boris pusher |
 | Collisions | Core: 1-D elastic and inelastic (restitution), 2-D discs, momentum and energy bookkeeping, animation |
 | Kinetic theory | Ext (after collisions are validated): a gas built from the collision engine; pressure, temperature, Maxwell-Boltzmann distribution checked statistically |
-| Orbits | ✅ two-body orbits with Kepler's equation as the exact reference, conservation laws, Kepler's laws (4.3) · Core: long-run integrator comparison · Ext: Hohmann transfer, figure-eight three-body orbit |
+| Orbits | ✅ two-body orbits with Kepler's equation as the exact reference, conservation laws, Kepler's laws (4.3) · Core: long-run integrator comparison · ✅ figure-eight three-body orbit · Ext: Hohmann transfer |
 | Charged particles | ✅ cyclotron motion (exact solution) · Ext: E×B drift |
 | Not planned | CFD, relativity, quantum mechanics (hard to validate honestly at this stage) |
 

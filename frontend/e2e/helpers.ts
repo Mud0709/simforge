@@ -19,12 +19,16 @@ export async function runAndWait(page: Page, button: Locator) {
   await expect(page.getByText("The results are on this page.", { exact: true })).toBeAttached();
 }
 
-/** The same for a page whose results are saved: waits until the picture and numbers are the new run's. */
+/**
+ * The same for a page whose results are saved: waits until the picture and numbers are the new
+ * run's. The long wait is for the server, which slows every solver down while another test's
+ * simulation is running.
+ */
 export async function runSaved(page: Page, button: Locator) {
   const status = page.getByRole("status").filter({ hasText: /^(Showing the run|Run complete)/ });
   const before = (await status.textContent())!;
   await button.click();
-  await expect(status).toHaveText(/^Run complete/);
+  await expect(status).toHaveText(/^Run complete/, { timeout: 30_000 });
   await expect(status).not.toHaveText(before);
 }
 

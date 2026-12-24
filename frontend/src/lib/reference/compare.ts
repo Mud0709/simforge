@@ -186,6 +186,15 @@ export function inputFields(r: ModelResponse): Fields {
   if (isModelResponse(r, "physics.charged_particle")) {
     return flatten({ charge: r.charge, mass: r.mass, speed: r.speed, field: r.field });
   }
+  if (isModelResponse(r, "physics.three_body.figure_eight")) {
+    return flatten({
+      star_mass: r.star_mass,
+      size: r.size,
+      nudge: r.nudge,
+      mass_ratio: r.mass_ratio,
+      loops: r.loops,
+    });
+  }
   if (isModelResponse(r, "physics.collisions.pi")) {
     return flatten({ digits: r.digits, speed: r.speed });
   }
@@ -740,6 +749,7 @@ export function summaryFields(r: ModelResponse): Fields {
   }
   if (isModelResponse(r, "physics.pendulum")) return flatten(r.pendulum);
   if (isModelResponse(r, "physics.charged_particle")) return flatten(r.motion);
+  if (isModelResponse(r, "physics.three_body.figure_eight")) return flatten(r.motion);
   if (isModelResponse(r, "physics.collisions.pi")) {
     // As summary= in backend/.../physics/collisions/pi_model.py (run).
     return flatten({

@@ -13,7 +13,8 @@ import {
   PARAMETER_FIELDS,
   SOLVER_FIELDS,
   SOLVER_METHODS,
-  toProjectileParameters,
+  WIND_FIELD,
+  toFlightParameters,
 } from "@/lib/projectile/fields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { LaunchStage, launchOf } from "./animation/LaunchStage";
@@ -34,7 +35,7 @@ import { useStartingRun } from "./useStartingRun";
 
 type FormValues = Record<string, string>;
 
-const ALL_FIELDS: readonly NumericFieldSpec[] = [...PARAMETER_FIELDS, ...SOLVER_FIELDS];
+const ALL_FIELDS: readonly NumericFieldSpec[] = [...PARAMETER_FIELDS, WIND_FIELD, ...SOLVER_FIELDS];
 const INITIAL_VALUES: FormValues = Object.fromEntries(
   ALL_FIELDS.map((f) => [f.name, String(f.default)]),
 );
@@ -96,7 +97,7 @@ export function ProjectileLab() {
     try {
       setResult(
         await simulateProjectile({
-          parameters: toProjectileParameters(values),
+          parameters: toFlightParameters(values),
           solver: { method, rtol: num("rtol"), atol: num("atol") },
         }),
       );
@@ -129,6 +130,7 @@ export function ProjectileLab() {
       <fieldset>
         <legend>Physical parameters</legend>
         {PARAMETER_FIELDS.map(field)}
+        {field(WIND_FIELD)}
       </fieldset>
       <MoreSettings
         title="Solver settings"
@@ -163,7 +165,7 @@ export function ProjectileLab() {
 
   const stale = result !== null && resultKey !== currentKey;
   const shown = result && flightOf(result);
-  const aim = launchOf(toProjectileParameters(values));
+  const aim = launchOf(toFlightParameters(values));
   const onAim = ({ speed, angle }: { speed: number; angle: number }) =>
     setValues((prev) => ({
       ...prev,

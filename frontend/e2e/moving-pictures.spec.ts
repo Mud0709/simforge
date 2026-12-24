@@ -78,3 +78,34 @@ test("the simple harmonic motion page draws a pendulum as a pendulum", async ({ 
   await page.getByRole("link", { name: "Swing a pendulum as far as you like" }).click();
   await expect(page).toHaveURL(/\/physics\/pendulum$/);
 });
+
+test("three stars: the eight takes a year, and one star moved 5% ends it after 7 loops", async ({
+  page,
+}) => {
+  await page.goto("/physics/three-body");
+  await run(page);
+  // 6.32591398 / 2π Gaussian years of 365.256898 days = 1.00682 years of 365.25 days.
+  await expect(result(page, "Time for one loop")).toContainText("1.00682 years");
+  await end(page);
+  // After whole loops star 1 is back at its start, 0.97000436 au out along the eight.
+  const x = Number(await page.getByTestId("star-1").getAttribute("data-x"));
+  expect(x).toBeCloseTo(0.97000436, 6);
+
+  await page.getByRole("button", { name: "Big nudge" }).click();
+  await run(page);
+  await expect(page.getByTestId("why")).toContainText("for 7 loops, then left it");
+  await expect(page.getByTestId("why").locator(".point-letter")).toHaveText([/A/]);
+});
+
+test("wind: a headwind shortens the throw but not its time in the air", async ({ page }) => {
+  await page.goto("/physics/projectile");
+  await page
+    .getByLabel(/^Wind behind the ball/)
+    .first()
+    .fill("-10");
+  await runSaved(page, page.getByRole("button", { name: "Launch", exact: true }));
+  await expect(page.getByTestId("wind")).toHaveText("Headwind 10 m/s");
+  await expect(page.getByTestId("why")).toContainText("in the air for just as long");
+  await end(page);
+  await expect(page.getByTestId("range-mark")).toContainText("30.6 m");
+});

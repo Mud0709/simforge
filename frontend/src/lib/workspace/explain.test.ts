@@ -193,6 +193,39 @@ describe("the projectile reasons", () => {
   });
 });
 
+describe("a first throw in a wind", () => {
+  const thrown = (wind_speed: number, range: number, drag = 0.1) =>
+    explain(null, {
+      model: { id: "physics.projectile" },
+      parameters: { launch_angle_deg: 80, drag_coefficient: drag, wind_speed },
+      analytical: { range },
+    } as unknown as ModelResponse);
+  const squared = (wind_speed: number, range: number, launch_angle_deg = 45) =>
+    explain(null, {
+      model: { id: "physics.projectile.quadratic_drag" },
+      parameters: { launch_angle_deg, launch_height: 0, drag_constant: 0.02, wind_speed },
+      numerical: { range, max_height: 9 },
+      vacuum: { range: 40, max_height: 10 },
+    } as unknown as ModelResponse);
+
+  it("says which way the wind blew and where the ball landed", () => {
+    expect(thrown(5, 40)).toBe(
+      "This throw went 40 m with the wind behind it. More wind would make it go further.",
+    );
+    expect(thrown(-5, 10)).toContain("went 10 m against the wind");
+    expect(thrown(-30, -6)).toContain("landed 6 m behind the cannon");
+    // Without air there is nothing for the wind to push with.
+    expect(thrown(-30, 40, 0)).not.toContain("wind");
+  });
+
+  it("the same with drag that grows with speed squared", () => {
+    expect(squared(5, 35)).toMatch(/With the wind behind.*35 m away instead of 40 m/);
+    expect(squared(-5, 20)).toContain("With the wind against this throw");
+    expect(squared(-30, -6)).toContain("6 m behind the cannon instead of 40 m in front");
+    expect(squared(5, 8, 90)).toContain("drifted with the wind: it landed 8 m away");
+  });
+});
+
 describe("a first throw", () => {
   const first = (range: number, drag: number, angle = 45) =>
     explain(null, {

@@ -3,7 +3,15 @@ import { describe, expect, it } from "vitest";
 import { type Setting, type Throw, whyProjectile } from "./whyProjectile";
 
 type Inputs = Pick<Throw, Setting>;
-const BASE: Inputs = { speed: 20, angle: 45, height: 0, mass: 1, drag: 0.1, gravity: 9.80665 };
+const BASE: Inputs = {
+  speed: 20,
+  angle: 45,
+  height: 0,
+  mass: 1,
+  drag: 0.1,
+  gravity: 9.80665,
+  wind: 0,
+};
 
 /**
  * An independent flight: Runge-Kutta steps on the forces alone, with no formula for the answer.
@@ -13,7 +21,7 @@ const BASE: Inputs = { speed: 20, angle: 45, height: 0, mass: 1, drag: 0.1, grav
 function fly(p: Inputs): Throw {
   const r = (p.angle * Math.PI) / 180;
   const k = p.drag / p.mass;
-  const f = (q: number[]) => [q[2]!, q[3]!, -k * q[2]!, -p.gravity - k * q[3]!];
+  const f = (q: number[]) => [q[2]!, q[3]!, -k * (q[2]! - p.wind), -p.gravity - k * q[3]!];
   const add = (a: number[], b: number[], h: number) => a.map((v, i) => v + h * b[i]!);
   const step = (q: number[], h: number) => {
     const a = f(q);
@@ -132,6 +140,44 @@ describe("why a throw changed", () => {
     expect(why({ angle: 90, drag: 0 }, { mass: 3 })).toContain("mass makes no difference");
   });
 
+  it("wind: pushes only through the air, along the ground, for the same time", () => {
+    expect(why({ drag: 0 }, { wind: 10 })).toContain("the wind makes no difference");
+    expect(why({}, { wind: 10 })).toMatch(/held back less by the air.*in the air for just as long/);
+    expect(why({}, { wind: -10 })).toContain("held back more by the air");
+    expect(why({ angle: 90 }, { wind: -10 })).toMatch(/straight up.*drifts the way the wind blows/);
+    expect(why({ wind: -10 }, { wind: -5 })).toContain("headwind is weaker");
+    expect(why({ wind: 10 }, { wind: 5 })).toContain("less wind behind it");
+    expect(why({ angle: 80, drag: 0.5 }, { wind: -30 })).toContain("landed behind the cannon");
+    expect(why({ wind: 40 }, { drag: 0.5 })).toContain("carries the ball further");
+  });
+
+  it("wind: never claims what the two flights do not show", () => {
+    const winds = [-40, -10, -2, 0, 2, 10, 40];
+    let said = 0;
+    for (const angle of [0, 30, 60, 90])
+      for (const height of [0, 20])
+        for (const drag of [0, 0.05, 0.5])
+          for (const from of winds)
+            for (const to of winds) {
+              if (from === to) continue;
+              const p = { ...BASE, angle, height, drag };
+              const [was, now] = [fly({ ...p, wind: from }), fly({ ...p, wind: to })];
+              const text = whyProjectile(was, now, "wind");
+              const shown = `${JSON.stringify(p)} ${from} to ${to}: ${text}`;
+              if (/no difference/.test(text)) expect(now.range, shown).toBeCloseTo(was.range, 6);
+              if (/held back less|is weaker, so it holds/.test(text))
+                expect(now.range, shown).toBeGreaterThan(was.range);
+              if (/held back more|blew it back/.test(text))
+                expect(now.range, shown).toBeLessThan(was.range);
+              if (/drifts the way/.test(text))
+                expect(Math.sign(now.range), shown).toBe(Math.sign(to));
+              if (/behind the cannon/.test(text)) expect(now.range, shown).toBeLessThan(0);
+              if (/just as long/.test(text)) expect(now.time, shown).toBeCloseTo(was.time, 6);
+              said++;
+            }
+    expect(said).toBe(4 * 2 * 3 * 42);
+  });
+
   /**
    * Every pair of values on a grid of the page's sliders, one setting moved at a time. Each phrase
    * is a claim, and the claim is checked on the independent flights, not on the inputs.
@@ -144,6 +190,7 @@ describe("why a throw changed", () => {
       mass: [0.1, 1, 5],
       drag: [0, 0.02, 0.1, 0.5],
       gravity: [1.62, 3.71, 9.80665],
+      wind: [0],
     };
     const settings = Object.keys(grid) as Setting[];
     const flights = new Map<string, Throw>();

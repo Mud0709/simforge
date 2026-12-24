@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, saved runs, report and dataset picker on `feature/saved-runs-and-dataset-picker`
+Last updated: 2026-12-24, wind and three stars on `feature/projectile-wind-and-figure-eight`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,8 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge #92 (`feature/pages-explain-themselves`), then #94 (`feature/saved-runs-and-dataset-picker`),
-which contains it, each once its CI is green. #88, #89 and #90 are merged.
+Merge #92 (`feature/pages-explain-themselves`), then #94 (`feature/saved-runs-and-dataset-picker`), then
+#93 (`feature/projectile-wind-and-figure-eight`), which contains both, each once its CI is green.
 
 ## Open decisions
 - **Learning log:** four new `DRAFT` entries (PRs #65 to #76) wait for the author to read them.
@@ -28,11 +28,17 @@ which contains it, each once its CI is green. #88, #89 and #90 are merged.
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
 ## In review: a lesson on the kinematics page (2026-12-24)
-- Branch `feature/teach-suvat-page`, pushed, no PR. Settings show their letter and a plain line; a
-  short lesson runs on the simulator (ARCHITECTURE decision 44). One page only: the author's verdict
-  decides whether other pages follow.
+- Branch `feature/teach-suvat-page`, in review. Settings show their letter and a plain line; a
+  short lesson runs on the simulator (ARCHITECTURE decision 44). Approved on
+  this page; the other pages follow in their own PRs.
 
-## Last task: saved runs, a report and changing the data in place (2026-12-24)
+## Last task: wind on the projectiles and the figure-eight orbit (2026-12-24)
+- **Wind:** a steady, level wind on both projectile pages. With none, every number is as before, so versions
+  stay. The best-angle, integrator and drag-comparison pages are still air only.
+- **Three stars, one path** (`/physics/three-body`): three equal stars on one figure eight; move one or
+  change its mass and see how long the eight lasts. Runs stop where two accuracies no longer agree.
+
+## Before that: saved runs, a report and changing the data in place (2026-12-24)
 - **Saved runs** open on their result, worked out again and compared with the original's fingerprint, and
   can be deleted from the log (ARCHITECTURE decision 42).
 - **One-page report:** any result prints on one A4 page or saves as a PDF, with no new dependency.
@@ -40,17 +46,17 @@ which contains it, each once its CI is green. #88, #89 and #90 are merged.
   sensible and asked for when not; the old result stays until the next run (decision 43).
 - Not built: grouping saved runs.
 
-## Before that (2026-12-24)
+## Earlier the same day
 - **Pages that explain themselves (#92):** each IB page shows its formula with the run's numbers and a
   practice question checked against the model; a new IB page needs both (decision 41). Orbits and gas
   take everyday units, and the New Keynesian page opens on two plain settings.
+- **Light and dark:** a button in the header switches the theme; dark styles hang on `:root[data-theme="dark"]`.
 - **The top of the site (#90):** menus open as panels with a drawing per topic, and the home page opens on
   a full-width scene. A new topic in `lib/nav/menus.ts` needs a drawing in `LabFigure.tsx`.
 - Faults of the second whole-site review fixed (#88); captions stay readable during playback (#89).
 - No model's numbers changed in any of these, so versions stay the same.
 
 ## Learning handoff
-- **What it is:** a page that reads your file has to decide which column is which.
-- **Key concept:** a program may guess when it says so, and must ask when a wrong guess would change the
-  answer without anyone noticing.
-- **Trade-off:** asking costs a click on files with several price columns; guessing would cost trust.
+- **What it is:** drag that listens to the air instead of the ground, and an orbit that is exact but fragile.
+- **Key concept:** solve twice at different accuracy; where the two part, stop believing the picture.
+- **Trade-off:** every three-star run costs two solutions, and wild ones stop early.
