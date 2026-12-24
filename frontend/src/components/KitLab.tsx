@@ -14,19 +14,24 @@ import { fieldOf, fieldsOf, shown, textOf, toForm } from "@/lib/foundations/kit/
 import type { Placed } from "@/lib/foundations/kit/form";
 import { KIT_PAGES } from "@/lib/foundations/kit/ids";
 import {
+  type ChoiceSpec,
   type FormValues,
   type KitId,
   type KitModule,
   type KitResponse,
+  type ListSpec,
   isChoice,
   isList,
 } from "@/lib/foundations/kit/types";
+import { KIT_LESSONS } from "@/lib/lessons/kit";
+import type { LessonPlan } from "@/lib/lessons/types";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { EquationsList } from "./EquationsList";
 import { SCENES } from "./foundations";
 import { Graph, GraphTabs } from "./GraphTabs";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -90,6 +95,17 @@ export function KitLab({ id }: { id: KitId }) {
     [kit],
   );
 
+  const stale = result !== null && resultKey !== currentKey;
+  const start = useMemo(() => toForm(kit), [kit]);
+  const lesson = useLesson({
+    plan: KIT_LESSONS[id] as LessonPlan<KitResponse> | undefined,
+    defaults: start,
+    values,
+    fill: setValues,
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -97,7 +113,12 @@ export function KitLab({ id }: { id: KitId }) {
     setStatus("running");
     setRefusal(null);
     try {
-      setResult(await simulateKit<KitResponse>(`${KIT_PAGES[id]}/simulate`, request));
+      setResult(
+        await simulateKit<KitResponse>(`${KIT_PAGES[id]}/simulate`, {
+          ...request,
+          ...lesson.unsaved,
+        }),
+      );
       setResultKey(currentKey);
     } catch (err) {
       // The server refuses settings outside the model's reach and says what to change.
@@ -113,6 +134,14 @@ export function KitLab({ id }: { id: KitId }) {
       const next = { ...prev, [name]: v };
       return { ...next, ...kit.adjust?.(next, name) } as FormValues;
     });
+  const fieldClass = (f: ChoiceSpec | ListSpec) =>
+    `field${f.plain ? " explained" : ""}${lesson.asked === f.name ? " asked" : ""}`;
+  const plain = (f: ChoiceSpec | ListSpec) =>
+    f.plain && (
+      <p className="plain" id={`field-${f.name}-plain`}>
+        {f.plain}
+      </p>
+    );
   const input = (p: Placed) => {
     const f = fieldOf(p);
     if (!shown(p, values)) return null;
@@ -121,14 +150,15 @@ export function KitLab({ id }: { id: KitId }) {
       const error = touched ? errorOf(p) : null;
       const hint = decimalCommaWarning(text);
       return (
-        <div className="field" key={f.name}>
+        <div className={fieldClass(f)} key={f.name}>
           <label htmlFor={`field-${f.name}`}>{f.label}</label>
+          {plain(f)}
           <textarea
             id={`field-${f.name}`}
             rows={2}
             value={text}
             aria-invalid={error !== null}
-            aria-describedby={`note-${f.name}`}
+            aria-describedby={`note-${f.name}${f.plain ? ` field-${f.name}-plain` : ""}`}
             onChange={(e) => set(f.name)(e.target.value)}
           />
           <p
@@ -149,12 +179,15 @@ export function KitLab({ id }: { id: KitId }) {
           value={values[f.name] ?? ""}
           error={touched ? errorOf(p) : null}
           onChange={set(f.name)}
+          asked={lesson.asked === f.name}
         />
       );
     return (
-      <div className="field" key={f.name}>
+      <div className={fieldClass(f)} key={f.name}>
         <label htmlFor={`field-${f.name}`}>{f.label}</label>
+        {plain(f)}
         <select
+          aria-describedby={f.plain && `field-${f.name}-plain`}
           id={`field-${f.name}`}
           value={values[f.name]}
           onChange={(e) => set(f.name)(e.target.value)}
@@ -183,6 +216,7 @@ export function KitLab({ id }: { id: KitId }) {
             key={g.legend}
             title={g.legend}
             invalid={touched && g.fields.some((p) => errorOf(p) !== null)}
+            asked={g.fields.some((p) => fieldOf(p).name === lesson.asked)}
           >
             {g.fields.map(input)}
           </MoreSettings>
@@ -215,10 +249,11 @@ export function KitLab({ id }: { id: KitId }) {
         </>
       }
       parameters={form}
+      lesson={lesson}
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={models} />}
       reference={
         (result || referenceRun.reference) && (

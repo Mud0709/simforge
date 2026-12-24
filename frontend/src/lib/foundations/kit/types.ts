@@ -38,6 +38,8 @@ export interface ChoiceSpec {
   label: string;
   options: readonly { value: string; label: string }[];
   default: string;
+  /** One plain line for someone who has never met this choice. */
+  plain?: string;
 }
 /** A list of numbers, typed or pasted into one box. */
 export interface ListSpec {
@@ -46,6 +48,7 @@ export interface ListSpec {
   default: readonly number[];
   min: number;
   max: number;
+  plain?: string;
 }
 export type KitField = NumericFieldSpec | ChoiceSpec | ListSpec;
 export const isChoice = (f: KitField): f is ChoiceSpec => "options" in f;

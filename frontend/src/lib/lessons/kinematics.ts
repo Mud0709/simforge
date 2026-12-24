@@ -1,12 +1,10 @@
 /** The lessons of the kinematics page: the five suvat letters, and a throw. */
 import type { FoundationsKinematicsResponse } from "@/lib/api/client";
 import type { KinematicsKind } from "@/lib/foundations/kinematics/fields";
-import { readingText } from "@/lib/workspace/readings";
+import { say } from "./say";
 import type { LessonPlan } from "./types";
 
 type Run = FoundationsKinematicsResponse;
-
-const say = (value: number, unit: string) => readingText({ label: "", value, unit });
 
 /** The standard throw of the projectile steps, which each step then changes. */
 const THROW = {

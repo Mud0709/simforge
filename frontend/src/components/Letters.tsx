@@ -31,7 +31,7 @@ export function Letter({
 export function Letters({ text, tones = {} }: { text: string; tones?: Tones }) {
   // A number stays on the same line as its unit.
   return text
-    .replace(/(\d) (?=[ms]\b)/g, "$1\u00a0")
+    .replace(/(\d) (?=(?:m|s|N|J|V|A|W|K|kg|Hz|nm|kPa|°C|Ω|km)(?![A-Za-z]))/g, "$1\u00a0")
     .split(/\{(.+?)\}/)
     .map((part, i) =>
       i % 2 ? (

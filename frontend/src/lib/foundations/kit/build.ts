@@ -1,7 +1,7 @@
 /** Small builders shared by the kit's module definitions. */
 import type { Data } from "plotly.js";
 
-import openapi from "@/lib/api/openapi.json";
+import openapi from "@/lib/api/openapi.json" with { type: "json" };
 import { num } from "@/lib/workspace/answers/words";
 import { DECIMAL } from "@/lib/fields";
 import type { ChoiceSpec, ListSpec } from "./types";
@@ -22,6 +22,7 @@ export function choice(
   name: string,
   label: string,
   names: Record<string, string>,
+  plain?: string,
 ): ChoiceSpec {
   const prop = schemas[schema]?.properties[name];
   if (!prop?.enum || typeof prop.default !== "string")
@@ -30,6 +31,7 @@ export function choice(
     name,
     label,
     default: prop.default,
+    plain,
     options: prop.enum.map((value) => {
       const text = names[value];
       if (!text) throw new Error(`${schema}.${name}: no label for ${value}`);
@@ -44,11 +46,12 @@ export function list(
   name: string,
   label: string,
   start: readonly number[],
+  plain?: string,
 ): ListSpec {
   const prop = schemas[schema]?.properties[name];
   if (prop?.minItems === undefined || prop.maxItems === undefined)
     throw new Error(`OpenAPI schema ${schema}.${name} is not a list with limits`);
-  return { name, label, default: start, min: prop.minItems, max: prop.maxItems };
+  return { name, label, default: start, min: prop.minItems, max: prop.maxItems, plain };
 }
 
 /** The numbers in a box, and what is wrong with the text, if anything is. */

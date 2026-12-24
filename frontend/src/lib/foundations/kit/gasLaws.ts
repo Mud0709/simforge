@@ -32,20 +32,30 @@ export const gasLaws: KitModule<R> = {
     {
       legend: "The change",
       fields: [
-        choice(S, "keep", "Keep the same", {
-          temperature: "Temperature",
-          pressure: "Pressure",
-          volume: "Volume",
-        }),
+        choice(
+          S,
+          "keep",
+          "Keep the same",
+          {
+            temperature: "Temperature",
+            pressure: "Pressure",
+            volume: "Volume",
+          },
+          "One of the three stays fixed while the other two change.",
+        ),
         {
           field: spec(S, "new_volume", "New volume", "litres", {
             slider: { min: 0.2, max: 6, step: 0.1 },
+            letter: "V₂",
+            plain: "How much space the gas gets.",
           }),
           when: (v) => v.keep !== "volume",
         },
         {
           field: spec(S, "new_temperature", "New temperature", "K", {
             slider: { min: 50, max: 1000, step: 10 },
+            letter: "T₂",
+            plain: "How hot you make it. 0 °C is 273 K.",
           }),
           when: (v) => v.keep === "volume",
         },
@@ -54,9 +64,21 @@ export const gasLaws: KitModule<R> = {
     {
       legend: "The gas at the start",
       fields: [
-        spec(S, "pressure", "Pressure", "kPa", { slider: { min: 20, max: 500, step: 5 } }),
-        spec(S, "volume", "Volume", "litres", { slider: { min: 0.2, max: 6, step: 0.1 } }),
-        spec(S, "temperature", "Temperature", "K", { slider: { min: 50, max: 1000, step: 10 } }),
+        spec(S, "pressure", "Pressure", "kPa", {
+          slider: { min: 20, max: 500, step: 5 },
+          letter: "p₁",
+          plain: "How hard the gas pushes on its walls. Air around you is at about 100 kPa.",
+        }),
+        spec(S, "volume", "Volume", "litres", {
+          slider: { min: 0.2, max: 6, step: 0.1 },
+          letter: "V₁",
+          plain: "How much space it has at the start.",
+        }),
+        spec(S, "temperature", "Temperature", "K", {
+          slider: { min: 50, max: 1000, step: 10 },
+          letter: "T₁",
+          plain: "How hot it is at the start, in kelvin. 300 K is 27 °C.",
+        }),
       ],
     },
   ],

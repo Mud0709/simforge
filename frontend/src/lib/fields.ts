@@ -1,4 +1,4 @@
-import openapi from "@/lib/api/openapi.json";
+import openapi from "@/lib/api/openapi.json" with { type: "json" };
 import type { Units } from "@/lib/units";
 
 /**

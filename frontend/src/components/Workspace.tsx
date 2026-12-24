@@ -358,16 +358,19 @@ export function TryThis({
 export function MoreSettings({
   title,
   invalid = false,
+  asked = false,
   children,
 }: {
   title: string;
   invalid?: boolean;
+  /** A lesson asks for a setting in here. */
+  asked?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
-    if (invalid && ref.current) ref.current.open = true;
-  }, [invalid]);
+    if ((invalid || asked) && ref.current) ref.current.open = true;
+  }, [invalid, asked]);
   return (
     <details className="more-settings" ref={ref}>
       <summary>{title}</summary>
