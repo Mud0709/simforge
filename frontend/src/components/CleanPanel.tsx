@@ -74,7 +74,7 @@ export function CleanPanel() {
     }
   }
 
-  const picker = <DatasetPicker testId="clean-dataset" doing="Cleaning" stale={stale} />;
+  const picker = <DatasetPicker testId="clean-dataset" doing="Cleaning" resultKey={resultKey} />;
 
   return (
     <section aria-label="Clean">

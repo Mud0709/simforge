@@ -104,6 +104,7 @@ export function ExperimentLog() {
   const [editing, setEditing] = useState<Editing | null>(null);
 
   const [deleting, setDeleting] = useState<{ runId: string; error: string | null } | null>(null);
+  const [deleted, setDeleted] = useState("");
   const list = useRef<HTMLDivElement>(null);
 
   async function remove(runId: string) {
@@ -117,11 +118,19 @@ export function ExperimentLog() {
     const at = runs?.findIndex((r) => r.run_id === runId) ?? 0;
     flushSync(() => {
       setDeleting(null);
+      setDeleted(`Run ${runId.slice(0, 8)} is deleted.`);
       setRuns((prev) => prev?.filter((r) => r.run_id !== runId) ?? prev);
     });
     // The button that was pressed is gone: carry on from the run that took its place.
     const left = list.current?.querySelectorAll<HTMLElement>(".delete-run") ?? [];
     (left[Math.min(at, left.length - 1)] ?? list.current)?.focus();
+  }
+
+  /** Closes the question and goes back to the button that opened it. */
+  function keep(runId: string) {
+    const at = runs?.findIndex((r) => r.run_id === runId) ?? 0;
+    flushSync(() => setDeleting(null));
+    list.current?.querySelectorAll<HTMLElement>(".delete-run")[at]?.focus();
   }
 
   async function saveLabels(edit: Editing) {
@@ -207,6 +216,9 @@ export function ExperimentLog() {
 
   return (
     <div className="card" ref={list} tabIndex={-1}>
+      <p className="sr-only" aria-live="polite">
+        {deleted}
+      </p>
       <div className="log-bar">
         <div className="lab-filter choices" role="group" aria-label="Show runs from">
           {LABS.map((l) => (
@@ -364,14 +376,15 @@ export function ExperimentLog() {
                           aria-label={`Delete run ${r.run_id.slice(0, 8)}`}
                         >
                           <p>Delete this run? It can&rsquo;t be brought back.</p>
-                          {/* The question opens under the button just pressed: start on its answer. */}
-                          <button type="button" autoFocus onClick={() => void remove(r.run_id)}>
+                          <button type="button" onClick={() => void remove(r.run_id)}>
                             Delete run
                           </button>
                           <button
                             type="button"
                             className="secondary"
-                            onClick={() => setDeleting(null)}
+                            // Where a second press of Enter by accident does no harm.
+                            autoFocus
+                            onClick={() => keep(r.run_id)}
                           >
                             Keep it
                           </button>

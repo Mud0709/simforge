@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ChosenDataset } from "./dataset";
-import { guessDate, guessNumber, guessPair, separatorOf } from "./guess";
+import { type Table, asCleaned, guessDate, guessNumber, guessPair, separatorOf } from "./guess";
 
 const data = (numbers: Record<string, number>, dates: string[] = []): ChosenDataset => ({
   label: "mine.csv",
@@ -12,8 +12,7 @@ const data = (numbers: Record<string, number>, dates: string[] = []): ChosenData
   numbers: Object.entries(numbers).map(([name, min]) => ({ name, min })),
   dates,
 });
-const price = (d: ChosenDataset, was = "", columns = d.columns) =>
-  guessNumber(d, columns, was, { label: "Price column", above0: true });
+const price = (d: Table, was = "") => guessNumber(d, was, { label: "Price column", above0: true });
 
 describe("guessNumber", () => {
   it("takes the only column of numbers, and says so", () => {
@@ -37,14 +36,26 @@ describe("guessNumber", () => {
     });
   });
   it("leaves out a column that cleaning removed", () => {
-    expect(price(data({ price: 1, other: 2 }), "price", ["other"]).name).toBe("other");
+    const left = asCleaned(data({ price: 1, other: 2 }), [
+      { op: "drop_columns", columns: ["price"] },
+    ]);
+    expect(price(left, "price").name).toBe("other");
+  });
+  it("follows a renamed column, and claims nothing about values that cleaning can change", () => {
+    const steps = [{ op: "rename_column" as const, column: "shut", to: "price" }];
+    const table = asCleaned(data({ shut: 5, volume: 1 }), steps);
+    expect([table.columns, price(table).name]).toEqual([["price", "volume"], "price"]);
+    expect(price(asCleaned(data({ shut: -1 }), steps))).toEqual({
+      name: "",
+      note: "Choose the price column.",
+    });
   });
 });
 
 describe("guessDate", () => {
   it("takes the first column of dates, or says there is none", () => {
-    expect(guessDate(data({ a: 1 }, ["day", "end"]), ["day", "end", "a"]).name).toBe("day");
-    expect(guessDate(data({ a: 1 }), ["a"])).toEqual({
+    expect(guessDate(data({ a: 1 }, ["day", "end"])).name).toBe("day");
+    expect(guessDate(data({ a: 1 }))).toEqual({
       name: "",
       note: "It has no column of dates.",
     });
@@ -53,22 +64,22 @@ describe("guessDate", () => {
 
 describe("guessPair", () => {
   it("says which of two columns it took as the response", () => {
-    const pair = guessPair(data({ hours: 1, score: 2 }), ["hours", "score"]);
+    const pair = guessPair(data({ hours: 1, score: 2 }));
     expect([pair.predictors, pair.response]).toEqual([["hours"], "score"]);
     expect(pair.note).toMatch(/^Response: score. Predictor: hours. Swap them/);
   });
   it("asks when there are more than two, and says when there are too few", () => {
-    const three = guessPair(data({ a: 1, b: 2, c: 3 }), ["a", "b", "c"]);
+    const three = guessPair(data({ a: 1, b: 2, c: 3 }));
     expect([three.predictors, three.response]).toEqual([[], ""]);
     expect(three.note).toMatch(/^Choose the response/);
-    expect(guessPair(data({ a: 1 }), ["a"]).note).toMatch(/only one/);
+    expect(guessPair(data({ a: 1 })).note).toMatch(/only one/);
   });
   it("knows cause and effect in the pendulum sample", () => {
     const d: ChosenDataset = {
       ...data({ trial: 1, length_cm: 20, period_s: 0.9 }),
       source: { kind: "sample", sample_id: "lab_measurements" },
     };
-    const pair = guessPair(d, d.columns);
+    const pair = guessPair(d);
     expect([pair.predictors, pair.response]).toEqual([["length_cm"], "period_s"]);
   });
 });

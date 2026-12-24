@@ -107,14 +107,17 @@ describe("ExperimentLog", () => {
     render(<ExperimentLog />);
     await screen.findByText("headline 1");
     await user.click(screen.getAllByRole("button", { name: "Delete" })[0]!);
-    await user.click(screen.getByRole("button", { name: "Keep it" }));
+    expect(screen.getByRole("button", { name: "Keep it" })).toHaveFocus();
+    await user.keyboard("{Enter}");
     expect(calls).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Delete" })[0]).toHaveFocus();
     await user.click(screen.getAllByRole("button", { name: "Delete" })[0]!);
     await user.click(screen.getByRole("button", { name: "Delete run" }));
     await waitFor(() => expect(screen.queryByText("headline 1")).not.toBeInTheDocument());
     expect(calls.at(-1)).toBe("DELETE /api/v1/experiments/run-1");
     expect(screen.getByText("headline 2")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Delete" })).toHaveFocus();
+    expect(screen.getByText("Run run-1 is deleted.")).toBeInTheDocument();
   });
 
   it("keeps the run on screen and says why when it could not be deleted", async () => {

@@ -47,6 +47,8 @@ type QuantData = {
   setRecipe: (r: RecipeStep[]) => void;
   /** The last file someone opened of their own, so they can go back to it after a sample. */
   own: ChosenDataset | null;
+  /** What a dataset used since the page was loaded is called, by its SHA-256. */
+  nameOf: (sha256: string) => string | undefined;
   /**
    * Changes the dataset and returns the cleaning steps now in force. Steps name one table's
    * columns, so they stay with their data: they are put aside here and come back with it.
@@ -70,6 +72,7 @@ const NOOP: QuantData = {
   recipe: [],
   setRecipe: () => {},
   own: null,
+  nameOf: () => undefined,
   switchTo: () => [],
   reopened: null,
   setReopened: () => {},
@@ -85,12 +88,14 @@ export function QuantDataProvider({ children }: { children: ReactNode }) {
   const [dataset, holdDataset] = useState<ChosenDataset | null>(null);
   const [own, setOwn] = useState<ChosenDataset | null>(null);
   const [recipe, setRecipe] = useState<RecipeStep[]>([]);
+  const namesRef = useRef(new Map<string, string>());
   const recipesRef = useRef(new Map<string, RecipeStep[]>());
   const [reopened, setReopened] = useState<LoggedRun | null>(null);
   const editsRef = useRef<ReopenedEdits | null>(null);
   // One function for good, so an effect that depends on it doesn't run again at every change.
   const setDataset = useCallback((d: ChosenDataset | null) => {
     holdDataset(d);
+    if (d) namesRef.current.set(d.sha256, d.label);
     if (d?.source.kind === "upload") setOwn(d);
   }, []);
   const value = useMemo(() => {
@@ -107,6 +112,7 @@ export function QuantDataProvider({ children }: { children: ReactNode }) {
       recipe,
       setRecipe,
       own,
+      nameOf: (sha256: string) => namesRef.current.get(sha256),
       switchTo,
       reopened,
       setReopened,

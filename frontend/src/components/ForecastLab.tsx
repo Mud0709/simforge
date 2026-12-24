@@ -486,11 +486,11 @@ function ForecastSection() {
     <DatasetPicker
       testId="forecast-dataset"
       doing="Forecasting"
-      stale={stale}
+      resultKey={resultKey}
       reopened={reopened}
-      onPick={(d, names) => {
-        const number = guessNumber(d, names, column, { label: "Column" });
-        const date = guessDate(d, names);
+      onPick={(d) => {
+        const number = guessNumber(d, column, { label: "Column" });
+        const date = guessDate(d);
         const season = seasonOf(d);
         setColumn(number.name);
         setTimeColumn(date.name);

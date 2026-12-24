@@ -14,7 +14,6 @@ import {
 } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { requestError, requestSource, useQuantData } from "@/lib/quant/dataset";
-import { numbersIn } from "@/lib/quant/guess";
 import { reopenedColumns } from "@/lib/quant/reopen";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
@@ -222,11 +221,11 @@ function MatrixSection() {
     <DatasetPicker
       testId="correlation-dataset"
       doing="Correlating"
-      stale={stale}
+      resultKey={resultKey}
       reopened={reopened}
-      onPick={(d, names) => {
+      onPick={(d) => {
         setNames([]);
-        return numbersIn(d, names).length < 2
+        return !d.cleaned && (d.numbers ?? []).length < 2
           ? "A correlation needs two columns of numbers, and this data has fewer."
           : "Every column of numbers is compared, up to the first 8.";
       }}

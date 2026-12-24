@@ -328,10 +328,10 @@ export function ExploreLab() {
     <DatasetPicker
       testId="explore-dataset"
       doing="Exploring"
-      stale={stale}
+      resultKey={resultKey}
       reopened={reopened}
-      onPick={(d, names) => {
-        const date = guessDate(d, names);
+      onPick={(d) => {
+        const date = guessDate(d);
         setNames([]);
         setTimeColumn(date.name);
         return `Every column of numbers is plotted, up to the first ${MAX_COLUMNS}. ${date.note}`;

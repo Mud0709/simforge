@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { type ChosenDataset, QuantDataProvider, useQuantData } from "@/lib/quant/dataset";
@@ -27,8 +27,9 @@ const profile = (sha256: string) =>
     { status: 200, headers: { "Content-Type": "application/json" } },
   );
 
-function Page({ onPick }: { onPick: (d: ChosenDataset, columns: string[]) => string }) {
+function Page({ onPick }: { onPick: (d: ChosenDataset) => string }) {
   const { dataset, setDataset, recipe, setRecipe } = useQuantData();
+  const [resultKey, setResultKey] = useState('["m"]');
   useEffect(() => {
     setDataset(START);
     setRecipe([{ op: "drop_columns", columns: ["date"] }]);
@@ -37,13 +38,16 @@ function Page({ onPick }: { onPick: (d: ChosenDataset, columns: string[]) => str
   }, []);
   return (
     <>
-      <DatasetPicker testId="used" doing="Testing on" stale onPick={onPick} />
+      <DatasetPicker testId="used" doing="Testing on" resultKey={resultKey} onPick={onPick} />
+      <button onClick={() => setResultKey(JSON.stringify([dataset?.sha256, "other settings"]))}>
+        run
+      </button>
       <output data-testid="state">{JSON.stringify([dataset?.sha256, recipe.length])}</output>
     </>
   );
 }
 const open = () => {
-  const onPick = vi.fn((_: ChosenDataset, columns: string[]) => `Filled in ${columns.join()}.`);
+  const onPick = vi.fn((d: ChosenDataset) => `Filled in ${d.columns.join()}.`);
   render(
     <QuantDataProvider>
       <Page onPick={onPick} />
@@ -75,6 +79,27 @@ describe("DatasetPicker", () => {
     const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(JSON.parse(String(init.body)).save_experiment).toBe(false);
     expect(state()).toEqual(["b", 0]);
+  });
+
+  it("names the data of the result on screen, not of the choice before", async () => {
+    const user = userEvent.setup();
+    const replies = ["b", "w", "b"];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => profile(replies.shift()!)),
+    );
+    open();
+    const note = () => screen.getByTestId("dataset-picked");
+    await user.selectOptions(screen.getByLabelText("Data"), "brent_oil");
+    await waitFor(() => expect(state()[0]).toBe("b"));
+    await user.selectOptions(screen.getByLabelText("Data"), "random_walk_prices");
+    await waitFor(() => expect(state()[0]).toBe("w"));
+    expect(note()).toHaveTextContent("still from sample: momentum prices.");
+    // Run on this data: whatever setting changes next, the result is no longer other data's.
+    await user.click(screen.getByRole("button", { name: "run" }));
+    expect(note()).not.toHaveTextContent("still from");
+    await user.selectOptions(screen.getByLabelText("Data"), "brent_oil");
+    await waitFor(() => expect(note()).toHaveTextContent("still from sample: random walk prices."));
   });
 
   it("gives a dataset its cleaning steps back", async () => {
@@ -161,7 +186,7 @@ describe("DatasetPicker", () => {
       const { dataset, setDataset } = useQuantData();
       const chosen = { ...START, numbers: [{ name: "level", min: 2 }], dates: [] };
       return dataset ? (
-        <DatasetPicker testId="used" doing="Testing on" stale={false} onPick={onPick} />
+        <DatasetPicker testId="used" doing="Testing on" resultKey={null} onPick={onPick} />
       ) : (
         <button onClick={() => setDataset(chosen)}>choose</button>
       );

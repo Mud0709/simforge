@@ -13,6 +13,7 @@ import {
   profileDataset,
 } from "@/lib/api/client";
 import { chosenFrom, requestError, useQuantData, isReal, sampleLabel } from "@/lib/quant/dataset";
+import { DEFAULT_MARKERS } from "@/lib/quant/reopen";
 import { isStartingRun } from "@/lib/starting/starting";
 import { fileSizeProblem, fileToBase64, parseMarkers } from "@/lib/quant/upload";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
@@ -29,7 +30,7 @@ const PAGE_MODELS = ["quant.dataset_profile"] as const;
 const REOPENED_MODELS = [...PAGE_MODELS, "quant.data.clean"] as const;
 
 /** Mirrors the server's default missing-value markers (which remain the authority). */
-const DEFAULT_MARKERS = "NA, N/A, NaN, None, null";
+const DEFAULT_TEXT = DEFAULT_MARKERS.join(", ");
 
 type Overrides = Record<number, ColumnType>;
 
@@ -51,7 +52,7 @@ function settingsKey(
 }
 
 export function QuantLab() {
-  const { dataset, setDataset } = useQuantData();
+  const { dataset, setDataset, switchTo } = useQuantData();
   // Someone who comes here to change how their data is read finds it already chosen.
   const [given] = useState(dataset?.starting ? null : dataset);
   const [sourceKind, setSourceKind] = useState<"upload" | "sample">(given?.source.kind ?? "sample");
@@ -65,7 +66,7 @@ export function QuantLab() {
   const [fileVersion, setFileVersion] = useState(0);
   const [delimiter, setDelimiter] = useState<Delimiter>(given?.options.delimiter ?? "comma");
   const [markersText, setMarkersText] = useState(
-    given?.options.missing_markers?.join(", ") ?? DEFAULT_MARKERS,
+    given?.options.missing_markers?.join(", ") ?? DEFAULT_TEXT,
   );
   const [overrides, setOverrides] = useState<Overrides>(() =>
     Object.fromEntries((given?.options.column_types ?? []).map((o) => [o.column, o.type])),
@@ -75,7 +76,6 @@ export function QuantLab() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ProfileResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
-  const [resultSource, setResultSource] = useState<string | null>(null);
   const latestRequest = useRef(0);
   const referenceRun = useReferenceRun();
 
@@ -126,7 +126,8 @@ export function QuantLab() {
   // the rows into different columns.
   const sameTable =
     result !== null &&
-    (isStartingRun(result) ? "sample:messy_survey" : resultSource) === source &&
+    resultKey !== null &&
+    (JSON.parse(resultKey) as [string])[0] === source && // the first part of `settingsKey`
     result.options.delimiter === delimiter;
 
   const runLabel = result && !isStartingRun(result) ? "Profile again" : "Profile dataset";
@@ -155,7 +156,6 @@ export function QuantLab() {
     // second click during a slow read is ignored and replies are ordered by click.
     const id = ++latestRequest.current;
     const key = currentKey;
-    const requestSource = source;
     setStatus("running");
     try {
       let content_base64 = "";
@@ -182,17 +182,17 @@ export function QuantLab() {
       setResult(response);
       setResultKey(key);
       reopened.forget();
-      setResultSource(requestSource);
-      setDataset(
-        chosenFrom(response, {
-          label: sourceKind === "upload" && file ? file.name : sampleLabel(sampleId),
-          source:
-            sourceKind === "upload" && file
-              ? { kind: "upload", file }
-              : { kind: "sample", sample_id: sampleId },
-          options: body.options ?? {},
-        }),
-      );
+      const next = chosenFrom(response, {
+        label: sourceKind === "upload" && file ? file.name : sampleLabel(sampleId),
+        source:
+          sourceKind === "upload" && file
+            ? { kind: "upload", file }
+            : { kind: "sample", sample_id: sampleId },
+        options: body.options ?? {},
+      });
+      // Cleaning steps stay with their file: kept when only the way it is read has changed.
+      if (dataset?.sha256 === next.sha256) setDataset(next);
+      else switchTo(next);
     } catch (err) {
       if (id !== latestRequest.current) return;
       setError(requestError(err));

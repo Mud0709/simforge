@@ -40,10 +40,10 @@ export function useStartingRun<K extends ModelId>(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled]);
 
-  const saved = useOpenedRun()?.run;
+  const opened = useOpenedRun();
+  const saved = opened && opened.result.status !== "needs-data" ? opened.run : undefined;
   useEffect(() => {
     if (!saved || saved.model_id !== modelId) return;
-    if (saved.replay_needs_file || saved.replay_needs_recipe) return;
     let current = true;
     recomputeOutputs(saved.run_id)
       .then((out) => {
@@ -51,7 +51,7 @@ export function useStartingRun<K extends ModelId>(
         if (!current || !isModelResponse(response, modelId)) return;
         setResult((shown) => shown ?? response);
         setResultKey?.((shown) => shown ?? key);
-        resultOf(saved, { status: "shown", identical: out.digest_match });
+        resultOf(saved, { status: "shown", identical: out.digest_match, response });
       })
       .catch((err: unknown) => {
         const message = err instanceof ApiError ? err.message : "Unexpected error";

@@ -355,14 +355,14 @@ export function BacktestLab() {
     <DatasetPicker
       testId="backtest-dataset"
       doing="Backtesting"
-      stale={stale}
+      resultKey={resultKey}
       reopened={reopened}
-      onPick={(d, names) => {
-        const price = guessNumber(d, names, column, {
+      onPick={(d) => {
+        const price = guessNumber(d, column, {
           label: "Price column",
           above0: true,
         });
-        const date = guessDate(d, names);
+        const date = guessDate(d);
         setColumn(price.name);
         setTimeColumn(date.name);
         setQText("");

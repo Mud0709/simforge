@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { useNowShown } from "@/lib/runs/openedRun";
 import type { ModelResponse } from "@/lib/api/client";
 import type { NumericFieldSpec } from "@/lib/fields";
 import { isStartingRun } from "@/lib/starting/starting";
@@ -151,6 +152,7 @@ export function Workspace({
   const { preset, watch } = usePresetOf(result);
   const [detailsOpen, setDetailsOpen] = useDetailsOpen();
   const numbers = useMemo(() => (result ? readings(result) : null), [result]);
+  useNowShown(result);
   const filled = (c: ReactNode) => c !== null && c !== undefined && c !== false;
 
   const body = (id: OutputRegion) => {

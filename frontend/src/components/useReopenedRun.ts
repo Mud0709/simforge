@@ -12,7 +12,8 @@ import {
   getExperiment,
 } from "@/lib/api/client";
 import { loadSample, useQuantData } from "@/lib/quant/dataset";
-import { formHolds, resultNote, useOpenedRun } from "@/lib/runs/openedRun";
+import { usedBy } from "@/lib/quant/reopen";
+import { formHolds, resultNote, resultOf, useOpenedRun } from "@/lib/runs/openedRun";
 
 /** The built-in sample a Quant run used, when that is all it needs to be run again. */
 function sampleOf(run: LoggedRun): { id: SampleId; options: ParseOptions } | null {
@@ -31,6 +32,8 @@ export type Reopened = {
   run: LoggedRun | null;
   /** Call when the data the run used has just been chosen: fills the form in from it again. */
   again: () => void;
+  /** Runs `fill`, which sets the form for other data: what the page fills in isn't an edit. */
+  filling: <T>(fill: () => T) => T;
 };
 
 /** A page's settings by name: each one's value and how to set it. */
@@ -55,7 +58,7 @@ export function useReopenedRun(
   const [note, setNote] = useState<{ start: string; end: string } | null>(null);
   const opened = useOpenedRun();
   const [error, setError] = useState<string | null>(null);
-  const { dataset, setDataset, reopened, setReopened, editsRef } = useQuantData();
+  const { dataset, recipe, switchTo, reopened, setReopened, editsRef } = useQuantData();
   // Loading a sample changes the dataset `apply` reads, so the newest one is called.
   const latestApply = useRef(apply);
   useEffect(() => {
@@ -64,6 +67,9 @@ export function useReopenedRun(
   // The run just applied, then the settings it gave: what differs from them is the user's own.
   const applied = useRef<string | null>(null);
   const given = useRef<{ runId: string; values: Record<string, unknown> } | null>(null);
+  // The settings at the last render, and whether the page itself is about to change some.
+  const last = useRef<Record<string, unknown>>({});
+  const isFilling = useRef(false);
 
   useEffect(() => {
     const runId = new URLSearchParams(window.location.search).get("run");
@@ -82,16 +88,20 @@ export function useReopenedRun(
           return;
         }
         // A run on one of SimForge's own samples can fetch it; only a file must be chosen again.
-        // The dataset page picks its sample itself.
+        // The dataset page picks its sample itself. Opening a run brings its own data with it, also
+        // when other data was in use; coming back to one leaves the data as it was chosen.
         const sample = run.model_id === "quant.dataset_profile" ? null : sampleOf(run);
-        if (sample && dataset === null) {
+        const inPlace = dataset !== null && usedBy(run, dataset, recipe);
+        let complete = !sample || inPlace;
+        if (sample && (runId ? !inPlace : dataset === null)) {
           const chosen = await loadSample(sample.id, sample.options).catch(() => null);
           if (!current) return;
-          if (chosen) flushSync(() => setDataset(chosen));
+          if (chosen) complete = flushSync(() => switchTo(chosen)).length === 0;
         }
         // At once, so the form already holds the settings when the result is asked for.
-        const extra = flushSync(() => latestApply.current(run));
+        // `applied` comes first: the effect below reads it as soon as the form has changed.
         applied.current = run.run_id;
+        const extra = flushSync(() => latestApply.current(run));
         setReopened(run);
         setNote({
           start:
@@ -99,7 +109,13 @@ export function useReopenedRun(
             `${run.created_at.slice(0, 16).replace("T", " ")} UTC).`,
           end: extra ? ` ${extra}` : "",
         });
-        if (runId) formHolds(run);
+        if (!runId) return;
+        formHolds(run, complete);
+        if (run.model_id === "quant.data.clean")
+          resultOf(run, {
+            status: "failed",
+            message: "this page doesn't clean data. Press Apply recipe on the Clean page.",
+          });
       })
       .catch((err: unknown) => {
         if (current) setError(err instanceof ApiError ? err.message : "Unexpected error");
@@ -124,19 +140,23 @@ export function useReopenedRun(
       for (const [k, v] of Object.entries(kept)) form[k]?.[1](v as never);
     } else if (given.current) {
       const from = given.current;
+      if (isFilling.current)
+        for (const k of Object.keys(values))
+          if (!same(values[k], last.current[k])) from.values[k] = values[k];
       const changed = Object.fromEntries(
         Object.entries(values).filter(([k, v]) => !same(v, from.values[k])),
       );
       editsRef.current = { runId: from.runId, changed };
     }
+    last.current = values;
   });
 
   const held = reopened !== null && modelIds.includes(reopened.model_id) ? reopened : null;
 
   function again() {
     if (!held) return;
-    const extra = flushSync(() => latestApply.current(held));
     applied.current = held.run_id;
+    const extra = flushSync(() => latestApply.current(held));
     setNote((was) => was && { ...was, end: extra ? ` ${extra}` : "" });
   }
 
@@ -152,5 +172,11 @@ export function useReopenedRun(
     forget,
     run: held,
     again,
+    filling: (fill) => {
+      isFilling.current = true;
+      const filled = flushSync(fill);
+      isFilling.current = false;
+      return filled;
+    },
   };
 }

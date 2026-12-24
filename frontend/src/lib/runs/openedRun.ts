@@ -1,12 +1,14 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
-import type { LoggedRun, RecomputedOutputs } from "@/lib/api/client";
+import type { LoggedRun, ModelResponse, RecomputedOutputs } from "@/lib/api/client";
 
 /** Where the result of the saved run a page was opened on has got to. */
 export type OpenedResult =
   | { status: "working" }
   /** `identical`: every digit matches the saved run; null when an old record can't tell. */
-  | { status: "shown"; identical: boolean | null }
+  | { status: "shown"; identical: boolean | null; response: ModelResponse }
+  /** Another run took its place on the page. */
+  | { status: "replaced" }
   | { status: "failed"; message: string }
   /** It needs a file or a recipe that is never stored, so only the reader can run it again. */
   | { status: "needs-data" };
@@ -28,13 +30,16 @@ const change = (next: Opened | null) => {
   listeners.forEach((l) => l());
 };
 
-/** The form now holds this run's settings (null: the page was left). */
-export const formHolds = (run: LoggedRun | null) =>
+/**
+ * The form now holds this run's settings (null: the page was left). `complete` is false when the
+ * page is on other data than the run used, so a result of the run would not belong to the form.
+ */
+export const formHolds = (run: LoggedRun | null, complete = true) =>
   change(
     run && {
       run,
       result:
-        run.replay_needs_file || run.replay_needs_recipe
+        !complete || run.replay_needs_file || run.replay_needs_recipe
           ? { status: "needs-data" }
           : { status: "working" },
     },
@@ -57,6 +62,15 @@ export const useOpenedRun = () =>
     () => null,
   );
 
+/** Called with the run on screen: once it isn't the opened one, nothing more is said about that. */
+export function useNowShown(shown: ModelResponse | null) {
+  const now = useOpenedRun();
+  useEffect(() => {
+    if (shown && now?.result.status === "shown" && now.result.response !== shown)
+      resultOf(now.run, { status: "replaced" });
+  }, [shown, now]);
+}
+
 /** What a page says about the result of the run it was opened on. */
 export function resultNote(result: OpenedResult | undefined): string {
   switch (result?.status) {
@@ -71,6 +85,8 @@ export function resultNote(result: OpenedResult | undefined): string {
           "because another computer did the sums. Replay in Experiments shows the difference."
         );
       return "Its result was worked out again. The saved record is too old to compare it with.";
+    case "replaced":
+      return "";
     case "failed":
       return `Its result can't be shown: ${result.message}`;
     default:

@@ -2,6 +2,7 @@
 
 import { useMemo, type ReactNode } from "react";
 
+import { useNowShown } from "@/lib/runs/openedRun";
 import type { ModelResponse, ValidationCheck } from "@/lib/api/client";
 import { useRunning } from "@/lib/api/running";
 import { readings } from "@/lib/workspace/readings";
@@ -54,6 +55,7 @@ export function Bench({
   const previous = usePreviousRun(run);
   const guess = useGuess(previous, run);
   const numbers = useMemo(() => (run ? readings(run) : null), [run]);
+  useNowShown(run);
   const shown = useShowAnswer<HTMLDivElement>(run);
   return (
     <AnswerPoints previous={previous} current={stale ? null : run}>

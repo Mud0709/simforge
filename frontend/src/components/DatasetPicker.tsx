@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import {
+  type LoggedRun,
   type ParseOptions,
   type RecipeStep,
   type SampleId,
@@ -20,9 +21,8 @@ import {
   requestSource,
   useQuantData,
 } from "@/lib/quant/dataset";
-import { separatorOf } from "@/lib/quant/guess";
-import { columnsAfter } from "@/lib/quant/names";
-import { usedBy } from "@/lib/quant/reopen";
+import { type Table, asCleaned, separatorOf } from "@/lib/quant/guess";
+import { sameFile, usedBy } from "@/lib/quant/reopen";
 import { fileSizeProblem } from "@/lib/quant/upload";
 import { opensSavedRun } from "@/lib/starting/starting";
 import type { Reopened } from "./useReopenedRun";
@@ -33,22 +33,26 @@ const SAMPLES = Object.keys(SAMPLE_TITLES) as SampleId[];
 type StoredFile = { source?: string; sample_id?: SampleId | null };
 
 /** Reads a file of the reader's own. Nothing is saved. */
-async function loadFile(file: File, saved: ParseOptions | null): Promise<ChosenDataset> {
+async function loadFile(file: File, run: LoggedRun | null): Promise<ChosenDataset> {
   const delimiter = separatorOf((await file.slice(0, 4096).text()).split(/\r?\n/)[0] ?? "");
-  const chosen = {
-    label: file.name,
-    source: { kind: "upload", file } as const,
-    options: saved ?? (delimiter === "comma" ? {} : { delimiter }),
+  const read = async (options: ParseOptions) => {
+    const chosen = { label: file.name, source: { kind: "upload", file } as const, options };
+    // `requestSource` turns the file into bytes, and says so plainly if it can't be read.
+    const source = await requestSource({ ...chosen, sha256: "", columns: [] });
+    return chosenFrom(await profileDataset({ source, options, save_experiment: false }), chosen);
   };
-  // `requestSource` turns the file into bytes, and says so plainly if it can't be read.
-  const source = await requestSource({ ...chosen, sha256: "", columns: [] });
-  const profile = await profileDataset({
-    source,
-    options: chosen.options,
-    save_experiment: false,
-  });
-  return chosenFrom(profile, chosen);
+  const own = read(delimiter === "comma" ? {} : { delimiter });
+  const saved = savedOptions(run);
+  if (!run || !saved) return own;
+  // The file a saved run used is read as that run read it. Any other file is read as itself.
+  const found = await own.catch(() => null);
+  if (found && !sameFile(run, found)) return found;
+  const again = await read(saved).catch(() => null);
+  return again && sameFile(run, again) ? again : own;
 }
+
+const savedOptions = (run: LoggedRun | null) =>
+  (run?.inputs as { options?: ParseOptions } | undefined)?.options ?? null;
 
 /**
  * Changes the data on the page that uses it: a built-in sample or a file of the reader's own. The
@@ -58,7 +62,7 @@ async function loadFile(file: File, saved: ParseOptions | null): Promise<ChosenD
 export function DatasetPicker({
   testId,
   doing,
-  stale,
+  resultKey,
   reopened,
   onPick,
   children,
@@ -67,22 +71,21 @@ export function DatasetPicker({
   testId: string;
   /** What the page does to the data, e.g. "Backtesting". */
   doing: string;
-  /** The result shown belongs to other data or settings. */
-  stale: boolean;
+  /** The page's key for the result shown: a list as JSON, the dataset's SHA-256 first. */
+  resultKey: string | null;
   reopened?: Reopened;
   /** Fills in the page's settings for this data, and says what it filled in. */
-  onPick?: (d: ChosenDataset, columns: string[]) => string;
+  onPick?: (d: Table) => string;
   /** Where else this data can be used. */
   children?: ReactNode;
 }) {
-  const { dataset, recipe, own, switchTo } = useQuantData();
+  const { dataset, recipe, own, nameOf, switchTo } = useQuantData();
   const id = useId();
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [picked, setPicked] = useState<{
     note: string;
     sha256: string;
-    before: string | null;
   } | null>(null);
   const latest = useRef(0);
   useEffect(
@@ -93,17 +96,22 @@ export function DatasetPicker({
   );
   const run = reopened?.run ?? null;
   const stored = run?.summary as StoredFile | undefined;
-  const savedOptions = (run?.inputs as { options?: ParseOptions } | undefined)?.options ?? null;
 
   /** Fills the page in for this data, and returns what to tell the reader. */
   function fillIn(next: ChosenDataset, steps: RecipeStep[]): string {
     const notes: string[] = [];
-    if (run && usedBy(run, next)) {
+    if (run && usedBy(run, next, steps)) {
       reopened?.again();
       notes.push("This is the data the saved run used, so its columns are filled in.");
     } else {
-      if (run) notes.push("This isn't the data the saved run used.");
-      const filled = onPick?.(next, columnsAfter(next.columns, steps));
+      if (run)
+        notes.push(
+          sameFile(run, next)
+            ? "The saved run used this data, but read or cleaned in another way."
+            : "This isn't the data the saved run used.",
+        );
+      const fill = () => onPick?.(asCleaned(next, steps));
+      const filled = reopened ? reopened.filling(fill) : fill();
       if (filled) notes.push(filled);
     }
     if (next.options.delimiter && next.options.delimiter !== "comma")
@@ -119,11 +127,10 @@ export function DatasetPicker({
   });
   useEffect(() => {
     if (!dataset?.numbers || dataset.starting) return;
-    if (run ? !usedBy(run, dataset) : opensSavedRun()) return;
+    if (run ? !usedBy(run, dataset, recipe) : opensSavedRun()) return;
     let current = true;
     void Promise.resolve().then(() => {
-      if (current)
-        setPicked({ note: arrive.current(dataset, recipe), sha256: dataset.sha256, before: null });
+      if (current) setPicked({ note: arrive.current(dataset, recipe), sha256: dataset.sha256 });
     });
     return () => {
       current = false;
@@ -139,7 +146,7 @@ export function DatasetPicker({
     if (steps.length > 0) notes.push("Its cleaning steps are back on.");
     else if (recipe.length > 0)
       notes.push("The cleaning steps belong to the previous data, so they are off.");
-    setPicked({ note: notes.join(" ").trim(), sha256: next.sha256, before: dataset.label });
+    setPicked({ note: notes.join(" ").trim(), sha256: next.sha256 });
   }
 
   async function load(name: string, get: () => Promise<ChosenDataset>) {
@@ -157,7 +164,7 @@ export function DatasetPicker({
   }
 
   function pickSample(sample: SampleId) {
-    const options = stored?.source === "sample" && stored.sample_id === sample && savedOptions;
+    const options = stored?.source === "sample" && stored.sample_id === sample && savedOptions(run);
     void load(SAMPLE_TITLES[sample], () => loadSample(sample, options || {}));
   }
 
@@ -169,9 +176,11 @@ export function DatasetPicker({
       setError(tooBig);
       return;
     }
-    void load(file.name, () => loadFile(file, stored?.source === "upload" ? savedOptions : null));
+    void load(file.name, () => loadFile(file, stored?.source === "upload" ? run : null));
   }
 
+  const shownSha = resultKey === null ? null : (JSON.parse(resultKey) as [string])[0];
+  const shownFrom = shownSha && shownSha !== dataset?.sha256 && nameOf(shownSha);
   const value = !dataset ? "" : dataset.source.kind === "sample" ? dataset.source.sample_id : "own";
   const options = (real: boolean) =>
     SAMPLES.filter((s) => isReal(s) === real).map((s) => (
@@ -243,7 +252,7 @@ export function DatasetPicker({
           picked.sha256 === dataset?.sha256 && (
             <p className="note">
               {picked.note}
-              {stale && picked.before && ` The result shown is still from ${picked.before}.`}
+              {shownFrom && ` The result shown is still from ${shownFrom}.`}
             </p>
           )
         )}

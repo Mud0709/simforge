@@ -113,3 +113,57 @@ test("data chosen on one page is filled in on the next", async ({ page }) => {
   await expect(page.getByLabel(/^Date column/)).toHaveValue("month");
   await expect(page.getByRole("button", { name: "Forecast", exact: true })).toBeEnabled();
 });
+
+test("a saved run brings its own data, also when other data was in use", async ({
+  page,
+  request,
+}) => {
+  const res = await request.post("/api/v1/quant/data/explore", {
+    data: {
+      source: { kind: "sample", sample_id: "lab_measurements" },
+      time_column: "date",
+      save_experiment: true,
+    },
+  });
+  expect(res.ok(), await res.text()).toBe(true);
+  const run = (await res.json()).metadata.run_id as string;
+  const data = page.getByRole("combobox", { name: "Data", exact: true });
+  const quant = async (name: string) => {
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await nav.locator("summary", { hasText: "Quant" }).click();
+    await nav.getByRole("link", { name, exact: true }).click();
+  };
+
+  await page.goto(`/quant/explore?run=${run}`);
+  await expect(page.getByText(/identical to the saved one/)).toBeVisible();
+  await quant("Forecast");
+  await data.selectOption("brent_oil");
+  await expect(page.getByTestId("forecast-dataset")).toContainText("Brent");
+  await page.goBack();
+  await expect(page.getByTestId("explore-dataset")).toHaveText("sample: lab measurements");
+  await expect(page.getByText(/identical to the saved one/)).toBeVisible();
+
+  // A run of one's own takes its place, and the sentence about the saved one goes.
+  await page.getByLabel("Date column").selectOption("");
+  await runAndWait(page, page.getByRole("button", { name: "Explore", exact: true }));
+  await expect(page.getByText(/identical to the saved one/)).toHaveCount(0);
+});
+
+test("cleaning steps stay with their data when another file is read on Datasets", async ({
+  page,
+}) => {
+  const data = page.getByRole("combobox", { name: "Data", exact: true });
+  await page.goto("/quant/clean");
+  await data.selectOption("messy_survey").catch(() => {});
+  await page.getByLabel("New step").selectOption("drop_duplicates");
+  await page.getByRole("button", { name: "Add step" }).click();
+  await page.locator('header.page-header a[href="/quant/datasets"]').first().click();
+  await page.getByLabel("Sample dataset").selectOption("ar1_series");
+  await page.getByRole("button", { name: "Profile dataset" }).click();
+  await expect(page.getByTestId("profile-rows")).toHaveText("300");
+  await page.getByLabel("Sample dataset").selectOption("messy_survey");
+  await page.getByRole("button", { name: /^Profile/ }).click();
+  await expect(page.getByTestId("profile-rows")).toHaveText("10");
+  await page.goBack();
+  await expect(page.getByRole("button", { name: "Remove step 1" })).toBeVisible();
+});

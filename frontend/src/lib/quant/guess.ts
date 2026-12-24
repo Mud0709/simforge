@@ -1,5 +1,6 @@
-import type { SampleId } from "@/lib/api/client";
+import type { RecipeStep, SampleId } from "@/lib/api/client";
 import type { ChosenDataset } from "./dataset";
+import { columnsAfter } from "./names";
 
 /** A column filled in for the reader, and the sentence that says so (or says why none was). */
 export type Guess = { name: string; note: string };
@@ -10,9 +11,24 @@ const PRICE = /^(price|close|adj\.? ?close|value)$/i;
 const listed = (names: string[]) =>
   names.length > 4 ? `${names.slice(0, 4).join(", ")} and more` : names.join(", ");
 
-/** The columns of numbers that are still there after cleaning. */
-export const numbersIn = (d: ChosenDataset, columns: readonly string[]) =>
-  (d.numbers ?? []).filter((n) => columns.includes(n.name));
+/** A dataset as the page will read it, with what is known of its columns. */
+export type Table = ChosenDataset & {
+  /** Its cleaning steps can change values and types, so what a column lacks isn't certain. */
+  cleaned?: boolean;
+};
+
+/** The dataset after its cleaning steps: columns that are left, under the names they have now. */
+export function asCleaned(d: ChosenDataset, steps: RecipeStep[]): Table {
+  if (steps.length === 0) return d;
+  const now = (name: string) => columnsAfter([name], steps);
+  return {
+    ...d,
+    columns: columnsAfter(d.columns, steps),
+    numbers: d.numbers?.flatMap((n) => now(n.name).map((name) => ({ ...n, name }))),
+    dates: d.dates?.flatMap(now),
+    cleaned: true,
+  };
+}
 
 /**
  * The column of numbers a page needs. Filled in only when there is one sensible answer: the
@@ -20,14 +36,11 @@ export const numbersIn = (d: ChosenDataset, columns: readonly string[]) =>
  * choose from it stays empty and the note asks, so a wrong column is never picked in silence.
  */
 export function guessNumber(
-  d: ChosenDataset,
-  columns: readonly string[],
+  d: Table,
   was: string,
   { label, above0 = false }: { label: string; above0?: boolean },
 ): Guess {
-  const fit = numbersIn(d, columns)
-    .filter((n) => !above0 || n.min > 0)
-    .map((n) => n.name);
+  const fit = (d.numbers ?? []).filter((n) => !above0 || n.min > 0).map((n) => n.name);
   const named = fit.filter((n) => PRICE.test(n));
   const name = fit.includes(was)
     ? was
@@ -39,6 +52,7 @@ export function guessNumber(
   if (name) return { name, note: `${label}: ${name}.` };
   if (fit.length > 1)
     return { name, note: `Choose the ${label.toLowerCase()}: it could be ${listed(fit)}.` };
+  if (d.cleaned) return { name, note: `Choose the ${label.toLowerCase()}.` };
   return {
     name,
     note: above0
@@ -48,9 +62,13 @@ export function guessNumber(
 }
 
 /** The first column of dates still there after cleaning. */
-export function guessDate(d: ChosenDataset, columns: readonly string[]): Guess {
-  const name = (d.dates ?? []).find((n) => columns.includes(n)) ?? "";
-  return { name, note: name ? `Date column: ${name}.` : "It has no column of dates." };
+export function guessDate(d: Table): Guess {
+  const name = d.dates?.[0] ?? "";
+  if (name) return { name, note: `Date column: ${name}.` };
+  return {
+    name,
+    note: d.cleaned ? "Choose the date column, if it has one." : "It has no column of dates.",
+  };
 }
 
 /** The samples whose cause and effect are known: predictor, then response. */
@@ -60,11 +78,8 @@ const PAIRS: Partial<Record<SampleId, [string, string]>> = {
 };
 
 /** What a regression explains, and by what. Which of two columns explains the other is a guess. */
-export function guessPair(
-  d: ChosenDataset,
-  columns: readonly string[],
-): { predictors: string[]; response: string; note: string } {
-  const numbers = numbersIn(d, columns).map((n) => n.name);
+export function guessPair(d: Table): { predictors: string[]; response: string; note: string } {
+  const numbers = (d.numbers ?? []).map((n) => n.name);
   const known = d.source.kind === "sample" ? PAIRS[d.source.sample_id] : undefined;
   if (known?.every((n) => numbers.includes(n)))
     return {
@@ -86,8 +101,10 @@ export function guessPair(
     note:
       numbers.length > 2
         ? `Choose the response and the predictors: it has ${listed(numbers)}.`
-        : "A regression needs two columns of numbers, and this data has " +
-          `${numbers.length === 1 ? "only one" : "none"}.`,
+        : d.cleaned
+          ? "Choose the response and the predictors."
+          : "A regression needs two columns of numbers, and this data has " +
+            `${numbers.length === 1 ? "only one" : "none"}.`,
   };
 }
 

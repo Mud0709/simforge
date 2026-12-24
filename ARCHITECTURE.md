@@ -1276,7 +1276,9 @@ file's profile and change how it is read.
 - **Settings that belong to one table** don't follow to the next: the period and periods per year are
   cleared, and cleaning steps are put aside with their dataset and come back with it (`switchTo`).
 - **A saved run on a file** gets its own columns, by position, when that very file is chosen
-  (SHA-256), and never a guess.
+  (SHA-256) and read the same way, and never a guess. Settings changed since are kept on top.
+- **A saved run on a sample** brings that sample with it, whatever data was in use, so its result
+  always stands beside its own data.
 - The names of the samples are kept in the frontend, so the list needs no request; a browser test compares
   them with the server's.
 

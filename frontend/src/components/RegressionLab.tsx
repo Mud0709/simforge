@@ -373,10 +373,10 @@ function FitSection() {
     <DatasetPicker
       testId="regression-dataset"
       doing="Fitting"
-      stale={stale}
+      resultKey={resultKey}
       reopened={reopened}
-      onPick={(d, names) => {
-        const pair = guessPair(d, names);
+      onPick={(d) => {
+        const pair = guessPair(d);
         setResponse(pair.response);
         setPredictors(pair.predictors);
         setTimeColumn("");
