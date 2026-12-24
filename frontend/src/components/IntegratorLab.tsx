@@ -2,6 +2,8 @@
 
 import { type FormEvent, useState } from "react";
 
+import { INTEGRATOR_LESSON } from "@/lib/lessons/labPhysics";
+import { pick } from "@/lib/lessons/rows";
 import {
   ApiError,
   type IntegratorMethod,
@@ -18,6 +20,8 @@ import {
   IntegratorOrders,
   IntegratorValidation,
 } from "./IntegratorResults";
+import { useLesson } from "./Lesson";
+import { Setting } from "./Setting";
 import { NumberField } from "./NumberField";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
@@ -84,6 +88,24 @@ export function IntegratorLab() {
   const hasErrors =
     Object.values(fieldErrors).some((e) => e !== null) || !steps.ok || methodsError !== null;
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: INTEGRATOR_LESSON,
+    defaults: { ...INITIAL, steps: DEFAULT_DT_TEXT, methods: METHODS.join() },
+    values: {
+      ...values,
+      steps: stepsText,
+      methods: METHODS.filter((m) => methods.includes(m)).join(),
+    },
+    fill: (v) => {
+      setValues((prev) => pick(v, prev));
+      setStepsText(v.steps ?? "");
+      setMethods(METHODS);
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -99,6 +121,7 @@ export function IntegratorLab() {
           parameters: toProjectileParameters(values),
           dt_values: steps.values,
           methods: ordered,
+          ...lesson.unsaved,
         }),
       );
       setResultKey(key);
@@ -146,7 +169,10 @@ export function IntegratorLab() {
           </label>
         ))}
         {touched && methodsError && <p className="field-error">{methodsError}</p>}
-        <div className="field">
+        <Setting
+          name="steps"
+          plain="How long each step is. Shorter steps take more work and are more accurate."
+        >
           <label htmlFor="field-dt">
             Time steps <span className="unit">(s, comma-separated)</span>
           </label>
@@ -163,7 +189,7 @@ export function IntegratorLab() {
               {steps.error}
             </p>
           )}
-        </div>
+        </Setting>
       </fieldset>
       {apiError && (
         <p className="api-error" role="alert">
@@ -175,6 +201,7 @@ export function IntegratorLab() {
 
   return (
     <Workspace
+      lesson={lesson}
       tryThis={TRY_THIS.integrators}
       fields={PARAMETER_FIELDS}
       runButton={
@@ -186,7 +213,7 @@ export function IntegratorLab() {
       result={result}
       previous={previous}
       status={runStatus(running ? "running" : "idle", result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={PAGE_MODELS} />}
       reference={
         (result || referenceRun.reference) && (

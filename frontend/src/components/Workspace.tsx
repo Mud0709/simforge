@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useNowShown } from "@/lib/runs/openedRun";
 import type { ModelResponse } from "@/lib/api/client";
@@ -17,6 +17,7 @@ import { LabProvider, RunBar, RunBarIfMissing } from "./playback";
 import { usePresetOf } from "./Presets";
 import { Practice } from "./Practice";
 import { RunName } from "./RunName";
+import { Asked } from "./asked";
 import { useShowAnswer } from "./showAnswer";
 import { ReportGraphs } from "./ReportGraphs";
 import { RunReport } from "./RunReport";
@@ -215,7 +216,7 @@ export function Workspace({
     <Section id="parameters" title="Parameters" className="ws-parameters">
       {/* Beside a scene the settings are few; a longer form would push the question out of sight. */}
       {!filled(scene) && question}
-      {watch(guess.watch(parameters))}
+      <Asked value={lesson?.asked ?? null}>{watch(guess.watch(parameters))}</Asked>
       {filled(scene) && question}
       {/* The picture's own Run is a screen away from the step on a small window. */}
       {learning && (
@@ -358,18 +359,18 @@ export function TryThis({
 export function MoreSettings({
   title,
   invalid = false,
-  asked = false,
   children,
 }: {
   title: string;
   invalid?: boolean;
-  /** A lesson asks for a setting in here. */
-  asked?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
+  const asked = useContext(Asked);
   useEffect(() => {
-    if ((invalid || asked) && ref.current) ref.current.open = true;
+    // Also when a lesson asks for a setting in here.
+    if (ref.current && (invalid || (asked && ref.current.querySelector(".asked"))))
+      ref.current.open = true;
   }, [invalid, asked]);
   return (
     <details className="more-settings" ref={ref}>

@@ -38,9 +38,11 @@ export type FormText = Readonly<Record<string, string>>;
 /** What the run on screen says about a step: nothing tried yet, something else, or an answer. */
 export type Progress = { at: "start" | "elsewhere" } | { at: "answered"; reply: string };
 
-/** The same setting: "2" and "2.0" are, and so are two equal words. */
+const squeezed = (text: string | undefined) => text?.replace(/\s/g, "");
+
+/** The same setting: "2" and "2.0" are, and so are two equal words or lists. */
 const same = (a: string | undefined, b: string | undefined) =>
-  a?.trim() === b?.trim() || (!!a?.trim() && !!b?.trim() && Number(a) === Number(b));
+  squeezed(a) === squeezed(b) || (!!a?.trim() && !!b?.trim() && Number(a) === Number(b));
 
 /**
  * `values` are the settings of `run`, `start` those the step began with. Only the asked setting may

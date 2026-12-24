@@ -1708,6 +1708,22 @@ td.num {
   grid-template-columns: 26px minmax(0, 1fr) auto;
 }
 
+.field.number.lettered:has(> .unit-choice) {
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+}
+
+.field.number.lettered:is(.long, :has(> .unit-choice)) > label {
+  grid-column: 2 / -1;
+}
+
+.field.number.lettered.long > input[type="text"] {
+  grid-column: 2 / -1;
+}
+
+.field.number.lettered:has(> .unit-choice) > input[type="text"] {
+  grid-column: 2;
+}
+
 .lettered > .letter-big {
   font-size: 1.9rem;
   text-align: center;
@@ -1753,6 +1769,26 @@ td.num {
   display: none;
 }
 
+/* The setting a step asks for stays in sight below the lesson, however long the form is. */
+.learning:has(.asked) fieldset:not(:has(.asked)) {
+  display: none;
+}
+
+.ws-side.learning {
+  /* Above the fold before the page scrolls, too. */
+  max-height: calc(100vh - 130px);
+}
+
+.learning .field.asked {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  /* An edge of its own, so it reads as lying on top of the settings it covers. */
+  box-shadow:
+    inset 0 0 0 1px var(--accent),
+    0 -8px 14px -4px rgb(0 0 0 / 22%);
+}
+
 .works-out {
   margin: 0 0 16px;
   font-size: 0.87rem;
@@ -1763,7 +1799,8 @@ td.num {
   font-size: 0.92rem;
 }
 
-.workspace:has(> .ws-side) {
+.workspace:has(> .ws-side),
+.bench:has(> .ws-side) {
   grid-template-columns: 330px minmax(0, 1fr);
 }
 
@@ -1779,10 +1816,14 @@ td.num {
   overflow-y: auto;
 }
 
-.ws-side > .ws-parameters {
+.ws-side > :is(.ws-parameters, .bench-controls) {
   position: static;
   max-height: none;
   overflow: visible;
+}
+
+.ws-side > .bench-controls {
+  margin: 0;
 }
 
 .lesson {
@@ -3285,6 +3326,11 @@ section:has(> .bench) > h2 {
     position: static;
     order: 2;
     max-height: none;
+    margin-top: 14px;
+  }
+
+  .ws-side > .bench-controls {
+    order: 2;
     margin-top: 14px;
   }
 

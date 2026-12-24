@@ -2,6 +2,8 @@
 
 import { type FormEvent, useEffect, useState } from "react";
 
+import { GAS_LESSON } from "@/lib/lessons/labPhysics";
+import { flatRows, pick, takeRows } from "@/lib/lessons/rows";
 import {
   ApiError,
   type GasPreset,
@@ -27,6 +29,8 @@ import {
 import { removeRow } from "@/lib/workspace/keepFocus";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { GasAssumptions, GasCharts, GasSummary, GasValidation } from "./GasResults";
+import { useLesson } from "./Lesson";
+import { Setting } from "./Setting";
 import { NumberField } from "./NumberField";
 import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -41,6 +45,12 @@ const MODELS = ["physics.kinetic.gas"] as const;
 type SpeciesRow = Record<SpeciesKey, string>;
 
 const SENTENCE_FIELDS = [...GAS_FIELDS, ...Object.values(SPECIES_FIELDS)];
+
+const flat = (f: GasFormValues) => ({
+  ...f.values,
+  ...flatRows("s", f.species),
+  start: String(f.start),
+});
 
 /** A kinetic-theory gas of hard discs (roadmap 4.5). */
 export function GasLab() {
@@ -87,6 +97,23 @@ export function GasLab() {
     setForm(change);
   };
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: GAS_LESSON,
+    defaults: flat(toGasFormValues({})),
+    values: flat(form),
+    fill: (v) => {
+      const [species, rest] = takeRows<SpeciesRow>("s", v);
+      edit((prev) => ({
+        species,
+        values: pick(rest, prev.values),
+        start: v.start as GasStart,
+      }));
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -95,7 +122,7 @@ export function GasLab() {
     setStatus("running");
     setApiError(null);
     try {
-      setResult(await simulateKineticGas(toGasRequest(form)));
+      setResult(await simulateKineticGas({ ...toGasRequest(form), ...lesson.unsaved }));
       setResultKey(key);
     } catch (err) {
       // The server checks the packing fraction, the box, the lattice and the work budget.
@@ -136,16 +163,6 @@ export function GasLab() {
           {reopened.error}
         </p>
       )}
-      <PresetButtons
-        presets={presets.map((p) => ({
-          name: presetName(p.id),
-          load: () => {
-            setForm(toGasFormValues(p.request));
-            setPresetNote(p.note);
-          },
-        }))}
-      />
-      {presetNote && <p className="note">{presetNote}</p>}
       <fieldset>
         <legend>Species (same radius; 2 to 200 discs in all; mass ratio at most 100)</legend>
         {form.species.map((s, row) => (
@@ -190,7 +207,10 @@ export function GasLab() {
       <fieldset>
         <legend>Box, temperature and run</legend>
         {GAS_FIELDS.map(field)}
-        <div className="field">
+        <Setting
+          name="start"
+          plain="Whether the atoms start at different speeds or all at the same one."
+        >
           <label htmlFor="field-g-start">Starting speeds</label>
           <select
             id="field-g-start"
@@ -204,8 +224,19 @@ export function GasLab() {
               </option>
             ))}
           </select>
-        </div>
+        </Setting>
       </fieldset>
+      <h3 className="examples-title">Or load an example</h3>
+      <PresetButtons
+        presets={presets.map((p) => ({
+          name: presetName(p.id),
+          load: () => {
+            setForm(toGasFormValues(p.request));
+            setPresetNote(p.note);
+          },
+        }))}
+      />
+      {presetNote && <p className="note">{presetNote}</p>}
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -216,6 +247,7 @@ export function GasLab() {
 
   return (
     <Workspace
+      lesson={lesson}
       tryThis={TRY_THIS.gas}
       fields={SENTENCE_FIELDS}
       runButton={
@@ -227,7 +259,7 @@ export function GasLab() {
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (

@@ -45,6 +45,6 @@ describe("NumberField with units", () => {
   it("tells a screen reader the unit as well as the number", () => {
     const field = fields.find((f) => f.name === "m1")!;
     render(<NumberField field={field} value="1.98841e30" error={null} onChange={() => {}} />);
-    expect(screen.getByLabelText(field.label)).toHaveAccessibleDescription("Sun masses");
+    expect(screen.getByLabelText(field.label)).toHaveAccessibleDescription(/^Sun masses/);
   });
 });

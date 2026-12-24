@@ -5,6 +5,7 @@ import type { Data } from "plotly.js";
 import { type ChargedResponse, listChargedPresets, simulateCharged } from "@/lib/api/client";
 import { formatSig } from "@/lib/format";
 import { CHARGED_FIELDS } from "@/lib/physics/fields";
+import { CHARGED_LESSON } from "@/lib/lessons/labPhysics";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
@@ -89,6 +90,7 @@ export function ChargedLab() {
       legend="Particle and field (a positive field points out of the screen)"
       simulate={simulateCharged}
       listPresets={listChargedPresets}
+      lesson={CHARGED_LESSON}
       tryThis={TRY_THIS.charged}
       scene={scene}
       charts={charts}

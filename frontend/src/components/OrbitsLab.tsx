@@ -2,6 +2,7 @@
 
 import { type FormEvent, useEffect, useState, useMemo } from "react";
 
+import { ORBIT_LESSON } from "@/lib/lessons/labPhysics";
 import {
   ApiError,
   type TwoBodyPreset,
@@ -13,6 +14,7 @@ import { presetName } from "@/lib/presetName";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { ORBITS_FIELDS, toOrbitsFormValues, toOrbitsRequest } from "@/lib/orbits/fields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
+import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
 import { OrbitsAssumptions, OrbitsCharts, OrbitsSummary, OrbitsValidation } from "./OrbitsResults";
 import { PresetButtons } from "./Presets";
@@ -61,6 +63,19 @@ export function OrbitsLab() {
   );
   const hasErrors = Object.values(errors).some((e) => e !== null);
 
+  const stale = result !== null && resultKey !== currentKey;
+  const lesson = useLesson({
+    plan: ORBIT_LESSON,
+    defaults: toOrbitsFormValues({}),
+    values: values,
+    fill: (v) => {
+      setValues(v);
+      setPresetNote(null);
+    },
+    result,
+    stale,
+  });
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setTouched(true);
@@ -69,7 +84,7 @@ export function OrbitsLab() {
     setStatus("running");
     setApiError(null);
     try {
-      setResult(await simulateOrbitsTwoBody(toOrbitsRequest(values)));
+      setResult(await simulateOrbitsTwoBody({ ...toOrbitsRequest(values), ...lesson.unsaved }));
       setResultKey(key);
     } catch (err) {
       // The server refuses an orbit that is not bound and says what to change.
@@ -100,6 +115,11 @@ export function OrbitsLab() {
           {reopened.error}
         </p>
       )}
+      <fieldset>
+        <legend>Masses and the relative state at t = 0 (body 2 seen from body 1)</legend>
+        {ORBITS_FIELDS.map(field)}
+      </fieldset>
+      <h3 className="examples-title">Or load an example</h3>
       <PresetButtons
         presets={presets.map((p) => ({
           name: presetName(p.id),
@@ -110,10 +130,6 @@ export function OrbitsLab() {
         }))}
       />
       {presetNote && <p className="note">{presetNote}</p>}
-      <fieldset>
-        <legend>Masses and the relative state at t = 0 (body 2 seen from body 1)</legend>
-        {ORBITS_FIELDS.map(field)}
-      </fieldset>
       {apiError && (
         <p className="api-error" role="alert">
           {apiError}
@@ -124,6 +140,7 @@ export function OrbitsLab() {
 
   return (
     <Workspace
+      lesson={lesson}
       tryThis={TRY_THIS.orbits}
       fields={ORBITS_FIELDS}
       runButton={
@@ -135,7 +152,7 @@ export function OrbitsLab() {
       result={result}
       previous={previous}
       status={runStatus(status, result)}
-      staleNote={result && resultKey !== currentKey ? STALE_INPUTS_NOTE : null}
+      staleNote={stale ? STALE_INPUTS_NOTE : null}
       notice={<ReferenceNotice run={referenceRun} current={result} modelIds={MODELS} />}
       reference={
         (result || referenceRun.reference) && (

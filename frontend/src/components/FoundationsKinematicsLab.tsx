@@ -128,7 +128,6 @@ export function FoundationsKinematicsLab() {
     <NumberField
       key={`${kind}-${f.name}`}
       field={f}
-      asked={lesson.asked === f.name}
       value={values[f.name] ?? ""}
       error={touched ? (errors[f.name] ?? null) : null}
       onChange={(v) => {

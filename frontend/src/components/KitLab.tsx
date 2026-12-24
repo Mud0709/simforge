@@ -179,7 +179,6 @@ export function KitLab({ id }: { id: KitId }) {
           value={values[f.name] ?? ""}
           error={touched ? errorOf(p) : null}
           onChange={set(f.name)}
-          asked={lesson.asked === f.name}
         />
       );
     return (
@@ -216,7 +215,6 @@ export function KitLab({ id }: { id: KitId }) {
             key={g.legend}
             title={g.legend}
             invalid={touched && g.fields.some((p) => errorOf(p) !== null)}
-            asked={g.fields.some((p) => fieldOf(p).name === lesson.asked)}
           >
             {g.fields.map(input)}
           </MoreSettings>

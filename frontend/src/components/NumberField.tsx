@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useContext, useState } from "react";
 
 import type { NumericFieldSpec } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
 import { type Unit, type Units, inUnit, readable, toSi, unitFor } from "@/lib/units";
 import { sliderRange } from "@/lib/workspace/slider";
 import { Letter } from "./Letters";
+import { Asked } from "./asked";
 
 export function NumberField({
   field,
@@ -14,7 +15,6 @@ export function NumberField({
   error,
   onChange,
   idPrefix = "",
-  asked = false,
 }: {
   field: NumericFieldSpec;
   value: string;
@@ -22,10 +22,10 @@ export function NumberField({
   onChange: (v: string) => void;
   /** Keeps ids unique when two forms with a field of the same name share a page. */
   idPrefix?: string;
-  /** The setting a lesson asks to change now. */
-  asked?: boolean;
 }) {
   const id = `field-${idPrefix}${field.name}`;
+  const wanted = useContext(Asked);
+  const asked = wanted !== null && [field.name, idPrefix + field.name].includes(wanted);
   const shown = useShown(field, value, onChange);
   const range = sliderRange(field);
   const typed = Number(value);
@@ -74,7 +74,7 @@ export function NumberField({
             .filter(Boolean)
             .join(" ") || undefined
         }
-        title={field.plain ? undefined : field.description}
+        title={field.description}
         onChange={(e) => shown.type(e.target.value)}
       />
       {shown.unit && (

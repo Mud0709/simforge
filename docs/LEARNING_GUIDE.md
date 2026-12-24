@@ -2039,9 +2039,9 @@ differ from what's committed, so the two sides can't silently drift apart. (Run
 `frontend/src/**/*.test.ts(x)` (UI logic, with the network faked), and `frontend/e2e/`
 (the whole stack in a real browser).
 
-### [1] The form submit handler: `frontend/src/components/IntegratorLab.tsx:87-110`
+### [1] The form submit handler: `frontend/src/components/IntegratorLab.tsx:109-133`
 
-<!-- src: frontend/src/components/IntegratorLab.tsx:87-110 -->
+<!-- src: frontend/src/components/IntegratorLab.tsx:109-133 -->
 ```tsx
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -2058,6 +2058,7 @@ differ from what's committed, so the two sides can't silently drift apart. (Run
           parameters: toProjectileParameters(values),
           dt_values: steps.values,
           methods: ordered,
+          ...lesson.unsaved,
         }),
       );
       setResultKey(key);
@@ -2071,17 +2072,17 @@ differ from what's committed, so the two sides can't silently drift apart. (Run
 
 | Line | Meaning |
 |---|---|
-| 85 | `async` means the function can `await` a slow operation (the network) without freezing the page. |
-| 86 | Stops the browser's default form behaviour, which would reload the page. |
-| 87 | Marks the form as "touched", so validation messages appear. |
-| 88 | **Client-side validation gate.** `hasErrors` (lines 74-83) checks every field, including *drag must be > 0 for this study*. `steps` is the parsed time-step list. If anything is invalid, stop *without* contacting the server. |
-| 89 | Remembers exactly which inputs this run is for (`currentKey`, all the form's values as one string). While the form still matches it, the results are current; once you edit anything, every input-dependent section says the results are out of date. |
-| 90-91 | Shows "Running…" and clears any old error message. `setX(...)` functions update React *state*, which makes the page re-render. |
-| 94 | Keeps the methods in a fixed order (Euler, RK4, Verlet), whatever order you ticked them in. Identical choices then produce identical requests, and identical input hashes ([8]). |
-| 95-101 | Sends the request (step [2]) and stores the response in state, which makes the results appear. `toProjectileParameters` turns the text boxes (strings) into numbers, field by field, so TypeScript checks every name against the API contract. |
-| 102 | Only after a successful reply: the shown results now belong to the remembered inputs. |
-| 103-104 | If the server refused the request, show its explanation (the old results stay, marked out of date if the inputs changed). |
-| 105-107 | `finally` runs whether it succeeded or failed: turn off "Running…". |
+| 109 | `async` means the function can `await` a slow operation (the network) without freezing the page. |
+| 110 | Stops the browser's default form behaviour, which would reload the page. |
+| 111 | Marks the form as "touched", so validation messages appear. |
+| 112 | **Client-side validation gate.** `hasErrors` (lines 80-89) checks every field, including *drag must be > 0 for this study*. `steps` is the parsed time-step list. If anything is invalid, stop *without* contacting the server. |
+| 113 | Remembers exactly which inputs this run is for (`currentKey`, all the form's values as one string). While the form still matches it, the results are current; once you edit anything, every input-dependent section says the results are out of date. |
+| 114-115 | Shows "Running…" and clears any old error message. `setX(...)` functions update React *state*, which makes the page re-render. |
+| 118 | Keeps the methods in a fixed order (Euler, RK4, Verlet), whatever order you ticked them in. Identical choices then produce identical requests, and identical input hashes ([8]). |
+| 119-126 | Sends the request (step [2]) and stores the response in state, which makes the results appear. `toProjectileParameters` turns the text boxes (strings) into numbers, field by field, so TypeScript checks every name against the API contract. `lesson.unsaved` keeps a lesson's runs out of the experiment log. |
+| 127 | Only after a successful reply: the shown results now belong to the remembered inputs. |
+| 128-129 | If the server refused the request, show its explanation (the old results stay, marked out of date if the inputs changed). |
+| 130-132 | `finally` runs whether it succeeded or failed: turn off "Running…". |
 
 The time-step text is parsed by `parseSteps` (`frontend/src/lib/integrators/steps.ts:20-38`).
 It splits on commas and spaces, then rejects non-numbers, non-positive values, values over
@@ -2981,8 +2982,8 @@ Some people feel ill when things slide on a screen, and their computer can tell 
 
 ### 12.4c A lesson inside the simulator
 A page can be correct and still say nothing to someone who has never met "initial velocity". Every IB
-Foundations page now offers a lesson of a few steps. Each step sets the sliders, runs the model, says one
-idea and asks for one change. The reply comes only if you changed that setting and no other. This is the
+Foundations page and every Physics lab page now offers a lesson of a few steps. Each step sets the sliders,
+runs the model, says one idea and asks for one change. The reply comes only if you changed that setting and no other. This is the
 control-variables rule again: if two things moved, the page can't say which one mattered.
 
 The best step is the turning point. With u = 4 m/s and a = −2 m/s², the velocity is 0 at 2 s, but the

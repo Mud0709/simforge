@@ -15,7 +15,9 @@ import {
 } from "../src/lib/lessons/ibOlder";
 import { KINEMATICS_LESSONS } from "../src/lib/lessons/kinematics";
 import { KIT_LESSONS } from "../src/lib/lessons/kit";
+import * as physics from "../src/lib/lessons/labPhysics";
 import type { LessonPlan, LessonStep } from "../src/lib/lessons/types";
+import * as units from "../src/lib/units";
 
 /** Every lesson with its page, and the button that opens its case where a page has several. */
 const LESSONS = (
@@ -40,33 +42,70 @@ const LESSONS = (
     ["/foundations/economy/market", MARKET_LESSON],
     ["/foundations/economy/intervention", INTERVENTION_LESSON],
     ["/foundations/economy/inequality", INEQUALITY_LESSON],
+    ["/physics/projectile", physics.PROJECTILE_LESSON],
+    ["/physics/projectile/quadratic-drag", physics.QUADRATIC_LESSON],
+    ["/physics/projectile/best-angle", physics.BEST_ANGLE_LESSON],
+    ["/physics/projectile/quadratic-drag/best-angle", physics.BEST_ANGLE_AIR_LESSON],
+    ["/physics/projectile/drag-comparison", physics.DRAG_COMPARISON_LESSON],
+    ["/physics/projectile/integrators", physics.INTEGRATOR_LESSON],
+    ["/physics/pendulum", physics.PENDULUM_LESSON],
+    ["/physics/oscillator", physics.OSCILLATOR_LESSON],
+    ["/physics/oscillator/resonance", physics.RESONANCE_LESSON],
+    ["/physics/oscillator/integrators", physics.OSCILLATOR_INTEGRATOR_LESSON],
+    ["/physics/collisions", physics.LINE_LESSON],
+    ["/physics/collisions/discs", physics.DISCS_LESSON],
+    ["/physics/collisions/pi", physics.PI_LESSON],
+    ["/physics/orbits", physics.ORBIT_LESSON],
+    ["/physics/orbits/integrators", physics.ORBIT_INTEGRATOR_LESSON],
+    ["/physics/three-body", physics.FIGURE_EIGHT_LESSON],
+    ["/physics/charged-particle", physics.CHARGED_LESSON],
+    ["/physics/gas", physics.GAS_LESSON],
   ] as [string, LessonPlan<never>, (string | RegExp)?][]
 ).map(([path, plan, tab]) => ({ path, tab, steps: plan.steps as readonly LessonStep<never>[] }));
 
+/** Every unit a setting can be shown in. */
+const UNITS = Object.values(units).flatMap((u) => (Array.isArray(u) ? (u as units.Unit[]) : []));
+
 /** Gives the setting a step asks for a value, the way its control takes it. */
 async function put(page: Page, value: string) {
-  const field = page.locator(".asked").locator("input[type=text], select, textarea");
+  const asked = page.locator(".asked");
+  const field = asked.locator("input[type=text], select:not(.unit-choice), textarea");
   await expect(field).toHaveCount(1);
+  // A setting with units is typed in the one on screen.
+  const unit = asked.locator(".unit-choice");
+  if (await unit.count()) {
+    const label = await unit.inputValue();
+    value = String(
+      units.inUnit(
+        Number(value),
+        UNITS.find((u) => u.label === label)!,
+      ),
+    );
+  }
   if ((await field.evaluate((e) => e.tagName)) === "SELECT") await field.selectOption(value);
   else await field.fill(value);
 }
+
+/** A sweep works for several seconds, and longer when other runs share the server. */
+const RUNS = { timeout: 30_000 };
 
 for (const { path, tab, steps } of LESSONS)
   test(`the lesson of ${path}${tab ? ` (${tab})` : ""} answers every step it sets`, async ({
     page,
   }, info) => {
+    test.slow();
     const told: string[] = [];
     await page.goto(path);
     const lesson = page.locator(".lesson");
     const reply = page.locator(".lesson-reply");
-    const run = page.locator(".lesson-run");
+    const run = page.locator(".lesson-run, .bench-run .run-bar > button").first();
     if (tab)
       await page.getByRole("group", { name: "Case" }).getByRole("button", { name: tab }).click();
     await page.getByRole("button", { name: "Show me how it works" }).click();
     for (const [i, step] of steps.entries()) {
       await expect(lesson).toContainText(`Step ${i + 1} of ${steps.length}`);
       // The step's own run is in: nothing says that the results belong to other settings.
-      await expect(run).toHaveText("Run");
+      await expect(run).toBeEnabled(RUNS);
       await expect(page.locator(".stale")).toHaveCount(0);
       await expect(page.locator(".field-error, .api-error")).toHaveCount(0);
       await expect(reply).toBeEmpty();
@@ -75,7 +114,7 @@ for (const { path, tab, steps } of LESSONS)
 
       await put(page, step.to);
       await run.click();
-      await expect(reply).not.toBeEmpty();
+      await expect(reply).not.toBeEmpty(RUNS);
       await expect(reply).not.toContainText("That is a different change");
       told.push(`  = ${await reply.textContent()}`);
       await page
