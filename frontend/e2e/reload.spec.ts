@@ -62,3 +62,27 @@ test("a run deleted meanwhile leaves the page on its defaults", async ({ page, r
   await expect(setting).toHaveValue("20");
   await expect(page.locator(".api-error")).toHaveCount(0);
 });
+
+// A lesson's runs aren't saved, so a reload brings back the visitor's own run, not the exercise.
+test("a lesson starts from the defaults after a reload, and a reload leaves it", async ({
+  page,
+}) => {
+  await page.goto("/foundations/physics/kinematics");
+  const setting = page.locator("#field-u");
+  await expect(page.getByLabel("Playback rate")).toBeVisible();
+  await setting.fill("13");
+  await runSaved(page, page.getByRole("button", { name: "Run", exact: true }));
+  await page.reload();
+  const back = page.getByText("your last saved run and its settings are back");
+  await expect(back).toBeVisible();
+
+  await page.getByRole("button", { name: "Show me how it works" }).click();
+  await expect(setting).not.toHaveValue("13");
+  await expect(page.locator(".stale")).toHaveCount(0);
+  await expect(back).toHaveCount(0);
+
+  await page.reload();
+  await expect(back).toBeVisible();
+  await expect(setting).toHaveValue("13");
+  await expect(page.getByRole("button", { name: "Show me how it works" })).toBeVisible();
+});
