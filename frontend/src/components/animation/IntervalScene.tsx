@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 
 import type { IntervalTrack as Track } from "@/lib/api/client";
+import { sliderAt } from "@/lib/workspace/slider";
 import { useSize } from "@/lib/workspace/useSize";
 import { INK, SOFT, niceStep, plain, px } from "./stage";
 
@@ -160,6 +161,7 @@ export function IntervalScene({
           min={0}
           max={n}
           value={shown}
+          style={sliderAt(shown, 0, n)}
           aria-valuetext={say}
           onChange={(e) => {
             setPlaying(false);

@@ -5,6 +5,7 @@ import { useContext } from "react";
 import { persistenceFor } from "@/lib/economy/costPush";
 import { NK3_DEFAULT_SHOCK } from "@/lib/economy/nk3Fields";
 import { formatSig } from "@/lib/format";
+import { sliderAt } from "@/lib/workspace/slider";
 import { Setting } from "./Setting";
 import type { ShockValues } from "./ShockListEditor";
 import { Asked } from "./asked";
@@ -65,6 +66,7 @@ export function Nk3Simple({
   const asked = useContext(Asked) === "phi_pi";
   const tough = Number(phiPi);
   const typed = phiPi.trim() !== "" && Number.isFinite(tough);
+  const slid = typed ? Math.min(TOUGH.max, Math.max(TOUGH.min, tough)) : TOUGH.min;
   return (
     <>
       <Setting name="shock1-kind" plain="One thing that hits the economy.">
@@ -84,7 +86,8 @@ export function Nk3Simple({
           id="nk3-tough"
           type="range"
           {...TOUGH}
-          value={typed ? Math.min(TOUGH.max, Math.max(TOUGH.min, tough)) : TOUGH.min}
+          value={slid}
+          style={sliderAt(slid, TOUGH.min, TOUGH.max)}
           aria-describedby="nk3-tough-means"
           onChange={(e) => onPhiPi(e.target.value)}
         />

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ModuleFigure } from "./ModuleFigure";
 import { CarriedQuestion, OPEN_QUESTION } from "./PageTransition";
 
 export interface ModuleCard {
@@ -18,6 +19,7 @@ export function ModuleCards({ modules }: { modules: readonly ModuleCard[] }) {
     <ul className="modules">
       {modules.map((m) => (
         <li key={m.name} className="card module">
+          <ModuleFigure of={m.href} />
           <h2>
             <Link href={m.href} transitionTypes={[OPEN_QUESTION]}>
               {m.name}

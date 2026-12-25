@@ -5,7 +5,7 @@ import { useContext, useState } from "react";
 import type { NumericFieldSpec } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
 import { type Unit, type Units, inUnit, readable, toSi, unitFor } from "@/lib/units";
-import { sliderRange } from "@/lib/workspace/slider";
+import { sliderAt, sliderRange } from "@/lib/workspace/slider";
 import { Letter } from "./Letters";
 import { Asked } from "./asked";
 
@@ -110,6 +110,7 @@ export function NumberField({
           max={range.max}
           step={range.step}
           value={slid}
+          style={sliderAt(slid, range.min, range.max)}
           aria-valuetext={shown.unit ? `${shown.text} ${shown.unit.label}` : undefined}
           onChange={(e) => shown.slide(e.target.value)}
         />

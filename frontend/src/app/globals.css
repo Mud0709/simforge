@@ -7,6 +7,10 @@
   --muted: #596172;
   --border: #dde1e8;
   --field: #f8f9fb;
+  --stage-bg: #eff5fc;
+  --plate: linear-gradient(#d7e7fa, #eff5fc);
+  --shadow: 0 1px 2px rgb(15 23 42 / 5%), 0 6px 18px -8px rgb(15 23 42 / 12%);
+  --track: #d3d9e3;
   --more: rgb(15 23 42 / 18%);
   --chosen: #e5edfe;
   --chosen-fg: #173f9c;
@@ -15,7 +19,7 @@
   --accent-fg: #ffffff;
   --danger: #b42318;
   --danger-bg: #fef3f2;
-  --radius: 8px;
+  --radius: 12px;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --letter-orange: #c2410c;
   --letter-blue: #2563eb;
@@ -31,6 +35,10 @@
   --muted: #9aa3b2;
   --border: #2a2f3a;
   --field: #12151b;
+  --stage-bg: #131a28;
+  --plate: linear-gradient(#1c2b4a, #161d2c);
+  --shadow: none;
+  --track: #3a4252;
   --more: rgb(0 0 0 / 60%);
   --chosen: #1f2d4d;
   --chosen-fg: #c3d6ff;
@@ -616,23 +624,48 @@ main:has(> .page > .home-hero) {
   color: var(--muted);
 }
 
-.home-labs .lab-figure {
-  margin-bottom: 12px;
+/* A drawing across the top of a card, on the same sky as the home page's scene. The sky belongs to
+   the card, so only the drawing travels when a lab opens. */
+.home-labs > .card,
+.card.module {
+  --sky: 112px;
+  background: var(--plate) top / 100% var(--sky) no-repeat var(--surface);
+}
+
+:is(.home-labs > .card, .module) .lab-figure {
+  width: 174px;
+  height: 76px;
+}
+
+.home-labs > .card > :is(.lab-figure, .carried-figure),
+.module > .lab-figure {
+  margin: -2px auto 34px;
 }
 
 .home-heading {
-  margin: 0 0 12px;
+  margin: 0 0 16px;
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
 }
 
 .home-labs {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-  gap: 14px;
+  gap: 20px;
 }
 
-.home-labs h3 {
+.home-labs :is(h2, h3) {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.3rem;
+  letter-spacing: -0.015em;
+}
+
+.home-labs h2 {
+  font-size: 1.2rem;
+}
+
+.home-labs h2 + .questions {
+  margin-top: 12px;
 }
 
 .home-labs h3 + p {
@@ -649,12 +682,17 @@ main:has(> .page > .home-hero) {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px 40px;
   align-items: center;
-  margin-top: 14px;
+  margin-top: 20px;
+}
+
+.card.home-ib {
+  background: var(--plate);
 }
 
 .card.home-ib h2 {
   margin: 0 0 4px;
-  font-size: 1.15rem;
+  font-size: 1.3rem;
+  letter-spacing: -0.015em;
 }
 
 .home-ib p {
@@ -666,20 +704,47 @@ main:has(> .page > .home-hero) {
 .home-ib ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 28px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.home-ib li a,
-.home-ib li span {
+.home-ib li {
+  position: relative;
+  flex: 1 1 140px;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.home-ib li :is(a, span) {
   display: block;
+  white-space: nowrap;
+}
+
+.home-ib li a {
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .home-ib li span {
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+@media (min-width: 861px) {
+  .home-ib ul {
+    flex-wrap: nowrap;
+  }
+}
+
+/* The whole tile, card or row opens its page, not only the words of the link. */
+:is(.home-ib li, .module h2, .questions li) > a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
 }
 
 /* Pages by the question they ask: the question is the link, the page's name follows. */
@@ -690,7 +755,8 @@ main:has(> .page > .home-hero) {
 }
 
 .questions li {
-  padding: 7px 0;
+  position: relative;
+  padding: 9px 24px 9px 0;
   border-top: 1px solid var(--border);
   line-height: 1.35;
 }
@@ -700,13 +766,27 @@ main:has(> .page > .home-hero) {
   display: block;
 }
 
+/* The arrow says it opens a page, so the question itself can be in ordinary ink. */
+.questions li::after {
+  position: absolute;
+  top: calc(50% - 4px);
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--accent);
+  border-width: 2px 2px 0 0;
+  content: "";
+  transform: rotate(45deg);
+}
+
 .questions a {
-  font-weight: 550;
+  color: var(--fg);
+  font-weight: 600;
   text-decoration: none;
 }
 
-.questions a:hover {
-  text-decoration: underline;
+.questions li:hover a {
+  color: var(--accent);
 }
 
 .questions li > span {
@@ -987,7 +1067,9 @@ section.words dl {
 }
 
 /* A small arrow that turns over when the answer is open. */
-.faq summary::after {
+.faq summary::after,
+.ws-details > summary::after,
+.bench-details > summary::after {
   content: "";
   flex-shrink: 0;
   width: 8px;
@@ -998,7 +1080,9 @@ section.words dl {
   transform: translateY(-2px) rotate(45deg);
 }
 
-.faq details[open] summary::after {
+.faq details[open] summary::after,
+.ws-details[open] > summary::after,
+.bench-details[open] > summary::after {
   transform: translateY(2px) rotate(225deg);
 }
 
@@ -1157,6 +1241,43 @@ section.words dl {
   letter-spacing: -0.01em;
 }
 
+/* A page that lists simulations opens on a band of sky as wide as the screen. The band is painted
+   by the border image, which may lie outside the box without making the page scroll sideways. */
+.index-header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-height: 160px;
+  max-width: none;
+  margin: -18px 0 28px;
+  padding: 24px 300px 24px 0;
+  border-image: var(--plate) fill 0 / 0 / 0 100vw;
+}
+
+.index-header :is(h1, p) {
+  max-width: 62ch;
+  margin: 0;
+}
+
+.index-header h1 {
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.index-header > :is(.lab-figure, .carried-figure) {
+  position: absolute;
+  top: calc(50% - 56px);
+  right: 0;
+}
+
+.index-header .lab-figure {
+  width: 256px;
+  height: 112px;
+}
+
 /* A small line above an index page's title. */
 .eyebrow {
   margin: 0;
@@ -1168,33 +1289,41 @@ section.words dl {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 16px;
+  gap: 6px 16px;
   max-width: none;
   margin-bottom: 16px;
 }
 
 .lab-header h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.7rem;
   line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
 .lab-header p {
   margin: 0;
+  font-size: 1.1rem;
 }
 
+.lab-header .page-links,
 .page-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 16px;
-  font-size: 0.87rem;
+  gap: 6px;
+  font-size: 0.85rem;
 }
 
-/* Links stacked on a phone, each tall enough to tap. */
-@media (max-width: 640px) {
-  .page-links a {
-    padding: 2px 0;
-  }
+.page-links a {
+  padding: 3px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.page-links a:hover {
+  border-color: var(--accent);
 }
 
 .about-text {
@@ -1211,6 +1340,7 @@ section.words dl {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 20px;
+  box-shadow: var(--shadow);
 }
 
 .card h2 {
@@ -1228,6 +1358,7 @@ section.words dl {
 }
 
 .module {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1235,6 +1366,20 @@ section.words dl {
 
 .module h2 {
   margin: 0;
+  line-height: 1.3;
+}
+
+.module h2 a {
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.module:hover {
+  border-color: var(--accent);
+}
+
+.module:hover h2 a {
+  color: var(--accent);
 }
 
 .module .badge {
@@ -1249,8 +1394,9 @@ section.words dl {
 }
 
 .module .module-question {
-  margin: 4px 0 8px;
-  color: var(--fg);
+  margin: 3px 0 8px;
+  color: var(--accent);
+  font-weight: 550;
 }
 
 .badge {
@@ -1273,6 +1419,17 @@ button,
   color: var(--accent-fg);
   cursor: pointer;
   text-decoration: none;
+}
+
+/* The one button that starts something stands a little off the page. */
+.run-bar button[type="submit"],
+.bench-run > .run-bar > button,
+.launcher-controls button,
+.lesson-offer button {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 22%),
+    0 1px 2px rgb(15 23 42 / 20%),
+    0 4px 10px -4px var(--accent);
 }
 
 button:disabled {
@@ -1360,7 +1517,57 @@ legend {
   grid-column: 1 / -1;
 }
 
-input[type="range"],
+/* One slider in every browser. `--at` is how far along it is, from 0 to 1 (`sliderAt`); the filled
+   part ends under the middle of the thumb, which is 18px wide. */
+input[type="range"] {
+  --filled: calc(9px + var(--at, 0) * (100% - 18px));
+  --rail: linear-gradient(90deg, var(--accent) var(--filled), var(--track) var(--filled));
+  height: 20px;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--rail);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--rail);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border: 5px solid var(--accent);
+  border-radius: 50%;
+  appearance: none;
+  background: var(--accent-fg);
+  box-shadow: 0 1px 3px rgb(15 23 42 / 30%);
+}
+
+input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 5px solid var(--accent);
+  border-radius: 50%;
+  background: var(--accent-fg);
+  box-shadow: 0 1px 3px rgb(15 23 42 / 30%);
+}
+
+/* Windows' high-contrast colours drop backgrounds, and the rail is one. */
+@media (forced-colors: active) {
+  input[type="range"] {
+    appearance: auto;
+  }
+}
+
 input[type="checkbox"],
 input[type="radio"] {
   accent-color: var(--accent);
@@ -1842,7 +2049,17 @@ td.num {
   margin: 0;
 }
 
+/* Beside the lesson's invitation only the settings scroll, so their card keeps its lower edge. */
+@media (min-width: 861px) {
+  .ws-side:not(.learning) > :is(.ws-parameters, .bench-controls) {
+    flex: 0 1 auto;
+    min-height: 240px;
+    overflow-y: auto;
+  }
+}
+
 .lesson {
+  flex-shrink: 0;
   padding: 14px 18px 16px;
   border-color: var(--accent);
 }
@@ -1858,7 +2075,8 @@ td.num {
 }
 
 .lesson-offer {
-  background: var(--chosen);
+  border-color: var(--border);
+  background: var(--plate);
 }
 
 .lesson .lesson-count {
@@ -1929,7 +2147,7 @@ td.num {
    setting and its error message can always be reached. A shadow at an edge means there is more
    that way: the covers scroll with the settings, the shadows do not. */
 .ws-parameters,
-.bench > .bench-controls {
+.bench-controls {
   position: sticky;
   top: 14px;
   max-height: calc(100vh - 28px);
@@ -1940,6 +2158,7 @@ td.num {
     linear-gradient(var(--more), transparent) top / 100% 14px no-repeat scroll,
     linear-gradient(transparent, var(--more)) bottom / 100% 14px no-repeat scroll,
     var(--surface);
+  scrollbar-width: thin;
 }
 
 .ws-parameters {
@@ -1947,6 +2166,7 @@ td.num {
   padding: 18px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .ws-parameters fieldset {
@@ -2008,7 +2228,8 @@ td.num {
   min-height: 5.4em;
   padding: 16px 20px 18px;
   border-top: 1px solid var(--border);
-  font-size: 0.95rem;
+  background: color-mix(in srgb, var(--chosen) 42%, var(--surface));
+  font-size: 1.02rem;
   line-height: 1.55;
 }
 
@@ -2167,7 +2388,7 @@ td.num {
 .ws-readings dt,
 .ws-readings dd {
   margin: 0;
-  padding: 7px 0;
+  padding: 10px 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -2175,12 +2396,17 @@ td.num {
   color: var(--muted);
 }
 
+.ws-readings dt {
+  align-content: center;
+}
+
 .ws-readings dd {
   padding-left: 12px;
   text-align: right;
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-size: 1.25rem;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 .ws-readings p {
@@ -2238,7 +2464,7 @@ td.num {
 
 .no-scene .ws-readings dd,
 .bench-answer .ws-readings dd {
-  font-size: 1.15rem;
+  font-size: 1.4rem;
 }
 
 /* The bar under the picture: run first, then the playback controls. */
@@ -2370,6 +2596,8 @@ td.num {
   display: block;
   width: 100%;
   height: var(--stage, 400px);
+  /* The pictures paint their ground, and the edges of their labels, in the field colour. */
+  --field: var(--stage-bg);
   touch-action: pan-y;
   user-select: none;
 }
@@ -2576,8 +2804,9 @@ td.num {
 .bench-result .what-happened {
   min-height: 0;
   margin-bottom: 16px;
-  padding: 0;
+  padding: 12px 16px;
   border-top: 0;
+  border-radius: 8px;
 }
 
 .bench-answer {
@@ -2603,6 +2832,25 @@ button.link {
 .ws-details > summary {
   cursor: pointer;
   font-weight: 500;
+}
+
+.ws-details > summary,
+.bench-details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  list-style: none;
+}
+
+.ws-details > summary::-webkit-details-marker,
+.bench-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ws-details > summary:hover,
+.bench-details > summary:hover {
+  color: var(--accent);
 }
 
 .more-settings[open] > summary {
@@ -2734,6 +2982,10 @@ button.link {
     order: -1;
   }
 
+  .bench .lesson {
+    margin-bottom: 14px;
+  }
+
   .ws-side > .ws-parameters {
     order: 1;
   }
@@ -2744,6 +2996,36 @@ button.link {
 
   .ws-below > :is(.ws-readings, .ws-warnings, .note, .api-error) {
     flex: none;
+  }
+
+  .index-header {
+    min-height: 120px;
+    margin-top: -14px;
+    padding: 20px 130px 20px 0;
+  }
+
+  .index-header > :is(.lab-figure, .carried-figure) {
+    top: calc(50% - 26px);
+  }
+
+  .index-header .lab-figure {
+    width: 118px;
+    height: 52px;
+  }
+
+  .home-labs > .card,
+  .card.module {
+    --sky: 84px;
+  }
+
+  :is(.home-labs > .card, .module) .lab-figure {
+    width: 128px;
+    height: 56px;
+  }
+
+  .home-labs > .card > :is(.lab-figure, .carried-figure),
+  .module > .lab-figure {
+    margin: -6px auto 28px;
   }
 
   main:has(.workspace) {
@@ -3551,8 +3833,27 @@ body.reporting > *:not(.report-view, #js-plotly-tester) {
   display: none;
 }
 
+/* The run's name and its report share a line. */
+.run-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+}
+
+.run-foot .run-name-row {
+  flex: 1 1 420px;
+  border-top: 0;
+}
+
 .report-open {
-  padding: 0 20px 16px;
+  padding: 14px 20px;
+}
+
+.report-open > button {
+  padding: 6px 14px;
+  font-size: 0.9rem;
 }
 
 .bench-result .report-open {

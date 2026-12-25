@@ -1,4 +1,11 @@
+import type { CSSProperties } from "react";
+
 import type { NumericFieldSpec } from "@/lib/fields";
+
+/** How far along its track a slider is, for the stylesheet to fill the track up to there. */
+export function sliderAt(value: number, min: number, max: number): CSSProperties {
+  return { "--at": max > min ? (value - min) / (max - min) : 0 } as CSSProperties;
+}
 
 export interface SliderRange {
   min: number;

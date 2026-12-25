@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { LabFigure } from "@/components/LabFigure";
 import { PageTransition } from "@/components/PageTransition";
 import { ModuleCards } from "@/components/ModuleCards";
 import { MATHS } from "@/lib/nav/foundations";
@@ -11,7 +12,8 @@ export const metadata: Metadata = { title: "IB Foundations: Quant" };
 export default function FoundationsQuantPage() {
   return (
     <PageTransition>
-      <header className="page-header">
+      <header className="page-header index-header">
+        <LabFigure of="IB Maths: data" />
         <p className="eyebrow">
           <Link href="/foundations">IB Foundations</Link>
         </p>
