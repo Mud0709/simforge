@@ -687,6 +687,9 @@ describe("fiscal policy, market power, inverse normal and refraction", () => {
     expect(say("fiscal-policy: tax cut")).toMatch(/would also have to spend \$103 billion more\.$/);
     expect(say("fiscal-policy: cut")).toMatch(/cut its spending by \$50 billion, not \$30 billion/);
     expect(say("fiscal-policy: crowded out")).toMatch(/firms invest \$40 billion less.*stays at/);
+    // Taxes up by 120 against spending of 40 more: borrowing falls by 80, and half of that is invested.
+    expect(say("fiscal-policy: crowded in")).toMatch(/invest \$40 billion more\. That makes up/);
+    expect(say("fiscal-policy: no gap before")).toMatch(/Without the extra spending there would/);
     expect(say("fiscal-policy: far above")).toMatch(/Even spending nothing at all/);
   });
   it("market power", () => {

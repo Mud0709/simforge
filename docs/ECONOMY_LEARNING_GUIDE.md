@@ -2715,7 +2715,7 @@ the sloping part of the supply curve firms can make more only at higher cost.
 A new school is $40 billion of demand straight away. Of a tax cut, households save a part and spend a part on
 imports, so less reaches firms at home: $26.7 billion with the page's numbers.
 
-<!-- src: backend/src/simforge/foundations/economy/fiscal_policy/model.py:150-152 -->
+<!-- src: backend/src/simforge/foundations/economy/fiscal_policy/model.py:151-153 -->
 ```python
     n = SHOWN_ROUNDS if r.rounds == "all" else 1
     each = [first * (1 - leak) ** i for i in range(n)]

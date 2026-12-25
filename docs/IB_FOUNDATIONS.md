@@ -335,10 +335,11 @@ tradable permits and collective self-management (explained in the guide, not mod
 
 #### E13. Fiscal policy (cost S)
 **Status: built (2026-12-25)** as `economy.foundations.fiscal_policy`, page `/foundations/economy/fiscal-policy`. It uses
-the AD-AS page's engine (E4). Not built: debt over the years and supply-side policy (3.7).
+the AD-AS page's engine (E5). Not built: debt over the years and supply-side policy (3.7).
 - **Syllabus:** Econ 3.6: government spending and taxes, budget deficit and surplus, closing gaps. HL: the Keynesian
   multiplier `1/(1 − MPC)` or `1/(MPS + MPT + MPM)` and crowding out.
-- **Validation:** hand-worked cases; 200 random policies followed round by round in exact fractions.
+- **Validation:** hand-worked cases; 200 random policies whose first round is worked out in exact fractions and then
+  followed round by round.
 
 #### E14. Market power (cost M)
 **Status: built (2026-12-25)** as `economy.foundations.market_power`, page `/foundations/economy/market-power`: monopoly,
