@@ -159,7 +159,7 @@ export const relativity: KitModule<R> = {
             range: [0, Math.max(6, 1.15 * r.gamma)],
           },
         },
-        note: "Below a tenth of the speed of light it is 1 to within half a percent.",
+        note: "Up to a tenth of the speed of light it is 1 to within about half a percent.",
       },
     ];
     if (muon)
@@ -174,7 +174,7 @@ export const relativity: KitModule<R> = {
           xaxis: { title: { text: "Way flown (km)" } },
           yaxis: { title: { text: "Muons left (%)" }, range: [0, 103] },
         },
-        note: "Half of all muons at rest decay in 1.52 µs. Counters on mountains and at sea level find the orange curve.",
+        note: "Half of all muons at rest decay in 1.52 µs. Counters on mountains and at sea level find far more muons than the grey curve allows.",
       });
     return charts;
   },

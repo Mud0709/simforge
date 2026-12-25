@@ -164,7 +164,9 @@ def run(r: RelativityInputs) -> KitRun[RelativityResult, RelativitySummary]:
             y=[(ct - v * way), ct],
         ),
     ]
-    speeds = [0.999 * i / POINTS for i in range(POINTS + 1)]
+    # Even steps of atanh v, which crowd together where γ climbs, and this run's own speed.
+    top_speed = math.atanh(max(0.999, v))
+    speeds = sorted({v, *(math.tanh(top_speed * i / POINTS) for i in range(POINTS + 1))})
     lines += [
         Line(id="gammas", label="Lorentz factor", x=speeds, y=[_gamma(u) for u in speeds]),
         Line(id="here", label="This run", x=[v], y=[gamma]),

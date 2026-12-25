@@ -123,14 +123,14 @@ export const quantum: KitModule<R> = {
             "Which wavelength do you need for zinc, 4.3 eV?",
           ],
   before: "Choose an experiment, then run it. It appears here.",
-  readings: ({ result: { photoelectric: e, compton: c, electrons: w } }) => ({
+  readings: ({ parameters: p, result: { photoelectric: e, compton: c, electrons: w } }) => ({
     items: e
       ? [
           { label: "Energy of a photon", value: e.photon_energy, unit: "eV" },
           {
             label: "Energy of the fastest electrons",
-            value: e.max_energy ?? "none get out",
-            unit: e.max_energy === null ? undefined : "eV",
+            value: p.power === 0 ? "the light is off" : (e.max_energy ?? "none get out"),
+            unit: e.max_energy === null || p.power === 0 ? undefined : "eV",
           },
           { label: "Threshold frequency", value: e.threshold_frequency, unit: "× 10¹⁴ Hz" },
           { label: "Photons a second", value: e.photons, unit: "× 10¹⁵" },

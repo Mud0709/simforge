@@ -92,7 +92,7 @@ export function RelativityScene({ run: { parameters: p, result: r } }: { run: R 
           <Stage
             label={`The journey seen from outside, and seen by ${who}`}
             live={`When ${time(told * r.time_outside)} have passed ${muon ? "on the ground" : "on Earth"}, ${time(told * r.time_inside)} have passed for ${who}.`}
-            note={`Both views are drawn to the same scale. Whatever moves is shorter along its way. The yellow dot is light that started together with ${who}: it has the same speed in both views.`}
+            note={`Both views have the same scale, and whatever moves is shorter along its way. The yellow dot is light that started together with ${who}. By the clock in each view it has the same speed: that clock runs slower below.`}
           >
             {(W, H) => {
               const [left, right] = [W < 520 ? 44 : 74, W - (W < 520 ? 44 : 74)];

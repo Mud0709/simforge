@@ -192,7 +192,7 @@ export const induction: KitModule<R> = {
             ? "Turning twice as fast makes the peaks twice as high and twice as many."
             : p.setup === "rod"
               ? "Above 0 the current runs clockwise round the circuit, below 0 anticlockwise."
-              : "Above 0 the current's own field points the same way as the magnet's.",
+              : "Above 0 the current runs clockwise, so its own field points into the page. Below 0 it points out.",
       },
       {
         tab: "Flux",

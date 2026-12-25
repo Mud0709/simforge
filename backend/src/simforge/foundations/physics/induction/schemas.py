@@ -47,7 +47,7 @@ class InductionResult(StrictModel):
     emf: float = Field(
         description="In V: of the rod, the peak of the turning coil, or while the field changes. "
         "Above 0 it drives a current clockwise round the rod's circuit, or one whose own field "
-        "points along the applied one."
+        "points along a positive applied one."
     )
     current: float = Field(description="emf ÷ resistance, in A; the peak for a turning coil.")
     power: float = Field(description="In W; the average for a turning coil.")

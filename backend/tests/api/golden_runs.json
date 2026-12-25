@@ -3547,7 +3547,7 @@
  {
   "model_id": "physics.foundations.relativity",
   "model_version": "1.0.0",
-  "output_digest": "d6c575518a2c85ae9522727ec4dbb86c2d87582ff80cb075a726db340cb64b9b",
+  "output_digest": "5f2bcb954477ac036e7d2eba7c63807d44cb65ec90e2e2c71508a18f706e0610",
   "inputs": {
    "distance": 11.9,
    "height": 10.0,
@@ -3571,7 +3571,7 @@
  {
   "model_id": "physics.foundations.thermodynamics",
   "model_version": "1.0.0",
-  "output_digest": "4c5c592393dad51dd4447ef1822e76d23f9b60cbfe54bb50b58a6c87fa9afbe5",
+  "output_digest": "4a38e17fe90f1e6dfa75d1b35205b6b9ff0fc148c185f6446f74e7b3333e1a65",
   "inputs": {
    "cold": 290.0,
    "end_temperature": 600.0,

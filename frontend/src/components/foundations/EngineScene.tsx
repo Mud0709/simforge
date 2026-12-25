@@ -28,15 +28,24 @@ export function EngineScene({ run: { parameters: p, result: r, lines } }: { run:
   const last = path.x.length - 1;
   const spot = (i: number) => (free ? 0 : Math.round((i / STEPS) * last));
   // Energy so far: the work is added up under the curve, and 3/2 nRΔT is the rest of the heat.
+  // Where no heat flows, the work is what the internal energy loses.
   const nr = (path.x[0]! * path.y[0]!) / warmth[0]!;
+  const inner = warmth.map((t) => 1.5 * nr * (t - warmth[0]!));
+  const sealed = (k: number) =>
+    p.process === "adiabatic" || (carnot && Math.ceil((4 * k) / last) % 2 === 0);
   const work = path.x.reduce<number[]>(
     (sums, v, k) =>
       k === 0
         ? [0]
-        : [...sums, sums[k - 1]! + ((path.y[k]! + path.y[k - 1]!) / 2) * (v - path.x[k - 1]!)],
+        : [
+            ...sums,
+            sums[k - 1]! +
+              (sealed(k)
+                ? inner[k - 1]! - inner[k]!
+                : ((path.y[k]! + path.y[k - 1]!) / 2) * (v - path.x[k - 1]!)),
+          ],
     [],
   );
-  const inner = warmth.map((t) => 1.5 * nr * (t - warmth[0]!));
   const totals = (i: number) => {
     const k = spot(i);
     // The end is the run's own result; on the way the sum is a close approximation.
@@ -51,6 +60,11 @@ export function EngineScene({ run: { parameters: p, result: r, lines } }: { run:
   const [cold, hot] = [Math.min(...warmth), Math.max(...warmth)];
   const largest = Math.max(...path.x);
   const seconds = carnot ? 16 : 6;
+  // How far a molecule has come: its speed goes with √T, added up over the frames.
+  const flown = Array.from({ length: STEPS }, (_, i) => warmth[spot(i + 1)]!).reduce<number[]>(
+    (sums, t) => [...sums, sums.at(-1)! + ((0.35 * seconds) / STEPS) * Math.sqrt(t / 300)],
+    [0],
+  );
   return (
     <AnimationPlayer
       tracks={[{ t: evenTimes(seconds, STEPS) }]}
@@ -60,7 +74,7 @@ export function EngineScene({ run: { parameters: p, result: r, lines } }: { run:
           : `${num((100 * i) / STEPS, 2)}%`
       }
     >
-      {({ index: i, read, tau }) => {
+      {({ index: i, read }) => {
         // A free expansion fills the space in the first half of the picture.
         const opens = free ? Math.min(1, i / (STEPS / 3)) : 0;
         const volume = (j: number) =>
@@ -90,7 +104,6 @@ export function EngineScene({ run: { parameters: p, result: r, lines } }: { run:
               const level = foot - (foot - top - 16) * (volume(i) / largest);
               const wall = foot - (foot - top - 16) * (path.x[0]! / largest);
               const tint = `color-mix(in srgb, #dc2626 ${Math.round(100 * red)}%, #2563eb)`;
-              const pace = 0.35 * Math.sqrt(t / 300);
               const bx = W * (phone ? 0.74 : 0.7);
               const half = W * (phone ? 0.2 : 0.2);
               return (
@@ -106,8 +119,8 @@ export function EngineScene({ run: { parameters: p, result: r, lines } }: { run:
                   {MOLECULES.map((m, k) => (
                     <circle
                       key={k}
-                      cx={px(x + 6 + (wide - 12) * bounce(m.x + m.dx * pace * tau))}
-                      cy={px(foot - 6 - (foot - level - 12) * bounce(m.y + m.dy * pace * tau))}
+                      cx={px(x + 6 + (wide - 12) * bounce(m.x + m.dx * flown[i]!))}
+                      cy={px(foot - 6 - (foot - level - 12) * bounce(m.y + m.dy * flown[i]!))}
                       r={3}
                       fill={tint}
                     />

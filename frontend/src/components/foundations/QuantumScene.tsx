@@ -44,7 +44,7 @@ function Light({ run: { parameters: p, result } }: { run: R }) {
                 ? `Each photon brings ${num(e.photon_energy)} eV. The fastest electrons reach ${num(e.max_speed!)} million m/s.`
                 : `Each photon brings ${num(e.photon_energy)} eV, too little to free an electron.`
           }
-          note={`${seen ? "" : `This light is ${p.wavelength! < 380 ? "ultraviolet" : "infrared"}, so its colour here is made up. `}Not to scale: the picture shows a few of some ${num(e.photons, 1)} × 10¹⁵ photons a second. In reality only a small part of them frees an electron.`}
+          note={`${seen ? "" : `This light is ${p.wavelength! < 380 ? "ultraviolet" : "infrared"}, so its colour here is made up. `}Not to scale${count === 0 ? "" : `: the picture shows a few of some ${num(e.photons, 1)} × 10¹⁵ photons a second`}.${e.emitted && count > 0 ? " In reality only a small part of them frees an electron." : ""}`}
         >
           {(W, H) => {
             const plate = W * 0.74;
@@ -129,7 +129,7 @@ function Bounce({ run: { parameters: p, result } }: { run: R }) {
                 ? `The photon now has ${num(c.new_wavelength, 4)} pm and ${num(c.energy_after)} keV. The electron got ${num(c.electron_energy)} keV.`
                 : `A photon of ${num(p.xray!)} pm and ${num(c.energy_before)} keV comes in.`
             }
-            note={`The electron flies off at ${num(100 * speed, 2)}% of the speed of light. The waves are drawn far too large, but the growth of the wavelength is to scale.`}
+            note={`${c.electron_energy > 0 ? `The electron flies off at ${num(100 * speed, 2)}% of the speed of light. ` : ""}The waves are drawn far too large, ${longer > 5 ? `and the new one is really ${num(longer, 2)} times as long as the old` : "but the growth of the wavelength is to scale"}.`}
           >
             {(W, H) => {
               const [cx, cy] = [W * 0.45, H / 2];

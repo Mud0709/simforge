@@ -101,8 +101,8 @@ export const relativity: Plan<"physics.foundations.relativity"> = {
       change: "speed",
       to: "0.995",
       reply: (r) =>
-        `Now ${num(100 * r.result.survive!)}% arrive, as detectors find. We say their clocks run slow. ` +
-        "They would say that the air is only 1 km thick.",
+        `Now ${num(100 * r.result.survive!)}% arrive. Detectors do find far more muons than there would be without relativity. We say ` +
+        "their clocks run slow. They would say that the air is only 1 km thick.",
     },
     {
       title: "Close to light",
@@ -211,7 +211,7 @@ export const induction: Plan<"physics.foundations.induction"> = {
       title: "Switch the field off",
       settings: { setup: "change" },
       say:
-        "Here nothing moves. The magnet of a coil is switched off within 0.2 s, and the flux disappears. " +
+        "Here nothing moves. A coil sits in a magnet’s field, which is switched off within 0.2 s. The flux disappears. " +
         "Each of the 50 turns gets a voltage, and they add up.",
       ask: "Switch it off ten times as fast: set {Δt} to 0.02.",
       change: "change_time",

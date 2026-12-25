@@ -12396,7 +12396,7 @@ export interface components {
       duration: number;
       /**
        * Emf
-       * @description In V: of the rod, the peak of the turning coil, or while the field changes. Above 0 it drives a current clockwise round the rod's circuit, or one whose own field points along the applied one.
+       * @description In V: of the rod, the peak of the turning coil, or while the field changes. Above 0 it drives a current clockwise round the rod's circuit, or one whose own field points along a positive applied one.
        */
       emf: number;
       /**

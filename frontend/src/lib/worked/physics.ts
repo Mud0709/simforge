@@ -976,7 +976,7 @@ export const physics: Formulas = {
               numbers: (n) => `9.81 × ${sin} ÷ (1 + ${n(r.inertia_factor)})`,
               value: s.acceleration,
               unit: "m/s²",
-              note: "I ÷ mr² depends only on the shape.",
+              where: "I ÷ mr² depends only on the shape.",
             }
           : {
               finds: "Acceleration",
@@ -984,7 +984,7 @@ export const physics: Formulas = {
               numbers: (n) => `9.81 × ${sin} − ${n(p.friction!)} × 9.81 × ${grip}`,
               value: s.acceleration,
               unit: "m/s²",
-              note: "It slips, so friction is as strong as it can be.",
+              where: "It slips, so friction is as strong as it can be.",
             },
         {
           finds: "Speed at the bottom",
@@ -1016,7 +1016,7 @@ export const physics: Formulas = {
         numbers: (n) => `${n(a!.angular_momentum)} ÷ ${n(a!.inertia_after)}`,
         value: a!.angular_speed_after,
         unit: "rad/s",
-        note: "With I of the body and the clay together.",
+        where: "With I of the body and the clay together.",
       },
     ];
   },
@@ -1036,7 +1036,7 @@ export const physics: Formulas = {
         numbers: (n) => `${n(r.time_outside)} ÷ ${n(r.gamma)}`,
         value: r.time_inside,
         unit: time,
-        note: "Proper time: on the one clock that is at the start and at the end.",
+        where: "Proper time: on the one clock that is at the start and at the end.",
       },
       {
         finds: "Way for the traveller",
@@ -1056,7 +1056,7 @@ export const physics: Formulas = {
           numbers: (n) => `${n(r.moles)} × 8.314463 × ln(${n(p.expansion!)})`,
           value: r.entropy,
           unit: "J/K",
-          note: "As if it had expanded slowly: entropy depends only on start and end.",
+          where: "As if it had expanded slowly: entropy depends only on start and end.",
         },
       ];
     if (p.process === "carnot")
@@ -1098,7 +1098,7 @@ export const physics: Formulas = {
           numbers: (n) => `${n(p.pressure!)} × (${n(r.states[1]!.volume)} − ${n(p.volume!)})`,
           value: r.work,
           unit: "J",
-          note: "1 kPa × 1 litre is 1 J.",
+          where: "1 kPa × 1 litre is 1 J.",
         },
         warms,
         sum,
@@ -1112,7 +1112,7 @@ export const physics: Formulas = {
             `${n(r.moles)} × 8.314463 × ${n(p.temperature!)} × ln(${n(p.expansion!)})`,
           value: r.work,
           unit: "J",
-          note: "The area under the curve; the syllabus doesn’t ask for this formula.",
+          where: "The area under the curve; the syllabus doesn’t ask for this formula.",
         },
       ];
     return [warms];
@@ -1152,7 +1152,7 @@ export const physics: Formulas = {
             `${n(p.turns!)} × ${n(p.field!)} × ${n(p.area! / 1e4)} × 2 × π × ${n(p.frequency!)}`,
           value: r.emf,
           unit: "V",
-          note: "The area in m².",
+          where: "The area in m².",
         },
         current,
       ];
@@ -1164,7 +1164,7 @@ export const physics: Formulas = {
           `−${n(p.turns!)} × ${n(p.area! / 1e4)} × (${n(p.end_field!)} − ${n(p.field!)}) ÷ ${n(p.change_time!)}`,
         value: r.emf,
         unit: "V",
-        note: "The area in m².",
+        where: "The area in m².",
       },
       current,
     ];
@@ -1179,7 +1179,7 @@ export const physics: Formulas = {
           numbers: (n) => `1239.84 ÷ ${n(p.wavelength!)}`,
           value: e.photon_energy,
           unit: "eV",
-          note: "hc is 1239.84 eV nm, or about 1240.",
+          where: "hc is 1239.84 eV nm, or about 1240.",
         },
         ...(e.emitted
           ? [
@@ -1202,7 +1202,7 @@ export const physics: Formulas = {
           numbers: () => `2.42631 × (1 − cos(${p.scattering!}°))`,
           value: c.shift,
           unit: "pm",
-          note: "h ÷ (mc) is 2.42631 pm.",
+          where: "h ÷ (mc) is 2.42631 pm.",
         },
         {
           finds: "Energy the electron gets",
@@ -1210,7 +1210,7 @@ export const physics: Formulas = {
           numbers: (n) => `1239.84 ÷ ${n(p.xray!)} − 1239.84 ÷ ${n(c.new_wavelength)}`,
           value: c.electron_energy,
           unit: "keV",
-          note: "hc is 1239.84 keV pm.",
+          where: "hc is 1239.84 keV pm.",
         },
       ];
     return [
@@ -1220,7 +1220,7 @@ export const physics: Formulas = {
         numbers: (n) => `√(2 × 0.910938 × 1.602177 × ${n(p.voltage!)} ÷ 10)`,
         value: w!.momentum,
         unit: "× 10⁻²⁴ kg m/s",
-        note: "m is 9.10938 × 10⁻³¹ kg and q is 1.602177 × 10⁻¹⁹ C.",
+        where: "m is 9.10938 × 10⁻³¹ kg and q is 1.602177 × 10⁻¹⁹ C.",
       },
       {
         finds: "Wavelength",
@@ -1228,7 +1228,7 @@ export const physics: Formulas = {
         numbers: (n) => `0.662607 ÷ ${n(w!.momentum)}`,
         value: w!.wavelength,
         unit: "nm",
-        note: "h is 6.62607 × 10⁻³⁴ J s.",
+        where: "h is 6.62607 × 10⁻³⁴ J s.",
       },
       ...(w!.angle === null
         ? []

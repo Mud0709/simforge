@@ -5438,7 +5438,7 @@ the page names as to scale come from the run.
 |---|---|
 | Rotation | slope: `energy`, `along`, `no_slip`; axle: `impulse`, `work`, `conserved` |
 | Relativity | `interval`, `arrival`, `far_clock`, and `probe` for a ship |
-| Thermodynamics | `ideal_gas`, `area` (Simpson's rule under the drawn curve, within 0.2%), `carnot`, `reservoirs` |
+| Thermodynamics | `ideal_gas`, `area` (Simpson's rule under the drawn curve, within 1 part in 10,000; its own error stays below 1 in 50,000), `carnot`, `reservoirs` |
 | Induction | `faraday` (the emf against the slope of the flux), `power`, `heat` |
 | Quantum physics | `threshold`, `power`; `momentum`, `energy`; `energy`, `wave` |
 

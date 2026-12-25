@@ -207,7 +207,7 @@ def run(r: ThermodynamicsInputs) -> KitRun[ThermodynamicsResult, ThermodynamicsS
                 work,
                 max(size, nr * r.temperature),
                 "Added up along the drawn curve by Simpson's rule.",
-                allowance=2e-3,
+                allowance=1e-4,  # Simpson's error on these curves stays below 2e-5
                 kind="numerical_diagnostic",
             )
         )
