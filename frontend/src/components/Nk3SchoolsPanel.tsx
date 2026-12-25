@@ -27,6 +27,7 @@ import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
 import { Setting } from "./Setting";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 /** Inputs a reopened run brings back to the panel (as typed text, except the preset). */
 export interface SchoolsInputs {
@@ -82,7 +83,7 @@ export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
   const [horizon, setHorizon] = useState(initial?.horizon ?? String(HORIZON.default));
   const [touched, setTouched] = useState(false);
   const [running, setRunning] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [libraryError, setLibraryError] = useState<string | null>(null);
   const [result, setResult] = useState<SchoolsResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
 
@@ -99,7 +100,7 @@ export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
         );
       })
       .catch((err: unknown) => {
-        if (current) setError(err instanceof ApiError ? err.message : "Unexpected error");
+        if (current) setLibraryError(err instanceof ApiError ? err.message : "Unexpected error");
       });
     return () => {
       current = false;
@@ -121,6 +122,7 @@ export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
     : null;
   // A shown result can outlive its inputs: say so, never hide it.
   const bodyKey = JSON.stringify(body);
+  const [error, setError] = useRefusal(bodyKey);
   // The settings the page opened on. The form can be edited before the library arrives, and the
   // starting run belongs to these, not to the edits.
   const [openingKey] = useState(() =>
@@ -176,7 +178,7 @@ export function Nk3SchoolsPanel({ initial }: { initial?: SchoolsInputs }) {
             {running ? "Running…" : "Compare the three sets"}
           </button>
         }
-        error={error}
+        error={error ?? libraryError}
         controls={
           <>
             <Setting name="preset" plain="What hits the economy, in period 0.">

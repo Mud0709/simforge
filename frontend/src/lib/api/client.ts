@@ -800,7 +800,20 @@ export async function getExperiment(runId: string): Promise<LoggedRun> {
 }
 
 /** Set a run's name and note (omitted: kept; "" or null: cleared). Results never change. */
-export async function labelExperiment(runId: string, labels: RunLabels): Promise<LoggedRun> {
+export function labelExperiment(runId: string, labels: RunLabels): Promise<LoggedRun> {
+  const labelled = sendLabels(runId, labels);
+  const done = () => {
+    if (labelling === sent) labelling = null;
+  };
+  const sent: Promise<void> = labelled.then(done, done); // its own caller says what went wrong
+  labelling = sent;
+  return labelled;
+}
+
+/** The last name on its way: a list asked for meanwhile waits for it, so that it shows the name. */
+let labelling: Promise<void> | null = null;
+
+async function sendLabels(runId: string, labels: RunLabels): Promise<LoggedRun> {
   if (RUNS_IN_BROWSER) {
     const run = labelRun(runId, labels);
     if (!run) throw new ApiError(404, "Could not save the name in this browser.");
@@ -857,6 +870,7 @@ export function exportUrl(run: LoggedRun): string {
 export async function listExperiments(
   options: { lab?: Lab; limit?: number; offset?: number } = {},
 ): Promise<LoggedRun[]> {
+  if (labelling) await labelling;
   if (RUNS_IN_BROWSER) return listRuns(options);
   const query = new URLSearchParams({
     limit: String(options.limit ?? 50),

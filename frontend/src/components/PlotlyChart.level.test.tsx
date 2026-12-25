@@ -20,4 +20,24 @@ describe("a value that only rounding moves", () => {
     expect(range[1]).toBeCloseTo(315, 6);
     expect(screen.getByText(/Gas: level at 300/)).toBeInTheDocument();
   });
+
+  it("is level on a second axis too, and leaves the first axis to its own lines", async () => {
+    react.mockClear();
+    render(
+      <PlotlyChart
+        data={[
+          { x: [1, 2, 3], y: [1, 5, 2], name: "Momentum" },
+          { x: [1, 2, 3], y: [4.45, 4.4500000000000002, 4.4499999999999993], yaxis: "y2" },
+        ]}
+        layout={{ yaxis2: { side: "right" } }}
+        title="Bookkeeping"
+      />,
+    );
+    await waitFor(() => expect(react).toHaveBeenCalled());
+    const { yaxis, yaxis2 } = react.mock.calls.at(-1)![2];
+    expect(yaxis.range).toBeUndefined();
+    expect(yaxis2.side).toBe("right");
+    expect(yaxis2.range[0]).toBeCloseTo(4.2275, 6); // 5% either side of 4.45
+    expect(yaxis2.range[1]).toBeCloseTo(4.6725, 6);
+  });
 });

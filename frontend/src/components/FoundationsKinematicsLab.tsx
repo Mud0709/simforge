@@ -36,6 +36,7 @@ import { MoreSettings, STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun }
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 const MODELS = ["physics.foundations.kinematics"] as const;
 
@@ -60,11 +61,11 @@ export function FoundationsKinematicsLab() {
   const [presetNote, setPresetNote] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
-  const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<FoundationsKinematicsResponse | null>(null);
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([kind, values]);
+  const [apiError, setApiError] = useRefusal(currentKey);
   useStartingRun("physics.foundations.kinematics", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 

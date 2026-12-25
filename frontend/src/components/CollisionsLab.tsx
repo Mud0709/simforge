@@ -41,6 +41,7 @@ import { CollisionScene, samplesToShow } from "./animation/CollisionScene";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 const LINE_MODELS = ["physics.collisions.line"] as const;
 const WALLS = [WALL_FIELD("left_wall", "Left wall"), WALL_FIELD("right_wall", "Right wall")];
@@ -96,11 +97,11 @@ function LineLab({
   const [presetNote, setPresetNote] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
-  const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<LineResponse | null>(null);
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, blocks]);
+  const [apiError, setApiError] = useRefusal(currentKey);
   useStartingRun("physics.collisions.line", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 

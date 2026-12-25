@@ -368,7 +368,15 @@ that run instead (decision 42).
 
 **Guess first.** While the settings differ from the result, `GuessFirst` asks whether the headline number
 will go up, down or stay the same. It can be ignored. `lib/workspace/guess.ts` marks the guess from the two
-results, with the same rounding the page shows, so "stayed the same" means the number on screen did.
+results, with the same rounding the page shows, so "stayed the same" means the number on screen did. It asks
+nothing when the next run can't be compared (`comparable`), such as after a change of data file.
+
+**Two comparisons.** An economy run has a before and an after of its own (a market before and after a
+shift). `hasOwnBefore` names those models: there the change sentence ends "since your last run" and the
+answer starts "In this run:".
+
+**A refusal belongs to its settings.** `useRefusal(key)` keeps the server's message with the settings that
+were sent, and shows it only while the form still holds them.
 
 **Words on this page.** `lib/words.ts` has one plain line for each term a page shows; `ModelPage`
 lists the ones its page uses.
@@ -1135,7 +1143,8 @@ Plan and decisions D1-D8: `docs/plans/ROADMAP_4_5_PLAN.md`; model `physics.kinet
 - **N ≤ 200, no cell lists** (fork 2): the work max_events × (20 + N (1 + q̂)), with q̂ the
   estimated share of pair events from the packing, is charged to the `WorkBudget` before the
   run (`WORK_LIMIT_GAS` = 12,900,000, the costliest preset's work; measured model and the worst
-  request, about 15 s, in `SCIENTIFIC_VALIDATION.md`; changed 2026-12-10).
+  request, about 15 s, in `SCIENTIFIC_VALIDATION.md`; changed 2026-12-10). The page keeps its own copy of
+  the formula (`mostEvents`) and lowers Events when discs are added; the server's check stays the rule.
 - **SI units and up to two species of one radius** (forks 3, 4), so the one-component virial and
   Henderson references apply to the mixture too.
 - **Statistics as model output, each with its error rate:** block averages (20 blocks) for error

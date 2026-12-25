@@ -58,6 +58,16 @@ describe("guess first", () => {
     expect(wayOf("Range", throwOf(30), run("physics.oscillator"))).toBeNull();
   });
 
+  it("tests nothing when the two runs used different data", () => {
+    const fit = (sha256: string) =>
+      run("quant.stats.correlation", (r) => {
+        r.dataset.sha256 = sha256;
+      });
+    const topic = guessTopic(fit("a"), null)!;
+    expect(guessResult("same", topic, fit("a"), fit("a"))).toContain("and it did.");
+    expect(guessResult("same", topic, fit("a"), fit("b"))).toContain("nothing was tested");
+  });
+
   it("asks about sums of money, which are written as text", () => {
     const price = (p: number) =>
       run("economy.foundations.trade", (r) => {
@@ -78,4 +88,9 @@ it("keeps the capital of a person's name inside a sentence", () => {
     "the Gini after tax and transfer",
   );
   expect(named({ label: "Sharpe ratio", value: 1 })).toBe("the Sharpe ratio");
+});
+
+it("names a number that says which one it is", () => {
+  expect(named({ label: "This survey's mean", value: 1 })).toBe("this survey's mean");
+  expect(named({ label: "Range", value: 1 })).toBe("the range");
 });

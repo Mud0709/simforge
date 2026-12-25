@@ -33,6 +33,7 @@ import { NeedsData } from "./NeedsData";
 import { useStartingRun } from "./useStartingRun";
 import { useLessonData } from "./useLessonData";
 import { useStartingSample } from "./useStartingSample";
+import { useRefusal } from "./useRefusal";
 
 type Grid = OverfitRequest["grid"];
 type GridKind = Grid["kind"];
@@ -223,9 +224,9 @@ function Heatmaps({ result }: { result: OverfitResponse }) {
     return (
       <>
         <p className="note">
-          Momentum has one setting, the lookback, so the heatmap is two lines: the in-sample and
-          out-of-sample Sharpe ratio against the lookback. The star marks the best in-sample
-          setting.
+          Momentum has one setting, the lookback. One line shows how each lookback did on the prices
+          used to pick it, the other how it did on later prices. The star marks the lookback that
+          was picked.
         </p>
         <PlotlyChart
           title="Sharpe ratio (annualised) against the lookback"
@@ -594,7 +595,6 @@ export function OverfitLab() {
   const [seedText, setSeedText] = useState("12345");
   const [save, setSave] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<OverfitResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
@@ -674,6 +674,7 @@ export function OverfitLab() {
     reps,
     seed,
   ]);
+  const [error, setError] = useRefusal(key);
   const fill = () => {
     setColumn("price");
     setTimeColumn("date");

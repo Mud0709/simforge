@@ -168,8 +168,8 @@ def run(request: DiscsRequest) -> DiscsComputation:
         WorkBudget(WORK_LIMIT_DISCS).charge(work_cost(request))  # refuses before any work
     except WorkBudgetExceededError as err:
         raise ModelDomainError(
-            f"this run needs {err.total} units of work (event cap × candidates per event), above "
-            f"the limit of {err.limit}: lower max_events or the number of discs"
+            f"{len(request.discs)} discs and {request.max_events:,} events are too much for one "
+            f"run: lower max_events or use fewer discs (work {err.total}, limit {err.limit})"
         ) from err
     d = request.discs
     m = [a.mass for a in d]

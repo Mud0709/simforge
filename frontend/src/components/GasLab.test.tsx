@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 
@@ -557,6 +557,33 @@ describe("GasLab: a run that did not equilibrate", () => {
     await run();
     expect(screen.queryByTestId("not-equilibrated")).not.toBeInTheDocument();
     expect(screen.queryByTestId("not-equilibrated-summary")).not.toBeInTheDocument();
+  });
+});
+
+describe("GasLab: more discs than the usual number of events leaves room for", () => {
+  // By hand, in units of R: the centres reach 112 x 112. 200 discs: packing 200π/12544 = 0.050088,
+  // r = 1.3 √(200 × 0.050088) = 4.1146, cost 20 + 200 (1 + r/(1 + r)) = 380.90 an event, and
+  // 12 900 000 / 380.90 = 33 867. For 45 discs the cost is 86.633, so 148 904.
+  it("lowers the events to fit, says so, and gives them back", async () => {
+    mockApi();
+    render(<GasLab />);
+    const count = species(1).getByLabelText(/^Number of discs/);
+    fireEvent.change(count, { target: { value: "200" } });
+    expect(field(/^Events/)).toHaveValue("33800");
+    expect(screen.getByText(/Events went down from 150,000 to 33,800/)).toBeVisible();
+    fireEvent.change(count, { target: { value: "45" } });
+    expect(field(/^Events/)).toHaveValue("148900");
+    fireEvent.change(count, { target: { value: "40" } });
+    expect(field(/^Events/)).toHaveValue("150000");
+    expect(screen.queryByText(/Events went down/)).not.toBeInTheDocument();
+  });
+
+  it("leaves a number of events that someone types alone", () => {
+    mockApi();
+    render(<GasLab />);
+    fireEvent.change(species(1).getByLabelText(/^Number of discs/), { target: { value: "200" } });
+    fireEvent.change(field(/^Events/), { target: { value: "500000" } });
+    expect(field(/^Events/)).toHaveValue("500000");
   });
 });
 

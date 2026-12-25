@@ -32,6 +32,7 @@ import { NeedsData } from "./NeedsData";
 import { useStartingRun } from "./useStartingRun";
 import { useLessonData } from "./useLessonData";
 import { useStartingSample } from "./useStartingSample";
+import { useRefusal } from "./useRefusal";
 
 type Kind = BacktestRequest["strategy"]["kind"];
 type Direction = NonNullable<BacktestRequest["direction"]>;
@@ -230,7 +231,6 @@ export function BacktestLab() {
   const [qText, setQText] = useState("");
   const [save, setSave] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<BacktestResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
@@ -295,6 +295,7 @@ export function BacktestLab() {
     costText,
     q,
   ]);
+  const [error, setError] = useRefusal(key);
   const fill = () => {
     setColumn("price");
     setTimeColumn("date");

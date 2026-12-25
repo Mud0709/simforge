@@ -12,6 +12,7 @@ import {
   type InterventionForm,
   type InterventionKind,
   type Side,
+  curveFields,
   interventionFields,
   toInterventionForm,
   toInterventionRequest,
@@ -30,6 +31,7 @@ import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Works
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 const MODELS = ["economy.foundations.intervention"] as const;
 
@@ -48,12 +50,12 @@ export function InterventionLab() {
   const [form, setForm] = useState<InterventionForm>(() => toInterventionForm({}));
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
-  const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<InterventionResponse | null>(null);
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const request = toInterventionRequest(form);
   const currentKey = JSON.stringify(request);
+  const [apiError, setApiError] = useRefusal(currentKey);
   useStartingRun("economy.foundations.intervention", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
@@ -124,7 +126,7 @@ export function InterventionLab() {
             ? "The job market: P is the wage, and the units are workers"
             : "The market: Qd = a − bP and Qs = c + dP"}
         </legend>
-        {INTERVENTION_CURVE_FIELDS.map(field)}
+        {curveFields(form.kind).map(field)}
       </fieldset>
       <fieldset>
         <legend>The policy</legend>
