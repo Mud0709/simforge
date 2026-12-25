@@ -929,6 +929,50 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         {"temperature": 9940, "luminosity": 25.4, "parallax": 0.379},
         None,
     ),
+    (  # Track A, P24
+        "physics.foundations.rotation",
+        "/api/v1/foundations/physics/rotation/simulate",
+        {
+            "shape": "hollow_ball",
+            "mass": 3,
+            "radius": 0.13,
+            "angle": 37,
+            "length": 5.3,
+            "friction": 0.11,
+        },
+        None,
+    ),
+    (  # Track A, P25
+        "physics.foundations.relativity",
+        "/api/v1/foundations/physics/relativity/simulate",
+        {"speed": 0.73, "distance": 11.9, "probe": -0.41},
+        None,
+    ),
+    (  # Track A, P26
+        "physics.foundations.thermodynamics",
+        "/api/v1/foundations/physics/thermodynamics/simulate",
+        {
+            "process": "carnot",
+            "pressure": 730,
+            "volume": 3.7,
+            "temperature": 810,
+            "cold": 290,
+            "expansion": 2.3,
+        },
+        None,
+    ),
+    (  # Track A, P27
+        "physics.foundations.induction",
+        "/api/v1/foundations/physics/induction/simulate",
+        {"field": 0.37, "length": 0.7, "speed": -4.1, "resistance": 3.3},
+        None,
+    ),
+    (  # Track A, P28
+        "physics.foundations.quantum",
+        "/api/v1/foundations/physics/quantum/simulate",
+        {"experiment": "compton", "xray": 71, "scattering": 113},
+        None,
+    ),
 ]
 
 

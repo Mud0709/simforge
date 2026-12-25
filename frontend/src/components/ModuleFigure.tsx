@@ -220,6 +220,50 @@ const FIGURES: Record<string, ReactNode> = {
       {ink(38, 51)}
     </>
   ),
+  "/foundations/physics/rotation": (
+    <>
+      {soft("M6 52H122V14Z")}
+      {main("M50 24A11 11 0 1 1 49.9 24Z")}
+      {main("M50 35L57 27")}
+      {dashed("M70 30L96 38M90 33L96 38L88 40")}
+    </>
+  ),
+  "/foundations/physics/relativity": (
+    <>
+      {soft("M20 4V52H122")}
+      {dashed("M20 52L68 4")}
+      {main("M20 52L52 4")}
+      {soft("M52 4V52")}
+      {dot(52, 4, 3.5)}
+    </>
+  ),
+  "/foundations/physics/thermodynamics": (
+    <>
+      {axes}
+      {main("M24 10C30 18 40 22 54 25C66 36 88 44 112 47C92 45 66 42 46 36C36 30 28 20 24 10Z")}
+      {band("M24 10C30 18 40 22 54 25C66 36 88 44 112 47C92 45 66 42 46 36C36 30 28 20 24 10Z")}
+    </>
+  ),
+  "/foundations/physics/induction": (
+    <>
+      {soft("M10 10H118M10 48H118M10 10V48")}
+      {main("M74 4V54")}
+      {dashed("M82 29H106M99 23L106 29L99 35")}
+      {dot(30, 22, 1.8)}
+      {dot(52, 22, 1.8)}
+      {dot(30, 37, 1.8)}
+      {dot(52, 37, 1.8)}
+    </>
+  ),
+  "/foundations/physics/quantum": (
+    <>
+      {soft("M84 4V54")}
+      {band("M84 4H98V54H84Z")}
+      {main("M20 8C24 6 26 10 28 14S34 18 36 20S40 24 46 26S52 30 54 32S62 36 80 38")}
+      {dashed("M80 40L46 52")}
+      {dot(42, 53, 3.5)}
+    </>
+  ),
   "/foundations/physics/shm": (
     <>
       {soft("M44 5H84")}

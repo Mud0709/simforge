@@ -38,6 +38,11 @@ export const KIT_PAGES: Readonly<Record<KitId, string>> = {
   "physics.foundations.gold_foil": "/foundations/physics/gold-foil",
   "physics.foundations.fission": "/foundations/physics/fission",
   "physics.foundations.stars": "/foundations/physics/stars",
+  "physics.foundations.rotation": "/foundations/physics/rotation",
+  "physics.foundations.relativity": "/foundations/physics/relativity",
+  "physics.foundations.thermodynamics": "/foundations/physics/thermodynamics",
+  "physics.foundations.induction": "/foundations/physics/induction",
+  "physics.foundations.quantum": "/foundations/physics/quantum",
   "quant.foundations.probability": "/foundations/quant/probability",
 };
 

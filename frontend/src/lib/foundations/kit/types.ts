@@ -50,6 +50,11 @@ export interface KitResponses {
   "physics.foundations.gold_foil": Schemas["GoldFoilResponse"];
   "physics.foundations.fission": Schemas["FissionResponse"];
   "physics.foundations.stars": Schemas["StarsResponse"];
+  "physics.foundations.rotation": Schemas["RotationResponse"];
+  "physics.foundations.relativity": Schemas["RelativityResponse"];
+  "physics.foundations.thermodynamics": Schemas["ThermodynamicsResponse"];
+  "physics.foundations.induction": Schemas["InductionResponse"];
+  "physics.foundations.quantum": Schemas["QuantumResponse"];
   "quant.foundations.probability": Schemas["ProbabilityResponse"];
 }
 export type KitId = keyof KitResponses;

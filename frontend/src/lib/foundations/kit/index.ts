@@ -38,6 +38,11 @@ import { levels } from "./levels";
 import { goldFoil } from "./goldFoil";
 import { fission } from "./fission";
 import { stars } from "./stars";
+import { rotation } from "./rotation";
+import { relativity } from "./relativity";
+import { thermodynamics } from "./thermodynamics";
+import { induction } from "./induction";
+import { quantum } from "./quantum";
 import type { KitId, KitModule, KitResponse, KitResponses } from "./types";
 
 export const KIT: { readonly [K in KitId]: KitModule<KitResponses[K]> } = {
@@ -77,6 +82,11 @@ export const KIT: { readonly [K in KitId]: KitModule<KitResponses[K]> } = {
   "physics.foundations.gold_foil": goldFoil,
   "physics.foundations.fission": fission,
   "physics.foundations.stars": stars,
+  "physics.foundations.rotation": rotation,
+  "physics.foundations.relativity": relativity,
+  "physics.foundations.thermodynamics": thermodynamics,
+  "physics.foundations.induction": induction,
+  "physics.foundations.quantum": quantum,
   "quant.foundations.probability": probability,
 };
 

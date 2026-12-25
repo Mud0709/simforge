@@ -783,6 +783,75 @@
         "title": "Autocorrelation",
         "type": "object"
       },
+      "AxleMotion": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_acceleration": {
+            "description": "In rad/s\u00b2.",
+            "title": "Angular Acceleration",
+            "type": "number"
+          },
+          "angular_momentum": {
+            "description": "I\u03c9 when the push ends, in kg m\u00b2/s.",
+            "title": "Angular Momentum",
+            "type": "number"
+          },
+          "angular_speed": {
+            "description": "When the push ends, in rad/s.",
+            "title": "Angular Speed",
+            "type": "number"
+          },
+          "angular_speed_after": {
+            "description": "With the clay, in rad/s.",
+            "title": "Angular Speed After",
+            "type": "number"
+          },
+          "energy": {
+            "description": "\u00bdI\u03c9\u00b2 when the push ends, in J.",
+            "title": "Energy",
+            "type": "number"
+          },
+          "energy_after": {
+            "description": "With the clay, in J.",
+            "title": "Energy After",
+            "type": "number"
+          },
+          "impulse": {
+            "description": "Torque \u00d7 time, in N m s.",
+            "title": "Impulse",
+            "type": "number"
+          },
+          "inertia_after": {
+            "description": "With the clay, in kg m\u00b2.",
+            "title": "Inertia After",
+            "type": "number"
+          },
+          "torque": {
+            "description": "Fr sin \u03b8, in N m.",
+            "title": "Torque",
+            "type": "number"
+          },
+          "turned": {
+            "description": "Angle turned during the push, in rad.",
+            "title": "Turned",
+            "type": "number"
+          }
+        },
+        "required": [
+          "torque",
+          "angular_acceleration",
+          "angular_speed",
+          "turned",
+          "impulse",
+          "angular_momentum",
+          "energy",
+          "inertia_after",
+          "angular_speed_after",
+          "energy_after"
+        ],
+        "title": "AxleMotion",
+        "type": "object"
+      },
       "BackgroundInputs": {
         "additionalProperties": false,
         "properties": {
@@ -3864,6 +3933,58 @@
           "max_energy_balance_residual"
         ],
         "title": "Comparison",
+        "type": "object"
+      },
+      "Compton": {
+        "additionalProperties": false,
+        "properties": {
+          "electron_angle": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Of the electron, to the other side, in degrees; null when it stays at rest.",
+            "title": "Electron Angle"
+          },
+          "electron_energy": {
+            "description": "Kinetic, in keV.",
+            "title": "Electron Energy",
+            "type": "number"
+          },
+          "energy_after": {
+            "description": "Of the photon, in keV.",
+            "title": "Energy After",
+            "type": "number"
+          },
+          "energy_before": {
+            "description": "Of the photon, in keV.",
+            "title": "Energy Before",
+            "type": "number"
+          },
+          "new_wavelength": {
+            "description": "In pm.",
+            "title": "New Wavelength",
+            "type": "number"
+          },
+          "shift": {
+            "description": "\u03bb\u2032 \u2212 \u03bb, in pm.",
+            "title": "Shift",
+            "type": "number"
+          }
+        },
+        "required": [
+          "shift",
+          "new_wavelength",
+          "energy_before",
+          "energy_after",
+          "electron_energy",
+          "electron_angle"
+        ],
+        "title": "Compton",
         "type": "object"
       },
       "Convergence": {
@@ -7281,6 +7402,46 @@
           "long_run_price_level"
         ],
         "title": "Economy",
+        "type": "object"
+      },
+      "Electrons": {
+        "additionalProperties": false,
+        "properties": {
+          "angle": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Of the first maximum, in degrees; null when the wavelength is too long.",
+            "title": "Angle"
+          },
+          "momentum": {
+            "description": "In 10\u207b\u00b2\u2074 kg m/s.",
+            "title": "Momentum",
+            "type": "number"
+          },
+          "speed": {
+            "description": "In 10\u2076 m/s.",
+            "title": "Speed",
+            "type": "number"
+          },
+          "wavelength": {
+            "description": "h \u00f7 p, in nm.",
+            "title": "Wavelength",
+            "type": "number"
+          }
+        },
+        "required": [
+          "speed",
+          "momentum",
+          "wavelength",
+          "angle"
+        ],
+        "title": "Electrons",
         "type": "object"
       },
       "EnergyEnvelopeSeries": {
@@ -17534,6 +17695,367 @@
         "title": "IncomeElasticity",
         "type": "object"
       },
+      "InductionInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "default": 100.0,
+            "description": "Of the coil, in cm\u00b2.",
+            "maximum": 1000000.0,
+            "minimum": 0.01,
+            "title": "Area",
+            "type": "number"
+          },
+          "change_time": {
+            "default": 0.2,
+            "description": "How long the field takes to change, in s.",
+            "maximum": 1000.0,
+            "minimum": 0.0001,
+            "title": "Change Time",
+            "type": "number"
+          },
+          "end_field": {
+            "default": 0.0,
+            "description": "At the end, in T.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "End Field",
+            "type": "number"
+          },
+          "field": {
+            "default": 0.5,
+            "description": "Magnetic flux density, in T. At the start.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Field",
+            "type": "number"
+          },
+          "frequency": {
+            "default": 1.0,
+            "description": "Turns of the coil each second, in Hz.",
+            "maximum": 10000.0,
+            "minimum": 0.001,
+            "title": "Frequency",
+            "type": "number"
+          },
+          "length": {
+            "default": 0.4,
+            "description": "Of the rod, in m.",
+            "maximum": 100.0,
+            "minimum": 0.001,
+            "title": "Length",
+            "type": "number"
+          },
+          "resistance": {
+            "default": 2.0,
+            "description": "Of the circuit, in \u03a9.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Resistance",
+            "type": "number"
+          },
+          "setup": {
+            "default": "rod",
+            "description": "A rod that slides on rails, a coil that turns, or a coil in a changing field.",
+            "enum": [
+              "rod",
+              "coil",
+              "change"
+            ],
+            "title": "Setup",
+            "type": "string"
+          },
+          "speed": {
+            "default": 3.0,
+            "description": "Of the rod, to the right, in m/s.",
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Speed",
+            "type": "number"
+          },
+          "turns": {
+            "default": 50,
+            "description": "Of the coil.",
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Turns",
+            "type": "integer"
+          }
+        },
+        "title": "InductionInputs",
+        "type": "object"
+      },
+      "InductionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "area": {
+            "default": 100.0,
+            "description": "Of the coil, in cm\u00b2.",
+            "maximum": 1000000.0,
+            "minimum": 0.01,
+            "title": "Area",
+            "type": "number"
+          },
+          "change_time": {
+            "default": 0.2,
+            "description": "How long the field takes to change, in s.",
+            "maximum": 1000.0,
+            "minimum": 0.0001,
+            "title": "Change Time",
+            "type": "number"
+          },
+          "end_field": {
+            "default": 0.0,
+            "description": "At the end, in T.",
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "End Field",
+            "type": "number"
+          },
+          "field": {
+            "default": 0.5,
+            "description": "Magnetic flux density, in T. At the start.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Field",
+            "type": "number"
+          },
+          "frequency": {
+            "default": 1.0,
+            "description": "Turns of the coil each second, in Hz.",
+            "maximum": 10000.0,
+            "minimum": 0.001,
+            "title": "Frequency",
+            "type": "number"
+          },
+          "length": {
+            "default": 0.4,
+            "description": "Of the rod, in m.",
+            "maximum": 100.0,
+            "minimum": 0.001,
+            "title": "Length",
+            "type": "number"
+          },
+          "resistance": {
+            "default": 2.0,
+            "description": "Of the circuit, in \u03a9.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Resistance",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "setup": {
+            "default": "rod",
+            "description": "A rod that slides on rails, a coil that turns, or a coil in a changing field.",
+            "enum": [
+              "rod",
+              "coil",
+              "change"
+            ],
+            "title": "Setup",
+            "type": "string"
+          },
+          "speed": {
+            "default": 3.0,
+            "description": "Of the rod, to the right, in m/s.",
+            "maximum": 1000.0,
+            "minimum": -1000.0,
+            "title": "Speed",
+            "type": "number"
+          },
+          "turns": {
+            "default": 50,
+            "description": "Of the coil.",
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Turns",
+            "type": "integer"
+          }
+        },
+        "title": "InductionRequest",
+        "type": "object"
+      },
+      "InductionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/InductionInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/InductionResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/InductionSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "InductionResponse",
+        "type": "object"
+      },
+      "InductionResult": {
+        "additionalProperties": false,
+        "properties": {
+          "current": {
+            "description": "emf \u00f7 resistance, in A; the peak for a turning coil.",
+            "title": "Current",
+            "type": "number"
+          },
+          "duration": {
+            "description": "That is shown, in s.",
+            "title": "Duration",
+            "type": "number"
+          },
+          "emf": {
+            "description": "In V: of the rod, the peak of the turning coil, or while the field changes. Above 0 it drives a current clockwise round the rod's circuit, or one whose own field points along the applied one.",
+            "title": "Emf",
+            "type": "number"
+          },
+          "energy": {
+            "description": "Turned into heat in that time, in J.",
+            "title": "Energy",
+            "type": "number"
+          },
+          "flux": {
+            "description": "Largest flux through the circuit or one turn, in Wb.",
+            "title": "Flux",
+            "type": "number"
+          },
+          "force": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Magnetic force on the rod, to the right, in N. It is against the motion.",
+            "title": "Force"
+          },
+          "linkage": {
+            "description": "Flux \u00d7 turns, in Wb.",
+            "title": "Linkage",
+            "type": "number"
+          },
+          "power": {
+            "description": "In W; the average for a turning coil.",
+            "title": "Power",
+            "type": "number"
+          }
+        },
+        "required": [
+          "flux",
+          "linkage",
+          "emf",
+          "current",
+          "power",
+          "force",
+          "duration",
+          "energy"
+        ],
+        "title": "InductionResult",
+        "type": "object"
+      },
+      "InductionSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "current": {
+            "title": "Current",
+            "type": "number"
+          },
+          "emf": {
+            "title": "Emf",
+            "type": "number"
+          },
+          "setup": {
+            "enum": [
+              "rod",
+              "coil",
+              "change"
+            ],
+            "title": "Setup",
+            "type": "string"
+          }
+        },
+        "required": [
+          "setup",
+          "emf",
+          "current"
+        ],
+        "title": "InductionSummary",
+        "type": "object"
+      },
       "InequalityInputs": {
         "additionalProperties": false,
         "description": "Every input that determines the numbers (what is stored and replayed).",
@@ -27785,6 +28307,89 @@
         "title": "PhillipsSummary",
         "type": "object"
       },
+      "Photoelectric": {
+        "additionalProperties": false,
+        "properties": {
+          "emitted": {
+            "title": "Emitted",
+            "type": "boolean"
+          },
+          "frequency": {
+            "description": "Of the light, in 10\u00b9\u2074 Hz.",
+            "title": "Frequency",
+            "type": "number"
+          },
+          "max_energy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Of the fastest electrons, in eV.",
+            "title": "Max Energy"
+          },
+          "max_speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "In 10\u2076 m/s.",
+            "title": "Max Speed"
+          },
+          "photon_energy": {
+            "description": "In eV.",
+            "title": "Photon Energy",
+            "type": "number"
+          },
+          "photons": {
+            "description": "Arriving each second, in 10\u00b9\u2075.",
+            "title": "Photons",
+            "type": "number"
+          },
+          "stopping_voltage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "That turns the fastest back, in V.",
+            "title": "Stopping Voltage"
+          },
+          "threshold_frequency": {
+            "description": "In 10\u00b9\u2074 Hz.",
+            "title": "Threshold Frequency",
+            "type": "number"
+          },
+          "threshold_wavelength": {
+            "description": "In nm.",
+            "title": "Threshold Wavelength",
+            "type": "number"
+          }
+        },
+        "required": [
+          "photon_energy",
+          "frequency",
+          "threshold_frequency",
+          "threshold_wavelength",
+          "emitted",
+          "max_energy",
+          "stopping_voltage",
+          "max_speed",
+          "photons"
+        ],
+        "title": "Photoelectric",
+        "type": "object"
+      },
       "PiCircle": {
         "additionalProperties": false,
         "description": "The two speeds after each collision, each times the square root of its block's mass and\ndivided by the start's, so that keeping the energy means staying on a circle of radius 1.",
@@ -29901,6 +30506,351 @@
         "title": "QuadraticVerticalReference",
         "type": "object"
       },
+      "QuantumInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "experiment": {
+            "default": "photoelectric",
+            "description": "Light on a metal, X-rays on electrons, or electrons on a crystal.",
+            "enum": [
+              "photoelectric",
+              "compton",
+              "electrons"
+            ],
+            "title": "Experiment",
+            "type": "string"
+          },
+          "power": {
+            "default": 1.0,
+            "description": "Of the light, in mW.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Power",
+            "type": "number"
+          },
+          "scattering": {
+            "default": 90.0,
+            "description": "Angle the photon is turned by, in degrees.",
+            "maximum": 180.0,
+            "minimum": 0.0,
+            "title": "Scattering",
+            "type": "number"
+          },
+          "spacing": {
+            "default": 0.215,
+            "description": "Between rows of atoms, in nm.",
+            "maximum": 10.0,
+            "minimum": 0.02,
+            "title": "Spacing",
+            "type": "number"
+          },
+          "voltage": {
+            "default": 54.0,
+            "description": "That speeds up the electrons, in V.",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Voltage",
+            "type": "number"
+          },
+          "wavelength": {
+            "default": 400.0,
+            "description": "Of the light, in nm.",
+            "maximum": 2000.0,
+            "minimum": 100.0,
+            "title": "Wavelength",
+            "type": "number"
+          },
+          "work_function": {
+            "default": 2.3,
+            "description": "Of the metal, in eV.",
+            "maximum": 10.0,
+            "minimum": 0.5,
+            "title": "Work Function",
+            "type": "number"
+          },
+          "xray": {
+            "default": 20.0,
+            "description": "Wavelength of X-rays, in pm.",
+            "maximum": 1000.0,
+            "minimum": 0.1,
+            "title": "Xray",
+            "type": "number"
+          }
+        },
+        "title": "QuantumInputs",
+        "type": "object"
+      },
+      "QuantumRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "experiment": {
+            "default": "photoelectric",
+            "description": "Light on a metal, X-rays on electrons, or electrons on a crystal.",
+            "enum": [
+              "photoelectric",
+              "compton",
+              "electrons"
+            ],
+            "title": "Experiment",
+            "type": "string"
+          },
+          "power": {
+            "default": 1.0,
+            "description": "Of the light, in mW.",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Power",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "scattering": {
+            "default": 90.0,
+            "description": "Angle the photon is turned by, in degrees.",
+            "maximum": 180.0,
+            "minimum": 0.0,
+            "title": "Scattering",
+            "type": "number"
+          },
+          "spacing": {
+            "default": 0.215,
+            "description": "Between rows of atoms, in nm.",
+            "maximum": 10.0,
+            "minimum": 0.02,
+            "title": "Spacing",
+            "type": "number"
+          },
+          "voltage": {
+            "default": 54.0,
+            "description": "That speeds up the electrons, in V.",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Voltage",
+            "type": "number"
+          },
+          "wavelength": {
+            "default": 400.0,
+            "description": "Of the light, in nm.",
+            "maximum": 2000.0,
+            "minimum": 100.0,
+            "title": "Wavelength",
+            "type": "number"
+          },
+          "work_function": {
+            "default": 2.3,
+            "description": "Of the metal, in eV.",
+            "maximum": 10.0,
+            "minimum": 0.5,
+            "title": "Work Function",
+            "type": "number"
+          },
+          "xray": {
+            "default": 20.0,
+            "description": "Wavelength of X-rays, in pm.",
+            "maximum": 1000.0,
+            "minimum": 0.1,
+            "title": "Xray",
+            "type": "number"
+          }
+        },
+        "title": "QuantumRequest",
+        "type": "object"
+      },
+      "QuantumResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/QuantumInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/QuantumResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/QuantumSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "QuantumResponse",
+        "type": "object"
+      },
+      "QuantumResult": {
+        "additionalProperties": false,
+        "properties": {
+          "compton": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Compton"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "electrons": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Electrons"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "photoelectric": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Photoelectric"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "photoelectric",
+          "compton",
+          "electrons"
+        ],
+        "title": "QuantumResult",
+        "type": "object"
+      },
+      "QuantumSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "emitted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emitted"
+          },
+          "experiment": {
+            "enum": [
+              "photoelectric",
+              "compton",
+              "electrons"
+            ],
+            "title": "Experiment",
+            "type": "string"
+          },
+          "max_energy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Energy"
+          },
+          "shift": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shift"
+          },
+          "wavelength": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wavelength"
+          }
+        },
+        "required": [
+          "experiment",
+          "emitted",
+          "max_energy",
+          "shift",
+          "wavelength"
+        ],
+        "title": "QuantumSummary",
+        "type": "object"
+      },
       "RandomShockSpec": {
         "additionalProperties": false,
         "properties": {
@@ -30367,6 +31317,21 @@
                 "$ref": "#/components/schemas/StarsResponse"
               },
               {
+                "$ref": "#/components/schemas/RotationResponse"
+              },
+              {
+                "$ref": "#/components/schemas/RelativityResponse"
+              },
+              {
+                "$ref": "#/components/schemas/ThermodynamicsResponse"
+              },
+              {
+                "$ref": "#/components/schemas/InductionResponse"
+              },
+              {
+                "$ref": "#/components/schemas/QuantumResponse"
+              },
+              {
                 "$ref": "#/components/schemas/DeflectionResponse"
               }
             ],
@@ -30712,6 +31677,335 @@
           "reflected_share"
         ],
         "title": "RefractionSummary",
+        "type": "object"
+      },
+      "RelativityInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "distance": {
+            "default": 8.0,
+            "description": "Earth to star, measured on Earth, in ly.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Distance",
+            "type": "number"
+          },
+          "height": {
+            "default": 10.0,
+            "description": "Where the muon forms, in km above the ground.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Height",
+            "type": "number"
+          },
+          "journey": {
+            "default": "ship",
+            "description": "A ship from Earth to a star, or a muon from the upper atmosphere down.",
+            "enum": [
+              "ship",
+              "muon"
+            ],
+            "title": "Journey",
+            "type": "string"
+          },
+          "probe": {
+            "default": 0.5,
+            "description": "Velocity of a probe that the ship fires forwards, measured on the ship, as a share of the speed of light.",
+            "maximum": 0.999999,
+            "minimum": -0.999999,
+            "title": "Probe",
+            "type": "number"
+          },
+          "speed": {
+            "default": 0.8,
+            "description": "As a share of the speed of light.",
+            "maximum": 0.999999,
+            "minimum": 0.001,
+            "title": "Speed",
+            "type": "number"
+          }
+        },
+        "title": "RelativityInputs",
+        "type": "object"
+      },
+      "RelativityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "distance": {
+            "default": 8.0,
+            "description": "Earth to star, measured on Earth, in ly.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Distance",
+            "type": "number"
+          },
+          "height": {
+            "default": 10.0,
+            "description": "Where the muon forms, in km above the ground.",
+            "maximum": 1000.0,
+            "minimum": 0.001,
+            "title": "Height",
+            "type": "number"
+          },
+          "journey": {
+            "default": "ship",
+            "description": "A ship from Earth to a star, or a muon from the upper atmosphere down.",
+            "enum": [
+              "ship",
+              "muon"
+            ],
+            "title": "Journey",
+            "type": "string"
+          },
+          "probe": {
+            "default": 0.5,
+            "description": "Velocity of a probe that the ship fires forwards, measured on the ship, as a share of the speed of light.",
+            "maximum": 0.999999,
+            "minimum": -0.999999,
+            "title": "Probe",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "speed": {
+            "default": 0.8,
+            "description": "As a share of the speed of light.",
+            "maximum": 0.999999,
+            "minimum": 0.001,
+            "title": "Speed",
+            "type": "number"
+          }
+        },
+        "title": "RelativityRequest",
+        "type": "object"
+      },
+      "RelativityResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/RelativityInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/RelativityResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/RelativitySummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "RelativityResponse",
+        "type": "object"
+      },
+      "RelativityResult": {
+        "additionalProperties": false,
+        "description": "Distances in ly and times in years for the ship; km and \u00b5s for the muon.",
+        "properties": {
+          "clocks_apart": {
+            "description": "Two clocks at the ends of the way agree outside. For the traveller the far one is ahead by this.",
+            "title": "Clocks Apart",
+            "type": "number"
+          },
+          "distance_inside": {
+            "description": "The way as the traveller measures it.",
+            "title": "Distance Inside",
+            "type": "number"
+          },
+          "distance_outside": {
+            "description": "Proper length of the way.",
+            "title": "Distance Outside",
+            "type": "number"
+          },
+          "gamma": {
+            "description": "The Lorentz factor.",
+            "title": "Gamma",
+            "type": "number"
+          },
+          "interval": {
+            "description": "(c\u0394t)\u00b2 \u2212 \u0394x\u00b2 between start and arrival, in ly\u00b2 or km\u00b2.",
+            "title": "Interval",
+            "type": "number"
+          },
+          "line_angle": {
+            "description": "Of the world line against the ct axis, in degrees.",
+            "title": "Line Angle",
+            "type": "number"
+          },
+          "probe_outside": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Velocity of the probe from Earth, in c.",
+            "title": "Probe Outside"
+          },
+          "probe_simple": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Galilean sum of the velocities, in c.",
+            "title": "Probe Simple"
+          },
+          "survive": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of muons that reach the ground.",
+            "title": "Survive"
+          },
+          "survive_simple": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The share without time dilation.",
+            "title": "Survive Simple"
+          },
+          "time_inside": {
+            "description": "Proper time: on the traveller's clock.",
+            "title": "Time Inside",
+            "type": "number"
+          },
+          "time_outside": {
+            "description": "Of the journey, on clocks along the way.",
+            "title": "Time Outside",
+            "type": "number"
+          }
+        },
+        "required": [
+          "gamma",
+          "distance_outside",
+          "distance_inside",
+          "time_outside",
+          "time_inside",
+          "interval",
+          "line_angle",
+          "clocks_apart",
+          "probe_simple",
+          "probe_outside",
+          "survive",
+          "survive_simple"
+        ],
+        "title": "RelativityResult",
+        "type": "object"
+      },
+      "RelativitySummary": {
+        "additionalProperties": false,
+        "properties": {
+          "gamma": {
+            "title": "Gamma",
+            "type": "number"
+          },
+          "journey": {
+            "enum": [
+              "ship",
+              "muon"
+            ],
+            "title": "Journey",
+            "type": "string"
+          },
+          "time_inside": {
+            "title": "Time Inside",
+            "type": "number"
+          },
+          "time_outside": {
+            "title": "Time Outside",
+            "type": "number"
+          }
+        },
+        "required": [
+          "journey",
+          "gamma",
+          "time_outside",
+          "time_inside"
+        ],
+        "title": "RelativitySummary",
         "type": "object"
       },
       "RenameColumn": {
@@ -31819,6 +33113,386 @@
           "interval_high"
         ],
         "title": "RobustEstimate",
+        "type": "object"
+      },
+      "RotationInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "added_mass": {
+            "default": 1.0,
+            "description": "Clay that lands on the rim after the push, in kg. 0 for none.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Added Mass",
+            "type": "number"
+          },
+          "angle": {
+            "default": 20.0,
+            "description": "Of the slope, in degrees.",
+            "maximum": 89.0,
+            "minimum": 0.1,
+            "title": "Angle",
+            "type": "number"
+          },
+          "force": {
+            "default": 2.0,
+            "description": "On the rim, in N.",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Force",
+            "type": "number"
+          },
+          "force_angle": {
+            "default": 90.0,
+            "description": "Between the force and the line from the axle, in degrees.",
+            "maximum": 180.0,
+            "minimum": 0.0,
+            "title": "Force Angle",
+            "type": "number"
+          },
+          "friction": {
+            "default": 0.6,
+            "description": "Coefficient of friction, static and dynamic alike.",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Friction",
+            "type": "number"
+          },
+          "length": {
+            "default": 4.0,
+            "description": "Of the slope, in m.",
+            "maximum": 10000.0,
+            "minimum": 0.01,
+            "title": "Length",
+            "type": "number"
+          },
+          "mass": {
+            "default": 5.0,
+            "description": "In kg.",
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Mass",
+            "type": "number"
+          },
+          "motion": {
+            "default": "slope",
+            "description": "A body on a slope, or one on a vertical axle that a force turns.",
+            "enum": [
+              "slope",
+              "axle"
+            ],
+            "title": "Motion",
+            "type": "string"
+          },
+          "push_time": {
+            "default": 2.0,
+            "description": "In s.",
+            "maximum": 1000.0,
+            "minimum": 0.01,
+            "title": "Push Time",
+            "type": "number"
+          },
+          "radius": {
+            "default": 0.4,
+            "description": "In m.",
+            "maximum": 100.0,
+            "minimum": 0.001,
+            "title": "Radius",
+            "type": "number"
+          },
+          "shape": {
+            "default": "solid_ball",
+            "description": "Where its mass sits.",
+            "enum": [
+              "solid_ball",
+              "hollow_ball",
+              "cylinder",
+              "hoop"
+            ],
+            "title": "Shape",
+            "type": "string"
+          }
+        },
+        "title": "RotationInputs",
+        "type": "object"
+      },
+      "RotationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "added_mass": {
+            "default": 1.0,
+            "description": "Clay that lands on the rim after the push, in kg. 0 for none.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Added Mass",
+            "type": "number"
+          },
+          "angle": {
+            "default": 20.0,
+            "description": "Of the slope, in degrees.",
+            "maximum": 89.0,
+            "minimum": 0.1,
+            "title": "Angle",
+            "type": "number"
+          },
+          "force": {
+            "default": 2.0,
+            "description": "On the rim, in N.",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Force",
+            "type": "number"
+          },
+          "force_angle": {
+            "default": 90.0,
+            "description": "Between the force and the line from the axle, in degrees.",
+            "maximum": 180.0,
+            "minimum": 0.0,
+            "title": "Force Angle",
+            "type": "number"
+          },
+          "friction": {
+            "default": 0.6,
+            "description": "Coefficient of friction, static and dynamic alike.",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Friction",
+            "type": "number"
+          },
+          "length": {
+            "default": 4.0,
+            "description": "Of the slope, in m.",
+            "maximum": 10000.0,
+            "minimum": 0.01,
+            "title": "Length",
+            "type": "number"
+          },
+          "mass": {
+            "default": 5.0,
+            "description": "In kg.",
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Mass",
+            "type": "number"
+          },
+          "motion": {
+            "default": "slope",
+            "description": "A body on a slope, or one on a vertical axle that a force turns.",
+            "enum": [
+              "slope",
+              "axle"
+            ],
+            "title": "Motion",
+            "type": "string"
+          },
+          "push_time": {
+            "default": 2.0,
+            "description": "In s.",
+            "maximum": 1000.0,
+            "minimum": 0.01,
+            "title": "Push Time",
+            "type": "number"
+          },
+          "radius": {
+            "default": 0.4,
+            "description": "In m.",
+            "maximum": 100.0,
+            "minimum": 0.001,
+            "title": "Radius",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "shape": {
+            "default": "solid_ball",
+            "description": "Where its mass sits.",
+            "enum": [
+              "solid_ball",
+              "hollow_ball",
+              "cylinder",
+              "hoop"
+            ],
+            "title": "Shape",
+            "type": "string"
+          }
+        },
+        "title": "RotationRequest",
+        "type": "object"
+      },
+      "RotationResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/RotationInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/RotationResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/RotationSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "RotationResponse",
+        "type": "object"
+      },
+      "RotationResult": {
+        "additionalProperties": false,
+        "properties": {
+          "axle": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AxleMotion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inertia": {
+            "description": "Moment of inertia, in kg m\u00b2.",
+            "title": "Inertia",
+            "type": "number"
+          },
+          "inertia_factor": {
+            "description": "I \u00f7 (mr\u00b2).",
+            "title": "Inertia Factor",
+            "type": "number"
+          },
+          "slope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SlopeMotion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "inertia_factor",
+          "inertia",
+          "slope",
+          "axle"
+        ],
+        "title": "RotationResult",
+        "type": "object"
+      },
+      "RotationSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed": {
+            "title": "Angular Speed",
+            "type": "number"
+          },
+          "motion": {
+            "enum": [
+              "slope",
+              "axle"
+            ],
+            "title": "Motion",
+            "type": "string"
+          },
+          "rolls": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rolls"
+          },
+          "speed": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speed"
+          }
+        },
+        "required": [
+          "motion",
+          "rolls",
+          "speed",
+          "angular_speed"
+        ],
+        "title": "RotationSummary",
         "type": "object"
       },
       "Ruin": {
@@ -34715,6 +36389,105 @@
         "title": "SlopeInputs",
         "type": "object"
       },
+      "SlopeMotion": {
+        "additionalProperties": false,
+        "properties": {
+          "acceleration": {
+            "description": "Down the slope, in m/s\u00b2.",
+            "title": "Acceleration",
+            "type": "number"
+          },
+          "angular_acceleration": {
+            "description": "In rad/s\u00b2.",
+            "title": "Angular Acceleration",
+            "type": "number"
+          },
+          "angular_momentum": {
+            "description": "About its own centre, in kg m\u00b2/s.",
+            "title": "Angular Momentum",
+            "type": "number"
+          },
+          "angular_speed": {
+            "description": "At the bottom, in rad/s.",
+            "title": "Angular Speed",
+            "type": "number"
+          },
+          "friction_force": {
+            "description": "In N, up the slope.",
+            "title": "Friction Force",
+            "type": "number"
+          },
+          "heat": {
+            "description": "From slipping, in J.",
+            "title": "Heat",
+            "type": "number"
+          },
+          "needed_friction": {
+            "description": "Smallest coefficient that prevents slipping.",
+            "title": "Needed Friction",
+            "type": "number"
+          },
+          "potential": {
+            "description": "Energy that gravity gave, in J.",
+            "title": "Potential",
+            "type": "number"
+          },
+          "rolls": {
+            "description": "Without slipping.",
+            "title": "Rolls",
+            "type": "boolean"
+          },
+          "rotational": {
+            "description": "\u00bdI\u03c9\u00b2 at the bottom, in J.",
+            "title": "Rotational",
+            "type": "number"
+          },
+          "slide_speed": {
+            "description": "Of a block without friction at the bottom, in m/s.",
+            "title": "Slide Speed",
+            "type": "number"
+          },
+          "speed": {
+            "description": "At the bottom, in m/s.",
+            "title": "Speed",
+            "type": "number"
+          },
+          "time": {
+            "description": "To the bottom, in s.",
+            "title": "Time",
+            "type": "number"
+          },
+          "torque": {
+            "description": "Of the friction about the centre, in N m.",
+            "title": "Torque",
+            "type": "number"
+          },
+          "translational": {
+            "description": "\u00bdmv\u00b2 at the bottom, in J.",
+            "title": "Translational",
+            "type": "number"
+          }
+        },
+        "required": [
+          "rolls",
+          "needed_friction",
+          "friction_force",
+          "torque",
+          "acceleration",
+          "angular_acceleration",
+          "time",
+          "speed",
+          "angular_speed",
+          "angular_momentum",
+          "potential",
+          "translational",
+          "rotational",
+          "heat",
+          "slide_speed"
+        ],
+        "title": "SlopeMotion",
+        "type": "object"
+      },
       "SlopeRequest": {
         "additionalProperties": false,
         "properties": {
@@ -36494,6 +38267,33 @@
         "title": "StarsSummary",
         "type": "object"
       },
+      "State": {
+        "additionalProperties": false,
+        "properties": {
+          "pressure": {
+            "description": "In kPa.",
+            "title": "Pressure",
+            "type": "number"
+          },
+          "temperature": {
+            "description": "In K.",
+            "title": "Temperature",
+            "type": "number"
+          },
+          "volume": {
+            "description": "In litres.",
+            "title": "Volume",
+            "type": "number"
+          }
+        },
+        "required": [
+          "pressure",
+          "volume",
+          "temperature"
+        ],
+        "title": "State",
+        "type": "object"
+      },
       "Stationarity": {
         "additionalProperties": false,
         "properties": {
@@ -36603,6 +38403,44 @@
           "capital_output_ratio"
         ],
         "title": "SteadyState",
+        "type": "object"
+      },
+      "Step": {
+        "additionalProperties": false,
+        "properties": {
+          "energy": {
+            "description": "\u0394U of the gas, in J.",
+            "title": "Energy",
+            "type": "number"
+          },
+          "entropy": {
+            "description": "\u0394S of the gas, in J/K.",
+            "title": "Entropy",
+            "type": "number"
+          },
+          "heat": {
+            "description": "Q, given to the gas, in J.",
+            "title": "Heat",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "work": {
+            "description": "W, done by the gas, in J.",
+            "title": "Work",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "heat",
+          "energy",
+          "work",
+          "entropy"
+        ],
+        "title": "Step",
         "type": "object"
       },
       "Subsidy": {
@@ -36823,6 +38661,363 @@
           }
         },
         "title": "TaxBands",
+        "type": "object"
+      },
+      "ThermodynamicsInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "cold": {
+            "default": 300.0,
+            "description": "Temperature of a Carnot cycle's cold reservoir, in K.",
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Cold",
+            "type": "number"
+          },
+          "end_temperature": {
+            "default": 600.0,
+            "description": "Of the change at constant volume, in K.",
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "End Temperature",
+            "type": "number"
+          },
+          "expansion": {
+            "default": 2.0,
+            "description": "Volume at the end \u00f7 at the start. In a Carnot cycle, of its first step.",
+            "maximum": 20.0,
+            "minimum": 0.05,
+            "title": "Expansion",
+            "type": "number"
+          },
+          "pressure": {
+            "default": 100.0,
+            "description": "At the start, in kPa.",
+            "maximum": 1000000.0,
+            "minimum": 0.01,
+            "title": "Pressure",
+            "type": "number"
+          },
+          "process": {
+            "default": "isobaric",
+            "description": "What the gas goes through: one change, or a whole Carnot cycle.",
+            "enum": [
+              "isobaric",
+              "isovolumetric",
+              "isothermal",
+              "adiabatic",
+              "free",
+              "carnot"
+            ],
+            "title": "Process",
+            "type": "string"
+          },
+          "temperature": {
+            "default": 300.0,
+            "description": "At the start, in K. In a Carnot cycle, of the hot reservoir.",
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Temperature",
+            "type": "number"
+          },
+          "volume": {
+            "default": 10.0,
+            "description": "At the start, in litres.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Volume",
+            "type": "number"
+          }
+        },
+        "title": "ThermodynamicsInputs",
+        "type": "object"
+      },
+      "ThermodynamicsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "cold": {
+            "default": 300.0,
+            "description": "Temperature of a Carnot cycle's cold reservoir, in K.",
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Cold",
+            "type": "number"
+          },
+          "end_temperature": {
+            "default": 600.0,
+            "description": "Of the change at constant volume, in K.",
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "End Temperature",
+            "type": "number"
+          },
+          "expansion": {
+            "default": 2.0,
+            "description": "Volume at the end \u00f7 at the start. In a Carnot cycle, of its first step.",
+            "maximum": 20.0,
+            "minimum": 0.05,
+            "title": "Expansion",
+            "type": "number"
+          },
+          "pressure": {
+            "default": 100.0,
+            "description": "At the start, in kPa.",
+            "maximum": 1000000.0,
+            "minimum": 0.01,
+            "title": "Pressure",
+            "type": "number"
+          },
+          "process": {
+            "default": "isobaric",
+            "description": "What the gas goes through: one change, or a whole Carnot cycle.",
+            "enum": [
+              "isobaric",
+              "isovolumetric",
+              "isothermal",
+              "adiabatic",
+              "free",
+              "carnot"
+            ],
+            "title": "Process",
+            "type": "string"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "temperature": {
+            "default": 300.0,
+            "description": "At the start, in K. In a Carnot cycle, of the hot reservoir.",
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Temperature",
+            "type": "number"
+          },
+          "volume": {
+            "default": 10.0,
+            "description": "At the start, in litres.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Volume",
+            "type": "number"
+          }
+        },
+        "title": "ThermodynamicsRequest",
+        "type": "object"
+      },
+      "ThermodynamicsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/ThermodynamicsInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ThermodynamicsResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ThermodynamicsSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "ThermodynamicsResponse",
+        "type": "object"
+      },
+      "ThermodynamicsResult": {
+        "additionalProperties": false,
+        "properties": {
+          "arrangements": {
+            "description": "log\u2081\u2080 of how many times more ways there are to arrange the gas, from \u0394S = k ln \u03a9.",
+            "title": "Arrangements",
+            "type": "number"
+          },
+          "efficiency": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Work \u00f7 heat taken in; null when the gas takes in no heat or does no work.",
+            "title": "Efficiency"
+          },
+          "energy": {
+            "description": "Net change of internal energy, in J.",
+            "title": "Energy",
+            "type": "number"
+          },
+          "entropy": {
+            "description": "Net change of the gas's entropy, in J/K.",
+            "title": "Entropy",
+            "type": "number"
+          },
+          "heat": {
+            "description": "Net, in J.",
+            "title": "Heat",
+            "type": "number"
+          },
+          "heat_in": {
+            "description": "Heat that the gas took in, in J.",
+            "title": "Heat In",
+            "type": "number"
+          },
+          "heat_out": {
+            "description": "Heat that it gave away, in J.",
+            "title": "Heat Out",
+            "type": "number"
+          },
+          "moles": {
+            "description": "From PV = nRT.",
+            "title": "Moles",
+            "type": "number"
+          },
+          "states": {
+            "description": "Start, corners and end.",
+            "items": {
+              "$ref": "#/components/schemas/State"
+            },
+            "title": "States",
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "work": {
+            "description": "Net work done by the gas, in J.",
+            "title": "Work",
+            "type": "number"
+          }
+        },
+        "required": [
+          "moles",
+          "states",
+          "steps",
+          "heat_in",
+          "heat_out",
+          "heat",
+          "energy",
+          "work",
+          "entropy",
+          "efficiency",
+          "arrangements"
+        ],
+        "title": "ThermodynamicsResult",
+        "type": "object"
+      },
+      "ThermodynamicsSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "efficiency": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Efficiency"
+          },
+          "heat": {
+            "title": "Heat",
+            "type": "number"
+          },
+          "process": {
+            "enum": [
+              "isobaric",
+              "isovolumetric",
+              "isothermal",
+              "adiabatic",
+              "free",
+              "carnot"
+            ],
+            "title": "Process",
+            "type": "string"
+          },
+          "work": {
+            "title": "Work",
+            "type": "number"
+          }
+        },
+        "required": [
+          "process",
+          "heat",
+          "work",
+          "efficiency"
+        ],
+        "title": "ThermodynamicsSummary",
         "type": "object"
       },
       "TimeGap": {
@@ -42727,6 +44922,68 @@
         ]
       }
     },
+    "/api/v1/foundations/physics/induction/info": {
+      "get": {
+        "operationId": "induction_info_api_v1_foundations_physics_induction_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Induction Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/induction/simulate": {
+      "post": {
+        "operationId": "simulate_induction_api_v1_foundations_physics_induction_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InductionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InductionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Induction",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
     "/api/v1/foundations/physics/interference/info": {
       "get": {
         "operationId": "interference_info_api_v1_foundations_physics_interference_info_get",
@@ -42877,6 +45134,68 @@
         ]
       }
     },
+    "/api/v1/foundations/physics/quantum/info": {
+      "get": {
+        "operationId": "quantum_info_api_v1_foundations_physics_quantum_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Quantum Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/quantum/simulate": {
+      "post": {
+        "operationId": "simulate_quantum_api_v1_foundations_physics_quantum_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuantumRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuantumResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Quantum",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
     "/api/v1/foundations/physics/refraction/info": {
       "get": {
         "operationId": "refraction_info_api_v1_foundations_physics_refraction_info_get",
@@ -42939,6 +45258,68 @@
         ]
       }
     },
+    "/api/v1/foundations/physics/relativity/info": {
+      "get": {
+        "operationId": "relativity_info_api_v1_foundations_physics_relativity_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Relativity Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/relativity/simulate": {
+      "post": {
+        "operationId": "simulate_relativity_api_v1_foundations_physics_relativity_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RelativityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelativityResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Relativity",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
     "/api/v1/foundations/physics/resistance/info": {
       "get": {
         "operationId": "resistance_info_api_v1_foundations_physics_resistance_info_get",
@@ -42996,6 +45377,68 @@
           }
         },
         "summary": "Simulate Resistance",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/rotation/info": {
+      "get": {
+        "operationId": "rotation_info_api_v1_foundations_physics_rotation_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Rotation Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/rotation/simulate": {
+      "post": {
+        "operationId": "simulate_rotation_api_v1_foundations_physics_rotation_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RotationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RotationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Rotation",
         "tags": [
           "foundations"
         ]
@@ -43332,6 +45775,68 @@
           }
         },
         "summary": "Simulate Stars",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/thermodynamics/info": {
+      "get": {
+        "operationId": "thermodynamics_info_api_v1_foundations_physics_thermodynamics_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Thermodynamics Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/thermodynamics/simulate": {
+      "post": {
+        "operationId": "simulate_thermodynamics_api_v1_foundations_physics_thermodynamics_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThermodynamicsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThermodynamicsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Thermodynamics",
         "tags": [
           "foundations"
         ]

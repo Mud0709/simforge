@@ -630,6 +630,38 @@ an animation.
   fusion as the source of energy, the effect of mass on a star's end.
 - **Validation:** the Sun by hand; radius and kind of eight known stars.
 
+#### P24. Rotation (cost M)
+**Status: built (2026-12-25)** as `physics.foundations.rotation`, page `/foundations/physics/rotation`. Not built: static
+equilibrium with several torques, and a body whose own shape changes.
+- **Syllabus:** Physics A.4 (HL): torque, moment of inertia, `τ = Iα`, angular suvat, angular momentum and impulse,
+  kinetic energy of rotation, rolling. Sliding while rolling goes beyond the syllabus.
+- **Validation:** hand-worked cases; moments of inertia by integration; 12 random slopes against a simulated friction force.
+
+#### P25. Relativity (cost S)
+**Status: built (2026-12-25)** as `physics.foundations.relativity`, page `/foundations/physics/relativity`. One dimension.
+- **Syllabus:** Physics A.5 (HL): Lorentz factor and transformations, time dilation, length contraction, simultaneity,
+  adding velocities, the space-time interval and diagram, muon decay.
+- **Validation:** hand-worked cases; 100 random journeys against a boost matrix; the muon's measured mean life.
+
+#### P26. Thermodynamics (cost M)
+**Status: built (2026-12-25)** as `physics.foundations.thermodynamics`, page `/foundations/physics/thermodynamics`. Not built:
+other engine cycles, refrigerators, and gases of larger molecules.
+- **Syllabus:** Physics B.4 (HL): first law, four kinds of change, entropy in both forms, the second law, efficiency and
+  the Carnot cycle.
+- **Validation:** hand-worked cases; 30 random changes against numerical integration; the area of the drawn loop.
+
+#### P27. Induction (cost S)
+**Status: built (2026-12-25)** as `physics.foundations.induction`, page `/foundations/physics/induction`. Not built:
+self-induction (described in words).
+- **Syllabus:** Physics D.4 (HL): flux, Faraday's and Lenz's laws, a rod on rails, a generator and its frequency.
+- **Validation:** hand-worked cases; the emf of 20 random coils against the slope of the flux.
+
+#### P28. Quantum physics (cost S)
+**Status: built (2026-12-25)** as `physics.foundations.quantum`, page `/foundations/physics/quantum`.
+- **Syllabus:** Physics E.2 (HL): photoelectric effect, Compton scattering, de Broglie's wavelength, electron diffraction.
+- **Validation:** hand-worked cases; 60 random collisions against solved energy and momentum balances; Davisson and
+  Germer's measured angle.
+
 #### P11. Measurement uncertainty and graphing (cost M; high IA value)
 **Status: built (2026-12-15)** as `physics.foundations.uncertainty` and
 `physics.foundations.graphing`, pages `/foundations/physics/uncertainty` and

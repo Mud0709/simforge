@@ -965,4 +965,283 @@ export const physics: Formulas = {
       note: "The Sun gives 3.828 × 10²⁶ W, and c² is 8.987552 × 10¹⁶ m²/s².",
     },
   ],
+  "physics.foundations.rotation": ({ parameters: p, result: { slope: s, axle: a, ...r } }) => {
+    if (s) {
+      const [sin, grip] = [`sin(${p.angle!}°)`, `cos(${p.angle!}°)`];
+      return [
+        s.rolls
+          ? {
+              finds: "Acceleration",
+              formula: "a = g sin θ ÷ (1 + I ÷ mr²)",
+              numbers: (n) => `9.81 × ${sin} ÷ (1 + ${n(r.inertia_factor)})`,
+              value: s.acceleration,
+              unit: "m/s²",
+              note: "I ÷ mr² depends only on the shape.",
+            }
+          : {
+              finds: "Acceleration",
+              formula: "a = g sin θ − μg cos θ",
+              numbers: (n) => `9.81 × ${sin} − ${n(p.friction!)} × 9.81 × ${grip}`,
+              value: s.acceleration,
+              unit: "m/s²",
+              note: "It slips, so friction is as strong as it can be.",
+            },
+        {
+          finds: "Speed at the bottom",
+          formula: "v² = 2as",
+          numbers: (n) => `√(2 × ${n(s.acceleration)} × ${n(p.length!)})`,
+          value: s.speed,
+          unit: "m/s",
+        },
+      ];
+    }
+    return [
+      {
+        finds: "Torque",
+        formula: "τ = Fr sin θ",
+        numbers: (n) => `${n(p.force!)} × ${n(p.radius!)} × sin(${p.force_angle!}°)`,
+        value: a!.torque,
+        unit: "N m",
+      },
+      {
+        finds: "Angular momentum",
+        formula: "L = τΔt",
+        numbers: (n) => `${n(a!.torque)} × ${n(p.push_time!)}`,
+        value: a!.angular_momentum,
+        unit: "kg m²/s",
+      },
+      {
+        finds: "Angular speed at the end",
+        formula: "L = Iω, so ω = L ÷ I",
+        numbers: (n) => `${n(a!.angular_momentum)} ÷ ${n(a!.inertia_after)}`,
+        value: a!.angular_speed_after,
+        unit: "rad/s",
+        note: "With I of the body and the clay together.",
+      },
+    ];
+  },
+  "physics.foundations.relativity": ({ parameters: p, result: r }) => {
+    const ship = p.journey === "ship";
+    const [way, time] = ship ? ["ly", "years"] : ["km", "µs"];
+    return [
+      {
+        finds: "Lorentz factor",
+        formula: "γ = 1 ÷ √(1 − v² ÷ c²)",
+        numbers: (n) => `1 ÷ √(1 − ${n(p.speed!)}²)`,
+        value: r.gamma,
+      },
+      {
+        finds: "Time for the traveller",
+        formula: "Δt₀ = Δt ÷ γ",
+        numbers: (n) => `${n(r.time_outside)} ÷ ${n(r.gamma)}`,
+        value: r.time_inside,
+        unit: time,
+        note: "Proper time: on the one clock that is at the start and at the end.",
+      },
+      {
+        finds: "Way for the traveller",
+        formula: "L = L₀ ÷ γ",
+        numbers: (n) => `${n(r.distance_outside)} ÷ ${n(r.gamma)}`,
+        value: r.distance_inside,
+        unit: way,
+      },
+    ];
+  },
+  "physics.foundations.thermodynamics": ({ parameters: p, result: r }) => {
+    if (p.process === "free")
+      return [
+        {
+          finds: "Change of entropy",
+          formula: "ΔS = nR × ln(V₂ ÷ V₁)",
+          numbers: (n) => `${n(r.moles)} × 8.314463 × ln(${n(p.expansion!)})`,
+          value: r.entropy,
+          unit: "J/K",
+          note: "As if it had expanded slowly: entropy depends only on start and end.",
+        },
+      ];
+    if (p.process === "carnot")
+      return [
+        {
+          finds: "Efficiency",
+          formula: "η = 1 − T_cold ÷ T_hot",
+          numbers: (n) => `1 − ${n(p.cold!)} ÷ ${n(p.temperature!)}`,
+          value: r.efficiency!,
+        },
+        {
+          finds: "Work of one cycle",
+          formula: "W = Q in − Q out",
+          numbers: (n) => `${n(r.heat_in)} − ${n(r.heat_out)}`,
+          value: r.work,
+          unit: "J",
+        },
+      ];
+    const warms = {
+      finds: "Change of internal energy",
+      formula: "ΔU = 3/2 nRΔT",
+      numbers: (n: (v: number) => string) =>
+        `1.5 × ${n(r.moles)} × 8.314463 × (${n(r.states.at(-1)!.temperature)} − ${n(p.temperature!)})`,
+      value: r.energy,
+      unit: "J",
+    };
+    const sum = {
+      finds: "Heat",
+      formula: "Q = ΔU + W",
+      numbers: (n: (v: number) => string) => `${n(r.energy)} + ${n(r.work)}`,
+      value: r.heat,
+      unit: "J",
+    };
+    if (p.process === "isobaric")
+      return [
+        {
+          finds: "Work",
+          formula: "W = PΔV",
+          numbers: (n) => `${n(p.pressure!)} × (${n(r.states[1]!.volume)} − ${n(p.volume!)})`,
+          value: r.work,
+          unit: "J",
+          note: "1 kPa × 1 litre is 1 J.",
+        },
+        warms,
+        sum,
+      ];
+    if (p.process === "isothermal")
+      return [
+        {
+          finds: "Work, and also the heat",
+          formula: "W = nRT × ln(V₂ ÷ V₁)",
+          numbers: (n) =>
+            `${n(r.moles)} × 8.314463 × ${n(p.temperature!)} × ln(${n(p.expansion!)})`,
+          value: r.work,
+          unit: "J",
+          note: "The area under the curve; the syllabus doesn’t ask for this formula.",
+        },
+      ];
+    return [warms];
+  },
+  "physics.foundations.induction": ({ parameters: p, result: r }) => {
+    const current = {
+      finds: p.setup === "coil" ? "Largest current" : "Current",
+      formula: "I = ε ÷ R",
+      numbers: (n: (v: number) => string) => `${n(Math.abs(r.emf))} ÷ ${n(p.resistance!)}`,
+      value: Math.abs(r.current),
+      unit: "A",
+    };
+    if (p.setup === "rod")
+      return [
+        {
+          finds: "Voltage",
+          formula: "ε = BvL",
+          numbers: (n) => `${n(p.field!)} × ${n(Math.abs(p.speed!))} × ${n(p.length!)}`,
+          value: Math.abs(r.emf),
+          unit: "V",
+        },
+        current,
+        {
+          finds: "Force on the rod",
+          formula: "F = BIL",
+          numbers: (n) => `${n(p.field!)} × ${n(Math.abs(r.current))} × ${n(p.length!)}`,
+          value: Math.abs(r.force!),
+          unit: "N",
+        },
+      ];
+    if (p.setup === "coil")
+      return [
+        {
+          finds: "Largest voltage",
+          formula: "ε = NBAω, with ω = 2πf",
+          numbers: (n) =>
+            `${n(p.turns!)} × ${n(p.field!)} × ${n(p.area! / 1e4)} × 2 × π × ${n(p.frequency!)}`,
+          value: r.emf,
+          unit: "V",
+          note: "The area in m².",
+        },
+        current,
+      ];
+    return [
+      {
+        finds: "Voltage",
+        formula: "ε = −N × ΔΦ ÷ Δt, with ΔΦ = AΔB",
+        numbers: (n) =>
+          `−${n(p.turns!)} × ${n(p.area! / 1e4)} × (${n(p.end_field!)} − ${n(p.field!)}) ÷ ${n(p.change_time!)}`,
+        value: r.emf,
+        unit: "V",
+        note: "The area in m².",
+      },
+      current,
+    ];
+  },
+  "physics.foundations.quantum": ({ parameters: p, result: r }) => {
+    const { photoelectric: e, compton: c, electrons: w } = r;
+    if (e)
+      return [
+        {
+          finds: "Energy of a photon",
+          formula: "E = hc ÷ λ",
+          numbers: (n) => `1239.84 ÷ ${n(p.wavelength!)}`,
+          value: e.photon_energy,
+          unit: "eV",
+          note: "hc is 1239.84 eV nm, or about 1240.",
+        },
+        ...(e.emitted
+          ? [
+              {
+                finds: "Energy of the fastest electrons",
+                formula: "E = hf − Φ",
+                numbers: (n: (v: number) => string) =>
+                  `${n(e.photon_energy)} − ${n(p.work_function!)}`,
+                value: e.max_energy!,
+                unit: "eV",
+              },
+            ]
+          : []),
+      ];
+    if (c)
+      return [
+        {
+          finds: "The wavelength grows by",
+          formula: "Δλ = h ÷ (mc) × (1 − cos θ)",
+          numbers: () => `2.42631 × (1 − cos(${p.scattering!}°))`,
+          value: c.shift,
+          unit: "pm",
+          note: "h ÷ (mc) is 2.42631 pm.",
+        },
+        {
+          finds: "Energy the electron gets",
+          formula: "E = hc ÷ λ − hc ÷ λ′",
+          numbers: (n) => `1239.84 ÷ ${n(p.xray!)} − 1239.84 ÷ ${n(c.new_wavelength)}`,
+          value: c.electron_energy,
+          unit: "keV",
+          note: "hc is 1239.84 keV pm.",
+        },
+      ];
+    return [
+      {
+        finds: "Momentum",
+        formula: "qV = p² ÷ 2m, so p = √(2mqV)",
+        numbers: (n) => `√(2 × 0.910938 × 1.602177 × ${n(p.voltage!)} ÷ 10)`,
+        value: w!.momentum,
+        unit: "× 10⁻²⁴ kg m/s",
+        note: "m is 9.10938 × 10⁻³¹ kg and q is 1.602177 × 10⁻¹⁹ C.",
+      },
+      {
+        finds: "Wavelength",
+        formula: "λ = h ÷ p",
+        numbers: (n) => `0.662607 ÷ ${n(w!.momentum)}`,
+        value: w!.wavelength,
+        unit: "nm",
+        note: "h is 6.62607 × 10⁻³⁴ J s.",
+      },
+      ...(w!.angle === null
+        ? []
+        : [
+            {
+              finds: "Angle of the maximum",
+              formula: "d sin θ = λ",
+              numbers: (n: (v: number) => string) =>
+                `sin⁻¹(${n(w!.wavelength)} ÷ ${n(p.spacing!)})`,
+              value: w!.angle!,
+              unit: "°",
+            },
+          ]),
+    ];
+  },
 };

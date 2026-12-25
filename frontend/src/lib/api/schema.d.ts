@@ -1514,6 +1514,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/physics/induction/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Induction Info */
+    get: operations["induction_info_api_v1_foundations_physics_induction_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/induction/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Induction */
+    post: operations["simulate_induction_api_v1_foundations_physics_induction_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/physics/interference/info": {
     parameters: {
       query?: never;
@@ -1599,6 +1633,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/physics/quantum/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Quantum Info */
+    get: operations["quantum_info_api_v1_foundations_physics_quantum_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/quantum/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Quantum */
+    post: operations["simulate_quantum_api_v1_foundations_physics_quantum_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/physics/refraction/info": {
     parameters: {
       query?: never;
@@ -1633,6 +1701,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/physics/relativity/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Relativity Info */
+    get: operations["relativity_info_api_v1_foundations_physics_relativity_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/relativity/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Relativity */
+    post: operations["simulate_relativity_api_v1_foundations_physics_relativity_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/physics/resistance/info": {
     parameters: {
       query?: never;
@@ -1661,6 +1763,40 @@ export interface paths {
     put?: never;
     /** Simulate Resistance */
     post: operations["simulate_resistance_api_v1_foundations_physics_resistance_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/rotation/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Rotation Info */
+    get: operations["rotation_info_api_v1_foundations_physics_rotation_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/rotation/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Rotation */
+    post: operations["simulate_rotation_api_v1_foundations_physics_rotation_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1848,6 +1984,40 @@ export interface paths {
     put?: never;
     /** Simulate Stars */
     post: operations["simulate_stars_api_v1_foundations_physics_stars_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/thermodynamics/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Thermodynamics Info */
+    get: operations["thermodynamics_info_api_v1_foundations_physics_thermodynamics_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/thermodynamics/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Thermodynamics */
+    post: operations["simulate_thermodynamics_api_v1_foundations_physics_thermodynamics_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -3461,6 +3631,59 @@ export interface components {
       /** White Noise Band */
       white_noise_band: number;
     };
+    /** AxleMotion */
+    AxleMotion: {
+      /**
+       * Angular Acceleration
+       * @description In rad/s².
+       */
+      angular_acceleration: number;
+      /**
+       * Angular Momentum
+       * @description Iω when the push ends, in kg m²/s.
+       */
+      angular_momentum: number;
+      /**
+       * Angular Speed
+       * @description When the push ends, in rad/s.
+       */
+      angular_speed: number;
+      /**
+       * Angular Speed After
+       * @description With the clay, in rad/s.
+       */
+      angular_speed_after: number;
+      /**
+       * Energy
+       * @description ½Iω² when the push ends, in J.
+       */
+      energy: number;
+      /**
+       * Energy After
+       * @description With the clay, in J.
+       */
+      energy_after: number;
+      /**
+       * Impulse
+       * @description Torque × time, in N m s.
+       */
+      impulse: number;
+      /**
+       * Inertia After
+       * @description With the clay, in kg m².
+       */
+      inertia_after: number;
+      /**
+       * Torque
+       * @description Fr sin θ, in N m.
+       */
+      torque: number;
+      /**
+       * Turned
+       * @description Angle turned during the push, in rad.
+       */
+      turned: number;
+    };
     /** BackgroundInputs */
     BackgroundInputs: {
       /**
@@ -4967,6 +5190,39 @@ export interface components {
        */
       max_position_error: number;
       range: components["schemas"]["ErrorMetric"];
+    };
+    /** Compton */
+    Compton: {
+      /**
+       * Electron Angle
+       * @description Of the electron, to the other side, in degrees; null when it stays at rest.
+       */
+      electron_angle: number | null;
+      /**
+       * Electron Energy
+       * @description Kinetic, in keV.
+       */
+      electron_energy: number;
+      /**
+       * Energy After
+       * @description Of the photon, in keV.
+       */
+      energy_after: number;
+      /**
+       * Energy Before
+       * @description Of the photon, in keV.
+       */
+      energy_before: number;
+      /**
+       * New Wavelength
+       * @description In pm.
+       */
+      new_wavelength: number;
+      /**
+       * Shift
+       * @description λ′ − λ, in pm.
+       */
+      shift: number;
     };
     /** Convergence */
     Convergence: {
@@ -6728,6 +6984,29 @@ export interface components {
        * @description C + I + G + (X − M) at a price level of 100.
        */
       spending: number;
+    };
+    /** Electrons */
+    Electrons: {
+      /**
+       * Angle
+       * @description Of the first maximum, in degrees; null when the wavelength is too long.
+       */
+      angle: number | null;
+      /**
+       * Momentum
+       * @description In 10⁻²⁴ kg m/s.
+       */
+      momentum: number;
+      /**
+       * Speed
+       * @description In 10⁶ m/s.
+       */
+      speed: number;
+      /**
+       * Wavelength
+       * @description h ÷ p, in nm.
+       */
+      wavelength: number;
     };
     /**
      * EnergyEnvelopeSeries
@@ -11943,6 +12222,221 @@ export interface components {
        */
       yed: number;
     };
+    /** InductionInputs */
+    InductionInputs: {
+      /**
+       * Area
+       * @description Of the coil, in cm².
+       * @default 100
+       */
+      area?: number;
+      /**
+       * Change Time
+       * @description How long the field takes to change, in s.
+       * @default 0.2
+       */
+      change_time?: number;
+      /**
+       * End Field
+       * @description At the end, in T.
+       * @default 0
+       */
+      end_field?: number;
+      /**
+       * Field
+       * @description Magnetic flux density, in T. At the start.
+       * @default 0.5
+       */
+      field?: number;
+      /**
+       * Frequency
+       * @description Turns of the coil each second, in Hz.
+       * @default 1
+       */
+      frequency?: number;
+      /**
+       * Length
+       * @description Of the rod, in m.
+       * @default 0.4
+       */
+      length?: number;
+      /**
+       * Resistance
+       * @description Of the circuit, in Ω.
+       * @default 2
+       */
+      resistance?: number;
+      /**
+       * Setup
+       * @description A rod that slides on rails, a coil that turns, or a coil in a changing field.
+       * @default rod
+       * @enum {string}
+       */
+      setup?: "rod" | "coil" | "change";
+      /**
+       * Speed
+       * @description Of the rod, to the right, in m/s.
+       * @default 3
+       */
+      speed?: number;
+      /**
+       * Turns
+       * @description Of the coil.
+       * @default 50
+       */
+      turns?: number;
+    };
+    /** InductionRequest */
+    InductionRequest: {
+      /**
+       * Area
+       * @description Of the coil, in cm².
+       * @default 100
+       */
+      area?: number;
+      /**
+       * Change Time
+       * @description How long the field takes to change, in s.
+       * @default 0.2
+       */
+      change_time?: number;
+      /**
+       * End Field
+       * @description At the end, in T.
+       * @default 0
+       */
+      end_field?: number;
+      /**
+       * Field
+       * @description Magnetic flux density, in T. At the start.
+       * @default 0.5
+       */
+      field?: number;
+      /**
+       * Frequency
+       * @description Turns of the coil each second, in Hz.
+       * @default 1
+       */
+      frequency?: number;
+      /**
+       * Length
+       * @description Of the rod, in m.
+       * @default 0.4
+       */
+      length?: number;
+      /**
+       * Resistance
+       * @description Of the circuit, in Ω.
+       * @default 2
+       */
+      resistance?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Setup
+       * @description A rod that slides on rails, a coil that turns, or a coil in a changing field.
+       * @default rod
+       * @enum {string}
+       */
+      setup?: "rod" | "coil" | "change";
+      /**
+       * Speed
+       * @description Of the rod, to the right, in m/s.
+       * @default 3
+       */
+      speed?: number;
+      /**
+       * Turns
+       * @description Of the coil.
+       * @default 50
+       */
+      turns?: number;
+    };
+    /** InductionResponse */
+    InductionResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["InductionInputs"];
+      result: components["schemas"]["InductionResult"];
+      summary: components["schemas"]["InductionSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** InductionResult */
+    InductionResult: {
+      /**
+       * Current
+       * @description emf ÷ resistance, in A; the peak for a turning coil.
+       */
+      current: number;
+      /**
+       * Duration
+       * @description That is shown, in s.
+       */
+      duration: number;
+      /**
+       * Emf
+       * @description In V: of the rod, the peak of the turning coil, or while the field changes. Above 0 it drives a current clockwise round the rod's circuit, or one whose own field points along the applied one.
+       */
+      emf: number;
+      /**
+       * Energy
+       * @description Turned into heat in that time, in J.
+       */
+      energy: number;
+      /**
+       * Flux
+       * @description Largest flux through the circuit or one turn, in Wb.
+       */
+      flux: number;
+      /**
+       * Force
+       * @description Magnetic force on the rod, to the right, in N. It is against the motion.
+       */
+      force: number | null;
+      /**
+       * Linkage
+       * @description Flux × turns, in Wb.
+       */
+      linkage: number;
+      /**
+       * Power
+       * @description In W; the average for a turning coil.
+       */
+      power: number;
+    };
+    /** InductionSummary */
+    InductionSummary: {
+      /** Current */
+      current: number;
+      /** Emf */
+      emf: number;
+      /**
+       * Setup
+       * @enum {string}
+       */
+      setup: "rod" | "coil" | "change";
+    };
     /**
      * InequalityInputs
      * @description Every input that determines the numbers (what is stored and replayed).
@@ -16978,6 +17472,51 @@ export interface components {
       /** Unemployment Short */
       unemployment_short: number;
     };
+    /** Photoelectric */
+    Photoelectric: {
+      /** Emitted */
+      emitted: boolean;
+      /**
+       * Frequency
+       * @description Of the light, in 10¹⁴ Hz.
+       */
+      frequency: number;
+      /**
+       * Max Energy
+       * @description Of the fastest electrons, in eV.
+       */
+      max_energy: number | null;
+      /**
+       * Max Speed
+       * @description In 10⁶ m/s.
+       */
+      max_speed: number | null;
+      /**
+       * Photon Energy
+       * @description In eV.
+       */
+      photon_energy: number;
+      /**
+       * Photons
+       * @description Arriving each second, in 10¹⁵.
+       */
+      photons: number;
+      /**
+       * Stopping Voltage
+       * @description That turns the fastest back, in V.
+       */
+      stopping_voltage: number | null;
+      /**
+       * Threshold Frequency
+       * @description In 10¹⁴ Hz.
+       */
+      threshold_frequency: number;
+      /**
+       * Threshold Wavelength
+       * @description In nm.
+       */
+      threshold_wavelength: number;
+    };
     /**
      * PiCircle
      * @description The two speeds after each collision, each times the square root of its block's mass and
@@ -18075,6 +18614,164 @@ export interface components {
       /** Method Note */
       method_note: string;
     };
+    /** QuantumInputs */
+    QuantumInputs: {
+      /**
+       * Experiment
+       * @description Light on a metal, X-rays on electrons, or electrons on a crystal.
+       * @default photoelectric
+       * @enum {string}
+       */
+      experiment?: "photoelectric" | "compton" | "electrons";
+      /**
+       * Power
+       * @description Of the light, in mW.
+       * @default 1
+       */
+      power?: number;
+      /**
+       * Scattering
+       * @description Angle the photon is turned by, in degrees.
+       * @default 90
+       */
+      scattering?: number;
+      /**
+       * Spacing
+       * @description Between rows of atoms, in nm.
+       * @default 0.215
+       */
+      spacing?: number;
+      /**
+       * Voltage
+       * @description That speeds up the electrons, in V.
+       * @default 54
+       */
+      voltage?: number;
+      /**
+       * Wavelength
+       * @description Of the light, in nm.
+       * @default 400
+       */
+      wavelength?: number;
+      /**
+       * Work Function
+       * @description Of the metal, in eV.
+       * @default 2.3
+       */
+      work_function?: number;
+      /**
+       * Xray
+       * @description Wavelength of X-rays, in pm.
+       * @default 20
+       */
+      xray?: number;
+    };
+    /** QuantumRequest */
+    QuantumRequest: {
+      /**
+       * Experiment
+       * @description Light on a metal, X-rays on electrons, or electrons on a crystal.
+       * @default photoelectric
+       * @enum {string}
+       */
+      experiment?: "photoelectric" | "compton" | "electrons";
+      /**
+       * Power
+       * @description Of the light, in mW.
+       * @default 1
+       */
+      power?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Scattering
+       * @description Angle the photon is turned by, in degrees.
+       * @default 90
+       */
+      scattering?: number;
+      /**
+       * Spacing
+       * @description Between rows of atoms, in nm.
+       * @default 0.215
+       */
+      spacing?: number;
+      /**
+       * Voltage
+       * @description That speeds up the electrons, in V.
+       * @default 54
+       */
+      voltage?: number;
+      /**
+       * Wavelength
+       * @description Of the light, in nm.
+       * @default 400
+       */
+      wavelength?: number;
+      /**
+       * Work Function
+       * @description Of the metal, in eV.
+       * @default 2.3
+       */
+      work_function?: number;
+      /**
+       * Xray
+       * @description Wavelength of X-rays, in pm.
+       * @default 20
+       */
+      xray?: number;
+    };
+    /** QuantumResponse */
+    QuantumResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["QuantumInputs"];
+      result: components["schemas"]["QuantumResult"];
+      summary: components["schemas"]["QuantumSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** QuantumResult */
+    QuantumResult: {
+      compton: components["schemas"]["Compton"] | null;
+      electrons: components["schemas"]["Electrons"] | null;
+      photoelectric: components["schemas"]["Photoelectric"] | null;
+    };
+    /** QuantumSummary */
+    QuantumSummary: {
+      /** Emitted */
+      emitted: boolean | null;
+      /**
+       * Experiment
+       * @enum {string}
+       */
+      experiment: "photoelectric" | "compton" | "electrons";
+      /** Max Energy */
+      max_energy: number | null;
+      /** Shift */
+      shift: number | null;
+      /** Wavelength */
+      wavelength: number | null;
+    };
     /** RandomShockSpec */
     RandomShockSpec: {
       /**
@@ -18241,6 +18938,11 @@ export interface components {
         | components["schemas"]["GoldFoilResponse"]
         | components["schemas"]["FissionResponse"]
         | components["schemas"]["StarsResponse"]
+        | components["schemas"]["RotationResponse"]
+        | components["schemas"]["RelativityResponse"]
+        | components["schemas"]["ThermodynamicsResponse"]
+        | components["schemas"]["InductionResponse"]
+        | components["schemas"]["QuantumResponse"]
         | components["schemas"]["DeflectionResponse"];
     };
     /**
@@ -18401,6 +19103,186 @@ export interface components {
       speed_2: number;
       /** Total Reflection */
       total_reflection: boolean;
+    };
+    /** RelativityInputs */
+    RelativityInputs: {
+      /**
+       * Distance
+       * @description Earth to star, measured on Earth, in ly.
+       * @default 8
+       */
+      distance?: number;
+      /**
+       * Height
+       * @description Where the muon forms, in km above the ground.
+       * @default 10
+       */
+      height?: number;
+      /**
+       * Journey
+       * @description A ship from Earth to a star, or a muon from the upper atmosphere down.
+       * @default ship
+       * @enum {string}
+       */
+      journey?: "ship" | "muon";
+      /**
+       * Probe
+       * @description Velocity of a probe that the ship fires forwards, measured on the ship, as a share of the speed of light.
+       * @default 0.5
+       */
+      probe?: number;
+      /**
+       * Speed
+       * @description As a share of the speed of light.
+       * @default 0.8
+       */
+      speed?: number;
+    };
+    /** RelativityRequest */
+    RelativityRequest: {
+      /**
+       * Distance
+       * @description Earth to star, measured on Earth, in ly.
+       * @default 8
+       */
+      distance?: number;
+      /**
+       * Height
+       * @description Where the muon forms, in km above the ground.
+       * @default 10
+       */
+      height?: number;
+      /**
+       * Journey
+       * @description A ship from Earth to a star, or a muon from the upper atmosphere down.
+       * @default ship
+       * @enum {string}
+       */
+      journey?: "ship" | "muon";
+      /**
+       * Probe
+       * @description Velocity of a probe that the ship fires forwards, measured on the ship, as a share of the speed of light.
+       * @default 0.5
+       */
+      probe?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Speed
+       * @description As a share of the speed of light.
+       * @default 0.8
+       */
+      speed?: number;
+    };
+    /** RelativityResponse */
+    RelativityResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["RelativityInputs"];
+      result: components["schemas"]["RelativityResult"];
+      summary: components["schemas"]["RelativitySummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /**
+     * RelativityResult
+     * @description Distances in ly and times in years for the ship; km and µs for the muon.
+     */
+    RelativityResult: {
+      /**
+       * Clocks Apart
+       * @description Two clocks at the ends of the way agree outside. For the traveller the far one is ahead by this.
+       */
+      clocks_apart: number;
+      /**
+       * Distance Inside
+       * @description The way as the traveller measures it.
+       */
+      distance_inside: number;
+      /**
+       * Distance Outside
+       * @description Proper length of the way.
+       */
+      distance_outside: number;
+      /**
+       * Gamma
+       * @description The Lorentz factor.
+       */
+      gamma: number;
+      /**
+       * Interval
+       * @description (cΔt)² − Δx² between start and arrival, in ly² or km².
+       */
+      interval: number;
+      /**
+       * Line Angle
+       * @description Of the world line against the ct axis, in degrees.
+       */
+      line_angle: number;
+      /**
+       * Probe Outside
+       * @description Velocity of the probe from Earth, in c.
+       */
+      probe_outside: number | null;
+      /**
+       * Probe Simple
+       * @description Galilean sum of the velocities, in c.
+       */
+      probe_simple: number | null;
+      /**
+       * Survive
+       * @description Share of muons that reach the ground.
+       */
+      survive: number | null;
+      /**
+       * Survive Simple
+       * @description The share without time dilation.
+       */
+      survive_simple: number | null;
+      /**
+       * Time Inside
+       * @description Proper time: on the traveller's clock.
+       */
+      time_inside: number;
+      /**
+       * Time Outside
+       * @description Of the journey, on clocks along the way.
+       */
+      time_outside: number;
+    };
+    /** RelativitySummary */
+    RelativitySummary: {
+      /** Gamma */
+      gamma: number;
+      /**
+       * Journey
+       * @enum {string}
+       */
+      journey: "ship" | "muon";
+      /** Time Inside */
+      time_inside: number;
+      /** Time Outside */
+      time_outside: number;
     };
     /** RenameColumn */
     RenameColumn: {
@@ -18944,6 +19826,209 @@ export interface components {
        * @enum {string}
        */
       type: "HC0" | "HC1" | "HC2" | "HC3";
+    };
+    /** RotationInputs */
+    RotationInputs: {
+      /**
+       * Added Mass
+       * @description Clay that lands on the rim after the push, in kg. 0 for none.
+       * @default 1
+       */
+      added_mass?: number;
+      /**
+       * Angle
+       * @description Of the slope, in degrees.
+       * @default 20
+       */
+      angle?: number;
+      /**
+       * Force
+       * @description On the rim, in N.
+       * @default 2
+       */
+      force?: number;
+      /**
+       * Force Angle
+       * @description Between the force and the line from the axle, in degrees.
+       * @default 90
+       */
+      force_angle?: number;
+      /**
+       * Friction
+       * @description Coefficient of friction, static and dynamic alike.
+       * @default 0.6
+       */
+      friction?: number;
+      /**
+       * Length
+       * @description Of the slope, in m.
+       * @default 4
+       */
+      length?: number;
+      /**
+       * Mass
+       * @description In kg.
+       * @default 5
+       */
+      mass?: number;
+      /**
+       * Motion
+       * @description A body on a slope, or one on a vertical axle that a force turns.
+       * @default slope
+       * @enum {string}
+       */
+      motion?: "slope" | "axle";
+      /**
+       * Push Time
+       * @description In s.
+       * @default 2
+       */
+      push_time?: number;
+      /**
+       * Radius
+       * @description In m.
+       * @default 0.4
+       */
+      radius?: number;
+      /**
+       * Shape
+       * @description Where its mass sits.
+       * @default solid_ball
+       * @enum {string}
+       */
+      shape?: "solid_ball" | "hollow_ball" | "cylinder" | "hoop";
+    };
+    /** RotationRequest */
+    RotationRequest: {
+      /**
+       * Added Mass
+       * @description Clay that lands on the rim after the push, in kg. 0 for none.
+       * @default 1
+       */
+      added_mass?: number;
+      /**
+       * Angle
+       * @description Of the slope, in degrees.
+       * @default 20
+       */
+      angle?: number;
+      /**
+       * Force
+       * @description On the rim, in N.
+       * @default 2
+       */
+      force?: number;
+      /**
+       * Force Angle
+       * @description Between the force and the line from the axle, in degrees.
+       * @default 90
+       */
+      force_angle?: number;
+      /**
+       * Friction
+       * @description Coefficient of friction, static and dynamic alike.
+       * @default 0.6
+       */
+      friction?: number;
+      /**
+       * Length
+       * @description Of the slope, in m.
+       * @default 4
+       */
+      length?: number;
+      /**
+       * Mass
+       * @description In kg.
+       * @default 5
+       */
+      mass?: number;
+      /**
+       * Motion
+       * @description A body on a slope, or one on a vertical axle that a force turns.
+       * @default slope
+       * @enum {string}
+       */
+      motion?: "slope" | "axle";
+      /**
+       * Push Time
+       * @description In s.
+       * @default 2
+       */
+      push_time?: number;
+      /**
+       * Radius
+       * @description In m.
+       * @default 0.4
+       */
+      radius?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Shape
+       * @description Where its mass sits.
+       * @default solid_ball
+       * @enum {string}
+       */
+      shape?: "solid_ball" | "hollow_ball" | "cylinder" | "hoop";
+    };
+    /** RotationResponse */
+    RotationResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["RotationInputs"];
+      result: components["schemas"]["RotationResult"];
+      summary: components["schemas"]["RotationSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** RotationResult */
+    RotationResult: {
+      axle: components["schemas"]["AxleMotion"] | null;
+      /**
+       * Inertia
+       * @description Moment of inertia, in kg m².
+       */
+      inertia: number;
+      /**
+       * Inertia Factor
+       * @description I ÷ (mr²).
+       */
+      inertia_factor: number;
+      slope: components["schemas"]["SlopeMotion"] | null;
+    };
+    /** RotationSummary */
+    RotationSummary: {
+      /** Angular Speed */
+      angular_speed: number;
+      /**
+       * Motion
+       * @enum {string}
+       */
+      motion: "slope" | "axle";
+      /** Rolls */
+      rolls: boolean | null;
+      /** Speed */
+      speed: number | null;
     };
     /** Ruin */
     Ruin: {
@@ -20260,6 +21345,84 @@ export interface components {
        */
       static_friction?: number;
     };
+    /** SlopeMotion */
+    SlopeMotion: {
+      /**
+       * Acceleration
+       * @description Down the slope, in m/s².
+       */
+      acceleration: number;
+      /**
+       * Angular Acceleration
+       * @description In rad/s².
+       */
+      angular_acceleration: number;
+      /**
+       * Angular Momentum
+       * @description About its own centre, in kg m²/s.
+       */
+      angular_momentum: number;
+      /**
+       * Angular Speed
+       * @description At the bottom, in rad/s.
+       */
+      angular_speed: number;
+      /**
+       * Friction Force
+       * @description In N, up the slope.
+       */
+      friction_force: number;
+      /**
+       * Heat
+       * @description From slipping, in J.
+       */
+      heat: number;
+      /**
+       * Needed Friction
+       * @description Smallest coefficient that prevents slipping.
+       */
+      needed_friction: number;
+      /**
+       * Potential
+       * @description Energy that gravity gave, in J.
+       */
+      potential: number;
+      /**
+       * Rolls
+       * @description Without slipping.
+       */
+      rolls: boolean;
+      /**
+       * Rotational
+       * @description ½Iω² at the bottom, in J.
+       */
+      rotational: number;
+      /**
+       * Slide Speed
+       * @description Of a block without friction at the bottom, in m/s.
+       */
+      slide_speed: number;
+      /**
+       * Speed
+       * @description At the bottom, in m/s.
+       */
+      speed: number;
+      /**
+       * Time
+       * @description To the bottom, in s.
+       */
+      time: number;
+      /**
+       * Torque
+       * @description Of the friction about the centre, in N m.
+       */
+      torque: number;
+      /**
+       * Translational
+       * @description ½mv² at the bottom, in J.
+       */
+      translational: number;
+    };
     /** SlopeRequest */
     SlopeRequest: {
       /**
@@ -21152,6 +22315,24 @@ export interface components {
        */
       region: "main_sequence" | "giant" | "supergiant" | "white_dwarf" | "none";
     };
+    /** State */
+    State: {
+      /**
+       * Pressure
+       * @description In kPa.
+       */
+      pressure: number;
+      /**
+       * Temperature
+       * @description In K.
+       */
+      temperature: number;
+      /**
+       * Volume
+       * @description In litres.
+       */
+      volume: number;
+    };
     /** Stationarity */
     Stationarity: {
       adf: components["schemas"]["AdfOut"] | null;
@@ -21186,6 +22367,31 @@ export interface components {
       output: number;
       /** Savings Rate */
       savings_rate: number;
+    };
+    /** Step */
+    Step: {
+      /**
+       * Energy
+       * @description ΔU of the gas, in J.
+       */
+      energy: number;
+      /**
+       * Entropy
+       * @description ΔS of the gas, in J/K.
+       */
+      entropy: number;
+      /**
+       * Heat
+       * @description Q, given to the gas, in J.
+       */
+      heat: number;
+      /** Name */
+      name: string;
+      /**
+       * Work
+       * @description W, done by the gas, in J.
+       */
+      work: number;
     };
     /**
      * Subsidy
@@ -21306,6 +22512,199 @@ export interface components {
        * @default 0.4
        */
       higher_rate?: number;
+    };
+    /** ThermodynamicsInputs */
+    ThermodynamicsInputs: {
+      /**
+       * Cold
+       * @description Temperature of a Carnot cycle's cold reservoir, in K.
+       * @default 300
+       */
+      cold?: number;
+      /**
+       * End Temperature
+       * @description Of the change at constant volume, in K.
+       * @default 600
+       */
+      end_temperature?: number;
+      /**
+       * Expansion
+       * @description Volume at the end ÷ at the start. In a Carnot cycle, of its first step.
+       * @default 2
+       */
+      expansion?: number;
+      /**
+       * Pressure
+       * @description At the start, in kPa.
+       * @default 100
+       */
+      pressure?: number;
+      /**
+       * Process
+       * @description What the gas goes through: one change, or a whole Carnot cycle.
+       * @default isobaric
+       * @enum {string}
+       */
+      process?: "isobaric" | "isovolumetric" | "isothermal" | "adiabatic" | "free" | "carnot";
+      /**
+       * Temperature
+       * @description At the start, in K. In a Carnot cycle, of the hot reservoir.
+       * @default 300
+       */
+      temperature?: number;
+      /**
+       * Volume
+       * @description At the start, in litres.
+       * @default 10
+       */
+      volume?: number;
+    };
+    /** ThermodynamicsRequest */
+    ThermodynamicsRequest: {
+      /**
+       * Cold
+       * @description Temperature of a Carnot cycle's cold reservoir, in K.
+       * @default 300
+       */
+      cold?: number;
+      /**
+       * End Temperature
+       * @description Of the change at constant volume, in K.
+       * @default 600
+       */
+      end_temperature?: number;
+      /**
+       * Expansion
+       * @description Volume at the end ÷ at the start. In a Carnot cycle, of its first step.
+       * @default 2
+       */
+      expansion?: number;
+      /**
+       * Pressure
+       * @description At the start, in kPa.
+       * @default 100
+       */
+      pressure?: number;
+      /**
+       * Process
+       * @description What the gas goes through: one change, or a whole Carnot cycle.
+       * @default isobaric
+       * @enum {string}
+       */
+      process?: "isobaric" | "isovolumetric" | "isothermal" | "adiabatic" | "free" | "carnot";
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Temperature
+       * @description At the start, in K. In a Carnot cycle, of the hot reservoir.
+       * @default 300
+       */
+      temperature?: number;
+      /**
+       * Volume
+       * @description At the start, in litres.
+       * @default 10
+       */
+      volume?: number;
+    };
+    /** ThermodynamicsResponse */
+    ThermodynamicsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["ThermodynamicsInputs"];
+      result: components["schemas"]["ThermodynamicsResult"];
+      summary: components["schemas"]["ThermodynamicsSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** ThermodynamicsResult */
+    ThermodynamicsResult: {
+      /**
+       * Arrangements
+       * @description log₁₀ of how many times more ways there are to arrange the gas, from ΔS = k ln Ω.
+       */
+      arrangements: number;
+      /**
+       * Efficiency
+       * @description Work ÷ heat taken in; null when the gas takes in no heat or does no work.
+       */
+      efficiency: number | null;
+      /**
+       * Energy
+       * @description Net change of internal energy, in J.
+       */
+      energy: number;
+      /**
+       * Entropy
+       * @description Net change of the gas's entropy, in J/K.
+       */
+      entropy: number;
+      /**
+       * Heat
+       * @description Net, in J.
+       */
+      heat: number;
+      /**
+       * Heat In
+       * @description Heat that the gas took in, in J.
+       */
+      heat_in: number;
+      /**
+       * Heat Out
+       * @description Heat that it gave away, in J.
+       */
+      heat_out: number;
+      /**
+       * Moles
+       * @description From PV = nRT.
+       */
+      moles: number;
+      /**
+       * States
+       * @description Start, corners and end.
+       */
+      states: components["schemas"]["State"][];
+      /** Steps */
+      steps: components["schemas"]["Step"][];
+      /**
+       * Work
+       * @description Net work done by the gas, in J.
+       */
+      work: number;
+    };
+    /** ThermodynamicsSummary */
+    ThermodynamicsSummary: {
+      /** Efficiency */
+      efficiency: number | null;
+      /** Heat */
+      heat: number;
+      /**
+       * Process
+       * @enum {string}
+       */
+      process: "isobaric" | "isovolumetric" | "isothermal" | "adiabatic" | "free" | "carnot";
+      /** Work */
+      work: number;
     };
     /** TimeGap */
     TimeGap: {
@@ -25223,6 +26622,59 @@ export interface operations {
       };
     };
   };
+  induction_info_api_v1_foundations_physics_induction_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_induction_api_v1_foundations_physics_induction_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InductionRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InductionResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   interference_info_api_v1_foundations_physics_interference_info_get: {
     parameters: {
       query?: never;
@@ -25351,6 +26803,59 @@ export interface operations {
       };
     };
   };
+  quantum_info_api_v1_foundations_physics_quantum_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_quantum_api_v1_foundations_physics_quantum_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["QuantumRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["QuantumResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   refraction_info_api_v1_foundations_physics_refraction_info_get: {
     parameters: {
       query?: never;
@@ -25404,6 +26909,59 @@ export interface operations {
       };
     };
   };
+  relativity_info_api_v1_foundations_physics_relativity_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_relativity_api_v1_foundations_physics_relativity_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RelativityRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RelativityResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   resistance_info_api_v1_foundations_physics_resistance_info_get: {
     parameters: {
       query?: never;
@@ -25444,6 +27002,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ResistanceResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  rotation_info_api_v1_foundations_physics_rotation_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_rotation_api_v1_foundations_physics_rotation_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RotationRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RotationResponse"];
         };
       };
       /** @description Validation Error */
@@ -25731,6 +27342,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["StarsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  thermodynamics_info_api_v1_foundations_physics_thermodynamics_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_thermodynamics_api_v1_foundations_physics_thermodynamics_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ThermodynamicsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ThermodynamicsResponse"];
         };
       };
       /** @description Validation Error */

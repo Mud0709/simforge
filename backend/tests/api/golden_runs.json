@@ -3513,5 +3513,141 @@
    "platform": "linux-x86_64",
    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz"
   }
+ },
+ {
+  "model_id": "physics.foundations.rotation",
+  "model_version": "1.0.0",
+  "output_digest": "748bf41ce6dbc5c4f4a4b8685cdab470a4bdc943d055ef1765ed3475894774de",
+  "inputs": {
+   "added_mass": 1.0,
+   "angle": 37.0,
+   "force": 2.0,
+   "force_angle": 90.0,
+   "friction": 0.11,
+   "length": 5.3,
+   "mass": 3.0,
+   "motion": "slope",
+   "push_time": 2.0,
+   "radius": 0.13,
+   "shape": "hollow_ball"
+  },
+  "summary": {
+   "angular_speed": 14.418159400392009,
+   "motion": "slope",
+   "rolls": false,
+   "speed": 7.31062081229996
+  },
+  "environment": {
+   "numpy_version": "2.5.4",
+   "scipy_version": "1.18.1",
+   "platform": "linux-x86_64",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+  }
+ },
+ {
+  "model_id": "physics.foundations.relativity",
+  "model_version": "1.0.0",
+  "output_digest": "d6c575518a2c85ae9522727ec4dbb86c2d87582ff80cb075a726db340cb64b9b",
+  "inputs": {
+   "distance": 11.9,
+   "height": 10.0,
+   "journey": "ship",
+   "probe": -0.41,
+   "speed": 0.73
+  },
+  "summary": {
+   "gamma": 1.463170937687157,
+   "journey": "ship",
+   "time_inside": 11.141124692362585,
+   "time_outside": 16.3013698630137
+  },
+  "environment": {
+   "numpy_version": "2.5.4",
+   "scipy_version": "1.18.1",
+   "platform": "linux-x86_64",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+  }
+ },
+ {
+  "model_id": "physics.foundations.thermodynamics",
+  "model_version": "1.0.0",
+  "output_digest": "4c5c592393dad51dd4447ef1822e76d23f9b60cbfe54bb50b58a6c87fa9afbe5",
+  "inputs": {
+   "cold": 290.0,
+   "end_temperature": 600.0,
+   "expansion": 2.3,
+   "pressure": 730.0,
+   "process": "carnot",
+   "temperature": 810.0,
+   "volume": 3.7
+  },
+  "summary": {
+   "efficiency": 0.6419753086419753,
+   "heat": 1444.2438535121137,
+   "process": "carnot",
+   "work": 1444.2438535121137
+  },
+  "environment": {
+   "numpy_version": "2.5.4",
+   "scipy_version": "1.18.1",
+   "platform": "linux-x86_64",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+  }
+ },
+ {
+  "model_id": "physics.foundations.induction",
+  "model_version": "1.0.0",
+  "output_digest": "68decd59b5c13c79c0bd122a253014ec021509ab4e7ad48f623ffa2f32b80867",
+  "inputs": {
+   "area": 100.0,
+   "change_time": 0.2,
+   "end_field": 0.0,
+   "field": 0.37,
+   "frequency": 1.0,
+   "length": 0.7,
+   "resistance": 3.3,
+   "setup": "rod",
+   "speed": -4.1,
+   "turns": 50
+  },
+  "summary": {
+   "current": 0.32178787878787873,
+   "emf": 1.0618999999999998,
+   "setup": "rod"
+  },
+  "environment": {
+   "numpy_version": "2.5.4",
+   "scipy_version": "1.18.1",
+   "platform": "linux-x86_64",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+  }
+ },
+ {
+  "model_id": "physics.foundations.quantum",
+  "model_version": "1.0.0",
+  "output_digest": "0787d0c32bab94dfcb85e94728f3c98483e668e672c9b8675ad883543cb6a5ff",
+  "inputs": {
+   "experiment": "compton",
+   "power": 1.0,
+   "scattering": 113.0,
+   "spacing": 0.215,
+   "voltage": 54.0,
+   "wavelength": 400.0,
+   "work_function": 2.3,
+   "xray": 71.0
+  },
+  "summary": {
+   "emitted": null,
+   "experiment": "compton",
+   "max_energy": null,
+   "shift": 3.374345176864454,
+   "wavelength": null
+  },
+  "environment": {
+   "numpy_version": "2.5.4",
+   "scipy_version": "1.18.1",
+   "platform": "linux-x86_64",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+  }
  }
 ]

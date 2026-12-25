@@ -893,6 +893,40 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { temperature: 9600, luminosity: 47, parallax: 0.13 },
   ],
   [
+    "physics.foundations.rotation (on an axle)",
+    "/foundations/physics/rotation/simulate",
+    {
+      motion: "axle",
+      shape: "cylinder",
+      mass: 3,
+      radius: 0.7,
+      force: 4.3,
+      force_angle: 63,
+      push_time: 1.7,
+      added_mass: 0.9,
+    },
+  ],
+  [
+    "physics.foundations.relativity (muon)",
+    "/foundations/physics/relativity/simulate",
+    { journey: "muon", speed: 0.987, height: 7.3 },
+  ],
+  [
+    "physics.foundations.thermodynamics (adiabatic)",
+    "/foundations/physics/thermodynamics/simulate",
+    { process: "adiabatic", pressure: 170, volume: 13, temperature: 290, expansion: 0.4 },
+  ],
+  [
+    "physics.foundations.induction (generator)",
+    "/foundations/physics/induction/simulate",
+    { setup: "coil", turns: 130, area: 70, field: 0.23, frequency: 3.1, resistance: 7 },
+  ],
+  [
+    "physics.foundations.quantum (electrons)",
+    "/foundations/physics/quantum/simulate",
+    { experiment: "electrons", voltage: 87, spacing: 0.31 },
+  ],
+  [
     "physics.foundations.deflection (alpha)",
     "/foundations/physics/deflection/simulate",
     { particle: "alpha", speed: 1.7, voltage: 730, gap: 3.1, length: 8.3, magnetic: 13 },
