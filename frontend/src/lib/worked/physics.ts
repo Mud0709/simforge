@@ -860,7 +860,7 @@ export const physics: Formulas = {
       numbers: (n) => `${n(r.sunlight_absorbed)} ÷ (1 − 0.5 × ${n(p.absorbed! / 100)})`,
       value: r.ground_emits,
       unit: "W/m²",
-      note: "The gases send half of what they absorb back down.",
+      where: "The gases send half of what they absorb back down.",
     },
     {
       finds: "Temperature of the ground",
@@ -868,7 +868,7 @@ export const physics: Formulas = {
       numbers: (n) => `√(√(${n(r.ground_emits)} ÷ (5.67 × 10⁻⁸)))`,
       value: r.surface_temperature,
       unit: "K",
-      note: "A fourth root is two square roots.",
+      where: "A fourth root is two square roots.",
     },
   ],
   "physics.foundations.levels": ({ parameters: p, result: r }) => {
@@ -897,7 +897,7 @@ export const physics: Formulas = {
         numbers: (n) => `1239.84 ÷ ${n(r.photon_energy)}`,
         value: r.wavelength,
         unit: "nm",
-        note: "hc is 1239.84 eV nm, or about 1240.",
+        where: "hc is 1239.84 eV nm, or about 1240.",
       },
     ];
   },
@@ -908,7 +908,7 @@ export const physics: Formulas = {
       numbers: (n) => `2 × ${n(p.protons!)} × 1.44 ÷ ${n(p.energy!)}`,
       value: r.head_on,
       unit: "fm",
-      note: "ke² is 1.44 MeV fm.",
+      where: "ke² is 1.44 MeV fm.",
     },
     {
       finds: "Radius of the nucleus (HL)",
@@ -939,7 +939,7 @@ export const physics: Formulas = {
       numbers: (n) => `${n(p.power! / 1000)} ÷ ${n(r.energy_joules)} × 10`,
       value: r.fissions_per_second,
       unit: "× 10¹⁹",
-      note: "The power in 10⁹ W and the energy in 10⁻¹¹ J.",
+      where: "The power in 10⁹ W and the energy in 10⁻¹¹ J.",
     },
   ],
   "physics.foundations.stars": ({ parameters: p, result: r }) => [
@@ -962,7 +962,7 @@ export const physics: Formulas = {
       numbers: (n) => `38.28 × ${n(p.luminosity!)} ÷ 8.987552`,
       value: r.mass_lost,
       unit: "× 10⁹ kg",
-      note: "The Sun gives 3.828 × 10²⁶ W, and c² is 8.987552 × 10¹⁶ m²/s².",
+      where: "The Sun gives 3.828 × 10²⁶ W, and c² is 8.987552 × 10¹⁶ m²/s².",
     },
   ],
 };

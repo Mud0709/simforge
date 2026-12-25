@@ -83,7 +83,7 @@ export const levels: Plan<"physics.foundations.levels"> = {
       title: "Light you can’t see",
       settings: {},
       say:
-        "All jumps that end in level 2 from the four levels above give visible light. The gaps between " +
+        "The jumps from levels 3 to 6 down to level 2 all give visible light. The gaps between " +
         "the levels aren’t equal: the lowest one is by far the largest.",
       ask: "Let the electron fall to the bottom: set {n₂} to 1.",
       change: "end_level",
@@ -97,7 +97,7 @@ export const levels: Plan<"physics.foundations.levels"> = {
       settings: { start_level: "2", end_level: "3" },
       say:
         "This is the first jump turned round. The atom needs the same energy to go up, so it takes in " +
-        "red light of exactly the same colour. White light that passed through hydrogen has a dark line there.",
+        "red light of exactly the same colour. White light that passed through the hot hydrogen around a star has a dark line there.",
       ask: "Lift the electron to level 5: set {n₂} to 5.",
       change: "end_level",
       to: "5",
@@ -129,7 +129,8 @@ export const goldFoil: Plan<"physics.foundations.gold_foil"> = {
       settings: { offset: "100" },
       say:
         "In 1909 Geiger and Marsden shot alpha particles at a thin gold foil. Most flew almost straight " +
-        "on, like this one. So an atom is nearly empty.",
+        "on. Even this one, 100 fm from the centre, turns by only 26°, and most pass far wider. So an " +
+        "atom is nearly empty.",
       ask: "A few came back, which nobody expected. Aim close to the centre: set {b} to 5.",
       change: "offset",
       to: "5",
@@ -155,7 +156,7 @@ export const goldFoil: Plan<"physics.foundations.gold_foil"> = {
       say:
         "The push comes from the protons {Z}. Gold has 79 of them, and this particle is turned by " +
         "more than a right angle.",
-      ask: "Take aluminium instead, with 13 protons: set {Z} to 13.",
+      ask: "Give it only 13 protons, as many as aluminium has: set {Z} to 13.",
       change: "protons",
       to: "13",
       reply: (r) =>
@@ -259,7 +260,7 @@ export const stars: Plan<"physics.foundations.stars"> = {
       settings: { temperature: "3600" },
       say:
         "The H-R diagram sets luminosity against temperature. Most stars lie on one band, the main " +
-        "sequence, where they fuse hydrogen. This one lies just above it.",
+        "sequence, where they fuse hydrogen. This one lies above it, where few stars are.",
       ask: "Give it far more light: set {L} to 100000.",
       change: "luminosity",
       to: "100000",
@@ -269,10 +270,10 @@ export const stars: Plan<"physics.foundations.stars"> = {
     },
     {
       title: "Small and hot",
-      settings: { temperature: "25000", luminosity: "1000" },
+      settings: { temperature: "25000", luminosity: "10000" },
       say:
         "Hot and bright: a heavy main sequence star. It burns its hydrogen so fast that it lasts " +
-        "less than 100 million years.",
+        "only some 14 million years.",
       ask: "Now a hot star with hardly any light: set {L} to 0.056.",
       change: "luminosity",
       to: "0.056",

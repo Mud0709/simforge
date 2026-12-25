@@ -77577,8 +77577,8 @@
       },
       {
         "id": "balance",
-        "text": "(1 − albedo) × S ÷ 4 = σT⁴ − ½aσT⁴",
-        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the share that the gases absorb; half of it comes back."
+        "text": "(1 − a)S ÷ 4 = σT⁴ − ½eσT⁴",
+        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the albedo and e the share of infrared that the gases absorb; half of it comes back."
       },
       {
         "id": "warming",
@@ -77819,9 +77819,9 @@
       "run_id": "greenhouse: default",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "f58158b8fac803c50dd362f403e85f44351d3a7f01b69e60f5d6773f6f2cf07c",
-      "output_digest": "fe7100e1ad155181efcd9ee19a0647d729195b13e1ecffb09eaa8b21b2257a9d",
+      "output_digest": "23a21654d9cce8f1faef3002082969d653525f640ce96887167a1586c9aff8ab",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -77908,8 +77908,8 @@
       },
       {
         "id": "balance",
-        "text": "(1 − albedo) × S ÷ 4 = σT⁴ − ½aσT⁴",
-        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the share that the gases absorb; half of it comes back."
+        "text": "(1 − a)S ÷ 4 = σT⁴ − ½eσT⁴",
+        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the albedo and e the share of infrared that the gases absorb; half of it comes back."
       },
       {
         "id": "warming",
@@ -78141,9 +78141,9 @@
       "run_id": "greenhouse: no gases",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "8a741be214764dd39148aff428a723598852b9cc3e38a16f0d6a44c6fce83404",
-      "output_digest": "341953c7854273e4521db6b9139d39ab17cef08ef606c290cb670ca4f9b23c54",
+      "output_digest": "2f66d52048d30b8a55bd381c689d7f925a447a28fa7935ccfddb6412964fa051",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -78230,8 +78230,8 @@
       },
       {
         "id": "balance",
-        "text": "(1 − albedo) × S ÷ 4 = σT⁴ − ½aσT⁴",
-        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the share that the gases absorb; half of it comes back."
+        "text": "(1 − a)S ÷ 4 = σT⁴ − ½eσT⁴",
+        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the albedo and e the share of infrared that the gases absorb; half of it comes back."
       },
       {
         "id": "warming",
@@ -78472,9 +78472,9 @@
       "run_id": "greenhouse: all",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "cf60121665c136de4f56c75f34f22f3d3ceb316b2ef4a0933116bbcd3df3589d",
-      "output_digest": "3d0b4fbad4ccbd1d3b1827dec9772e28de5d84cc41a7f85607a622fad6201b8c",
+      "output_digest": "01d2cc49a133eabbc0a9d635e9660d230ef3726b37b1be19dc660daf9cadfd0b",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -78561,8 +78561,8 @@
       },
       {
         "id": "balance",
-        "text": "(1 − albedo) × S ÷ 4 = σT⁴ − ½aσT⁴",
-        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the share that the gases absorb; half of it comes back."
+        "text": "(1 − a)S ÷ 4 = σT⁴ − ½eσT⁴",
+        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the albedo and e the share of infrared that the gases absorb; half of it comes back."
       },
       {
         "id": "warming",
@@ -78803,9 +78803,9 @@
       "run_id": "greenhouse: cools",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "e3f293a70d4671b6a6e6f0f9237a47a56e52ed1c8f2a670eca922dccba8b51e2",
-      "output_digest": "10081a3392be5fe7042855d0900c880e51e2820a8ac9b1906781d0b2e765d020",
+      "output_digest": "5b88590fa7b88019dc956760dea205b2c9e24d768142fea6aedc34a66384728c",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -78892,8 +78892,8 @@
       },
       {
         "id": "balance",
-        "text": "(1 − albedo) × S ÷ 4 = σT⁴ − ½aσT⁴",
-        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the share that the gases absorb; half of it comes back."
+        "text": "(1 − a)S ÷ 4 = σT⁴ − ½eσT⁴",
+        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the albedo and e the share of infrared that the gases absorb; half of it comes back."
       },
       {
         "id": "warming",
@@ -79134,9 +79134,9 @@
       "run_id": "greenhouse: snowball",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "5fc7224f89dfe60899a112098e097534470396f42d62f66636d92d11dfc8511d",
-      "output_digest": "90e883f7f8073d078d2f7bc5daad766857209d4d63f92e148af9009f731a744d",
+      "output_digest": "46d189952078504ce9679c19b4811445643d912a0e8cc2511dc523d799959566",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -79223,8 +79223,8 @@
       },
       {
         "id": "balance",
-        "text": "(1 − albedo) × S ÷ 4 = σT⁴ − ½aσT⁴",
-        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the share that the gases absorb; half of it comes back."
+        "text": "(1 − a)S ÷ 4 = σT⁴ − ½eσT⁴",
+        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the albedo and e the share of infrared that the gases absorb; half of it comes back."
       },
       {
         "id": "warming",
@@ -79456,9 +79456,9 @@
       "run_id": "greenhouse: balance",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "49ca170c951982f12ff21c65653390e51edac8d0f2f5190c097131a39cab9173",
-      "output_digest": "c439c754c5ade0f9649e7db8c11ad9d7231ec73ae5ae1d5ed5474fd00958c7d8",
+      "output_digest": "9fa88869a6258d91670dbf6d0c79464dce0c56c9651f13630e2be28359b6c2fa",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -81629,7 +81629,7 @@
       "input_hash": "6986acabaa8eb87f4cd31b5f0430085f71fcc3d6a46f1233225bd6e6b1bbd5f6",
       "output_digest": "5ceecb6184c92d0f320610b860b0d41a51dfd9a961b7d60be672be6ea387785e",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -82887,7 +82887,7 @@
       "input_hash": "28c25abd948ed38c34f7b81594a76ff754a7a184a43dd8840a084a9b964d426c",
       "output_digest": "377c6520b612f08bde973ea76382f74b1e68a665861f4c9ee3cbdf89abdedf26",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -84167,7 +84167,7 @@
       "input_hash": "34ada3e819f7dabd06102af9d0d87aee4a3d552ac520632d6b47b7923d46d5eb",
       "output_digest": "b3094bd4b8b986a555016a270af8d52b3deaa4c42851a8eb60d13079b641a9a7",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -85456,7 +85456,7 @@
       "input_hash": "dcdac6505a7f61b33bf3c5115183c086cefd3cc47f3a1e61a3f4f0b86e0bfdb8",
       "output_digest": "3cbcb7c7d36e0cb3eb06b428a81528c6e705e00694f53b82ac8eef57e4e5fb9f",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -86717,7 +86717,7 @@
       "input_hash": "e336487a7faa5e1688bb55424975d7809da874c8dc77504b6b6326337cefe9b1",
       "output_digest": "b03a23f363745665150ab4e6d38dfdd58e7a094fa2c8162cde351f14a88ec4dc",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -87990,15 +87990,17 @@
         "note": "Distance times speed, far away and at the closest point. The gap is relative to the size of the numbers it is made of."
       }
     ],
-    "notes": [],
+    "notes": [
+      "A nucleus as light as this would be knocked away itself. The model holds it still, so a real alpha particle would turn by a different angle."
+    ],
     "method_note": "The angle and distances are exact formulas. The path is an exact hyperbola; only its timing is found by a search, to about 12 figures.",
     "metadata": {
       "run_id": "gold-foil: light",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "74b98c5d4ffa9eacd83950180ff13828662c03e211e35357a4104bde0378fa09",
-      "output_digest": "9add7c9f8de39af9f1fea0972eabe3257ef2164074b80a1e17208015cd2f9ce4",
+      "output_digest": "1861ac602134ac23f719d57262645ddc4ad1a3e553ce376c51d2f86979006136",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -89288,7 +89290,7 @@
       "input_hash": "17897d8df2f505dd9b36430a78fc31dcbb53047a8f47789d8b70aa82adf6a63f",
       "output_digest": "65eb5258794923208f7e993694a4d574553f6b4bdc4c759240e242f95de81cdd",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -89360,7 +89362,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -89451,9 +89453,9 @@
       "run_id": "fission: default",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "53f5ae3e562457425a963c8b0b5c484d63312e4af02b24647fc50983bb5b4eb6",
-      "output_digest": "3054cb97542c05cb5f746016f0b92fecf46854828fe70c7d9fdc0b4ea9c8f8aa",
+      "output_digest": "199224e3d547f551620a161524f35b53bb51d08001c6acd5ae3b00743381e136",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -89622,7 +89624,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -89709,9 +89711,9 @@
       "run_id": "fission: steady",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "53c6706e9349eee109d4e284f12f326c26775165766ec50f7fa0b9f562f5deec",
-      "output_digest": "12e01b720ce995120225a1510db3a2d85725c0174aa0e5a450c1ba47c290dd6d",
+      "output_digest": "3953da78938c2eb72195b4fbea5461f54ab29c4224f5375b08361ddf09a37ed6",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -89880,7 +89882,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -89969,9 +89971,9 @@
       "run_id": "fission: dies",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "de11b025678c25e838385aba27890cf98d66879ebb6d3cdc58d4e7bbadf89a2f",
-      "output_digest": "351abb2efc4d792d663903024db90a750cc2520d4e7df3994e1aec812b2d7f74",
+      "output_digest": "c4265c07420da42d4e22f2d81a29223b0663d5f48324246c7741fd9c28cc414b",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -90140,7 +90142,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -90225,9 +90227,9 @@
       "run_id": "fission: stops",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "348c98b9ece1e98ce49bcc4d8acad157c9c2788479cebd058003f641a845b06f",
-      "output_digest": "b9a91e563f369860c86c8128bf60c7a6d4417f146b6d899430d8bfd293aafead",
+      "output_digest": "950ed597b06bbe209b2e0cda39c622d7e8a57adf34fee22d149570831d906f48",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -90396,7 +90398,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -90477,9 +90479,9 @@
       "run_id": "fission: fast",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "5fcb3bed10d3357621bdeb4f0b2ce1aacd8963e3764716827f76744ae59cbe26",
-      "output_digest": "fbb63230e0252098f2110ea1a0ce6f2526478268597b5d47d23470cef4585d74",
+      "output_digest": "01f1bd0890fcfce997dbdd93576df08492ac603a2ab564470d6cc5e26df62521",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -90648,7 +90650,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -90728,9 +90730,9 @@
       "run_id": "fission: small",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "0b61e458d3d68980e347823b203f25ec155f51d079be5632ba6720b9b05c058c",
-      "output_digest": "3d5c22f6dc183ba2ff7f2b8dfba8bc657d390913459de56fd482e9d0ca99a74e",
+      "output_digest": "1107356624eb1daf007ac876fda8b06b7771c9463adf873c1364e9a7fe3909aa",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -90899,7 +90901,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -90990,9 +90992,9 @@
       "run_id": "fission: runaway",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "41bb67dac272ca0b589324d67a9d6e0ad02820fe1849a5339149dd29eff28bff",
-      "output_digest": "7bf9e5a07d9cc0372f1f8890379485115e32fdfacfd4bf23ed35543787bd078f",
+      "output_digest": "2bfdf6ddcfaa7ce78f5d653f83684a42162806db047f086171834ff859798be6",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -91161,7 +91163,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -91252,9 +91254,9 @@
       "run_id": "fission: other split",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "3e63f8e2a306a25913eba9288c3305a61e5a15236ed835ba684c7be872da9d1f",
-      "output_digest": "174aff0e753a5985da98ed2f44d0d71eb083b1224cbf0ea68fa045c0d6036c2b",
+      "output_digest": "8f65262c0fdb5f6d64d8e3823085b429681f7b9436ee949cac97313d56a68f17",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -91423,7 +91425,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -91512,9 +91514,9 @@
       "run_id": "fission: barely",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "96599ba44e9542d1eef58d5e9d3b99b15ac5bfcb0fe922f3c227435adee74cc0",
-      "output_digest": "7e70c230db94b843379b19e4cb4df22c8cc60c1f32fdf95be49746b63f8233c2",
+      "output_digest": "281cfbe4868d14be3d0f5864c581633760d1e6a48e45a2b20b0673bbbc6fbde3",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -91648,6 +91650,266 @@
       "fuel_per_day": 3.6440158828344265
     }
   },
+  "fission: unlucky": {
+    "model": {
+      "id": "physics.foundations.fission",
+      "version": "1.0.0",
+      "name": "Fission (IB Foundations)",
+      "description": "A chain reaction in uranium-235, generation by generation, held by control rods, and the energy that each fission releases."
+    },
+    "units": {
+      "energy": "MeV",
+      "power": "MW",
+      "mass": "u",
+      "fuel": "kg"
+    },
+    "assumptions": [
+      {
+        "id": "shares",
+        "statement": "Each neutron has the same chances, whatever happened before. The shares are made up to show the idea; a real reactor's depend on its size, fuel and temperature."
+      },
+      {
+        "id": "moderator",
+        "statement": "Without a moderator the neutrons stay fast, and uranium-238 captures most of them before they split a uranium-235 nucleus: here 90%, an illustration."
+      },
+      {
+        "id": "one_reaction",
+        "statement": "Every fission makes the same two nuclei. Really there are hundreds of ways to split, and the products decay and release some 20 MeV more later."
+      },
+      {
+        "id": "generations",
+        "statement": "All neutrons of a generation act at once. In a real reactor a few come seconds late, which gives the control rods time to act."
+      }
+    ],
+    "equations": [
+      {
+        "id": "multiplication",
+        "text": "k = neutrons per fission × share that causes another",
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
+      },
+      {
+        "id": "growth",
+        "text": "fissions after g generations = 100 × kᵍ",
+        "meaning": "The average. Single runs scatter around it."
+      },
+      {
+        "id": "energy",
+        "text": "E = Δm × c², with 1 u × c² = 931.5 MeV",
+        "meaning": "The products are lighter than what went in. The missing mass is the energy."
+      },
+      {
+        "id": "power",
+        "text": "fissions a second = power ÷ energy of one fission",
+        "meaning": "The heat goes through a heat exchanger to the turbines."
+      }
+    ],
+    "lines": [
+      {
+        "id": "fissions",
+        "label": "This reaction",
+        "x": [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0],
+        "y": [100.0, 92.0, 81.0, 80.0, 79.0, 74.0, 81.0, 70.0, 64.0, 62.0, 65.0, 57.0, 60.0]
+      },
+      {
+        "id": "average",
+        "label": "Average",
+        "x": [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0],
+        "y": [
+          100.0, 101.28000000000002, 102.57638400000002, 103.88936171520004, 105.21914554515462,
+          106.56595060813261, 107.92999477591674, 109.31149870904848, 110.71068589252431,
+          112.12778267194865, 113.56301829014961, 115.01662492426352, 116.48883772329413
+        ]
+      },
+      {
+        "id": "by_rods",
+        "label": "Neutrons that go on",
+        "x": [0.0, 100.0],
+        "y": [1.6, 0.0]
+      },
+      {
+        "id": "one",
+        "label": "Steady",
+        "x": [0.0, 100.0],
+        "y": [1.0, 1.0]
+      },
+      {
+        "id": "here",
+        "label": "This run",
+        "x": [36.7],
+        "y": [1.0128000000000001]
+      }
+    ],
+    "checks": [
+      {
+        "id": "neutrons",
+        "label": "Every neutron is accounted for",
+        "value": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "Escaped, absorbed, captured or used for the next fission. The gap is relative to the size of the numbers it is made of."
+      },
+      {
+        "id": "fuel",
+        "label": "A day's fuel holds a day's energy",
+        "value": 1.2056327160493826e-16,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "Mass times energy per kilogram, against power times time. The gap is relative to the size of the numbers it is made of."
+      },
+      {
+        "id": "steady",
+        "label": "With the steady rod share one neutron goes on",
+        "value": 0.0,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "The shares multiplied again with that rod share. The gap is relative to the size of the numbers it is made of."
+      }
+    ],
+    "notes": [],
+    "method_note": "The averages and energies are exact formulas with measured masses (AME2020). The reaction itself is drawn at random: another seed gives another one.",
+    "metadata": {
+      "run_id": "fission: unlucky",
+      "created_at": "2026-01-01T00:00:00Z",
+      "input_hash": "ed58971de6913b7739e8fb3bf691886ef641df861c9eb872dcc14f947ab0bdf2",
+      "output_digest": "7eba7ff79c6aa65d6113bf9d51332cc52fee444c42520444bdf84a9c7eecc237",
+      "simforge_version": "0.1.0",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "test",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "elapsed_ms": 1,
+      "experiment_saved": true,
+      "saved_run": null
+    },
+    "parameters": {
+      "rods": 36.7,
+      "moderator": "water",
+      "released": 2.5,
+      "escaped": 20.0,
+      "captured": 20.0,
+      "reaction": "barium_krypton",
+      "power": 3000.0,
+      "seed": 3
+    },
+    "result": {
+      "multiplication": 1.0128000000000001,
+      "behaviour": "grows",
+      "after": 116.48883772329413,
+      "steady_rods": 37.5,
+      "captured_used": 20.0,
+      "generations": [
+        {
+          "fissions": 100,
+          "neutrons": 250,
+          "escaped": 48,
+          "absorbed": 84,
+          "captured": 26
+        },
+        {
+          "fissions": 92,
+          "neutrons": 229,
+          "escaped": 41,
+          "absorbed": 85,
+          "captured": 22
+        },
+        {
+          "fissions": 81,
+          "neutrons": 205,
+          "escaped": 33,
+          "absorbed": 66,
+          "captured": 26
+        },
+        {
+          "fissions": 80,
+          "neutrons": 205,
+          "escaped": 45,
+          "absorbed": 54,
+          "captured": 27
+        },
+        {
+          "fissions": 79,
+          "neutrons": 197,
+          "escaped": 39,
+          "absorbed": 61,
+          "captured": 23
+        },
+        {
+          "fissions": 74,
+          "neutrons": 191,
+          "escaped": 33,
+          "absorbed": 62,
+          "captured": 15
+        },
+        {
+          "fissions": 81,
+          "neutrons": 205,
+          "escaped": 38,
+          "absorbed": 71,
+          "captured": 26
+        },
+        {
+          "fissions": 70,
+          "neutrons": 181,
+          "escaped": 43,
+          "absorbed": 53,
+          "captured": 21
+        },
+        {
+          "fissions": 64,
+          "neutrons": 160,
+          "escaped": 32,
+          "absorbed": 49,
+          "captured": 17
+        },
+        {
+          "fissions": 62,
+          "neutrons": 157,
+          "escaped": 31,
+          "absorbed": 44,
+          "captured": 17
+        },
+        {
+          "fissions": 65,
+          "neutrons": 160,
+          "escaped": 31,
+          "absorbed": 52,
+          "captured": 20
+        },
+        {
+          "fissions": 57,
+          "neutrons": 141,
+          "escaped": 26,
+          "absorbed": 45,
+          "captured": 10
+        },
+        {
+          "fissions": 60,
+          "neutrons": 150,
+          "escaped": 37,
+          "absorbed": 50,
+          "captured": 15
+        }
+      ],
+      "mass_lost": 0.18602116788001055,
+      "energy": 173.27762104707182,
+      "energy_joules": 2.7762135563672508,
+      "fissions_per_second": 10.80608511949484,
+      "fuel_per_day": 3.6440158828344265,
+      "energy_per_kilogram": 7.113031565559103
+    },
+    "summary": {
+      "multiplication": 1.0128000000000001,
+      "behaviour": "grows",
+      "energy": 173.27762104707182,
+      "fuel_per_day": 3.6440158828344265
+    }
+  },
   "fission: almost": {
     "model": {
       "id": "physics.foundations.fission",
@@ -91683,7 +91945,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -91772,9 +92034,9 @@
       "run_id": "fission: almost",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "8b480b678233f82f58498f5e81087081130b55a68afe0acb011f820f03c0b2a3",
-      "output_digest": "37f9a94246465c329f48e820b885fe06b18f2ef9f79f442f4319279f9b1691f0",
+      "output_digest": "eab6817fda57319cd02962086eb09520a060bd6ed2cf488fbd56a813b45b55dc",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -92196,7 +92458,7 @@
       "input_hash": "3bc61ffc9eba98a70a8e4695733299419a3a594bde3190dededf6bb1ff6054b6",
       "output_digest": "d6d6d1f349b7c32e9e5b151228d41d85bde063a31514040d4df2866960d7a027",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -92523,7 +92785,7 @@
       "input_hash": "af6d16cb2bc8ab28f45700227fe4d2ff84cfd7f0d74b07636b0d0dcc3bd6be7d",
       "output_digest": "9bb9a3e9b775803712431e66f57c88c2cb0518dfeaa21ba4b2eaf08131f31c49",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -92850,7 +93112,7 @@
       "input_hash": "1fe0c854b92fea227e0a450510c6feabe7e61147d112c612a08c5ab4fb7c5d0d",
       "output_digest": "74102a6a3037a7e5db3af124fb1ab01503f0a30e62c9a18d693205961fcc62f4",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -93177,7 +93439,7 @@
       "input_hash": "e3563ad7d17c81b98a3fd7ff025eb18e2acf22b81c15a090bdb849de0416c13e",
       "output_digest": "a321a055e2470427f06e33cc7f06c165650839733d25ea7713ee22356cf5e6ab",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -93504,7 +93766,7 @@
       "input_hash": "95782ef8f22e046d2d5928007bab2bf2797c6e133e2a092a2ac2df185fd48063",
       "output_digest": "4a95c348ec27d707d72160004e61d74855fe11cc184aaad6a8cdb1c2ea1990df",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -93831,7 +94093,7 @@
       "input_hash": "6a2c63a491ec16dc3ed633caaa3d7944c50a57a775001d1e6870fa82aa6ade1d",
       "output_digest": "d3e34e599f5e4dbc6baf42be033674e2138b20cce8ae5a7cf3d6d32bcc8ddfc1",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -94158,7 +94420,7 @@
       "input_hash": "7c456d785f8af8a132cab1268fd65d7c43bb3ef4945705d810c7140685e24b09",
       "output_digest": "db2d760c4a4f9265ff2a624302d65c7c846b889e8250ffe04b3ae36983241d0f",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -94485,7 +94747,7 @@
       "input_hash": "9f292d679ee6c81c59a63997747620bf6767502ac1b521b06e4e4c7e58065043",
       "output_digest": "23f9579aaf0fef204e2f20565b5ba4b30b20cdee626548b532ff051ac42b9458",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",

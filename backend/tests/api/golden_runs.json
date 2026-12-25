@@ -3403,7 +3403,7 @@
  {
   "model_id": "physics.foundations.greenhouse",
   "model_version": "1.0.0",
-  "output_digest": "5b921de20273825829adae8a904a54a7e024fedd32377aef55e2d45289ebc847",
+  "output_digest": "c93b458665ae367e40d6ba084ba52d70f547ad3367890ccb93dc505ae75215ff",
   "inputs": {
    "absorbed": 63.0,
    "albedo": 0.23,
@@ -3469,7 +3469,7 @@
  {
   "model_id": "physics.foundations.fission",
   "model_version": "1.0.0",
-  "output_digest": "5b927779a7b187a2975a1db721cb511f53ba7b23b466cdf5e9bc9ef0d5539543",
+  "output_digest": "e7a5709403b1fe1ddc5ffc42aa2ca9e7edefeb5b6b56ee865e8892a97d43971c",
   "inputs": {
    "captured": 23.0,
    "escaped": 17.0,

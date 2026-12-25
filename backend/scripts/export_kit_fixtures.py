@@ -447,6 +447,7 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("fission: runaway", P + "fission", {"rods": 0, "escaped": 0, "captured": 0, "released": 3}),
     ("fission: other split", P + "fission", {"reaction": "xenon_strontium", "power": 100}),
     ("fission: barely", P + "fission", {"rods": 36.7}),
+    ("fission: unlucky", P + "fission", {"rods": 36.7, "seed": 3}),
     ("fission: almost", P + "fission", {"rods": 38.2}),
     ("stars: default", P + "stars", {}),
     (

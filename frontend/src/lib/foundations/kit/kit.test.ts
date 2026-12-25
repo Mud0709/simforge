@@ -757,6 +757,11 @@ describe("greenhouse, energy levels, gold foil, fission and stars", () => {
     expect(say("fission: steady")).toMatch(/steady: that is how a reactor runs/);
     expect(say("fission: fast")).toMatch(/needs a moderator/);
     expect(say("fission: small")).toMatch(/Even without control rods/);
+    // 100 × 1.0128¹² = 116.
+    expect(say("fission: unlucky")).toMatch(
+      /grows.*have become 60 here, by chance: the average is 116/,
+    );
+    expect(say("fission: default")).not.toMatch(/by chance/); // grows, and has grown
   });
   it("stars", () => {
     expect(say("stars: default")).toMatch(/main sequence.*as large as the Sun.*32\.6 light years/);

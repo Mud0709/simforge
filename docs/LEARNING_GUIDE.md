@@ -8360,7 +8360,7 @@ If everyone who hears a rumour tells more than one new person, it spreads. If fe
 uranium-235 nucleus, which sets 2 or 3 neutrons free. Some escape, some are absorbed by the **control rods**, some are
 captured without a split. What counts is how many are left to split another nucleus, `k`:
 
-<!-- src: backend/src/simforge/foundations/physics/fission/model.py:99-99 -->
+<!-- src: backend/src/simforge/foundations/physics/fission/model.py:100-100 -->
 ```python
     k = r.released * stay * free * split
 ```
@@ -8394,7 +8394,7 @@ No telescope shows most stars as more than a dot. But colour gives the temperatu
 temperature gives off `σT⁴`. If a cool star still shines brightly, it must have a lot of square metres. From
 `L = 4πR²σT⁴`:
 
-<!-- src: backend/src/simforge/foundations/physics/stars/model.py:132-133 -->
+<!-- src: backend/src/simforge/foundations/physics/stars/model.py:133-134 -->
 ```python
     metres = math.sqrt(power / (4 * math.pi * SIGMA)) / t**2
     radius = metres / SUN_RADIUS

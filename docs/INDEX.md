@@ -94,7 +94,7 @@ is in `CLAUDE.md`).
 - 178-211: Phase 7: Integration and visual polish ⏳
 - 212-256: Track A: IB Foundations (ADDITIVE) ⏳
 
-## `SCIENTIFIC_VALIDATION.md` (5402 lines)
+## `SCIENTIFIC_VALIDATION.md` (5403 lines)
 - 6-32: Principles
 - 33-226: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 38-49: Model
@@ -458,11 +458,11 @@ is in `CLAUDE.md`).
   - 5331-5341: Tested
   - 5342-5349: Per-run checks
   - 5350-5356: Known limitations
-- 5357-5402: IB Foundations, eighth set: climate, the atom and stars
+- 5357-5403: IB Foundations, eighth set: climate, the atom and stars
   - 5369-5377: Formulas
   - 5378-5387: Tested
   - 5388-5396: Per-run checks
-  - 5397-5402: Known limitations
+  - 5397-5403: Known limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (2808 lines)
 - 17-68: How to use this guide
