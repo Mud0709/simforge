@@ -245,6 +245,7 @@ recorded plan; built modules are marked ✅ below).
 | P12-P15 ✅ | Springs (A.2, A.3), buoyancy and viscous drag (A.2), resistivity and sensors (B.5), background count and decay chains (E.3); a Sankey diagram on the energy page | built 2026-12-24 as four pages; Track B order unchanged |
 | P16, P17 ✅ | The electric field of two charges (D.2), a charge between two plates with an optional magnetic field (D.3) | built 2026-12-24 as two pages; Track B order unchanged |
 | E11, E12, Q5, Q6 ✅ | Common pool resources (2.8), the Phillips curve (3.3 HL), expected value (AA 4.7), sampling (AA 4.1) | built 2026-12-24 as four pages; Track B order unchanged |
+| E13, E14, Q7, P18 ✅ | Fiscal policy (3.6), market power (2.11 HL), the inverse normal (AA 4.9, 4.12), refraction (C.3) | built 2026-12-25 as four pages; Track B order unchanged |
 | P6, E10, Q4 ✅ | Travelling waves (C.2), two-source interference (C.3), monetary policy (3.5), conditional probability (AA 4.6, 4.11, 4.13) | built 2026-12-24 as four pages; Track B order unchanged |
 
 **Track B is the primary sequence and progresses independently.** The interleaving points are

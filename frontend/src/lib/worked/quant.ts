@@ -231,6 +231,54 @@ export const quant: Formulas = {
       },
     ];
   },
+  "quant.foundations.inverse_normal": ({ parameters: p, result: r }) => {
+    if (p.find === "both")
+      return [
+        {
+          finds: "Standard deviation",
+          formula: "σ = (x₂ − x₁) ÷ (z₂ − z₁)",
+          numbers: (n) => `(${n(p.value_2!)} − ${n(p.value_1!)}) ÷ (${n(r.z)} − ${n(r.z_1!)})`,
+          value: r.spread,
+          where: "Subtracting the two equations x = μ + zσ makes μ disappear.",
+        },
+        {
+          finds: "Mean",
+          formula: "μ = x₁ − z₁σ",
+          numbers: (n) => `${n(p.value_1!)} − ${n(r.z_1!)} × ${n(r.spread)}`,
+          value: r.mean,
+        },
+      ];
+    const from = `z is the calculator’s invNorm(${Number((p.side === "above" ? p.probability! : r.below).toPrecision(6))}, 0, 1)${p.side === "above" ? " with its sign changed, because the share is above x" : ""}.`;
+    if (p.find === "mean")
+      return [
+        {
+          finds: "Mean",
+          formula: "μ = x − zσ",
+          numbers: (n) => `${n(p.value!)} − ${n(r.z)} × ${n(p.spread!)}`,
+          value: r.mean,
+          where: from,
+        },
+      ];
+    if (p.find === "spread")
+      return [
+        {
+          finds: "Standard deviation",
+          formula: "σ = (x − μ) ÷ z",
+          numbers: (n) => `(${n(p.value!)} − ${n(p.mean!)}) ÷ ${n(r.z)}`,
+          value: r.spread,
+          where: from,
+        },
+      ];
+    return [
+      {
+        finds: p.side === "middle" ? "Upper end" : "The value x",
+        formula: "x = μ + zσ",
+        numbers: (n) => `${n(p.mean!)} + ${n(r.z)} × ${n(p.spread!)}`,
+        value: p.side === "above" ? r.low! : r.high!,
+        where: from,
+      },
+    ];
+  },
 };
 
 function choose(n: number, k: number): number {

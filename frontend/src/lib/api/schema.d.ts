@@ -545,6 +545,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/economy/fiscal-policy/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Fiscal Policy Info */
+    get: operations["fiscal_policy_info_api_v1_foundations_economy_fiscal_policy_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/fiscal-policy/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Fiscal Policy */
+    post: operations["simulate_fiscal_policy_api_v1_foundations_economy_fiscal_policy_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/economy/gdp/info": {
     parameters: {
       query?: never;
@@ -658,6 +692,40 @@ export interface paths {
     put?: never;
     /** Simulate Intervention */
     post: operations["simulate_intervention_api_v1_foundations_economy_intervention_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/market-power/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Market Power Info */
+    get: operations["market_power_info_api_v1_foundations_economy_market_power_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/economy/market-power/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Market Power */
+    post: operations["simulate_market_power_api_v1_foundations_economy_market_power_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1395,6 +1463,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/physics/refraction/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Refraction Info */
+    get: operations["refraction_info_api_v1_foundations_physics_refraction_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/refraction/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Refraction */
+    post: operations["simulate_refraction_api_v1_foundations_physics_refraction_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/physics/resistance/info": {
     parameters: {
       query?: never;
@@ -1797,6 +1899,40 @@ export interface paths {
     put?: never;
     /** Simulate Expected Value */
     post: operations["simulate_expected_value_api_v1_foundations_quant_expected_value_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/quant/inverse-normal/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Inverse Normal Info */
+    get: operations["inverse_normal_info_api_v1_foundations_quant_inverse_normal_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/quant/inverse-normal/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Inverse Normal */
+    post: operations["simulate_inverse_normal_api_v1_foundations_quant_inverse_normal_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -7993,6 +8129,291 @@ export interface components {
        */
       mc_sd: number;
     };
+    /** FiscalPolicyInputs */
+    FiscalPolicyInputs: {
+      /**
+       * Ad Slope
+       * @description How much less is bought per index point on the price level, in $ billion.
+       * @default 5
+       */
+      ad_slope?: number;
+      /**
+       * Crowding Out
+       * @description Private investment lost for each extra $100 the government borrows, in $.
+       * @default 0
+       */
+      crowding_out?: number;
+      /**
+       * Government
+       * @description Government spending before the change, in $ billion.
+       * @default 200
+       */
+      government?: number;
+      /**
+       * Government Change
+       * @description Change in government spending, in $ billion.
+       * @default 40
+       */
+      government_change?: number;
+      /**
+       * Imported
+       * @description Of each extra $100 earned, how much is spent on imports (MPM), in $.
+       * @default 15
+       */
+      imported?: number;
+      /**
+       * Potential Output
+       * @description Output at full employment, $ billion.
+       * @default 1000
+       */
+      potential_output?: number;
+      /**
+       * Revenue
+       * @description Tax revenue before the change, in $ billion.
+       * @default 190
+       */
+      revenue?: number;
+      /**
+       * Rounds
+       * @description Count only the first round of spending, or every round that follows from it (the Keynesian multiplier, HL).
+       * @default first
+       * @enum {string}
+       */
+      rounds?: "first" | "all";
+      /**
+       * Saved
+       * @description Of each extra $100 earned, how much is saved (MPS), in $.
+       * @default 10
+       */
+      saved?: number;
+      /**
+       * Spending
+       * @description Total spending before the change at a price level of 100, in $ billion.
+       * @default 870
+       */
+      spending?: number;
+      /**
+       * Sras Slope
+       * @description Neoclassical only: how much more firms make in the short run per index point on the price level, in $ billion.
+       * @default 10
+       */
+      sras_slope?: number;
+      /**
+       * Supply Model
+       * @description Which aggregate supply curve to use.
+       * @default keynesian
+       * @enum {string}
+       */
+      supply_model?: "keynesian" | "neoclassical";
+      /**
+       * Tax Change
+       * @description Change in the taxes households pay, in $ billion, whatever they earn; below 0 for a tax cut.
+       * @default 0
+       */
+      tax_change?: number;
+      /**
+       * Taxed
+       * @description Of each extra $100 earned, how much goes in tax (MPT), in $.
+       * @default 25
+       */
+      taxed?: number;
+    };
+    /** FiscalPolicyRequest */
+    FiscalPolicyRequest: {
+      /**
+       * Ad Slope
+       * @description How much less is bought per index point on the price level, in $ billion.
+       * @default 5
+       */
+      ad_slope?: number;
+      /**
+       * Crowding Out
+       * @description Private investment lost for each extra $100 the government borrows, in $.
+       * @default 0
+       */
+      crowding_out?: number;
+      /**
+       * Government
+       * @description Government spending before the change, in $ billion.
+       * @default 200
+       */
+      government?: number;
+      /**
+       * Government Change
+       * @description Change in government spending, in $ billion.
+       * @default 40
+       */
+      government_change?: number;
+      /**
+       * Imported
+       * @description Of each extra $100 earned, how much is spent on imports (MPM), in $.
+       * @default 15
+       */
+      imported?: number;
+      /**
+       * Potential Output
+       * @description Output at full employment, $ billion.
+       * @default 1000
+       */
+      potential_output?: number;
+      /**
+       * Revenue
+       * @description Tax revenue before the change, in $ billion.
+       * @default 190
+       */
+      revenue?: number;
+      /**
+       * Rounds
+       * @description Count only the first round of spending, or every round that follows from it (the Keynesian multiplier, HL).
+       * @default first
+       * @enum {string}
+       */
+      rounds?: "first" | "all";
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Saved
+       * @description Of each extra $100 earned, how much is saved (MPS), in $.
+       * @default 10
+       */
+      saved?: number;
+      /**
+       * Spending
+       * @description Total spending before the change at a price level of 100, in $ billion.
+       * @default 870
+       */
+      spending?: number;
+      /**
+       * Sras Slope
+       * @description Neoclassical only: how much more firms make in the short run per index point on the price level, in $ billion.
+       * @default 10
+       */
+      sras_slope?: number;
+      /**
+       * Supply Model
+       * @description Which aggregate supply curve to use.
+       * @default keynesian
+       * @enum {string}
+       */
+      supply_model?: "keynesian" | "neoclassical";
+      /**
+       * Tax Change
+       * @description Change in the taxes households pay, in $ billion, whatever they earn; below 0 for a tax cut.
+       * @default 0
+       */
+      tax_change?: number;
+      /**
+       * Taxed
+       * @description Of each extra $100 earned, how much goes in tax (MPT), in $.
+       * @default 25
+       */
+      taxed?: number;
+    };
+    /** FiscalPolicyResponse */
+    FiscalPolicyResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["FiscalPolicyInputs"];
+      result: components["schemas"]["FiscalPolicyResult"];
+      summary: components["schemas"]["FiscalPolicySummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** FiscalPolicyResult */
+    FiscalPolicyResult: {
+      after: components["schemas"]["Economy"];
+      before: components["schemas"]["Economy"];
+      /** Budget After */
+      budget_after: number;
+      /**
+       * Budget Before
+       * @description Tax revenue minus government spending; < 0: deficit.
+       */
+      budget_before: number;
+      /**
+       * Closing Spending
+       * @description The change in government spending at which output would equal potential output; null when crowding out undoes every dollar.
+       */
+      closing_spending: number | null;
+      /**
+       * Extra Tax
+       * @description Tax collected on the change in output.
+       */
+      extra_tax: number;
+      /**
+       * First Round
+       * @description Spending added before anyone spends it again.
+       */
+      first_round: number;
+      /**
+       * From Taxes
+       * @description The part of the first round that comes from taxes.
+       */
+      from_taxes: number;
+      /**
+       * Inflation
+       * @description Change in the price level as a fraction of its start.
+       */
+      inflation: number;
+      /**
+       * Investment Change
+       * @description Private investment crowded out (below 0).
+       */
+      investment_change: number;
+      /**
+       * Multiplier
+       * @description Total change in spending ÷ its first round.
+       */
+      multiplier: number;
+      /** Output Change */
+      output_change: number;
+      /**
+       * Spending Change
+       * @description Change in total spending at a given price level.
+       */
+      spending_change: number;
+    };
+    /** FiscalPolicySummary */
+    FiscalPolicySummary: {
+      /** Budget After */
+      budget_after: number;
+      /** Budget Before */
+      budget_before: number;
+      /** Closing Spending */
+      closing_spending: number | null;
+      /** Multiplier */
+      multiplier: number;
+      /** Output After */
+      output_after: number;
+      /** Output Before */
+      output_before: number;
+      /** Price Level After */
+      price_level_after: number;
+      /** Price Level Before */
+      price_level_before: number;
+      /** Spending Change */
+      spending_change: number;
+    };
     /** FitRule */
     FitRule: {
       /** Description */
@@ -11565,6 +11986,215 @@ export interface components {
       /** Quantity Traded */
       quantity_traded: number;
     };
+    /** InverseNormalInputs */
+    InverseNormalInputs: {
+      /**
+       * Find
+       * @description What is missing: the value, the mean μ, the standard deviation σ, or both.
+       * @default value
+       * @enum {string}
+       */
+      find?: "value" | "mean" | "spread" | "both";
+      /**
+       * Mean
+       * @description The mean μ.
+       * @default 170
+       */
+      mean?: number;
+      /**
+       * Probability
+       * @description The given probability.
+       * @default 0.9
+       */
+      probability?: number;
+      /**
+       * Probability 1
+       * @description P(X < x₁).
+       * @default 0.1
+       */
+      probability_1?: number;
+      /**
+       * Probability 2
+       * @description P(X < x₂).
+       * @default 0.95
+       */
+      probability_2?: number;
+      /**
+       * Side
+       * @description The probability is for values below x, above x, or in the middle around μ.
+       * @default below
+       * @enum {string}
+       */
+      side?: "below" | "above" | "middle";
+      /**
+       * Spread
+       * @description The standard deviation σ.
+       * @default 8
+       */
+      spread?: number;
+      /**
+       * Value
+       * @description The value x that the probability belongs to.
+       * @default 180
+       */
+      value?: number;
+      /**
+       * Value 1
+       * @description The first value, x₁.
+       * @default 160
+       */
+      value_1?: number;
+      /**
+       * Value 2
+       * @description The second value, x₂.
+       * @default 185
+       */
+      value_2?: number;
+    };
+    /** InverseNormalRequest */
+    InverseNormalRequest: {
+      /**
+       * Find
+       * @description What is missing: the value, the mean μ, the standard deviation σ, or both.
+       * @default value
+       * @enum {string}
+       */
+      find?: "value" | "mean" | "spread" | "both";
+      /**
+       * Mean
+       * @description The mean μ.
+       * @default 170
+       */
+      mean?: number;
+      /**
+       * Probability
+       * @description The given probability.
+       * @default 0.9
+       */
+      probability?: number;
+      /**
+       * Probability 1
+       * @description P(X < x₁).
+       * @default 0.1
+       */
+      probability_1?: number;
+      /**
+       * Probability 2
+       * @description P(X < x₂).
+       * @default 0.95
+       */
+      probability_2?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Side
+       * @description The probability is for values below x, above x, or in the middle around μ.
+       * @default below
+       * @enum {string}
+       */
+      side?: "below" | "above" | "middle";
+      /**
+       * Spread
+       * @description The standard deviation σ.
+       * @default 8
+       */
+      spread?: number;
+      /**
+       * Value
+       * @description The value x that the probability belongs to.
+       * @default 180
+       */
+      value?: number;
+      /**
+       * Value 1
+       * @description The first value, x₁.
+       * @default 160
+       */
+      value_1?: number;
+      /**
+       * Value 2
+       * @description The second value, x₂.
+       * @default 185
+       */
+      value_2?: number;
+    };
+    /** InverseNormalResponse */
+    InverseNormalResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["InverseNormalInputs"];
+      result: components["schemas"]["InverseNormalResult"];
+      summary: components["schemas"]["InverseNormalSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** InverseNormalResult */
+    InverseNormalResult: {
+      /**
+       * Below
+       * @description Share of the values below x (below x₂ with two values).
+       */
+      below: number;
+      /**
+       * High
+       * @description Where it ends; null: no upper end.
+       */
+      high: number | null;
+      /**
+       * Low
+       * @description Where the asked range starts; null: no lower end.
+       */
+      low: number | null;
+      /** Mean */
+      mean: number;
+      /** Spread */
+      spread: number;
+      /**
+       * Z
+       * @description How many standard deviations x is above the mean.
+       */
+      z: number;
+      /**
+       * Z 1
+       * @description z of the first value, when two are given.
+       */
+      z_1: number | null;
+    };
+    /** InverseNormalSummary */
+    InverseNormalSummary: {
+      /** Find */
+      find: string;
+      /** High */
+      high: number | null;
+      /** Low */
+      low: number | null;
+      /** Mean */
+      mean: number;
+      /** Spread */
+      spread: number;
+      /** Z */
+      z: number;
+    };
     /** JamContactRow */
     JamContactRow: {
       /** I */
@@ -12051,6 +12681,255 @@ export interface components {
        * @default 100
        */
       supply_slope?: number;
+    };
+    /** MarketPowerInputs */
+    MarketPowerInputs: {
+      /**
+       * Cost Rise
+       * @description How fast costs rise: the cost of one more unit grows by twice this much per unit made, in $.
+       * @default 0.04
+       */
+      cost_rise?: number;
+      /**
+       * Demand Slope
+       * @description How much the price must fall to sell one more unit a day, in $.
+       * @default 0.12
+       */
+      demand_slope?: number;
+      /**
+       * First Cost
+       * @description Cost of the very first unit, in $.
+       * @default 4
+       */
+      first_cost?: number;
+      /**
+       * Fixed Cost
+       * @description Costs that don't depend on output, such as rent, in $ a day.
+       * @default 200
+       */
+      fixed_cost?: number;
+      /**
+       * Horizon
+       * @description Before or after other firms had time to enter or leave (not for a monopoly).
+       * @default short
+       * @enum {string}
+       */
+      horizon?: "short" | "long";
+      /**
+       * Market
+       * @description A single firm, one of many with its own version of the product, or one of many that all sell the same thing.
+       * @default monopoly
+       * @enum {string}
+       */
+      market?: "monopoly" | "monopolistic" | "perfect";
+      /**
+       * Market Price
+       * @description Perfect competition: the going price, in $.
+       * @default 12
+       */
+      market_price?: number;
+      /**
+       * Price Cap
+       * @description Highest price the government allows, in $.
+       * @default 11
+       */
+      price_cap?: number;
+      /**
+       * Rule
+       * @description Whether the government limits the monopoly's price.
+       * @default none
+       * @enum {string}
+       */
+      rule?: "none" | "cap";
+      /**
+       * Top Price
+       * @description Price at which nobody buys any more, in $.
+       * @default 20
+       */
+      top_price?: number;
+    };
+    /** MarketPowerRequest */
+    MarketPowerRequest: {
+      /**
+       * Cost Rise
+       * @description How fast costs rise: the cost of one more unit grows by twice this much per unit made, in $.
+       * @default 0.04
+       */
+      cost_rise?: number;
+      /**
+       * Demand Slope
+       * @description How much the price must fall to sell one more unit a day, in $.
+       * @default 0.12
+       */
+      demand_slope?: number;
+      /**
+       * First Cost
+       * @description Cost of the very first unit, in $.
+       * @default 4
+       */
+      first_cost?: number;
+      /**
+       * Fixed Cost
+       * @description Costs that don't depend on output, such as rent, in $ a day.
+       * @default 200
+       */
+      fixed_cost?: number;
+      /**
+       * Horizon
+       * @description Before or after other firms had time to enter or leave (not for a monopoly).
+       * @default short
+       * @enum {string}
+       */
+      horizon?: "short" | "long";
+      /**
+       * Market
+       * @description A single firm, one of many with its own version of the product, or one of many that all sell the same thing.
+       * @default monopoly
+       * @enum {string}
+       */
+      market?: "monopoly" | "monopolistic" | "perfect";
+      /**
+       * Market Price
+       * @description Perfect competition: the going price, in $.
+       * @default 12
+       */
+      market_price?: number;
+      /**
+       * Price Cap
+       * @description Highest price the government allows, in $.
+       * @default 11
+       */
+      price_cap?: number;
+      /**
+       * Rule
+       * @description Whether the government limits the monopoly's price.
+       * @default none
+       * @enum {string}
+       */
+      rule?: "none" | "cap";
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Top Price
+       * @description Price at which nobody buys any more, in $.
+       * @default 20
+       */
+      top_price?: number;
+    };
+    /** MarketPowerResponse */
+    MarketPowerResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["MarketPowerInputs"];
+      result: components["schemas"]["MarketPowerResult"];
+      summary: components["schemas"]["MarketPowerSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** MarketPowerResult */
+    MarketPowerResult: {
+      /**
+       * Average Cost
+       * @description Null when nothing is made.
+       */
+      average_cost: number | null;
+      /** Best Price */
+      best_price: number | null;
+      /**
+       * Best Quantity
+       * @description Where price equals marginal cost.
+       */
+      best_quantity: number | null;
+      /**
+       * Capped
+       * @description The price limit is what sets the price.
+       */
+      capped: boolean;
+      /** Consumer Surplus */
+      consumer_surplus: number | null;
+      /**
+       * Elasticity
+       * @description Size of the price elasticity of demand here.
+       */
+      elasticity: number | null;
+      /** Marginal Cost */
+      marginal_cost: number;
+      /**
+       * Marginal Revenue
+       * @description What one more unit would add to revenue, without a price limit.
+       */
+      marginal_revenue: number;
+      /** Price */
+      price: number;
+      /**
+       * Profit
+       * @description Revenue minus all costs, a normal profit included.
+       */
+      profit: number;
+      /**
+       * Profit Kind
+       * @enum {string}
+       */
+      profit_kind: "abnormal" | "normal" | "loss";
+      /**
+       * Quantity
+       * @description Units the firm makes a day.
+       */
+      quantity: number;
+      /** Revenue */
+      revenue: number;
+      /**
+       * Shortage
+       * @description Units wanted at the limited price but not made.
+       */
+      shortage: number;
+      /**
+       * Top Price
+       * @description Where the firm's own demand curve starts, after others entered or left.
+       */
+      top_price: number | null;
+      /** Total Cost */
+      total_cost: number;
+      /**
+       * Welfare Loss
+       * @description Surplus lost by making less than that, in $ a day.
+       */
+      welfare_loss: number;
+    };
+    /** MarketPowerSummary */
+    MarketPowerSummary: {
+      /** Market */
+      market: string;
+      /** Price */
+      price: number;
+      /** Profit */
+      profit: number;
+      /** Profit Kind */
+      profit_kind: string;
+      /** Quantity */
+      quantity: number;
+      /** Welfare Loss */
+      welfare_loss: number;
     };
     /** MarketRequest */
     MarketRequest: {
@@ -16476,6 +17355,10 @@ export interface components {
         | components["schemas"]["ExpectedValueResponse"]
         | components["schemas"]["SamplingResponse"]
         | components["schemas"]["ChargesResponse"]
+        | components["schemas"]["FiscalPolicyResponse"]
+        | components["schemas"]["MarketPowerResponse"]
+        | components["schemas"]["InverseNormalResponse"]
+        | components["schemas"]["RefractionResponse"]
         | components["schemas"]["DeflectionResponse"];
     };
     /**
@@ -16490,6 +17373,152 @@ export interface components {
       h: number[];
       /** Order */
       order: number;
+    };
+    /** RefractionInputs */
+    RefractionInputs: {
+      /**
+       * Angle
+       * @description Angle of incidence, between the ray and the normal, in °.
+       * @default 40
+       */
+      angle?: number;
+      /**
+       * Index 1
+       * @description Refractive index where the light comes from.
+       * @default 1
+       */
+      index_1?: number;
+      /**
+       * Index 2
+       * @description Refractive index on the other side.
+       * @default 1.5
+       */
+      index_2?: number;
+      /**
+       * Wavelength
+       * @description Wavelength of the light in a vacuum, in nm.
+       * @default 600
+       */
+      wavelength?: number;
+    };
+    /** RefractionRequest */
+    RefractionRequest: {
+      /**
+       * Angle
+       * @description Angle of incidence, between the ray and the normal, in °.
+       * @default 40
+       */
+      angle?: number;
+      /**
+       * Index 1
+       * @description Refractive index where the light comes from.
+       * @default 1
+       */
+      index_1?: number;
+      /**
+       * Index 2
+       * @description Refractive index on the other side.
+       * @default 1.5
+       */
+      index_2?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Wavelength
+       * @description Wavelength of the light in a vacuum, in nm.
+       * @default 600
+       */
+      wavelength?: number;
+    };
+    /** RefractionResponse */
+    RefractionResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["RefractionInputs"];
+      result: components["schemas"]["RefractionResult"];
+      summary: components["schemas"]["RefractionSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** RefractionResult */
+    RefractionResult: {
+      /**
+       * Bend
+       * @description How far the ray turns, towards the normal > 0, in °.
+       */
+      bend: number | null;
+      /**
+       * Critical Angle
+       * @description In °; null unless the second side has the smaller index.
+       */
+      critical_angle: number | null;
+      /**
+       * Frequency
+       * @description The same on both sides, in 10¹⁴ Hz.
+       */
+      frequency: number;
+      /**
+       * Reflected Share
+       * @description Share of unpolarised light that is reflected (beyond the IB course).
+       */
+      reflected_share: number;
+      /**
+       * Refracted Angle
+       * @description In °; null when nothing gets through.
+       */
+      refracted_angle: number | null;
+      /**
+       * Speed 1
+       * @description Speed of the light on the first side, in 10⁸ m/s.
+       */
+      speed_1: number;
+      /** Speed 2 */
+      speed_2: number;
+      /**
+       * Total Reflection
+       * @description All of the light stays on the first side.
+       */
+      total_reflection: boolean;
+      /**
+       * Wavelength 1
+       * @description Wavelength on the first side, in nm.
+       */
+      wavelength_1: number;
+      /** Wavelength 2 */
+      wavelength_2: number;
+    };
+    /** RefractionSummary */
+    RefractionSummary: {
+      /** Critical Angle */
+      critical_angle: number | null;
+      /** Reflected Share */
+      reflected_share: number;
+      /** Refracted Angle */
+      refracted_angle: number | null;
+      /** Speed 2 */
+      speed_2: number;
+      /** Total Reflection */
+      total_reflection: boolean;
     };
     /** RenameColumn */
     RenameColumn: {
@@ -21668,6 +22697,59 @@ export interface operations {
       };
     };
   };
+  fiscal_policy_info_api_v1_foundations_economy_fiscal_policy_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_fiscal_policy_api_v1_foundations_economy_fiscal_policy_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FiscalPolicyRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FiscalPolicyResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   gdp_info_api_v1_foundations_economy_gdp_info_get: {
     parameters: {
       query?: never;
@@ -21836,6 +22918,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["InterventionResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  market_power_info_api_v1_foundations_economy_market_power_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_market_power_api_v1_foundations_economy_market_power_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MarketPowerRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MarketPowerResponse"];
         };
       };
       /** @description Validation Error */
@@ -22966,6 +24101,59 @@ export interface operations {
       };
     };
   };
+  refraction_info_api_v1_foundations_physics_refraction_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_refraction_api_v1_foundations_physics_refraction_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RefractionRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RefractionResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   resistance_info_api_v1_foundations_physics_resistance_info_get: {
     parameters: {
       query?: never;
@@ -23580,6 +24768,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ExpectedValueResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  inverse_normal_info_api_v1_foundations_quant_inverse_normal_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_inverse_normal_api_v1_foundations_quant_inverse_normal_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InverseNormalRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InverseNormalResponse"];
         };
       };
       /** @description Validation Error */

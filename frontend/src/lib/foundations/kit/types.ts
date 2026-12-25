@@ -41,6 +41,10 @@ export interface KitResponses {
   "quant.foundations.sampling": Schemas["SamplingResponse"];
   "physics.foundations.charges": Schemas["ChargesResponse"];
   "physics.foundations.deflection": Schemas["DeflectionResponse"];
+  "economy.foundations.fiscal_policy": Schemas["FiscalPolicyResponse"];
+  "economy.foundations.market_power": Schemas["MarketPowerResponse"];
+  "quant.foundations.inverse_normal": Schemas["InverseNormalResponse"];
+  "physics.foundations.refraction": Schemas["RefractionResponse"];
   "quant.foundations.probability": Schemas["ProbabilityResponse"];
 }
 export type KitId = keyof KitResponses;

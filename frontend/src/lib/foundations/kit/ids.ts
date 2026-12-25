@@ -29,6 +29,10 @@ export const KIT_PAGES: Readonly<Record<KitId, string>> = {
   "quant.foundations.sampling": "/foundations/quant/sampling",
   "physics.foundations.charges": "/foundations/physics/charges",
   "physics.foundations.deflection": "/foundations/physics/deflection",
+  "economy.foundations.fiscal_policy": "/foundations/economy/fiscal-policy",
+  "economy.foundations.market_power": "/foundations/economy/market-power",
+  "quant.foundations.inverse_normal": "/foundations/quant/inverse-normal",
+  "physics.foundations.refraction": "/foundations/physics/refraction",
   "quant.foundations.probability": "/foundations/quant/probability",
 };
 

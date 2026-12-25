@@ -10322,6 +10322,489 @@
         "title": "FinalStats",
         "type": "object"
       },
+      "FiscalPolicyInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "ad_slope": {
+            "default": 5.0,
+            "description": "How much less is bought per index point on the price level, in $ billion.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Ad Slope",
+            "type": "number"
+          },
+          "crowding_out": {
+            "default": 0.0,
+            "description": "Private investment lost for each extra $100 the government borrows, in $.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Crowding Out",
+            "type": "number"
+          },
+          "government": {
+            "default": 200.0,
+            "description": "Government spending before the change, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Government",
+            "type": "number"
+          },
+          "government_change": {
+            "default": 40.0,
+            "description": "Change in government spending, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": -100000.0,
+            "title": "Government Change",
+            "type": "number"
+          },
+          "imported": {
+            "default": 15.0,
+            "description": "Of each extra $100 earned, how much is spent on imports (MPM), in $.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Imported",
+            "type": "number"
+          },
+          "potential_output": {
+            "default": 1000.0,
+            "description": "Output at full employment, $ billion.",
+            "maximum": 100000.0,
+            "minimum": 200.0,
+            "title": "Potential Output",
+            "type": "number"
+          },
+          "revenue": {
+            "default": 190.0,
+            "description": "Tax revenue before the change, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Revenue",
+            "type": "number"
+          },
+          "rounds": {
+            "default": "first",
+            "description": "Count only the first round of spending, or every round that follows from it (the Keynesian multiplier, HL).",
+            "enum": [
+              "first",
+              "all"
+            ],
+            "title": "Rounds",
+            "type": "string"
+          },
+          "saved": {
+            "default": 10.0,
+            "description": "Of each extra $100 earned, how much is saved (MPS), in $.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Saved",
+            "type": "number"
+          },
+          "spending": {
+            "default": 870.0,
+            "description": "Total spending before the change at a price level of 100, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Spending",
+            "type": "number"
+          },
+          "sras_slope": {
+            "default": 10.0,
+            "description": "Neoclassical only: how much more firms make in the short run per index point on the price level, in $ billion.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Sras Slope",
+            "type": "number"
+          },
+          "supply_model": {
+            "default": "keynesian",
+            "description": "Which aggregate supply curve to use.",
+            "enum": [
+              "keynesian",
+              "neoclassical"
+            ],
+            "title": "Supply Model",
+            "type": "string"
+          },
+          "tax_change": {
+            "default": 0.0,
+            "description": "Change in the taxes households pay, in $ billion, whatever they earn; below 0 for a tax cut.",
+            "maximum": 100000.0,
+            "minimum": -100000.0,
+            "title": "Tax Change",
+            "type": "number"
+          },
+          "taxed": {
+            "default": 25.0,
+            "description": "Of each extra $100 earned, how much goes in tax (MPT), in $.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Taxed",
+            "type": "number"
+          }
+        },
+        "title": "FiscalPolicyInputs",
+        "type": "object"
+      },
+      "FiscalPolicyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "ad_slope": {
+            "default": 5.0,
+            "description": "How much less is bought per index point on the price level, in $ billion.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Ad Slope",
+            "type": "number"
+          },
+          "crowding_out": {
+            "default": 0.0,
+            "description": "Private investment lost for each extra $100 the government borrows, in $.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Crowding Out",
+            "type": "number"
+          },
+          "government": {
+            "default": 200.0,
+            "description": "Government spending before the change, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Government",
+            "type": "number"
+          },
+          "government_change": {
+            "default": 40.0,
+            "description": "Change in government spending, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": -100000.0,
+            "title": "Government Change",
+            "type": "number"
+          },
+          "imported": {
+            "default": 15.0,
+            "description": "Of each extra $100 earned, how much is spent on imports (MPM), in $.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Imported",
+            "type": "number"
+          },
+          "potential_output": {
+            "default": 1000.0,
+            "description": "Output at full employment, $ billion.",
+            "maximum": 100000.0,
+            "minimum": 200.0,
+            "title": "Potential Output",
+            "type": "number"
+          },
+          "revenue": {
+            "default": 190.0,
+            "description": "Tax revenue before the change, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Revenue",
+            "type": "number"
+          },
+          "rounds": {
+            "default": "first",
+            "description": "Count only the first round of spending, or every round that follows from it (the Keynesian multiplier, HL).",
+            "enum": [
+              "first",
+              "all"
+            ],
+            "title": "Rounds",
+            "type": "string"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "saved": {
+            "default": 10.0,
+            "description": "Of each extra $100 earned, how much is saved (MPS), in $.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Saved",
+            "type": "number"
+          },
+          "spending": {
+            "default": 870.0,
+            "description": "Total spending before the change at a price level of 100, in $ billion.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Spending",
+            "type": "number"
+          },
+          "sras_slope": {
+            "default": 10.0,
+            "description": "Neoclassical only: how much more firms make in the short run per index point on the price level, in $ billion.",
+            "maximum": 100.0,
+            "minimum": 0.1,
+            "title": "Sras Slope",
+            "type": "number"
+          },
+          "supply_model": {
+            "default": "keynesian",
+            "description": "Which aggregate supply curve to use.",
+            "enum": [
+              "keynesian",
+              "neoclassical"
+            ],
+            "title": "Supply Model",
+            "type": "string"
+          },
+          "tax_change": {
+            "default": 0.0,
+            "description": "Change in the taxes households pay, in $ billion, whatever they earn; below 0 for a tax cut.",
+            "maximum": 100000.0,
+            "minimum": -100000.0,
+            "title": "Tax Change",
+            "type": "number"
+          },
+          "taxed": {
+            "default": 25.0,
+            "description": "Of each extra $100 earned, how much goes in tax (MPT), in $.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Taxed",
+            "type": "number"
+          }
+        },
+        "title": "FiscalPolicyRequest",
+        "type": "object"
+      },
+      "FiscalPolicyResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/FiscalPolicyInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/FiscalPolicyResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/FiscalPolicySummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "FiscalPolicyResponse",
+        "type": "object"
+      },
+      "FiscalPolicyResult": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "$ref": "#/components/schemas/Economy"
+          },
+          "before": {
+            "$ref": "#/components/schemas/Economy"
+          },
+          "budget_after": {
+            "title": "Budget After",
+            "type": "number"
+          },
+          "budget_before": {
+            "description": "Tax revenue minus government spending; < 0: deficit.",
+            "title": "Budget Before",
+            "type": "number"
+          },
+          "closing_spending": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The change in government spending at which output would equal potential output; null when crowding out undoes every dollar.",
+            "title": "Closing Spending"
+          },
+          "extra_tax": {
+            "description": "Tax collected on the change in output.",
+            "title": "Extra Tax",
+            "type": "number"
+          },
+          "first_round": {
+            "description": "Spending added before anyone spends it again.",
+            "title": "First Round",
+            "type": "number"
+          },
+          "from_taxes": {
+            "description": "The part of the first round that comes from taxes.",
+            "title": "From Taxes",
+            "type": "number"
+          },
+          "inflation": {
+            "description": "Change in the price level as a fraction of its start.",
+            "title": "Inflation",
+            "type": "number"
+          },
+          "investment_change": {
+            "description": "Private investment crowded out (below 0).",
+            "title": "Investment Change",
+            "type": "number"
+          },
+          "multiplier": {
+            "description": "Total change in spending \u00f7 its first round.",
+            "title": "Multiplier",
+            "type": "number"
+          },
+          "output_change": {
+            "title": "Output Change",
+            "type": "number"
+          },
+          "spending_change": {
+            "description": "Change in total spending at a given price level.",
+            "title": "Spending Change",
+            "type": "number"
+          }
+        },
+        "required": [
+          "multiplier",
+          "first_round",
+          "from_taxes",
+          "investment_change",
+          "spending_change",
+          "before",
+          "after",
+          "output_change",
+          "inflation",
+          "budget_before",
+          "budget_after",
+          "extra_tax",
+          "closing_spending"
+        ],
+        "title": "FiscalPolicyResult",
+        "type": "object"
+      },
+      "FiscalPolicySummary": {
+        "additionalProperties": false,
+        "properties": {
+          "budget_after": {
+            "title": "Budget After",
+            "type": "number"
+          },
+          "budget_before": {
+            "title": "Budget Before",
+            "type": "number"
+          },
+          "closing_spending": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closing Spending"
+          },
+          "multiplier": {
+            "title": "Multiplier",
+            "type": "number"
+          },
+          "output_after": {
+            "title": "Output After",
+            "type": "number"
+          },
+          "output_before": {
+            "title": "Output Before",
+            "type": "number"
+          },
+          "price_level_after": {
+            "title": "Price Level After",
+            "type": "number"
+          },
+          "price_level_before": {
+            "title": "Price Level Before",
+            "type": "number"
+          },
+          "spending_change": {
+            "title": "Spending Change",
+            "type": "number"
+          }
+        },
+        "required": [
+          "multiplier",
+          "spending_change",
+          "output_before",
+          "output_after",
+          "price_level_before",
+          "price_level_after",
+          "budget_before",
+          "budget_after",
+          "closing_spending"
+        ],
+        "title": "FiscalPolicySummary",
+        "type": "object"
+      },
       "FitRule": {
         "additionalProperties": false,
         "properties": {
@@ -17661,6 +18144,405 @@
         "title": "InterventionSummary",
         "type": "object"
       },
+      "InverseNormalInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "find": {
+            "default": "value",
+            "description": "What is missing: the value, the mean \u03bc, the standard deviation \u03c3, or both.",
+            "enum": [
+              "value",
+              "mean",
+              "spread",
+              "both"
+            ],
+            "title": "Find",
+            "type": "string"
+          },
+          "mean": {
+            "default": 170.0,
+            "description": "The mean \u03bc.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Mean",
+            "type": "number"
+          },
+          "probability": {
+            "default": 0.9,
+            "description": "The given probability.",
+            "maximum": 0.9999,
+            "minimum": 0.0001,
+            "title": "Probability",
+            "type": "number"
+          },
+          "probability_1": {
+            "default": 0.1,
+            "description": "P(X < x\u2081).",
+            "maximum": 0.9999,
+            "minimum": 0.0001,
+            "title": "Probability 1",
+            "type": "number"
+          },
+          "probability_2": {
+            "default": 0.95,
+            "description": "P(X < x\u2082).",
+            "maximum": 0.9999,
+            "minimum": 0.0001,
+            "title": "Probability 2",
+            "type": "number"
+          },
+          "side": {
+            "default": "below",
+            "description": "The probability is for values below x, above x, or in the middle around \u03bc.",
+            "enum": [
+              "below",
+              "above",
+              "middle"
+            ],
+            "title": "Side",
+            "type": "string"
+          },
+          "spread": {
+            "default": 8.0,
+            "description": "The standard deviation \u03c3.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Spread",
+            "type": "number"
+          },
+          "value": {
+            "default": 180.0,
+            "description": "The value x that the probability belongs to.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Value",
+            "type": "number"
+          },
+          "value_1": {
+            "default": 160.0,
+            "description": "The first value, x\u2081.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Value 1",
+            "type": "number"
+          },
+          "value_2": {
+            "default": 185.0,
+            "description": "The second value, x\u2082.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Value 2",
+            "type": "number"
+          }
+        },
+        "title": "InverseNormalInputs",
+        "type": "object"
+      },
+      "InverseNormalRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "find": {
+            "default": "value",
+            "description": "What is missing: the value, the mean \u03bc, the standard deviation \u03c3, or both.",
+            "enum": [
+              "value",
+              "mean",
+              "spread",
+              "both"
+            ],
+            "title": "Find",
+            "type": "string"
+          },
+          "mean": {
+            "default": 170.0,
+            "description": "The mean \u03bc.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Mean",
+            "type": "number"
+          },
+          "probability": {
+            "default": 0.9,
+            "description": "The given probability.",
+            "maximum": 0.9999,
+            "minimum": 0.0001,
+            "title": "Probability",
+            "type": "number"
+          },
+          "probability_1": {
+            "default": 0.1,
+            "description": "P(X < x\u2081).",
+            "maximum": 0.9999,
+            "minimum": 0.0001,
+            "title": "Probability 1",
+            "type": "number"
+          },
+          "probability_2": {
+            "default": 0.95,
+            "description": "P(X < x\u2082).",
+            "maximum": 0.9999,
+            "minimum": 0.0001,
+            "title": "Probability 2",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "side": {
+            "default": "below",
+            "description": "The probability is for values below x, above x, or in the middle around \u03bc.",
+            "enum": [
+              "below",
+              "above",
+              "middle"
+            ],
+            "title": "Side",
+            "type": "string"
+          },
+          "spread": {
+            "default": 8.0,
+            "description": "The standard deviation \u03c3.",
+            "maximum": 1000000.0,
+            "minimum": 0.001,
+            "title": "Spread",
+            "type": "number"
+          },
+          "value": {
+            "default": 180.0,
+            "description": "The value x that the probability belongs to.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Value",
+            "type": "number"
+          },
+          "value_1": {
+            "default": 160.0,
+            "description": "The first value, x\u2081.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Value 1",
+            "type": "number"
+          },
+          "value_2": {
+            "default": 185.0,
+            "description": "The second value, x\u2082.",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Value 2",
+            "type": "number"
+          }
+        },
+        "title": "InverseNormalRequest",
+        "type": "object"
+      },
+      "InverseNormalResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/InverseNormalInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/InverseNormalResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/InverseNormalSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "InverseNormalResponse",
+        "type": "object"
+      },
+      "InverseNormalResult": {
+        "additionalProperties": false,
+        "properties": {
+          "below": {
+            "description": "Share of the values below x (below x\u2082 with two values).",
+            "title": "Below",
+            "type": "number"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where it ends; null: no upper end.",
+            "title": "High"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the asked range starts; null: no lower end.",
+            "title": "Low"
+          },
+          "mean": {
+            "title": "Mean",
+            "type": "number"
+          },
+          "spread": {
+            "title": "Spread",
+            "type": "number"
+          },
+          "z": {
+            "description": "How many standard deviations x is above the mean.",
+            "title": "Z",
+            "type": "number"
+          },
+          "z_1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "z of the first value, when two are given.",
+            "title": "Z 1"
+          }
+        },
+        "required": [
+          "mean",
+          "spread",
+          "below",
+          "z",
+          "low",
+          "high",
+          "z_1"
+        ],
+        "title": "InverseNormalResult",
+        "type": "object"
+      },
+      "InverseNormalSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "find": {
+            "title": "Find",
+            "type": "string"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "mean": {
+            "title": "Mean",
+            "type": "number"
+          },
+          "spread": {
+            "title": "Spread",
+            "type": "number"
+          },
+          "z": {
+            "title": "Z",
+            "type": "number"
+          }
+        },
+        "required": [
+          "find",
+          "mean",
+          "spread",
+          "z",
+          "low",
+          "high"
+        ],
+        "title": "InverseNormalSummary",
+        "type": "object"
+      },
       "JamContactRow": {
         "additionalProperties": false,
         "properties": {
@@ -18641,6 +19523,472 @@
           }
         },
         "title": "MarketInputs",
+        "type": "object"
+      },
+      "MarketPowerInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "cost_rise": {
+            "default": 0.04,
+            "description": "How fast costs rise: the cost of one more unit grows by twice this much per unit made, in $.",
+            "maximum": 1000.0,
+            "minimum": 0.0001,
+            "title": "Cost Rise",
+            "type": "number"
+          },
+          "demand_slope": {
+            "default": 0.12,
+            "description": "How much the price must fall to sell one more unit a day, in $.",
+            "maximum": 1000.0,
+            "minimum": 0.0001,
+            "title": "Demand Slope",
+            "type": "number"
+          },
+          "first_cost": {
+            "default": 4.0,
+            "description": "Cost of the very first unit, in $.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "First Cost",
+            "type": "number"
+          },
+          "fixed_cost": {
+            "default": 200.0,
+            "description": "Costs that don't depend on output, such as rent, in $ a day.",
+            "maximum": 10000000.0,
+            "minimum": 0.01,
+            "title": "Fixed Cost",
+            "type": "number"
+          },
+          "horizon": {
+            "default": "short",
+            "description": "Before or after other firms had time to enter or leave (not for a monopoly).",
+            "enum": [
+              "short",
+              "long"
+            ],
+            "title": "Horizon",
+            "type": "string"
+          },
+          "market": {
+            "default": "monopoly",
+            "description": "A single firm, one of many with its own version of the product, or one of many that all sell the same thing.",
+            "enum": [
+              "monopoly",
+              "monopolistic",
+              "perfect"
+            ],
+            "title": "Market",
+            "type": "string"
+          },
+          "market_price": {
+            "default": 12.0,
+            "description": "Perfect competition: the going price, in $.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Market Price",
+            "type": "number"
+          },
+          "price_cap": {
+            "default": 11.0,
+            "description": "Highest price the government allows, in $.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Price Cap",
+            "type": "number"
+          },
+          "rule": {
+            "default": "none",
+            "description": "Whether the government limits the monopoly's price.",
+            "enum": [
+              "none",
+              "cap"
+            ],
+            "title": "Rule",
+            "type": "string"
+          },
+          "top_price": {
+            "default": 20.0,
+            "description": "Price at which nobody buys any more, in $.",
+            "maximum": 100000.0,
+            "minimum": 0.01,
+            "title": "Top Price",
+            "type": "number"
+          }
+        },
+        "title": "MarketPowerInputs",
+        "type": "object"
+      },
+      "MarketPowerRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "cost_rise": {
+            "default": 0.04,
+            "description": "How fast costs rise: the cost of one more unit grows by twice this much per unit made, in $.",
+            "maximum": 1000.0,
+            "minimum": 0.0001,
+            "title": "Cost Rise",
+            "type": "number"
+          },
+          "demand_slope": {
+            "default": 0.12,
+            "description": "How much the price must fall to sell one more unit a day, in $.",
+            "maximum": 1000.0,
+            "minimum": 0.0001,
+            "title": "Demand Slope",
+            "type": "number"
+          },
+          "first_cost": {
+            "default": 4.0,
+            "description": "Cost of the very first unit, in $.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "First Cost",
+            "type": "number"
+          },
+          "fixed_cost": {
+            "default": 200.0,
+            "description": "Costs that don't depend on output, such as rent, in $ a day.",
+            "maximum": 10000000.0,
+            "minimum": 0.01,
+            "title": "Fixed Cost",
+            "type": "number"
+          },
+          "horizon": {
+            "default": "short",
+            "description": "Before or after other firms had time to enter or leave (not for a monopoly).",
+            "enum": [
+              "short",
+              "long"
+            ],
+            "title": "Horizon",
+            "type": "string"
+          },
+          "market": {
+            "default": "monopoly",
+            "description": "A single firm, one of many with its own version of the product, or one of many that all sell the same thing.",
+            "enum": [
+              "monopoly",
+              "monopolistic",
+              "perfect"
+            ],
+            "title": "Market",
+            "type": "string"
+          },
+          "market_price": {
+            "default": 12.0,
+            "description": "Perfect competition: the going price, in $.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Market Price",
+            "type": "number"
+          },
+          "price_cap": {
+            "default": 11.0,
+            "description": "Highest price the government allows, in $.",
+            "maximum": 100000.0,
+            "minimum": 0.0,
+            "title": "Price Cap",
+            "type": "number"
+          },
+          "rule": {
+            "default": "none",
+            "description": "Whether the government limits the monopoly's price.",
+            "enum": [
+              "none",
+              "cap"
+            ],
+            "title": "Rule",
+            "type": "string"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "top_price": {
+            "default": 20.0,
+            "description": "Price at which nobody buys any more, in $.",
+            "maximum": 100000.0,
+            "minimum": 0.01,
+            "title": "Top Price",
+            "type": "number"
+          }
+        },
+        "title": "MarketPowerRequest",
+        "type": "object"
+      },
+      "MarketPowerResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/MarketPowerInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/MarketPowerResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/MarketPowerSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "MarketPowerResponse",
+        "type": "object"
+      },
+      "MarketPowerResult": {
+        "additionalProperties": false,
+        "properties": {
+          "average_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when nothing is made.",
+            "title": "Average Cost"
+          },
+          "best_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Price"
+          },
+          "best_quantity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where price equals marginal cost.",
+            "title": "Best Quantity"
+          },
+          "capped": {
+            "description": "The price limit is what sets the price.",
+            "title": "Capped",
+            "type": "boolean"
+          },
+          "consumer_surplus": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consumer Surplus"
+          },
+          "elasticity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Size of the price elasticity of demand here.",
+            "title": "Elasticity"
+          },
+          "marginal_cost": {
+            "title": "Marginal Cost",
+            "type": "number"
+          },
+          "marginal_revenue": {
+            "description": "What one more unit would add to revenue, without a price limit.",
+            "title": "Marginal Revenue",
+            "type": "number"
+          },
+          "price": {
+            "title": "Price",
+            "type": "number"
+          },
+          "profit": {
+            "description": "Revenue minus all costs, a normal profit included.",
+            "title": "Profit",
+            "type": "number"
+          },
+          "profit_kind": {
+            "enum": [
+              "abnormal",
+              "normal",
+              "loss"
+            ],
+            "title": "Profit Kind",
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Units the firm makes a day.",
+            "title": "Quantity",
+            "type": "number"
+          },
+          "revenue": {
+            "title": "Revenue",
+            "type": "number"
+          },
+          "shortage": {
+            "description": "Units wanted at the limited price but not made.",
+            "title": "Shortage",
+            "type": "number"
+          },
+          "top_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the firm's own demand curve starts, after others entered or left.",
+            "title": "Top Price"
+          },
+          "total_cost": {
+            "title": "Total Cost",
+            "type": "number"
+          },
+          "welfare_loss": {
+            "description": "Surplus lost by making less than that, in $ a day.",
+            "title": "Welfare Loss",
+            "type": "number"
+          }
+        },
+        "required": [
+          "quantity",
+          "price",
+          "marginal_revenue",
+          "marginal_cost",
+          "average_cost",
+          "revenue",
+          "total_cost",
+          "profit",
+          "profit_kind",
+          "top_price",
+          "capped",
+          "shortage",
+          "best_quantity",
+          "best_price",
+          "welfare_loss",
+          "consumer_surplus",
+          "elasticity"
+        ],
+        "title": "MarketPowerResult",
+        "type": "object"
+      },
+      "MarketPowerSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "market": {
+            "title": "Market",
+            "type": "string"
+          },
+          "price": {
+            "title": "Price",
+            "type": "number"
+          },
+          "profit": {
+            "title": "Profit",
+            "type": "number"
+          },
+          "profit_kind": {
+            "title": "Profit Kind",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "number"
+          },
+          "welfare_loss": {
+            "title": "Welfare Loss",
+            "type": "number"
+          }
+        },
+        "required": [
+          "market",
+          "quantity",
+          "price",
+          "profit",
+          "profit_kind",
+          "welfare_loss"
+        ],
+        "title": "MarketPowerSummary",
         "type": "object"
       },
       "MarketRequest": {
@@ -27750,6 +29098,18 @@
                 "$ref": "#/components/schemas/ChargesResponse"
               },
               {
+                "$ref": "#/components/schemas/FiscalPolicyResponse"
+              },
+              {
+                "$ref": "#/components/schemas/MarketPowerResponse"
+              },
+              {
+                "$ref": "#/components/schemas/InverseNormalResponse"
+              },
+              {
+                "$ref": "#/components/schemas/RefractionResponse"
+              },
+              {
                 "$ref": "#/components/schemas/DeflectionResponse"
               }
             ],
@@ -27793,6 +29153,308 @@
           "error"
         ],
         "title": "ReferenceLine",
+        "type": "object"
+      },
+      "RefractionInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "angle": {
+            "default": 40.0,
+            "description": "Angle of incidence, between the ray and the normal, in \u00b0.",
+            "maximum": 89.9,
+            "minimum": 0.0,
+            "title": "Angle",
+            "type": "number"
+          },
+          "index_1": {
+            "default": 1.0,
+            "description": "Refractive index where the light comes from.",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Index 1",
+            "type": "number"
+          },
+          "index_2": {
+            "default": 1.5,
+            "description": "Refractive index on the other side.",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Index 2",
+            "type": "number"
+          },
+          "wavelength": {
+            "default": 600.0,
+            "description": "Wavelength of the light in a vacuum, in nm.",
+            "maximum": 750.0,
+            "minimum": 380.0,
+            "title": "Wavelength",
+            "type": "number"
+          }
+        },
+        "title": "RefractionInputs",
+        "type": "object"
+      },
+      "RefractionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "angle": {
+            "default": 40.0,
+            "description": "Angle of incidence, between the ray and the normal, in \u00b0.",
+            "maximum": 89.9,
+            "minimum": 0.0,
+            "title": "Angle",
+            "type": "number"
+          },
+          "index_1": {
+            "default": 1.0,
+            "description": "Refractive index where the light comes from.",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Index 1",
+            "type": "number"
+          },
+          "index_2": {
+            "default": 1.5,
+            "description": "Refractive index on the other side.",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Index 2",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "wavelength": {
+            "default": 600.0,
+            "description": "Wavelength of the light in a vacuum, in nm.",
+            "maximum": 750.0,
+            "minimum": 380.0,
+            "title": "Wavelength",
+            "type": "number"
+          }
+        },
+        "title": "RefractionRequest",
+        "type": "object"
+      },
+      "RefractionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/RefractionInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/RefractionResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/RefractionSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "RefractionResponse",
+        "type": "object"
+      },
+      "RefractionResult": {
+        "additionalProperties": false,
+        "properties": {
+          "bend": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How far the ray turns, towards the normal > 0, in \u00b0.",
+            "title": "Bend"
+          },
+          "critical_angle": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "In \u00b0; null unless the second side has the smaller index.",
+            "title": "Critical Angle"
+          },
+          "frequency": {
+            "description": "The same on both sides, in 10\u00b9\u2074 Hz.",
+            "title": "Frequency",
+            "type": "number"
+          },
+          "reflected_share": {
+            "description": "Share of unpolarised light that is reflected (beyond the IB course).",
+            "title": "Reflected Share",
+            "type": "number"
+          },
+          "refracted_angle": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "In \u00b0; null when nothing gets through.",
+            "title": "Refracted Angle"
+          },
+          "speed_1": {
+            "description": "Speed of the light on the first side, in 10\u2078 m/s.",
+            "title": "Speed 1",
+            "type": "number"
+          },
+          "speed_2": {
+            "title": "Speed 2",
+            "type": "number"
+          },
+          "total_reflection": {
+            "description": "All of the light stays on the first side.",
+            "title": "Total Reflection",
+            "type": "boolean"
+          },
+          "wavelength_1": {
+            "description": "Wavelength on the first side, in nm.",
+            "title": "Wavelength 1",
+            "type": "number"
+          },
+          "wavelength_2": {
+            "title": "Wavelength 2",
+            "type": "number"
+          }
+        },
+        "required": [
+          "total_reflection",
+          "refracted_angle",
+          "bend",
+          "critical_angle",
+          "speed_1",
+          "speed_2",
+          "wavelength_1",
+          "wavelength_2",
+          "frequency",
+          "reflected_share"
+        ],
+        "title": "RefractionResult",
+        "type": "object"
+      },
+      "RefractionSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "critical_angle": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Critical Angle"
+          },
+          "reflected_share": {
+            "title": "Reflected Share",
+            "type": "number"
+          },
+          "refracted_angle": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refracted Angle"
+          },
+          "speed_2": {
+            "title": "Speed 2",
+            "type": "number"
+          },
+          "total_reflection": {
+            "title": "Total Reflection",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "total_reflection",
+          "refracted_angle",
+          "critical_angle",
+          "speed_2",
+          "reflected_share"
+        ],
+        "title": "RefractionSummary",
         "type": "object"
       },
       "RenameColumn": {
@@ -37750,6 +39412,68 @@
         ]
       }
     },
+    "/api/v1/foundations/economy/fiscal-policy/info": {
+      "get": {
+        "operationId": "fiscal_policy_info_api_v1_foundations_economy_fiscal_policy_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Fiscal Policy Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/fiscal-policy/simulate": {
+      "post": {
+        "operationId": "simulate_fiscal_policy_api_v1_foundations_economy_fiscal_policy_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FiscalPolicyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FiscalPolicyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Fiscal Policy",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
     "/api/v1/foundations/economy/gdp/info": {
       "get": {
         "operationId": "gdp_info_api_v1_foundations_economy_gdp_info_get",
@@ -37957,6 +39681,68 @@
           }
         },
         "summary": "Simulate Intervention",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/market-power/info": {
+      "get": {
+        "operationId": "market_power_info_api_v1_foundations_economy_market_power_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Market Power Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/economy/market-power/simulate": {
+      "post": {
+        "operationId": "simulate_market_power_api_v1_foundations_economy_market_power_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketPowerRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketPowerResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Market Power",
         "tags": [
           "foundations"
         ]
@@ -39270,6 +41056,68 @@
         ]
       }
     },
+    "/api/v1/foundations/physics/refraction/info": {
+      "get": {
+        "operationId": "refraction_info_api_v1_foundations_physics_refraction_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Refraction Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/refraction/simulate": {
+      "post": {
+        "operationId": "simulate_refraction_api_v1_foundations_physics_refraction_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefractionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefractionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Refraction",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
     "/api/v1/foundations/physics/resistance/info": {
       "get": {
         "operationId": "resistance_info_api_v1_foundations_physics_resistance_info_get",
@@ -39999,6 +41847,68 @@
           }
         },
         "summary": "Simulate Expected Value",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/quant/inverse-normal/info": {
+      "get": {
+        "operationId": "inverse_normal_info_api_v1_foundations_quant_inverse_normal_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Inverse Normal Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/quant/inverse-normal/simulate": {
+      "post": {
+        "operationId": "simulate_inverse_normal_api_v1_foundations_quant_inverse_normal_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InverseNormalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InverseNormalResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Inverse Normal",
         "tags": [
           "foundations"
         ]

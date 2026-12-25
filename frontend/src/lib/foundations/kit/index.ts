@@ -29,6 +29,10 @@ import { sampling } from "./sampling";
 import { charges } from "./charges";
 import { deflection } from "./deflection";
 import { waves } from "./waves";
+import { fiscalPolicy } from "./fiscalPolicy";
+import { marketPower } from "./marketPower";
+import { inverseNormal } from "./inverseNormal";
+import { refraction } from "./refraction";
 import type { KitId, KitModule, KitResponse, KitResponses } from "./types";
 
 export const KIT: { readonly [K in KitId]: KitModule<KitResponses[K]> } = {
@@ -59,6 +63,10 @@ export const KIT: { readonly [K in KitId]: KitModule<KitResponses[K]> } = {
   "quant.foundations.sampling": sampling,
   "physics.foundations.charges": charges,
   "physics.foundations.deflection": deflection,
+  "economy.foundations.fiscal_policy": fiscalPolicy,
+  "economy.foundations.market_power": marketPower,
+  "quant.foundations.inverse_normal": inverseNormal,
+  "physics.foundations.refraction": refraction,
   "quant.foundations.probability": probability,
 };
 

@@ -22,6 +22,10 @@ import { WheelScene } from "./WheelScene";
 import { SchoolScene } from "./SchoolScene";
 import { ChargesScene } from "./ChargesScene";
 import { PlatesScene } from "./PlatesScene";
+import { RoundsScene } from "./RoundsScene";
+import { FirmScene } from "./FirmScene";
+import { ShareScene } from "./ShareScene";
+import { RefractionScene } from "./RefractionScene";
 import { WaveScene } from "./WaveScene";
 
 type Scenes = { [K in KitId]?: (run: KitResponses[K]) => ReactNode };
@@ -58,5 +62,11 @@ export const SCENES: Scenes = {
   "quant.foundations.sampling": (run) => <SchoolScene key={run.metadata.run_id} run={run} />,
   "physics.foundations.charges": (run) => <ChargesScene key={run.metadata.run_id} run={run} />,
   "physics.foundations.deflection": (run) => <PlatesScene key={run.metadata.run_id} run={run} />,
+  "economy.foundations.fiscal_policy": (run) => <RoundsScene key={run.metadata.run_id} run={run} />,
+  "economy.foundations.market_power": (run) => <FirmScene key={run.metadata.run_id} run={run} />,
+  "quant.foundations.inverse_normal": (run) => <ShareScene key={run.metadata.run_id} run={run} />,
+  "physics.foundations.refraction": (run) => (
+    <RefractionScene key={run.metadata.run_id} run={run} />
+  ),
   "quant.foundations.probability": (run) => <PeopleScene key={run.metadata.run_id} run={run} />,
 };

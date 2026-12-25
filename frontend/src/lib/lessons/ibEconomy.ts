@@ -475,3 +475,133 @@ export const phillips: Plan<"economy.foundations.phillips"> = {
     },
   ],
 };
+
+export const fiscalPolicy: Plan<"economy.foundations.fiscal_policy"> = {
+  offer: "See how a government can move a whole economy, in 5 short steps.",
+  steps: [
+    {
+      title: "Spending more",
+      settings: { government_change: "0" },
+      say:
+        "This country makes $935 billion a year, but could make $1000 billion with everyone at " +
+        "work. People are out of work because too little is being bought.",
+      ask: "Let the government buy more: set {ΔG} to 40.",
+      change: "government_change",
+      to: "40",
+      reply: (r) =>
+        `Demand moves right and output rises to $${num(r.result.after.output)} billion. The ` +
+        `government now spends $${num(-r.result.budget_after)} billion more than it takes in.`,
+    },
+    {
+      title: "Taxing less",
+      settings: { government_change: "0" },
+      say:
+        "The government can also leave people more of their own money. They decide what to do with " +
+        "it: some is spent at home, some is saved and some buys imports.",
+      ask: "Cut taxes by the same $40 billion: set {ΔT} to −40.",
+      change: "tax_change",
+      to: "-40",
+      reply: (r) =>
+        `Total spending rises by only $${num(r.result.spending_change)} billion instead of 40. ` +
+        "The rest was saved or spent abroad, so a tax cut is the weaker of the two.",
+    },
+    {
+      title: "Round after round",
+      settings: {},
+      say:
+        "So far each dollar was spent once. But the builder who is paid $100 spends part of it in a " +
+        "shop, and the shopkeeper spends part of that. The picture shows these rounds.",
+      ask: "Count every round, and watch the bars.",
+      change: "rounds",
+      to: "all",
+      reply: (r) =>
+        `The $40 billion becomes $${num(r.result.spending_change)} billion. The multiplier is ` +
+        `${num(r.result.multiplier)}: half of each round leaks into saving, tax and imports.`,
+    },
+    {
+      title: "Crowding out",
+      settings: { rounds: "all" },
+      say:
+        "The government borrowed that money. When it borrows more, loans can get dearer for " +
+        "everyone, and firms put off new machines and buildings.",
+      ask: "Let firms invest $50 less for every $100 borrowed.",
+      change: "crowding_out",
+      to: "50",
+      reply: (r) =>
+        `Firms invest $${num(-r.result.investment_change)} billion less, so total spending rises by ` +
+        `only $${num(r.result.spending_change)} billion. Economists disagree about how strong this is.`,
+    },
+    {
+      title: "Cooling down",
+      settings: { spending: "1100", government_change: "0", rounds: "all" },
+      say:
+        "Now people want to buy $100 billion more than the country can make. Output can’t grow, so " +
+        "prices rise: an inflationary gap.",
+      ask: "Which way should {ΔG} go? Change it until the gap is closed.",
+      change: "government_change",
+      to: "-50",
+      meets: (_, r) => Math.abs(r.result.after.output_gap) < 0.5,
+      reply: (r) =>
+        `Down, by $50 billion: the multiplier of ${num(r.result.multiplier)} does the rest. Prices fall ` +
+        `by ${percent(-r.result.inflation)}, and the deficit has become a surplus.`,
+    },
+  ],
+};
+
+export const marketPower: Plan<"economy.foundations.market_power"> = {
+  offer: "See how a monopoly picks its price, and who pays for it, in 4 short steps.",
+  steps: [
+    {
+      title: "Not as high as possible",
+      settings: {},
+      say:
+        "This firm has no rivals. A high price loses buyers and a low one earns little on each. Watch " +
+        "it try every output: 50 units at $14 leave the most, a profit of $200 a day.",
+      ask: "Raise its fixed costs, say the rent: set {F} to 300. Does the price go up?",
+      change: "fixed_cost",
+      to: "300",
+      reply: (r) =>
+        `No. It still charges ${money(r.result.price)}, and its profit drops to ` +
+        `${money(r.result.profit)}. The rent is the same at every output, so the best one doesn’t move.`,
+    },
+    {
+      title: "Who loses?",
+      settings: {},
+      say:
+        "The 50th unit costs $8 to make, but it sells for $14. Up to 80 units, buyers would pay " +
+        "more than a unit costs. The monopoly doesn’t make them: that is the red triangle, $90 a day.",
+      ask: "Let the government set a highest price.",
+      change: "rule",
+      to: "cap",
+      reply: (r) =>
+        `At $11 at most, the monopoly sells ${num(r.result.quantity)} units. It can’t keep them scarce ` +
+        `to raise the price any more, and the welfare loss falls to ${money(r.result.welfare_loss)}.`,
+    },
+    {
+      title: "Rivals arrive",
+      settings: { market: "monopolistic" },
+      say:
+        "Think of cafés: many firms, each a little different. In the short run one of them can do as " +
+        "well as a monopoly. But others see the profit, and anyone can open a café.",
+      ask: "Give them time: choose the long run.",
+      change: "horizon",
+      to: "long",
+      reply: (r) =>
+        `New cafés took buyers away until the profit was gone. This one now sells ` +
+        `${num(r.result.quantity)} a day at ${money(r.result.price)}, which only just covers its costs.`,
+    },
+    {
+      title: "One in a crowd",
+      settings: { market: "perfect" },
+      say:
+        "Now a thousand farms sell the same wheat. If one asks more than the market price, nobody " +
+        "buys from it. So the price is a flat line, and the farm only picks how much to grow.",
+      ask: "Let the market price fall: set {P} to 9.",
+      change: "market_price",
+      to: "9",
+      reply: (r) =>
+        `It loses ${money(-r.result.profit)} a day. Stopping would be worse, because it would still ` +
+        "owe its $200 of fixed costs. In the long run some farms give up, and the price recovers.",
+    },
+  ],
+};

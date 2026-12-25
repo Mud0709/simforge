@@ -104,6 +104,10 @@ export const PAGES = [
   page("quant.foundations.expected_value", "/foundations/quant/expected-value", "Run"),
   page("quant.foundations.sampling", "/foundations/quant/sampling", "Run"),
   page("physics.foundations.charges", "/foundations/physics/charges", "Run"),
+  page("economy.foundations.fiscal_policy", "/foundations/economy/fiscal-policy", "Run"),
+  page("economy.foundations.market_power", "/foundations/economy/market-power", "Run"),
+  page("quant.foundations.inverse_normal", "/foundations/quant/inverse-normal", "Run"),
+  page("physics.foundations.refraction", "/foundations/physics/refraction", "Run"),
   page("physics.foundations.deflection", "/foundations/physics/deflection", "Run"),
   page("quant.foundations.probability", "/foundations/quant/probability", "Run"),
 ];

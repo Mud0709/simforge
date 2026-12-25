@@ -63,6 +63,30 @@ const PAGES: [path: string, answer: RegExp, letters: number][] = [
   ["economy/commons", /^Shared fish run low.*24 boats ?, with 400 t.*12 boats.*700 t.*\$72,000/, 2],
   // Two points under the natural rate add two points of inflation.
   ["economy/phillips", /^You can trade.*5% to 3%.*2% to 4%.*back at 5% with inflation of 4%/, 3],
+  // 40 more spending; half of it becomes output on the sloping part.
+  [
+    "economy/fiscal-policy",
+    /^The government spends \$40 billion more.*\$935 billion.*\$955 billion.*deficit of \$45 billion/,
+    2,
+  ],
+  // 16/(2 x 0.16) = 50 units at 20 - 6 = 14; 80 would be best and (14 - 8) x 30/2 = 90.
+  [
+    "economy/market-power",
+    /^The monopoly makes 50 units.*\$14.*only \$8.*\$200 a day.*80 units.*\$90 of welfare/,
+    2,
+  ],
+  // z = 1.2816: 170 + 8 x 1.2816 = 180.25.
+  [
+    "quant/inverse-normal",
+    /^90% of the values are below 180\b.*1\.28 standard deviations above/,
+    1,
+  ],
+  // sin 40/1.5 = 0.4285, so 25.4 degrees; the speed is 3/1.5.
+  [
+    "physics/refraction",
+    /^The light bends towards the normal, from 40° to 25\.4°.*to 2\s×\s10⁸\sm\/s/,
+    1,
+  ],
   // 9 ill among 98.1 positives in 1000.
   ["quant/probability", /^A positive test moves.*1% to 9\.17%/, 0],
   // 2 x 0.3 + 5 x 0.15 + 20 x 0.05 = 2.35.

@@ -30,8 +30,10 @@ from simforge.api.routes.foundations_economy_kit import (
     COMMONS,
     EXCHANGE_RATE,
     EXTERNALITIES,
+    FISCAL_POLICY,
     FOUNDATIONS_AD_AS,
     GDP,
+    MARKET_POWER,
     MONETARY_POLICY,
     PHILLIPS,
     TRADE,
@@ -54,6 +56,7 @@ from simforge.api.routes.foundations_physics_kit import (
     GAS_LAWS,
     HEATING,
     INTERFERENCE,
+    REFRACTION,
     RESISTANCE,
     SLOPE,
     SPRINGS,
@@ -65,6 +68,7 @@ from simforge.api.routes.foundations_quant_kit import (
     DISTRIBUTIONS,
     EXPECTED_VALUE,
     FOUNDATIONS_REGRESSION,
+    INVERSE_NORMAL,
     PROBABILITY,
     SAMPLING,
 )
@@ -114,10 +118,12 @@ from simforge.foundations.economy.ad_as.schemas import FoundationsAdAsResponse
 from simforge.foundations.economy.commons.schemas import CommonsResponse
 from simforge.foundations.economy.exchange_rate.schemas import ExchangeRateResponse
 from simforge.foundations.economy.externalities.schemas import ExternalitiesResponse
+from simforge.foundations.economy.fiscal_policy.schemas import FiscalPolicyResponse
 from simforge.foundations.economy.gdp.schemas import GdpResponse
 from simforge.foundations.economy.inequality.schemas import InequalityResponse
 from simforge.foundations.economy.intervention.schemas import InterventionResponse
 from simforge.foundations.economy.market.schemas import MarketResponse
+from simforge.foundations.economy.market_power.schemas import MarketPowerResponse
 from simforge.foundations.economy.monetary_policy.schemas import MonetaryPolicyResponse
 from simforge.foundations.economy.phillips.schemas import PhillipsResponse
 from simforge.foundations.economy.trade.schemas import TradeResponse
@@ -136,6 +142,7 @@ from simforge.foundations.physics.gravity.schemas import FoundationsGravityRespo
 from simforge.foundations.physics.heating.schemas import HeatingResponse
 from simforge.foundations.physics.interference.schemas import InterferenceResponse
 from simforge.foundations.physics.kinematics.schemas import FoundationsKinematicsResponse
+from simforge.foundations.physics.refraction.schemas import RefractionResponse
 from simforge.foundations.physics.resistance.schemas import ResistanceResponse
 from simforge.foundations.physics.shm.schemas import FoundationsShmResponse
 from simforge.foundations.physics.slope.schemas import SlopeResponse
@@ -146,6 +153,7 @@ from simforge.foundations.physics.waves.schemas import WavesResponse
 from simforge.foundations.quant.descriptive.schemas import DescriptiveResponse
 from simforge.foundations.quant.distributions.schemas import DistributionsResponse
 from simforge.foundations.quant.expected_value.schemas import ExpectedValueResponse
+from simforge.foundations.quant.inverse_normal.schemas import InverseNormalResponse
 from simforge.foundations.quant.probability.schemas import ProbabilityResponse
 from simforge.foundations.quant.regression.schemas import FoundationsRegressionResponse
 from simforge.foundations.quant.sampling.schemas import SamplingResponse
@@ -280,6 +288,10 @@ ModelResponse = Annotated[
     | Annotated[ExpectedValueResponse, Tag(EXPECTED_VALUE.info.id)]
     | Annotated[SamplingResponse, Tag(SAMPLING.info.id)]
     | Annotated[ChargesResponse, Tag(CHARGES.info.id)]
+    | Annotated[FiscalPolicyResponse, Tag(FISCAL_POLICY.info.id)]
+    | Annotated[MarketPowerResponse, Tag(MARKET_POWER.info.id)]
+    | Annotated[InverseNormalResponse, Tag(INVERSE_NORMAL.info.id)]
+    | Annotated[RefractionResponse, Tag(REFRACTION.info.id)]
     | Annotated[DeflectionResponse, Tag(DEFLECTION.info.id)],
     Discriminator(_model_id),
 ]

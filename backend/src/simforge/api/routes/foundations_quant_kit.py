@@ -24,6 +24,12 @@ from simforge.foundations.quant.expected_value.schemas import (
     ExpectedValueRequest,
     ExpectedValueResponse,
 )
+from simforge.foundations.quant.inverse_normal import model as inverse_normal
+from simforge.foundations.quant.inverse_normal.schemas import (
+    InverseNormalInputs,
+    InverseNormalRequest,
+    InverseNormalResponse,
+)
 from simforge.foundations.quant.probability import model as probability
 from simforge.foundations.quant.probability.schemas import (
     ProbabilityInputs,
@@ -173,6 +179,42 @@ SAMPLING = kit_entry(
 )
 
 
+def _inverse_normal_headline(s: dict[str, Any]) -> str:
+    if s["find"] == "mean":
+        return f"The mean is {fmt.words(s['mean'], 4)}"
+    if s["find"] == "spread":
+        return f"The standard deviation is {fmt.words(s['spread'], 4)}"
+    if s["find"] == "both":
+        return f"Mean {fmt.words(s['mean'], 4)}, standard deviation {fmt.words(s['spread'], 4)}"
+    if s["low"] is not None and s["high"] is not None:
+        return f"Between {fmt.words(s['low'], 4)} and {fmt.words(s['high'], 4)}"
+    if s["low"] is not None:
+        return f"Above {fmt.words(s['low'], 4)}"
+    return f"Below {fmt.words(s['high'], 4)}"
+
+
+def _inverse_normal_tolerances(
+    inputs: dict[str, Any], summary: dict[str, Any]
+) -> dict[str, Tolerance]:
+    size = abs(summary["mean"]) + abs(summary["spread"])
+    number = Tolerance(
+        relative=1e-12,
+        absolute=1e-12 * size,
+        reason="A library's inverse normal can differ in the last digits between versions.",
+    )
+    return {k: number if isinstance(v, float) else LABEL for k, v in summary.items()}
+
+
+INVERSE_NORMAL = kit_entry(
+    inverse_normal,
+    InverseNormalRequest,
+    InverseNormalInputs,
+    InverseNormalResponse,
+    _inverse_normal_headline,
+    _inverse_normal_tolerances,
+)
+
+
 @router.get("/correlation/info")
 def correlation_info() -> ModelInfo:
     return regression.MODEL_INFO
@@ -229,3 +271,15 @@ def sampling_info() -> ModelInfo:
 @router.post("/sampling/simulate")
 async def simulate_sampling(request: SamplingRequest, repo: Repository) -> SamplingResponse:
     return await execute(SAMPLING, request, repo, save=request.save_experiment)
+
+
+@router.get("/inverse-normal/info")
+def inverse_normal_info() -> ModelInfo:
+    return inverse_normal.MODEL_INFO
+
+
+@router.post("/inverse-normal/simulate")
+async def simulate_inverse_normal(
+    request: InverseNormalRequest, repo: Repository
+) -> InverseNormalResponse:
+    return await execute(INVERSE_NORMAL, request, repo, save=request.save_experiment)

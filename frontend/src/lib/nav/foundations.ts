@@ -97,6 +97,14 @@ export const PHYSICS: readonly ModuleCard[] = [
       "Send a wave through a medium and watch one point of it. See why the graph along the wave and the graph over time are not the same.",
   },
   {
+    name: "Refraction",
+    syllabus: "C.3 (SL and HL)",
+    href: "/foundations/physics/refraction",
+    question: "Where does light go when it meets glass?",
+    description:
+      "Send a beam from one material into another and watch its crests turn. Find the angle where nothing gets through any more.",
+  },
+  {
     name: "Two-source interference",
     syllabus: "C.3 (SL; wide slits HL)",
     href: "/foundations/physics/interference",
@@ -232,6 +240,14 @@ export const ECONOMICS: readonly ModuleCard[] = [
       "and see how much of the lost welfare comes back.",
   },
   {
+    name: "Market power",
+    syllabus: "2.11 (HL)",
+    href: "/foundations/economy/market-power",
+    question: "How much does a firm with no rivals charge?",
+    description:
+      "Run a monopoly, one brand of many or a small firm in a crowd. Find the output with the most profit and the welfare that is lost.",
+  },
+  {
     name: "The AD-AS diagram",
     syllabus: "3.2 aggregate demand and supply",
     href: "/foundations/economy/ad-as",
@@ -247,6 +263,14 @@ export const ECONOMICS: readonly ModuleCard[] = [
     question: "How do interest rates steer the economy?",
     description:
       "Change the interest rate or the supply of money and follow it through spending to output and prices. Find the rate that closes the gap.",
+  },
+  {
+    name: "Fiscal policy",
+    syllabus: "3.6 (multiplier and crowding out HL)",
+    href: "/foundations/economy/fiscal-policy",
+    question: "Can the government spend its way out of a slump?",
+    description:
+      "Change government spending or taxes and follow the money from round to round. See what it does to output, prices and the budget.",
   },
   {
     name: "Shared resources",
@@ -344,6 +368,14 @@ export const MATHS: readonly ModuleCard[] = [
     description:
       "Repeat coin flips or measurements up to 100,000 times and compare what comes up with the " +
       "exact chances.",
+  },
+  {
+    name: "Inverse normal",
+    syllabus: "Maths AA 4.9 and 4.12",
+    href: "/foundations/quant/inverse-normal",
+    question: "Which value has this share of the others below it?",
+    description:
+      "Go backwards from a probability to the value it belongs to. Or find an unknown mean or standard deviation from one or two known probabilities.",
   },
 ];
 

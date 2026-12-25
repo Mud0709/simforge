@@ -10,7 +10,7 @@ from fastapi import APIRouter
 
 from simforge.api.dependencies import Repository
 from simforge.api.routes.foundations_kit import kit_entry
-from simforge.api.runs import execute
+from simforge.api.runs import Tolerance, execute
 from simforge.core import formatting as fmt
 from simforge.core.schemas import ModelInfo
 from simforge.foundations.economy.ad_as import model as ad_as
@@ -37,8 +37,20 @@ from simforge.foundations.economy.externalities.schemas import (
     ExternalitiesRequest,
     ExternalitiesResponse,
 )
+from simforge.foundations.economy.fiscal_policy import model as fiscal_policy
+from simforge.foundations.economy.fiscal_policy.schemas import (
+    FiscalPolicyInputs,
+    FiscalPolicyRequest,
+    FiscalPolicyResponse,
+)
 from simforge.foundations.economy.gdp import model as gdp
 from simforge.foundations.economy.gdp.schemas import GdpInputs, GdpRequest, GdpResponse
+from simforge.foundations.economy.market_power import model as market_power
+from simforge.foundations.economy.market_power.schemas import (
+    MarketPowerInputs,
+    MarketPowerRequest,
+    MarketPowerResponse,
+)
 from simforge.foundations.economy.monetary_policy import model as monetary_policy
 from simforge.foundations.economy.monetary_policy.schemas import (
     MonetaryPolicyInputs,
@@ -137,6 +149,44 @@ PHILLIPS = kit_entry(
 GDP = kit_entry(gdp, GdpRequest, GdpInputs, GdpResponse, _gdp_headline)
 
 
+def _fiscal_policy_headline(s: dict[str, Any]) -> str:
+    output = fmt.moved(s["output_before"], s["output_after"])
+    return f"Output {output}; budget {fmt.moved(s['budget_before'], s['budget_after'])}"
+
+
+FISCAL_POLICY = kit_entry(
+    fiscal_policy,
+    FiscalPolicyRequest,
+    FiscalPolicyInputs,
+    FiscalPolicyResponse,
+    _fiscal_policy_headline,
+)
+
+
+def _market_power_headline(s: dict[str, Any]) -> str:
+    if s["quantity"] == 0:
+        return f"Makes nothing at a price of {fmt.words(s['price'])}"
+    kind = {"abnormal": "abnormal profit", "normal": "normal profit", "loss": "loss"}
+    amount = "" if s["profit_kind"] == "normal" else f" of {fmt.words(abs(s['profit']))}"
+    made, price = fmt.words(s["quantity"]), fmt.words(s["price"])
+    return f"{made} units at {price} each: {kind[s['profit_kind']]}{amount}"
+
+
+MARKET_POWER = kit_entry(
+    market_power,
+    MarketPowerRequest,
+    MarketPowerInputs,
+    MarketPowerResponse,
+    _market_power_headline,
+    lambda inputs, summary: {
+        "*": Tolerance.exact(
+            "Only + - * / and square roots, which IEEE 754 rounds correctly: a replay on any "
+            "CPU gives the same bits."
+        )
+    },
+)
+
+
 @router.get("/externalities/info")
 def externalities_info() -> ModelInfo:
     return externalities.MODEL_INFO
@@ -223,3 +273,27 @@ def phillips_info() -> ModelInfo:
 @router.post("/phillips/simulate")
 async def simulate_phillips(request: PhillipsRequest, repo: Repository) -> PhillipsResponse:
     return await execute(PHILLIPS, request, repo, save=request.save_experiment)
+
+
+@router.get("/fiscal-policy/info")
+def fiscal_policy_info() -> ModelInfo:
+    return fiscal_policy.MODEL_INFO
+
+
+@router.post("/fiscal-policy/simulate")
+async def simulate_fiscal_policy(
+    request: FiscalPolicyRequest, repo: Repository
+) -> FiscalPolicyResponse:
+    return await execute(FISCAL_POLICY, request, repo, save=request.save_experiment)
+
+
+@router.get("/market-power/info")
+def market_power_info() -> ModelInfo:
+    return market_power.MODEL_INFO
+
+
+@router.post("/market-power/simulate")
+async def simulate_market_power(
+    request: MarketPowerRequest, repo: Repository
+) -> MarketPowerResponse:
+    return await execute(MARKET_POWER, request, repo, save=request.save_experiment)

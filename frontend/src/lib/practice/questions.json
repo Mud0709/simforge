@@ -3410,5 +3410,421 @@
       },
       "read": "result.straight_field"
     }
+  },
+  {
+    "id": "fiscal-multiplier",
+    "model": "economy.foundations.fiscal_policy",
+    "ask": "Of every extra $100 people earn, they save $10, pay $30 in tax and spend $10 on imports. How large is the Keynesian multiplier?",
+    "unit": "",
+    "answer": 2,
+    "steps": [
+      {
+        "say": "Add the three leakages, as shares of 1",
+        "calc": "0.1 + 0.3 + 0.1",
+        "gives": 0.5,
+        "unit": ""
+      },
+      {
+        "say": "The multiplier is 1 divided by them",
+        "calc": "1 ÷ 0.5",
+        "gives": 2,
+        "unit": ""
+      }
+    ],
+    "slip": {
+      "calc": "1 ÷ (1 − 0.1)",
+      "value": 1.11,
+      "says": "Saving is only one of the leakages. Tax and imports leave the flow of spending too."
+    },
+    "check": {
+      "run": {
+        "rounds": "all",
+        "saved": 10,
+        "taxed": 30,
+        "imported": 10
+      },
+      "read": "result.multiplier"
+    }
+  },
+  {
+    "id": "fiscal-injection",
+    "model": "economy.foundations.fiscal_policy",
+    "ask": "The multiplier is 2.5 and the government spends $30 billion more. By how much does total spending rise at the same price level?",
+    "unit": "$ billion",
+    "answer": 75,
+    "steps": [
+      {
+        "say": "Multiply the injection by the multiplier",
+        "calc": "30 × 2.5",
+        "gives": 75,
+        "unit": "$ billion"
+      }
+    ],
+    "slip": {
+      "calc": "30 + 2.5",
+      "value": 32.5,
+      "says": "The multiplier multiplies the injection. It isn’t added to it."
+    },
+    "check": {
+      "run": {
+        "rounds": "all",
+        "government_change": 30,
+        "saved": 10,
+        "taxed": 20,
+        "imported": 10
+      },
+      "read": "result.spending_change"
+    }
+  },
+  {
+    "id": "fiscal-needed",
+    "model": "economy.foundations.fiscal_policy",
+    "ask": "Total spending is $900 billion and has to reach $1000 billion for full employment. The multiplier is 2. How much more must the government spend?",
+    "unit": "$ billion",
+    "answer": 50,
+    "steps": [
+      {
+        "say": "Find the gap in spending",
+        "calc": "1000 − 900",
+        "gives": 100,
+        "unit": "$ billion"
+      },
+      {
+        "say": "Each dollar becomes 2, so divide by the multiplier",
+        "calc": "100 ÷ 2",
+        "gives": 50,
+        "unit": "$ billion"
+      }
+    ],
+    "slip": {
+      "calc": "1000 − 900",
+      "value": 100,
+      "says": "That would be too much: every dollar the government spends turns into 2 dollars of spending."
+    },
+    "check": {
+      "run": {
+        "rounds": "all",
+        "spending": 900
+      },
+      "read": "result.closing_spending"
+    }
+  },
+  {
+    "id": "monopoly-output",
+    "model": "economy.foundations.market_power",
+    "ask": "A monopoly’s demand is P = 30 − 0.2Q and its marginal cost is MC = 6 + 0.2Q. How many units give the most profit?",
+    "unit": "units",
+    "answer": 40,
+    "steps": [
+      {
+        "say": "Marginal revenue falls twice as fast as the price: MR = 30 − 0.4Q. At Q = 0 it is above MC by",
+        "calc": "30 − 6",
+        "gives": 24,
+        "unit": "$"
+      },
+      {
+        "say": "Each unit closes that gap by",
+        "calc": "0.4 + 0.2",
+        "gives": 0.6,
+        "unit": "$"
+      },
+      {
+        "say": "Divide to find where MR = MC",
+        "calc": "24 ÷ 0.6",
+        "gives": 40,
+        "unit": "units"
+      }
+    ],
+    "slip": {
+      "calc": "24 ÷ (0.2 + 0.2)",
+      "value": 60,
+      "says": "That is where price equals marginal cost, the best output for society. A monopoly stops where MR = MC."
+    },
+    "check": {
+      "run": {
+        "top_price": 30,
+        "demand_slope": 0.2,
+        "first_cost": 6,
+        "cost_rise": 0.1
+      },
+      "read": "result.quantity"
+    },
+    "when": {
+      "parameters.market": "monopoly"
+    }
+  },
+  {
+    "id": "monopoly-profit",
+    "model": "economy.foundations.market_power",
+    "ask": "A firm sells 40 units a day at $22 each. Its average cost is $15. What is its profit a day?",
+    "unit": "$",
+    "answer": 280,
+    "steps": [
+      {
+        "say": "Find the profit on each unit, P − AC",
+        "calc": "22 − 15",
+        "gives": 7,
+        "unit": "$"
+      },
+      {
+        "say": "Multiply by the number of units",
+        "calc": "7 × 40",
+        "gives": 280,
+        "unit": "$"
+      }
+    ],
+    "slip": {
+      "calc": "22 × 40",
+      "value": 880,
+      "says": "That is the revenue. The costs still have to be paid out of it."
+    },
+    "check": {
+      "run": {
+        "top_price": 30,
+        "demand_slope": 0.2,
+        "first_cost": 6,
+        "cost_rise": 0.1,
+        "fixed_cost": 200
+      },
+      "read": "result.profit"
+    }
+  },
+  {
+    "id": "monopoly-welfare",
+    "model": "economy.foundations.market_power",
+    "ask": "A monopoly sells 40 units at $22, where its marginal cost is $14. The best output for society would be 60 units. How large is the welfare loss?",
+    "unit": "$",
+    "answer": 80,
+    "steps": [
+      {
+        "say": "The triangle’s upright side is price minus marginal cost",
+        "calc": "22 − 14",
+        "gives": 8,
+        "unit": "$"
+      },
+      {
+        "say": "Its other side is the missing output",
+        "calc": "60 − 40",
+        "gives": 20,
+        "unit": "units"
+      },
+      {
+        "say": "Take half of the product",
+        "calc": "0.5 × 8 × 20",
+        "gives": 80,
+        "unit": "$"
+      }
+    ],
+    "slip": {
+      "calc": "8 × 20",
+      "value": 160,
+      "says": "The loss is a triangle, not a rectangle, so take half."
+    },
+    "check": {
+      "run": {
+        "top_price": 30,
+        "demand_slope": 0.2,
+        "first_cost": 6,
+        "cost_rise": 0.1
+      },
+      "read": "result.welfare_loss"
+    }
+  },
+  {
+    "id": "inverse-value",
+    "model": "quant.foundations.inverse_normal",
+    "ask": "Apples have a mean mass of 150 g and a standard deviation of 20 g. 90% of them are lighter than x. Your calculator gives z = 1.282. What is x?",
+    "unit": "g",
+    "answer": 175.6,
+    "steps": [
+      {
+        "say": "Turn z into grams",
+        "calc": "1.282 × 20",
+        "gives": 25.64,
+        "unit": "g"
+      },
+      {
+        "say": "Add it to the mean",
+        "calc": "150 + 25.64",
+        "gives": 175.6,
+        "unit": "g"
+      }
+    ],
+    "slip": {
+      "calc": "150 + 0.9 × 20",
+      "value": 168,
+      "says": "0.9 is the share of the apples. The formula needs the z-value that belongs to it."
+    },
+    "check": {
+      "run": {
+        "mean": 150,
+        "spread": 20,
+        "probability": 0.9
+      },
+      "read": "result.high"
+    }
+  },
+  {
+    "id": "inverse-sd",
+    "model": "quant.foundations.inverse_normal",
+    "ask": "A mean is 50, and 95% of the values are below 60. For 0.95 a calculator gives z = 1.645. What is the standard deviation?",
+    "unit": "",
+    "answer": 6.08,
+    "steps": [
+      {
+        "say": "Find how far 60 is from the mean",
+        "calc": "60 − 50",
+        "gives": 10,
+        "unit": ""
+      },
+      {
+        "say": "That distance is 1.645 standard deviations, so divide",
+        "calc": "10 ÷ 1.645",
+        "gives": 6.08,
+        "unit": ""
+      }
+    ],
+    "slip": {
+      "calc": "10 × 1.645",
+      "value": 16.45,
+      "says": "The distance is z standard deviations: 10 = 1.645σ. Divide to find σ."
+    },
+    "check": {
+      "run": {
+        "find": "spread",
+        "mean": 50,
+        "value": 60,
+        "probability": 0.95
+      },
+      "read": "result.spread"
+    }
+  },
+  {
+    "id": "inverse-mean",
+    "model": "quant.foundations.inverse_normal",
+    "ask": "A machine fills bottles with a standard deviation of 4 ml. Only 1% may hold less than 500 ml. For 0.01 a calculator gives z = −2.326. What must the mean be?",
+    "unit": "ml",
+    "answer": 509.3,
+    "steps": [
+      {
+        "say": "Find how far below the mean 500 ml has to be",
+        "calc": "2.326 × 4",
+        "gives": 9.304,
+        "unit": "ml"
+      },
+      {
+        "say": "So the mean is that much above 500",
+        "calc": "500 + 9.304",
+        "gives": 509.3,
+        "unit": "ml"
+      }
+    ],
+    "slip": {
+      "calc": "500 − 9.304",
+      "value": 490.7,
+      "says": "500 ml is below the mean, so the mean must be the larger number."
+    },
+    "check": {
+      "run": {
+        "find": "mean",
+        "value": 500,
+        "spread": 4,
+        "probability": 0.01
+      },
+      "read": "result.mean"
+    }
+  },
+  {
+    "id": "snell-into-water",
+    "model": "physics.foundations.refraction",
+    "ask": "Light goes from air (n = 1) into water (n = 1.33) at 50° to the normal. What is the angle of refraction?",
+    "unit": "°",
+    "answer": 35.2,
+    "steps": [
+      {
+        "say": "Snell’s law: n₁ sin θ₁ = n₂ sin θ₂. Work out the left side",
+        "calc": "1 × sin(50°)",
+        "gives": 0.766,
+        "unit": ""
+      },
+      {
+        "say": "Divide by the index of the water",
+        "calc": "0.766 ÷ 1.33",
+        "gives": 0.576,
+        "unit": ""
+      },
+      {
+        "say": "Find the angle that has this sine",
+        "calc": "sin⁻¹(0.576)",
+        "gives": 35.2,
+        "unit": "°"
+      }
+    ],
+    "slip": {
+      "calc": "50 ÷ 1.33",
+      "value": 37.6,
+      "says": "The index divides the sine of the angle, not the angle itself."
+    },
+    "check": {
+      "run": {
+        "index_1": 1,
+        "index_2": 1.33,
+        "angle": 50
+      },
+      "read": "result.refracted_angle"
+    }
+  },
+  {
+    "id": "light-in-diamond",
+    "model": "physics.foundations.refraction",
+    "ask": "The refractive index of diamond is 2.42. How fast does light travel in it?",
+    "unit": "× 10⁸ m/s",
+    "answer": 1.24,
+    "steps": [
+      {
+        "say": "Divide the speed of light in a vacuum, 3.00 × 10⁸ m/s, by the index",
+        "calc": "3 ÷ 2.42",
+        "gives": 1.24,
+        "unit": "× 10⁸ m/s"
+      }
+    ],
+    "slip": {
+      "calc": "3 × 2.42",
+      "value": 7.26,
+      "says": "Nothing is faster than light in a vacuum. Divide by the index."
+    },
+    "check": {
+      "run": {
+        "index_2": 2.42
+      },
+      "read": "result.speed_2"
+    }
+  },
+  {
+    "id": "wavelength-in-glass",
+    "model": "physics.foundations.refraction",
+    "ask": "Light has a wavelength of 640 nm in air. What is its wavelength in glass with an index of 1.6?",
+    "unit": "nm",
+    "answer": 400,
+    "steps": [
+      {
+        "say": "The frequency stays the same and the speed is 1.6 times smaller, so the wavelength is too",
+        "calc": "640 ÷ 1.6",
+        "gives": 400,
+        "unit": "nm"
+      }
+    ],
+    "slip": {
+      "calc": "640 × 1.6",
+      "value": 1024,
+      "says": "Light is slower in glass, so its crests are closer together."
+    },
+    "check": {
+      "run": {
+        "wavelength": 640,
+        "index_2": 1.6
+      },
+      "read": "result.wavelength_2"
+    }
   }
 ]

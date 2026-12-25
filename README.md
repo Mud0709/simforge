@@ -307,6 +307,11 @@ ground with licences or a tax (`/foundations/economy/commons`, 2.8), inflation a
 and long run (`/foundations/economy/phillips`, 3.3 HL), a wheel of fortune and its fair price
 (`/foundations/quant/expected-value`, AA 4.7) and five ways to sample a school (`/foundations/quant/sampling`, AA 4.1).
 
+**IB Foundations: fiscal policy, market power, the inverse normal and refraction** (Track A). A government that spends
+or taxes its way towards full employment (`/foundations/economy/fiscal-policy`, 3.6), a monopoly beside firms with rivals
+(`/foundations/economy/market-power`, 2.11 HL), working backwards from a probability
+(`/foundations/quant/inverse-normal`, AA 4.9 and 4.12) and light at the edge of glass (`/foundations/physics/refraction`, C.3).
+
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what
 is actually in it: row and column counts, inferred column types (with the reason for each,

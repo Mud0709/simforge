@@ -333,6 +333,20 @@ tradable permits and collective self-management (explained in the guide, not mod
 - **Syllabus:** Econ 3.3 (HL): the short-run and long-run Phillips curves, and stagflation.
 - **Validation:** hand-worked cases; every point on its curves for random settings.
 
+#### E13. Fiscal policy (cost S)
+**Status: built (2026-12-25)** as `economy.foundations.fiscal_policy`, page `/foundations/economy/fiscal-policy`. It uses
+the AD-AS page's engine (E4). Not built: debt over the years and supply-side policy (3.7).
+- **Syllabus:** Econ 3.6: government spending and taxes, budget deficit and surplus, closing gaps. HL: the Keynesian
+  multiplier `1/(1 − MPC)` or `1/(MPS + MPT + MPM)` and crowding out.
+- **Validation:** hand-worked cases; 200 random policies followed round by round in exact fractions.
+
+#### E14. Market power (cost M)
+**Status: built (2026-12-25)** as `economy.foundations.market_power`, page `/foundations/economy/market-power`: monopoly,
+monopolistic competition and perfect competition, with a price limit for the monopoly. Not built: oligopoly
+(collusion and the payoff matrix) and other ways to deal with a monopoly.
+- **Syllabus:** Econ 2.11 (HL): `MR = MC`, abnormal and normal profit, losses, the long run, welfare loss.
+- **Validation:** hand-worked cases; the largest profit searched over 300,000 outputs for 150 random firms.
+
 #### E9. Measuring economic activity (cost S, lower priority)
 **Status: built (2026-12-23)** as `economy.foundations.gdp`, page
 `/foundations/economy/gdp`. Nominal, real and per-person GDP and GNI, and a weighted price index.
@@ -579,6 +593,13 @@ the Physics lab's charged particle for circles in a magnetic field.
 - **Syllabus:** Physics D.3: uniform fields, the force on a moving charge, crossed fields. Not built: wires.
 - **Validation:** hand-worked cases; paths against Newton's second law with the vector force, solved numerically.
 
+#### P18. Refraction (cost S)
+**Status: built (2026-12-25)** as `physics.foundations.refraction`, page `/foundations/physics/refraction`. Not built:
+dispersion and lenses.
+- **Syllabus:** Physics C.3: refraction at a boundary, Snell's law, critical angle and total internal reflection.
+  Interference is on its own page (P6). The share that is reflected goes beyond the syllabus.
+- **Validation:** hand-worked cases; the ray against the path of least time; Brewster's angle.
+
 #### P11. Measurement uncertainty and graphing (cost M; high IA value)
 **Status: built (2026-12-15)** as `physics.foundations.uncertainty` and
 `physics.foundations.graphing`, pages `/foundations/physics/uncertainty` and
@@ -688,6 +709,11 @@ prizes at most.
 - **Validation:** the scatter of random and stratified samples against their formulas; systematic samples against
   all 25 possible ones; the biases of the two easy ways by hand.
 
+#### Q7. The inverse normal (cost S)
+**Status: built (2026-12-25)** as `quant.foundations.inverse_normal`, page `/foundations/quant/inverse-normal`.
+- **Syllabus:** Maths AA 4.9 (values from a probability) and 4.12 (`z`, and an unknown mean or standard deviation).
+- **Validation:** printed tables of `z`; the area under the curve integrated numerically for 150 random cases.
+
 ## Prioritised shortlist
 Scored on educational value now (DP1 teaching order typically starts with mechanics and
 microeconomics; verify against your school's scheme of work), implementation cost, prerequisites
@@ -701,7 +727,7 @@ and reuse of existing code.
 | 4 | **P1 + P2** Kinematics graphs and slope forces | A.1-A.2; P1 reuses the projectile engine | S-M | projectile engine |
 | 5 | **P11** Uncertainty and graphing | Useful across the whole course and the IA; precursor to Quant | M | none yet |
 
-Every module of this catalogue is built (2026-12-24). What each one leaves out is listed under it.
+Every module of this catalogue is built (2026-12-25). What each one leaves out is listed under it.
 
 ## How the two tracks coexist
 - **Track B is the primary sequence.** It proceeds in its own order (the remaining steps of
