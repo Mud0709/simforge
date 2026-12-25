@@ -1,6 +1,7 @@
 /** P22: neutrons fly between nuclei, control rods and the edge, one generation after another. */
 import { COLOURS } from "@/lib/foundations/kit/build";
 import type { KitResponses } from "@/lib/foundations/kit/types";
+import { num } from "@/lib/workspace/answers/words";
 import { AnimationPlayer } from "../animation/AnimationPlayer";
 import { INK, px, SOFT } from "../animation/stage";
 import { evenTimes, Label, Stage } from "./Stage";
@@ -53,7 +54,8 @@ export function ReactorScene({ run: { parameters: p, result: r } }: { run: R }) 
                   x0 + (((k % COLUMNS) + 0.5) * (x1 - x0)) / COLUMNS,
                   y0 + ((Math.floor(k / COLUMNS) + 0.5) * (y1 - y0)) / ROWS,
                 ] as const;
-              const deep = (y1 - y0 + 24) * (p.rods! / 100);
+              // Drawn deeper the more they absorb, and always in the core when they absorb anything.
+              const deep = p.rods === 0 ? 0 : 40 + (y1 - y0 - 16) * (p.rods! / 100);
               // Rods hang between columns of nuclei.
               const rod = (k: number) => x0 + ((2 * k + 2) * (x1 - x0)) / COLUMNS;
               const now = splitting(g);
@@ -140,7 +142,7 @@ export function ReactorScene({ run: { parameters: p, result: r } }: { run: R }) 
                     />
                   ))}
                   <Label x={px(x1)} y={H - 5} anchor="end" size={12}>
-                    {`control rods ${Math.round(p.rods!)}% in`}
+                    {`rods absorb ${num(p.rods!)}%`}
                   </Label>
                   {flight > 0 &&
                     bright.size > 0 &&

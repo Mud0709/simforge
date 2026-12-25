@@ -18,6 +18,11 @@ function answer({ parameters: p, result: r }: R): string {
   const each = `Of the neutrons from one fission, ${Number(num(k)) === 1 && r.behaviour !== "steady" ? num(k, 4) : num(k)} on average ${Number(num(k)) === 1 ? "causes" : "cause"} another`;
   const ends =
     last === 0 ? "nothing is left of it" : `100 fissions have become ${whole(last)} here`;
+  // A single reaction can go against the average while its numbers are small.
+  const luck =
+    r.behaviour !== "steady" && last > 0 && last > 100 !== k > 1
+      ? `, by chance: the average is ${whole(100 * k ** 12)}`
+      : "";
   const wants =
     r.steady_rods === null
       ? p.moderator === "none"
@@ -25,8 +30,8 @@ function answer({ parameters: p, result: r }: R): string {
         : " Even without control rods too few neutrons would be left."
       : ` Rods that absorb ${num(r.steady_rods)}% would keep it steady.`;
   if (r.behaviour === "steady")
-    return `${each}, so the chain reaction is steady: that is how a reactor runs. After 12 generations ${ends}, and chance decides the difference.`;
-  return `${each}, so the chain reaction ${r.behaviour}. After 12 generations ${ends}.${wants}`;
+    return `${each}, so the chain reaction is ${Math.abs(k - 1) < 0.0005 ? "" : "almost "}steady: that is how a reactor runs. After 12 generations ${ends}, and chance decides the difference.`;
+  return `${each}, so the chain reaction ${r.behaviour}. After 12 generations ${ends}${luck}.${wants}`;
 }
 
 export const fission: KitModule<R> = {

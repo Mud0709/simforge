@@ -176,5 +176,10 @@ def run(r: GoldFoilInputs) -> KitRun[GoldFoilResult, GoldFoilSummary]:
             "The two nuclei touch, so the strong nuclear force acts as well. Experiments at such "
             "energies no longer follow Rutherford's formula; that is how the nucleus was measured."
         )
+    if r.nucleons < 40:
+        notes.append(
+            "A nucleus as light as this would be knocked away itself. The model holds it still, so "
+            "a real alpha particle would turn by a different angle."
+        )
     summary = GoldFoilSummary(angle=result.angle, closest=closest, touches=result.touches)
     return KitRun(result, summary, lines, checks, clock() - start, notes)

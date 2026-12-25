@@ -125,7 +125,7 @@ export const stars: KitModule<R> = {
           xaxis: {
             title: { text: "Surface temperature (K)" },
             type: "log",
-            range: [Math.log10(50000), Math.log10(2300)],
+            range: [Math.log10(50000), Math.log10(1900)],
             tickvals: [3000, 5000, 10000, 20000, 40000],
             ticktext: ["3000", "5000", "10,000", "20,000", "40,000"],
           },
@@ -180,9 +180,19 @@ export const stars: KitModule<R> = {
       columns: ["Value"],
       rows: [
         ["Mass turned into light each second (10⁹ kg)", r.mass_lost],
-        ["Hydrogen fused each second (10⁹ kg)", r.hydrogen_fused ?? "none in the core"],
+        [
+          "Hydrogen fused each second (10⁹ kg)",
+          r.hydrogen_fused ?? (r.region === "none" ? "not known from this" : "none in the core"),
+        ],
         ["Mass (× the Sun's)", r.mass ?? "not known from this"],
-        ["Time on the main sequence", r.lifetime === null ? "over" : years(r.lifetime)],
+        [
+          "Time on the main sequence",
+          r.lifetime !== null
+            ? years(r.lifetime)
+            : r.region === "none"
+              ? "not known from this"
+              : "over",
+        ],
         ["What is left in the end", r.fate ?? "not known from this"],
       ],
     },

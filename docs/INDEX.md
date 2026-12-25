@@ -94,7 +94,7 @@ is in `CLAUDE.md`).
 - 178-211: Phase 7: Integration and visual polish ⏳
 - 212-257: Track A: IB Foundations (ADDITIVE) ⏳
 
-## `SCIENTIFIC_VALIDATION.md` (5449 lines)
+## `SCIENTIFIC_VALIDATION.md` (5450 lines)
 - 6-32: Principles
 - 33-226: `physics.projectile` v1.1.0: projectile motion with linear drag
   - 38-49: Model
@@ -458,16 +458,16 @@ is in `CLAUDE.md`).
   - 5331-5341: Tested
   - 5342-5349: Per-run checks
   - 5350-5356: Known limitations
-- 5357-5403: IB Foundations, eighth set: climate, the atom and stars
+- 5357-5404: IB Foundations, eighth set: climate, the atom and stars
   - 5369-5377: Formulas
   - 5378-5387: Tested
   - 5388-5396: Per-run checks
-  - 5397-5403: Known limitations
-- 5404-5449: IB Foundations, ninth set: the HL-only physics topics
-  - 5415-5423: Formulas
-  - 5424-5434: Tested
-  - 5435-5443: Per-run checks
-  - 5444-5449: Known limitations
+  - 5397-5404: Known limitations
+- 5405-5450: IB Foundations, ninth set: the HL-only physics topics
+  - 5416-5424: Formulas
+  - 5425-5435: Tested
+  - 5436-5444: Per-run checks
+  - 5445-5450: Known limitations
 
 ## `docs/ECONOMY_LEARNING_GUIDE.md` (2808 lines)
 - 17-68: How to use this guide
@@ -773,19 +773,19 @@ is in `CLAUDE.md`).
 - 876-884: Authorship ledger
 - 885-892: Review log
 
-## `docs/IB_FOUNDATIONS.md` (841 lines)
+## `docs/IB_FOUNDATIONS.md` (842 lines)
 - 12-19: Purpose
 - 20-35: Preservation rule (non-negotiable)
 - 36-71: Syllabus sources and their limits
 - 72-94: Model identities vs claims about the real world
-- 95-778: Catalogue
-  - 101-358: Economics
-  - 359-701: Physics
-  - 702-778: Quant (IB Mathematics: analysis and approaches)
-- 779-793: Prioritised shortlist
-- 794-811: How the two tracks coexist
-- 812-824: Product structure (proposed)
-- 825-841: Sources
+- 95-779: Catalogue
+  - 101-359: Economics
+  - 360-702: Physics
+  - 703-779: Quant (IB Mathematics: analysis and approaches)
+- 780-794: Prioritised shortlist
+- 795-812: How the two tracks coexist
+- 813-825: Product structure (proposed)
+- 826-842: Sources
 
 ## `docs/LEARNING_GUIDE.md` (8927 lines)
 - 31-181: How to use this guide

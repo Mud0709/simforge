@@ -52,7 +52,8 @@ EQUATIONS = [
     Equation(
         id="multiplication",
         text="k = neutrons per fission × share that causes another",
-        meaning="Below 1 the reaction dies out, at 1 it is steady, above 1 it grows.",
+        meaning="Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page "
+        "calls it steady within 0.01 of 1.",
     ),
     Equation(
         id="growth",

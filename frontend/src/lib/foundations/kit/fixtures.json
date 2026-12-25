@@ -63996,7 +63996,7 @@
       },
       {
         "id": "crowding_out",
-        "statement": "Crowding out is a chosen share of what the government borrows. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
+        "statement": "Crowding out is a chosen share of what the government borrows, before counting the tax on extra output. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
       },
       {
         "id": "budget",
@@ -64147,9 +64147,9 @@
       "run_id": "fiscal-policy: default",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "0a6592f028c3b3be3a6abf7dde092c2d22cea310ec990ffe076f99cab320888f",
-      "output_digest": "c25bd076bb8a763c150033a5b6eb895110c19d673a594e8fe04dcb6ea2a0e780",
+      "output_digest": "9eca932f8f2e51f2c2b556d158984d94771a6b6bc5a7a4712e504ed7c20beb53",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -64247,7 +64247,7 @@
       },
       {
         "id": "crowding_out",
-        "statement": "Crowding out is a chosen share of what the government borrows. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
+        "statement": "Crowding out is a chosen share of what the government borrows, before counting the tax on extra output. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
       },
       {
         "id": "budget",
@@ -64407,9 +64407,9 @@
       "run_id": "fiscal-policy: multiplier",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "094e1dfcb778dd7d2a69382fffae74a0e118d5cde632eeb836863ac18ee007bc",
-      "output_digest": "b7373693ab2633da84ce8916d765cdeb29e8d9633d25a1d9723027b9c5cec7d1",
+      "output_digest": "060abff5f3dcf6b44ee4d85290c31e55addd013671bc695a586dff56ed211e0b",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -64507,7 +64507,7 @@
       },
       {
         "id": "crowding_out",
-        "statement": "Crowding out is a chosen share of what the government borrows. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
+        "statement": "Crowding out is a chosen share of what the government borrows, before counting the tax on extra output. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
       },
       {
         "id": "budget",
@@ -64668,9 +64668,9 @@
       "run_id": "fiscal-policy: tax cut",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "323e20802a5a3b1707106d6be8869cedcddab6455bb11303d11fd95cee61ee70",
-      "output_digest": "6c6a94e7baf354ce674bc3595abd5b9464573a000cd386b802ed65da11d0d9a9",
+      "output_digest": "6a637b0ac840e990bc002736fbf04980fd9e7bce66de8426f1cfbc599e6c72ae",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -64768,7 +64768,7 @@
       },
       {
         "id": "crowding_out",
-        "statement": "Crowding out is a chosen share of what the government borrows. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
+        "statement": "Crowding out is a chosen share of what the government borrows, before counting the tax on extra output. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
       },
       {
         "id": "budget",
@@ -64933,9 +64933,9 @@
       "run_id": "fiscal-policy: closes",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "3948a490fe4c3dd418d68b4fc9f43221fe796daf6fbe3a784303c1a740c4c0de",
-      "output_digest": "0c2ce0521cd446ade6e185cdc480805c37204a11eb0f662282f8ea065914d1fb",
+      "output_digest": "29e640c392eaf80227b235a6ebb030889fef663ab875b20761f4523840a2f5e2",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -65005,6 +65005,514 @@
       "closing_spending": 65.0
     }
   },
+  "fiscal-policy: no gap before": {
+    "model": {
+      "id": "economy.foundations.fiscal_policy",
+      "version": "1.0.0",
+      "name": "Fiscal policy (IB Foundations)",
+      "description": "A change in government spending or taxes, followed through the multiplier and crowding out to aggregate demand, output, the price level and the government's budget."
+    },
+    "units": {
+      "money": "$ billion",
+      "output": "$ billion",
+      "price_level": "index",
+      "shares": "%"
+    },
+    "assumptions": [
+      {
+        "id": "illustrative",
+        "statement": "The curves are straight lines with made-up slopes. The IB guide only draws them; the numbers show directions and mechanisms, not any real economy."
+      },
+      {
+        "id": "lump_sum",
+        "statement": "The change in taxes is a fixed amount, whatever people earn. Households save part of a tax cut and spend part of it abroad, so less of it reaches firms at home than of the same amount of government spending."
+      },
+      {
+        "id": "multiplier",
+        "statement": "The multiplier moves the whole demand curve, as if prices stayed the same. Output then rises by less than that wherever prices go up."
+      },
+      {
+        "id": "crowding_out",
+        "statement": "Crowding out is a chosen share of what the government borrows, before counting the tax on extra output. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
+      },
+      {
+        "id": "budget",
+        "statement": "The budget counts tax on the extra output, but not interest on the debt or lower unemployment benefits."
+      },
+      {
+        "id": "comparison",
+        "statement": "Two equilibria are compared. Real budgets take months to pass and longer to work."
+      }
+    ],
+    "equations": [
+      {
+        "id": "multiplier",
+        "text": "multiplier = 1 ÷ (MPS + MPT + MPM) = 1 ÷ (1 − MPC)",
+        "meaning": "HL: every dollar is spent again and again, minus what is saved, taxed or spent abroad each time."
+      },
+      {
+        "id": "spending",
+        "text": "change in AD = multiplier × first round",
+        "meaning": "How far the demand curve moves to the right."
+      },
+      {
+        "id": "budget",
+        "text": "budget balance = tax revenue − government spending",
+        "meaning": "Below 0 it is a deficit, which adds to the government's debt."
+      },
+      {
+        "id": "ad_line",
+        "text": "Y = AD₁₀₀ − α(P − 100)",
+        "meaning": "Less is bought at a higher price level."
+      },
+      {
+        "id": "sras",
+        "text": "Y = Yp + β(P − 100 − shock)",
+        "meaning": "Neoclassical short-run supply; long-run supply is Y = Yp."
+      },
+      {
+        "id": "gap",
+        "text": "output gap = Y − Yp",
+        "meaning": "Above 0 inflationary, below 0 recessionary. On the upright part of the Keynesian curve Y can't pass Yp, so the gap is the spending there minus Yp."
+      }
+    ],
+    "lines": [
+      {
+        "id": "ad",
+        "label": "Demand before",
+        "x": [
+          1125.0, 1120.1666666666667, 1115.3333333333333, 1110.5, 1105.6666666666667,
+          1100.8333333333333, 1096.0, 1091.1666666666667, 1086.3333333333333, 1081.5,
+          1076.6666666666667, 1071.8333333333335, 1067.0, 1062.1666666666667, 1057.3333333333333,
+          1052.5, 1047.6666666666667, 1042.8333333333333, 1038.0, 1033.1666666666665,
+          1028.3333333333333, 1023.5, 1018.6666666666666, 1013.8333333333334, 1009.0,
+          1004.1666666666666, 999.3333333333334, 994.5, 989.6666666666667, 984.8333333333334, 980.0,
+          975.1666666666666, 970.3333333333333, 965.5, 960.6666666666666, 955.8333333333333, 951.0,
+          946.1666666666666, 941.3333333333334, 936.5, 931.6666666666667, 926.8333333333334, 922.0,
+          917.1666666666667, 912.3333333333334, 907.5, 902.6666666666666, 897.8333333333333, 893.0,
+          888.1666666666666, 883.3333333333333, 878.5, 873.6666666666666, 868.8333333333333, 864.0,
+          859.1666666666667, 854.3333333333334, 849.5, 844.6666666666667, 839.8333333333334, 835.0
+        ],
+        "y": [
+          75.0, 75.96666666666667, 76.93333333333334, 77.9, 78.86666666666666, 79.83333333333333,
+          80.8, 81.76666666666667, 82.73333333333333, 83.7, 84.66666666666667, 85.63333333333333,
+          86.6, 87.56666666666666, 88.53333333333333, 89.5, 90.46666666666667, 91.43333333333334,
+          92.4, 93.36666666666667, 94.33333333333333, 95.3, 96.26666666666667, 97.23333333333333,
+          98.2, 99.16666666666667, 100.13333333333333, 101.1, 102.06666666666666,
+          103.03333333333333, 104.0, 104.96666666666667, 105.93333333333334, 106.9,
+          107.86666666666667, 108.83333333333334, 109.8, 110.76666666666667, 111.73333333333333,
+          112.7, 113.66666666666666, 114.63333333333333, 115.6, 116.56666666666666,
+          117.53333333333333, 118.5, 119.46666666666667, 120.43333333333334, 121.4,
+          122.36666666666667, 123.33333333333334, 124.3, 125.26666666666667, 126.23333333333333,
+          127.2, 128.16666666666666, 129.13333333333333, 130.1, 131.06666666666666,
+          132.03333333333333, 133.0
+        ]
+      },
+      {
+        "id": "ad_after",
+        "label": "Demand after",
+        "x": [
+          1165.0, 1160.1666666666667, 1155.3333333333333, 1150.5, 1145.6666666666667,
+          1140.8333333333333, 1136.0, 1131.1666666666667, 1126.3333333333333, 1121.5,
+          1116.6666666666667, 1111.8333333333335, 1107.0, 1102.1666666666667, 1097.3333333333333,
+          1092.5, 1087.6666666666667, 1082.8333333333333, 1078.0, 1073.1666666666665,
+          1068.3333333333333, 1063.5, 1058.6666666666667, 1053.8333333333333, 1049.0,
+          1044.1666666666667, 1039.3333333333335, 1034.5, 1029.6666666666667, 1024.8333333333333,
+          1020.0, 1015.1666666666666, 1010.3333333333333, 1005.5, 1000.6666666666666,
+          995.8333333333333, 991.0, 986.1666666666666, 981.3333333333334, 976.5, 971.6666666666667,
+          966.8333333333334, 962.0, 957.1666666666667, 952.3333333333334, 947.5, 942.6666666666666,
+          937.8333333333333, 933.0, 928.1666666666666, 923.3333333333333, 918.5, 913.6666666666666,
+          908.8333333333333, 904.0, 899.1666666666667, 894.3333333333334, 889.5, 884.6666666666667,
+          879.8333333333334, 875.0
+        ],
+        "y": [
+          75.0, 75.96666666666667, 76.93333333333334, 77.9, 78.86666666666666, 79.83333333333333,
+          80.8, 81.76666666666667, 82.73333333333333, 83.7, 84.66666666666667, 85.63333333333333,
+          86.6, 87.56666666666666, 88.53333333333333, 89.5, 90.46666666666667, 91.43333333333334,
+          92.4, 93.36666666666667, 94.33333333333333, 95.3, 96.26666666666667, 97.23333333333333,
+          98.2, 99.16666666666667, 100.13333333333333, 101.1, 102.06666666666666,
+          103.03333333333333, 104.0, 104.96666666666667, 105.93333333333334, 106.9,
+          107.86666666666667, 108.83333333333334, 109.8, 110.76666666666667, 111.73333333333333,
+          112.7, 113.66666666666666, 114.63333333333333, 115.6, 116.56666666666666,
+          117.53333333333333, 118.5, 119.46666666666667, 120.43333333333334, 121.4,
+          122.36666666666667, 123.33333333333334, 124.3, 125.26666666666667, 126.23333333333333,
+          127.2, 128.16666666666666, 129.13333333333333, 130.1, 131.06666666666666,
+          132.03333333333333, 133.0
+        ]
+      },
+      {
+        "id": "as",
+        "label": "Supply",
+        "x": [800.0, 900.0, 1000.0, 1000.0],
+        "y": [80.0, 80.0, 100.0, 133.0]
+      },
+      {
+        "id": "points",
+        "label": "Equilibrium before and after",
+        "x": [1000.0, 1000.0],
+        "y": [100.0, 108.0]
+      },
+      {
+        "id": "rounds",
+        "label": "Spent in this round",
+        "x": [1.0],
+        "y": [40.0]
+      },
+      {
+        "id": "total",
+        "label": "Spent so far",
+        "x": [1.0],
+        "y": [40.0]
+      }
+    ],
+    "checks": [
+      {
+        "id": "crossing_before",
+        "label": "AD meets AS before the change at the output shown",
+        "value": 0.0,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "numerical_diagnostic",
+        "note": "The crossing formula against a search along the supply curve. The gap is relative to the size of the numbers it is made of."
+      },
+      {
+        "id": "crossing_after",
+        "label": "AD meets AS after the change at the output shown",
+        "value": 0.0,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "numerical_diagnostic",
+        "note": "The crossing formula against a search along the supply curve. The gap is relative to the size of the numbers it is made of."
+      },
+      {
+        "id": "on_ad",
+        "label": "The new point is on the AD curve",
+        "value": 0.0,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "Output demanded at the new price level, against the output shown. The gap is relative to the size of the numbers it is made of."
+      },
+      {
+        "id": "closes_gap",
+        "label": "With the spending that closes the gap, output is potential output",
+        "value": 0.0,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "The economy solved again with that change in spending. The gap is relative to the size of the numbers it is made of."
+      }
+    ],
+    "notes": [],
+    "method_note": "Exact crossings of straight lines and an exact sum of all rounds, rounded only in the last digits. The shapes and slopes are illustrative.",
+    "metadata": {
+      "run_id": "fiscal-policy: no gap before",
+      "created_at": "2026-01-01T00:00:00Z",
+      "input_hash": "707dc96d40511963ab05698e8fa420eb238c697a5b93d82de7dc34e73e60be6f",
+      "output_digest": "d7bd1477b42d3632c2562847ce7310690fc80e0d811f512cca9eb694473a8cda",
+      "simforge_version": "0.1.0",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "test",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "elapsed_ms": 1,
+      "experiment_saved": true,
+      "saved_run": null
+    },
+    "parameters": {
+      "supply_model": "keynesian",
+      "rounds": "first",
+      "government_change": 40.0,
+      "tax_change": 0.0,
+      "spending": 1000.0,
+      "saved": 10.0,
+      "taxed": 25.0,
+      "imported": 15.0,
+      "crowding_out": 0.0,
+      "government": 200.0,
+      "revenue": 190.0,
+      "potential_output": 1000.0,
+      "ad_slope": 5.0,
+      "sras_slope": 10.0
+    },
+    "result": {
+      "multiplier": 1.0,
+      "first_round": 40.0,
+      "from_taxes": 0.0,
+      "investment_change": -0.0,
+      "spending_change": 40.0,
+      "before": {
+        "spending": 1000.0,
+        "potential_output": 1000.0,
+        "price_level": 100.0,
+        "output": 1000.0,
+        "output_gap": 0.0,
+        "region": "full",
+        "long_run_price_level": null
+      },
+      "after": {
+        "spending": 1040.0,
+        "potential_output": 1000.0,
+        "price_level": 108.0,
+        "output": 1000.0,
+        "output_gap": 40.0,
+        "region": "full",
+        "long_run_price_level": null
+      },
+      "output_change": 0.0,
+      "inflation": 0.08,
+      "budget_before": -10.0,
+      "budget_after": -50.0,
+      "extra_tax": 0.0,
+      "closing_spending": 0.0
+    },
+    "summary": {
+      "multiplier": 1.0,
+      "spending_change": 40.0,
+      "output_before": 1000.0,
+      "output_after": 1000.0,
+      "price_level_before": 100.0,
+      "price_level_after": 108.0,
+      "budget_before": -10.0,
+      "budget_after": -50.0,
+      "closing_spending": 0.0
+    }
+  },
+  "fiscal-policy: crowded in": {
+    "model": {
+      "id": "economy.foundations.fiscal_policy",
+      "version": "1.0.0",
+      "name": "Fiscal policy (IB Foundations)",
+      "description": "A change in government spending or taxes, followed through the multiplier and crowding out to aggregate demand, output, the price level and the government's budget."
+    },
+    "units": {
+      "money": "$ billion",
+      "output": "$ billion",
+      "price_level": "index",
+      "shares": "%"
+    },
+    "assumptions": [
+      {
+        "id": "illustrative",
+        "statement": "The curves are straight lines with made-up slopes. The IB guide only draws them; the numbers show directions and mechanisms, not any real economy."
+      },
+      {
+        "id": "lump_sum",
+        "statement": "The change in taxes is a fixed amount, whatever people earn. Households save part of a tax cut and spend part of it abroad, so less of it reaches firms at home than of the same amount of government spending."
+      },
+      {
+        "id": "multiplier",
+        "statement": "The multiplier moves the whole demand curve, as if prices stayed the same. Output then rises by less than that wherever prices go up."
+      },
+      {
+        "id": "crowding_out",
+        "statement": "Crowding out is a chosen share of what the government borrows, before counting the tax on extra output. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
+      },
+      {
+        "id": "budget",
+        "statement": "The budget counts tax on the extra output, but not interest on the debt or lower unemployment benefits."
+      },
+      {
+        "id": "comparison",
+        "statement": "Two equilibria are compared. Real budgets take months to pass and longer to work."
+      }
+    ],
+    "equations": [
+      {
+        "id": "multiplier",
+        "text": "multiplier = 1 ÷ (MPS + MPT + MPM) = 1 ÷ (1 − MPC)",
+        "meaning": "HL: every dollar is spent again and again, minus what is saved, taxed or spent abroad each time."
+      },
+      {
+        "id": "spending",
+        "text": "change in AD = multiplier × first round",
+        "meaning": "How far the demand curve moves to the right."
+      },
+      {
+        "id": "budget",
+        "text": "budget balance = tax revenue − government spending",
+        "meaning": "Below 0 it is a deficit, which adds to the government's debt."
+      },
+      {
+        "id": "ad_line",
+        "text": "Y = AD₁₀₀ − α(P − 100)",
+        "meaning": "Less is bought at a higher price level."
+      },
+      {
+        "id": "sras",
+        "text": "Y = Yp + β(P − 100 − shock)",
+        "meaning": "Neoclassical short-run supply; long-run supply is Y = Yp."
+      },
+      {
+        "id": "gap",
+        "text": "output gap = Y − Yp",
+        "meaning": "Above 0 inflationary, below 0 recessionary. On the upright part of the Keynesian curve Y can't pass Yp, so the gap is the spending there minus Yp."
+      }
+    ],
+    "lines": [
+      {
+        "id": "ad",
+        "label": "Demand before",
+        "x": [
+          1060.0, 1054.75, 1049.5, 1044.25, 1039.0, 1033.75, 1028.5, 1023.25, 1018.0, 1012.75,
+          1007.5, 1002.25, 997.0, 991.75, 986.5, 981.25, 976.0, 970.75, 965.5, 960.25, 955.0,
+          949.75, 944.5, 939.25, 934.0, 928.75, 923.5, 918.25, 913.0, 907.75, 902.5, 897.25, 892.0,
+          886.75, 881.5, 876.25, 871.0, 865.75, 860.5, 855.25, 850.0, 844.75, 839.5, 834.25, 829.0,
+          823.75, 818.5, 813.25, 808.0, 802.75, 797.5, 792.25, 787.0, 781.75, 776.5, 771.25, 766.0,
+          760.75, 755.5, 750.25, 745.0
+        ],
+        "y": [
+          62.0, 63.05, 64.1, 65.15, 66.2, 67.25, 68.3, 69.35, 70.4, 71.45, 72.5, 73.55, 74.6, 75.65,
+          76.7, 77.75, 78.8, 79.85, 80.9, 81.95, 83.0, 84.05, 85.1, 86.15, 87.2, 88.25, 89.3, 90.35,
+          91.4, 92.45, 93.5, 94.55, 95.6, 96.65, 97.7, 98.75, 99.8, 100.85, 101.9, 102.95, 104.0,
+          105.05, 106.1, 107.15, 108.2, 109.25, 110.3, 111.35, 112.4, 113.45, 114.5, 115.55, 116.6,
+          117.65, 118.7, 119.75, 120.8, 121.85, 122.9, 123.95, 125.0
+        ]
+      },
+      {
+        "id": "as",
+        "label": "Supply",
+        "x": [800.0, 900.0, 1000.0, 1000.0],
+        "y": [80.0, 80.0, 100.0, 125.0]
+      },
+      {
+        "id": "points",
+        "label": "Equilibrium before and after",
+        "x": [935.0, 935.0],
+        "y": [87.0, 87.0]
+      },
+      {
+        "id": "rounds",
+        "label": "Spent in this round",
+        "x": [1.0],
+        "y": [0.0]
+      },
+      {
+        "id": "total",
+        "label": "Spent so far",
+        "x": [1.0],
+        "y": [0.0]
+      }
+    ],
+    "checks": [
+      {
+        "id": "crossing_before",
+        "label": "AD meets AS before the change at the output shown",
+        "value": 0.0,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "numerical_diagnostic",
+        "note": "The crossing formula against a search along the supply curve. The gap is relative to the size of the numbers it is made of."
+      },
+      {
+        "id": "crossing_after",
+        "label": "AD meets AS after the change at the output shown",
+        "value": 0.0,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "numerical_diagnostic",
+        "note": "The crossing formula against a search along the supply curve. The gap is relative to the size of the numbers it is made of."
+      },
+      {
+        "id": "on_ad",
+        "label": "The new point is on the AD curve",
+        "value": 0.0,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "Output demanded at the new price level, against the output shown. The gap is relative to the size of the numbers it is made of."
+      },
+      {
+        "id": "closes_gap",
+        "label": "With the spending that closes the gap, output is potential output",
+        "value": 0.0,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "The economy solved again with that change in spending. The gap is relative to the size of the numbers it is made of."
+      }
+    ],
+    "notes": [],
+    "method_note": "Exact crossings of straight lines and an exact sum of all rounds, rounded only in the last digits. The shapes and slopes are illustrative.",
+    "metadata": {
+      "run_id": "fiscal-policy: crowded in",
+      "created_at": "2026-01-01T00:00:00Z",
+      "input_hash": "6168ad9942f839f6404a3e630c59b43faeae1970b3a7aa86d86dd6928324824f",
+      "output_digest": "13b9d4498d2e4120a43beae4456b1d6d412e1c587addf1c1ba41f64ad43f6565",
+      "simforge_version": "0.1.0",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "test",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "elapsed_ms": 1,
+      "experiment_saved": true,
+      "saved_run": null
+    },
+    "parameters": {
+      "supply_model": "keynesian",
+      "rounds": "first",
+      "government_change": 40.0,
+      "tax_change": 120.0,
+      "spending": 870.0,
+      "saved": 10.0,
+      "taxed": 25.0,
+      "imported": 15.0,
+      "crowding_out": 50.0,
+      "government": 200.0,
+      "revenue": 190.0,
+      "potential_output": 1000.0,
+      "ad_slope": 5.0,
+      "sras_slope": 10.0
+    },
+    "result": {
+      "multiplier": 1.0,
+      "first_round": 0.0,
+      "from_taxes": -80.0,
+      "investment_change": 40.0,
+      "spending_change": 0.0,
+      "before": {
+        "spending": 870.0,
+        "potential_output": 1000.0,
+        "price_level": 87.0,
+        "output": 935.0,
+        "output_gap": -65.0,
+        "region": "bottleneck",
+        "long_run_price_level": null
+      },
+      "after": {
+        "spending": 870.0,
+        "potential_output": 1000.0,
+        "price_level": 87.0,
+        "output": 935.0,
+        "output_gap": -65.0,
+        "region": "bottleneck",
+        "long_run_price_level": null
+      },
+      "output_change": 0.0,
+      "inflation": 0.0,
+      "budget_before": -10.0,
+      "budget_after": 70.0,
+      "extra_tax": 0.0,
+      "closing_spending": 300.0
+    },
+    "summary": {
+      "multiplier": 1.0,
+      "spending_change": 0.0,
+      "output_before": 935.0,
+      "output_after": 935.0,
+      "price_level_before": 87.0,
+      "price_level_after": 87.0,
+      "budget_before": -10.0,
+      "budget_after": 70.0,
+      "closing_spending": 300.0
+    }
+  },
   "fiscal-policy: crowded out": {
     "model": {
       "id": "economy.foundations.fiscal_policy",
@@ -65033,7 +65541,7 @@
       },
       {
         "id": "crowding_out",
-        "statement": "Crowding out is a chosen share of what the government borrows. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
+        "statement": "Crowding out is a chosen share of what the government borrows, before counting the tax on extra output. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
       },
       {
         "id": "budget",
@@ -65156,9 +65664,9 @@
       "run_id": "fiscal-policy: crowded out",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "8ac3efb516466a40325bb8c9a401197f75792f082ad71f7831136fa9624c0d94",
-      "output_digest": "fe99db1edaf48d211ca50587bc655abef9236f89a1d15bcdc18b44f50658560d",
+      "output_digest": "176138ed5e0df9b6cb8973db329d2bad1f5132b560d23cc33c59f0e569228b08",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -65256,7 +65764,7 @@
       },
       {
         "id": "crowding_out",
-        "statement": "Crowding out is a chosen share of what the government borrows. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
+        "statement": "Crowding out is a chosen share of what the government borrows, before counting the tax on extra output. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
       },
       {
         "id": "budget",
@@ -65447,9 +65955,9 @@
       "run_id": "fiscal-policy: cut",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "e98c4858ea283fdab43cd330d6140b8e9644951ef090ab7d4b818d2eb63c711b",
-      "output_digest": "5d88ffa264447811d3b6a05ae2b224a130314bdeab9e40040e49a588da1f205d",
+      "output_digest": "07e7b124958f1cfc3bcfcb3e23a16c14cffa016bb0369d7d40e45def2259fe78",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -65547,7 +66055,7 @@
       },
       {
         "id": "crowding_out",
-        "statement": "Crowding out is a chosen share of what the government borrows. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
+        "statement": "Crowding out is a chosen share of what the government borrows, before counting the tax on extra output. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
       },
       {
         "id": "budget",
@@ -65679,9 +66187,9 @@
       "run_id": "fiscal-policy: nothing",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "f0f2fa64c56c071840e446490cd3d534c5be1e0f6a320de1f2bd5fe1d4808489",
-      "output_digest": "ae90dbe2cbd8a5c408af373fb5ac33f7b8f15011f5c4e56e557dde9bcd11b6dc",
+      "output_digest": "9c4daf10e6de1794ec33533640f4a014719ea2052a6ef3bdc588670df29ed1f7",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -65779,7 +66287,7 @@
       },
       {
         "id": "crowding_out",
-        "statement": "Crowding out is a chosen share of what the government borrows. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
+        "statement": "Crowding out is a chosen share of what the government borrows, before counting the tax on extra output. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
       },
       {
         "id": "budget",
@@ -65930,9 +66438,9 @@
       "run_id": "fiscal-policy: both",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "ee6b32eb462f15db94d9a289d795b39f582bb46e4421bd5f74867d1db03f929c",
-      "output_digest": "1d21c59b396583f9a44baedcb50f6dbe5bcc8553f4b6fb8c7065557958b1824c",
+      "output_digest": "f28e581852549b901a2458456d1a53b4a292b44b01d6cab5c6db5b70ce76cf1e",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -66030,7 +66538,7 @@
       },
       {
         "id": "crowding_out",
-        "statement": "Crowding out is a chosen share of what the government borrows. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
+        "statement": "Crowding out is a chosen share of what the government borrows, before counting the tax on extra output. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
       },
       {
         "id": "budget",
@@ -66203,9 +66711,9 @@
       "run_id": "fiscal-policy: deep",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "158ad68dea6a43ff1752ddebbf532a5603f84f84f3d94f919a21ce25a18095f6",
-      "output_digest": "b523079646abaa5c593b3d37f2427feaf44ff61d11d141c85ea2a176625a463f",
+      "output_digest": "260b3641979bb9598502699b6665b0064070cb7b91b236e230fadf06377101e2",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -66303,7 +66811,7 @@
       },
       {
         "id": "crowding_out",
-        "statement": "Crowding out is a chosen share of what the government borrows. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
+        "statement": "Crowding out is a chosen share of what the government borrows, before counting the tax on extra output. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
       },
       {
         "id": "budget",
@@ -66539,9 +67047,9 @@
       "run_id": "fiscal-policy: neoclassical",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "8e84ff731541a5e5dd1f618e2cdae622991cb8a0d9a25fe4e4963f57d9a8b170",
-      "output_digest": "68c552c6e1e6a53f3f649f6bccae4611f6a5bc57450031fef2e901f55c679088",
+      "output_digest": "18f362879f4f343b3ab92b3693fe17613950f7a62936eba605070027fc7f4791",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -66639,7 +67147,7 @@
       },
       {
         "id": "crowding_out",
-        "statement": "Crowding out is a chosen share of what the government borrows. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
+        "statement": "Crowding out is a chosen share of what the government borrows, before counting the tax on extra output. In the theory it works through the interest rate, which rises when the government borrows more. A fall in borrowing is taken to work the same way in reverse."
       },
       {
         "id": "budget",
@@ -66816,9 +67324,9 @@
       "run_id": "fiscal-policy: far above",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "795afb53eca0d286bd5f7b9f3c3e3159004bbbf0dce1e5253625206f0dd7a496",
-      "output_digest": "8c41fde902303886a74830735fc8e780e4987d2c937a2621c983272fa76da925",
+      "output_digest": "2cf6007ab08dca5a3677e86621e17b812650998f1fb5f7d173fb0d083f6d14ae",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -67155,7 +67663,7 @@
       "input_hash": "eb21cd60af7f6543c03301736d3932774c2ee2281f13bc5dca38b08c563b6141",
       "output_digest": "ceb1a790f8cae83bd7d33c79d4f18c5af1647197e669c62273a3b0867507afb1",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -67471,7 +67979,7 @@
       "input_hash": "d287cb50e13172b897a54a6e3c592b298f6167d48ce17232e88f9692c34b1fa3",
       "output_digest": "ffdba122765fcd6bf38217d2ccbf75525e1275351a36d81f4911ba0302485e7b",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -67787,7 +68295,7 @@
       "input_hash": "21bd8b2b1cb19e4c8cd90b94e3c28418b03a42aa3856bd273431ce8bb4f2c63e",
       "output_digest": "1247f6b4a332b6442ac72597f4e5383bc7f2d2504bb35a1ed89ad8243a3dc597",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -68108,7 +68616,7 @@
       "input_hash": "38cf4f06a3f25db575075474e153633f7d4e3d4f3d7520d36ec837743d56c833",
       "output_digest": "7b8049c7a48a1e0552aa50a1449b00708557bd856c54572cb374d5f9aa4e112b",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -68426,7 +68934,7 @@
       "input_hash": "341f6080b748320e6cf02bc8f91db6083d5432dee4cc6395840710cdafecbd6b",
       "output_digest": "2573720f5d7b8fcb36bcf67e12d0ea6d211a8ff16d8e271f1124a8a28972ddc8",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -68751,7 +69259,7 @@
       "input_hash": "88d0bde1f4962410681b174b4afa6fb320d3b17d4d409fcab8acfd06d36f5839",
       "output_digest": "89c690cb7f6d32434fcb724d46a75baa344607f50ebefc157d2c6bdbaca3cd81",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -69069,7 +69577,7 @@
       "input_hash": "1ea1904f976578de3ee5af366dd7c9f6dc9f7cfb4fbac0eb2725c4a9023de093",
       "output_digest": "ca66eca3a1ebd7200b4ee2ea6cec2cbe209c5c84c8cb16023a69cbc7e203109a",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -69424,7 +69932,7 @@
       "input_hash": "340005d190d0df6cdb178a9db0ebda01956ab4c7c4af2db9067ed7cd061e1fac",
       "output_digest": "9b99318de996c2894edd7f26af2e318fa811c668e669df84aeb8140cda31e424",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -69742,7 +70250,7 @@
       "input_hash": "b5fa1289f0d14fd9acf87e2ca8d2949961647684a6ad3ee0ba5bd2bbde147dd3",
       "output_digest": "d5c71f0c1955f94d31177e39dd348f0825757aa1730710742b5418ae9723d58b",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -70135,7 +70643,7 @@
       "input_hash": "1ac794e924be57c5a1e3519daf2d057d1b95bea6b9b295981bed7a8089bb65ca",
       "output_digest": "46a86b07c69fba8b719dd691b036ba375a0a170bb9cf6a4083b33729ff180257",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -70529,7 +71037,7 @@
       "input_hash": "aa9e159730cdcc500077261fdbd0a339a055928e4322291fb6c6a59627647b0e",
       "output_digest": "02dca43bfc54fcdf37977f252899197986c3c5ff8f755f17391d1d1213122a4b",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -70797,7 +71305,7 @@
       "input_hash": "ac963a6e909ce5f7d0f9c49d4e331c64e5ed185cb9f639c5c3d5aa8f711f1dd3",
       "output_digest": "caa91416cb35a2a3626e6c93e1c30223e7b284fe6dbe865be93e949f542b614c",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -71057,7 +71565,7 @@
       "input_hash": "3f35ef827b9d9054aab85f40c4ced9ab2a7b448b1ebcacadcd9cefc6269b8db0",
       "output_digest": "71494fd501a8dd7b9d3d812e4b8c65eead5043a9d2414329e40864fdb34696e8",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -71370,7 +71878,7 @@
       "input_hash": "ffc5c9c5ce51f39f3eba3896de418e91083cd51b40e367d1ad08a5840226e515",
       "output_digest": "1e7bd83f7860e18767560d35d7d97739f6e6238bf384b219c3eb6ff68e7b7651",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -71730,7 +72238,7 @@
       "input_hash": "c51bd1f8c5e80d95bdcdc7aa0f0c4352c5003a0dec156cd3a60b07b47bb62cb3",
       "output_digest": "75267370d72581c40775f376d884af5aef1819a4478508436ddafbdc62898306",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -75590,7 +76098,7 @@
       "input_hash": "80a8bb9b12389647059e7ed3f74bfa7d482cd39614702faa588118fb9c750d2f",
       "output_digest": "6c63d7c53bc16247e80d58fb5885da154d10eff96100f2a737608178753ad2b2",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -75855,7 +76363,7 @@
       "input_hash": "c5e389b94b762884aa934a0697ead7b459f89f8f164ec7228b2b32252b690d9f",
       "output_digest": "00f29dced4187fd69e0532c63c4109ad63a3757d2c8373de56a65e13b27a8b99",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -76079,7 +76587,7 @@
       "input_hash": "5181db3ca890fee453ae15772332cccc8455c4bfe814261a231df116ced2fc18",
       "output_digest": "f7fdc8915b3a307009be1fd7d1bc67cd136fdb78cc2173f9f434380e725685b9",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -76288,7 +76796,7 @@
       "input_hash": "1cffbf1548bbfe3c2cba2dbb3f2e623442c7d2a72e0b5a2c33209f65dfb9b952",
       "output_digest": "9a49f0095d67787266df585cd5f5489839088fcffd22fc7a02e82a9eb6bea892",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -76448,45 +76956,24 @@
           84.0, 84.5, 85.0, 85.5, 86.0, 86.5, 87.0, 87.5, 88.0, 88.5, 89.0, 89.5, 90.0
         ],
         "y": [
-          0.0, 3.0817225916582617e-31, 3.0824267765735296e-31, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-          3.1005745197428107e-31, 0.0, 0.0, 3.1155288006582334e-31, 0.0, 3.1279445718981646e-31,
-          0.0, 0.0, 0.0, 0.0, 3.1677805081561097e-31, 0.0, 3.187338751253166e-31, 0.0, 0.0,
-          3.2207104343534407e-31, 0.0, 0.0, 0.0, 3.273046921439673e-31, 0.0, 0.0, 0.0, 0.0, 0.0,
-          0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 3.6367069195013722e-31, 0.0,
-          0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 3.952670518394764e-31, 0.0, 0.0,
-          4.067868606143803e-31, 4.108650548026104e-31, 4.150684194123611e-31, 0.0,
-          4.238663060826827e-31, 4.284690940719274e-31, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-          0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 5.25112716000667e-31, 0.0, 0.0, 5.49348804142648e-31,
-          5.579734725718625e-31, 5.6688987416494356e-31, 5.76110168370271e-31, 0.0, 0.0, 0.0, 0.0,
-          0.0, 6.385838367073543e-31, 0.0, 6.625120893713106e-31, 6.751399018042458e-31, 0.0, 0.0,
-          0.0, 0.0, 0.0, 0.0, 7.78066757278853e-31, 0.0, 8.129737274122036e-31, 0.0,
-          8.50813590613897e-31, 0.0, 8.919142398392592e-31, 0.0, 9.366511390164845e-31, 0.0, 0.0,
-          0.0, 0.0, 1.067400545195522e-30, 1.0973396019104843e-30, 0.0, 0.0, 0.0, 0.0, 0.0,
-          3.277615605745955e-31, 0.0, 3.495279381028613e-31, 3.61317733552403e-31,
-          1.495088629485883e-30, 3.8694175950744812e-31, 3.6079379789828895e-30,
-          1.6626152810223114e-30, 4.313243317673712e-31, 1.7918702165520885e-30,
-          4.656653003030151e-31, 4.845081792070629e-31, 5.045967553870313e-31, 0.0, 0.0,
-          2.29408551660094e-30, 2.399397183059962e-30, 5.653174556177851e-30,
-          2.6342506688880778e-30, 6.913690977210177e-31, 2.907211534025516e-30,
-          7.651517682544978e-31, 3.226976034788464e-30, 0.0, 3.604871499630135e-30,
-          8.595267102221709e-30, 4.0558727242954425e-30, 1.0787053406422412e-30,
-          4.600107778733741e-30, 1.2288565613917987e-30, 1.316285579375454e-30,
-          5.6544447051952955e-30, 0.0, 0.0, 1.6039290963178997e-29, 7.752644142057174e-30,
-          3.385499622575805e-29, 1.4498210714241472e-29, 2.2993364626841446e-29,
-          1.767510638326013e-29, 1.1332822717084214e-28, 1.410445451872408e-29,
-          1.6804151265021513e-28, 1.8086941371851742e-29, 2.9176558330524433e-28,
-          1.2173290660953175e-28, 5.094120303658909e-28, 9.24556235627111e-28,
-          4.056658522594821e-29, 3.8325689564521386e-29, 3.103040981905202e-27,
-          4.807171395378271e-27, 3.719596499418105e-27, 8.958912656610544e-27,
-          2.1647393214902356e-26, 2.2232459870836762e-26, 2.74391785200925e-25,
-          1.8326140681414978e-24, 100.0
+          0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+          0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+          0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+          0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+          0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+          0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+          0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+          0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+          0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+          0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+          0.0
         ]
       },
       {
         "id": "reflected_here",
         "label": "At this angle",
         "x": [40.0],
-        "y": [5.25112716000667e-31]
+        "y": [0.0]
       }
     ],
     "checks": [
@@ -76515,9 +77002,9 @@
       "run_id": "refraction: same",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "4c183a307e77f70507455d70a78efaacb1d41521a3e1741cb217124f2f9faa8b",
-      "output_digest": "a53eb38ab47b02350d2da1c988cea2c26e6984044f0e250524fbda79934c146b",
+      "output_digest": "5f696fe188c51f1a5e540dd7e8812a80a2bc9dd112fd61c7f8c5d12f047102e3",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -76544,14 +77031,14 @@
       "wavelength_1": 600.0,
       "wavelength_2": 600.0,
       "frequency": 4.996540966666666,
-      "reflected_share": 5.2511271600066704e-33
+      "reflected_share": 0.0
     },
     "summary": {
       "total_reflection": false,
       "refracted_angle": 40.0,
       "critical_angle": null,
       "speed_2": 2.99792458,
-      "reflected_share": 5.2511271600066704e-33
+      "reflected_share": 0.0
     }
   },
   "refraction: nearly trapped": {
@@ -76741,7 +77228,7 @@
       "input_hash": "d2c69eb303ce23d30abb26a891f90e63c412378858bf661c6db7727a534c7699",
       "output_digest": "64eaf520434118975ae99060e80960ecf4d70131c98f7d44107bb4166afc9a5f",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -77006,7 +77493,7 @@
       "input_hash": "5b69525fc6620980dc8adbca1d0692052ca2ad4b894eb8b22b98aa818e0261f2",
       "output_digest": "e3a751b7e470ace1bcd968d868e87bb10aed00e183c85f180dc2f8941cc2265f",
       "simforge_version": "0.1.0",
-      "git_commit": "c0c8b9b63ecc8f188e42309035b03edb46b5eb41-dirty",
+      "git_commit": "9563217441ae285467660160c122ef87ba5203a8-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -77090,8 +77577,8 @@
       },
       {
         "id": "balance",
-        "text": "(1 − albedo) × S ÷ 4 = σT⁴ − ½aσT⁴",
-        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the share that the gases absorb; half of it comes back."
+        "text": "(1 − a)S ÷ 4 = σT⁴ − ½eσT⁴",
+        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the albedo and e the share of infrared that the gases absorb; half of it comes back."
       },
       {
         "id": "warming",
@@ -77332,9 +77819,9 @@
       "run_id": "greenhouse: default",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "f58158b8fac803c50dd362f403e85f44351d3a7f01b69e60f5d6773f6f2cf07c",
-      "output_digest": "fe7100e1ad155181efcd9ee19a0647d729195b13e1ecffb09eaa8b21b2257a9d",
+      "output_digest": "23a21654d9cce8f1faef3002082969d653525f640ce96887167a1586c9aff8ab",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -77421,8 +77908,8 @@
       },
       {
         "id": "balance",
-        "text": "(1 − albedo) × S ÷ 4 = σT⁴ − ½aσT⁴",
-        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the share that the gases absorb; half of it comes back."
+        "text": "(1 − a)S ÷ 4 = σT⁴ − ½eσT⁴",
+        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the albedo and e the share of infrared that the gases absorb; half of it comes back."
       },
       {
         "id": "warming",
@@ -77654,9 +78141,9 @@
       "run_id": "greenhouse: no gases",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "8a741be214764dd39148aff428a723598852b9cc3e38a16f0d6a44c6fce83404",
-      "output_digest": "341953c7854273e4521db6b9139d39ab17cef08ef606c290cb670ca4f9b23c54",
+      "output_digest": "2f66d52048d30b8a55bd381c689d7f925a447a28fa7935ccfddb6412964fa051",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -77743,8 +78230,8 @@
       },
       {
         "id": "balance",
-        "text": "(1 − albedo) × S ÷ 4 = σT⁴ − ½aσT⁴",
-        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the share that the gases absorb; half of it comes back."
+        "text": "(1 − a)S ÷ 4 = σT⁴ − ½eσT⁴",
+        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the albedo and e the share of infrared that the gases absorb; half of it comes back."
       },
       {
         "id": "warming",
@@ -77985,9 +78472,9 @@
       "run_id": "greenhouse: all",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "cf60121665c136de4f56c75f34f22f3d3ceb316b2ef4a0933116bbcd3df3589d",
-      "output_digest": "3d0b4fbad4ccbd1d3b1827dec9772e28de5d84cc41a7f85607a622fad6201b8c",
+      "output_digest": "01d2cc49a133eabbc0a9d635e9660d230ef3726b37b1be19dc660daf9cadfd0b",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -78074,8 +78561,8 @@
       },
       {
         "id": "balance",
-        "text": "(1 − albedo) × S ÷ 4 = σT⁴ − ½aσT⁴",
-        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the share that the gases absorb; half of it comes back."
+        "text": "(1 − a)S ÷ 4 = σT⁴ − ½eσT⁴",
+        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the albedo and e the share of infrared that the gases absorb; half of it comes back."
       },
       {
         "id": "warming",
@@ -78316,9 +78803,9 @@
       "run_id": "greenhouse: cools",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "e3f293a70d4671b6a6e6f0f9237a47a56e52ed1c8f2a670eca922dccba8b51e2",
-      "output_digest": "10081a3392be5fe7042855d0900c880e51e2820a8ac9b1906781d0b2e765d020",
+      "output_digest": "5b88590fa7b88019dc956760dea205b2c9e24d768142fea6aedc34a66384728c",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -78405,8 +78892,8 @@
       },
       {
         "id": "balance",
-        "text": "(1 − albedo) × S ÷ 4 = σT⁴ − ½aσT⁴",
-        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the share that the gases absorb; half of it comes back."
+        "text": "(1 − a)S ÷ 4 = σT⁴ − ½eσT⁴",
+        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the albedo and e the share of infrared that the gases absorb; half of it comes back."
       },
       {
         "id": "warming",
@@ -78647,9 +79134,9 @@
       "run_id": "greenhouse: snowball",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "5fc7224f89dfe60899a112098e097534470396f42d62f66636d92d11dfc8511d",
-      "output_digest": "90e883f7f8073d078d2f7bc5daad766857209d4d63f92e148af9009f731a744d",
+      "output_digest": "46d189952078504ce9679c19b4811445643d912a0e8cc2511dc523d799959566",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -78736,8 +79223,8 @@
       },
       {
         "id": "balance",
-        "text": "(1 − albedo) × S ÷ 4 = σT⁴ − ½aσT⁴",
-        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the share that the gases absorb; half of it comes back."
+        "text": "(1 − a)S ÷ 4 = σT⁴ − ½eσT⁴",
+        "meaning": "In equilibrium the sunlight taken in equals the infrared sent out. a is the albedo and e the share of infrared that the gases absorb; half of it comes back."
       },
       {
         "id": "warming",
@@ -78969,9 +79456,9 @@
       "run_id": "greenhouse: balance",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "49ca170c951982f12ff21c65653390e51edac8d0f2f5190c097131a39cab9173",
-      "output_digest": "c439c754c5ade0f9649e7db8c11ad9d7231ec73ae5ae1d5ed5474fd00958c7d8",
+      "output_digest": "9fa88869a6258d91670dbf6d0c79464dce0c56c9651f13630e2be28359b6c2fa",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -81142,7 +81629,7 @@
       "input_hash": "6986acabaa8eb87f4cd31b5f0430085f71fcc3d6a46f1233225bd6e6b1bbd5f6",
       "output_digest": "5ceecb6184c92d0f320610b860b0d41a51dfd9a961b7d60be672be6ea387785e",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -82400,7 +82887,7 @@
       "input_hash": "28c25abd948ed38c34f7b81594a76ff754a7a184a43dd8840a084a9b964d426c",
       "output_digest": "377c6520b612f08bde973ea76382f74b1e68a665861f4c9ee3cbdf89abdedf26",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -83680,7 +84167,7 @@
       "input_hash": "34ada3e819f7dabd06102af9d0d87aee4a3d552ac520632d6b47b7923d46d5eb",
       "output_digest": "b3094bd4b8b986a555016a270af8d52b3deaa4c42851a8eb60d13079b641a9a7",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -84969,7 +85456,7 @@
       "input_hash": "dcdac6505a7f61b33bf3c5115183c086cefd3cc47f3a1e61a3f4f0b86e0bfdb8",
       "output_digest": "3cbcb7c7d36e0cb3eb06b428a81528c6e705e00694f53b82ac8eef57e4e5fb9f",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -86230,7 +86717,7 @@
       "input_hash": "e336487a7faa5e1688bb55424975d7809da874c8dc77504b6b6326337cefe9b1",
       "output_digest": "b03a23f363745665150ab4e6d38dfdd58e7a094fa2c8162cde351f14a88ec4dc",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -87503,15 +87990,17 @@
         "note": "Distance times speed, far away and at the closest point. The gap is relative to the size of the numbers it is made of."
       }
     ],
-    "notes": [],
+    "notes": [
+      "A nucleus as light as this would be knocked away itself. The model holds it still, so a real alpha particle would turn by a different angle."
+    ],
     "method_note": "The angle and distances are exact formulas. The path is an exact hyperbola; only its timing is found by a search, to about 12 figures.",
     "metadata": {
       "run_id": "gold-foil: light",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "74b98c5d4ffa9eacd83950180ff13828662c03e211e35357a4104bde0378fa09",
-      "output_digest": "9add7c9f8de39af9f1fea0972eabe3257ef2164074b80a1e17208015cd2f9ce4",
+      "output_digest": "1861ac602134ac23f719d57262645ddc4ad1a3e553ce376c51d2f86979006136",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -88801,7 +89290,7 @@
       "input_hash": "17897d8df2f505dd9b36430a78fc31dcbb53047a8f47789d8b70aa82adf6a63f",
       "output_digest": "65eb5258794923208f7e993694a4d574553f6b4bdc4c759240e242f95de81cdd",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -88873,7 +89362,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -88964,9 +89453,9 @@
       "run_id": "fission: default",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "53f5ae3e562457425a963c8b0b5c484d63312e4af02b24647fc50983bb5b4eb6",
-      "output_digest": "3054cb97542c05cb5f746016f0b92fecf46854828fe70c7d9fdc0b4ea9c8f8aa",
+      "output_digest": "199224e3d547f551620a161524f35b53bb51d08001c6acd5ae3b00743381e136",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -89135,7 +89624,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -89222,9 +89711,9 @@
       "run_id": "fission: steady",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "53c6706e9349eee109d4e284f12f326c26775165766ec50f7fa0b9f562f5deec",
-      "output_digest": "12e01b720ce995120225a1510db3a2d85725c0174aa0e5a450c1ba47c290dd6d",
+      "output_digest": "3953da78938c2eb72195b4fbea5461f54ab29c4224f5375b08361ddf09a37ed6",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -89393,7 +89882,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -89482,9 +89971,9 @@
       "run_id": "fission: dies",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "de11b025678c25e838385aba27890cf98d66879ebb6d3cdc58d4e7bbadf89a2f",
-      "output_digest": "351abb2efc4d792d663903024db90a750cc2520d4e7df3994e1aec812b2d7f74",
+      "output_digest": "c4265c07420da42d4e22f2d81a29223b0663d5f48324246c7741fd9c28cc414b",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -89653,7 +90142,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -89738,9 +90227,9 @@
       "run_id": "fission: stops",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "348c98b9ece1e98ce49bcc4d8acad157c9c2788479cebd058003f641a845b06f",
-      "output_digest": "b9a91e563f369860c86c8128bf60c7a6d4417f146b6d899430d8bfd293aafead",
+      "output_digest": "950ed597b06bbe209b2e0cda39c622d7e8a57adf34fee22d149570831d906f48",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -89909,7 +90398,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -89990,9 +90479,9 @@
       "run_id": "fission: fast",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "5fcb3bed10d3357621bdeb4f0b2ce1aacd8963e3764716827f76744ae59cbe26",
-      "output_digest": "fbb63230e0252098f2110ea1a0ce6f2526478268597b5d47d23470cef4585d74",
+      "output_digest": "01f1bd0890fcfce997dbdd93576df08492ac603a2ab564470d6cc5e26df62521",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -90161,7 +90650,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -90241,9 +90730,9 @@
       "run_id": "fission: small",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "0b61e458d3d68980e347823b203f25ec155f51d079be5632ba6720b9b05c058c",
-      "output_digest": "3d5c22f6dc183ba2ff7f2b8dfba8bc657d390913459de56fd482e9d0ca99a74e",
+      "output_digest": "1107356624eb1daf007ac876fda8b06b7771c9463adf873c1364e9a7fe3909aa",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -90412,7 +90901,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -90503,9 +90992,9 @@
       "run_id": "fission: runaway",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "41bb67dac272ca0b589324d67a9d6e0ad02820fe1849a5339149dd29eff28bff",
-      "output_digest": "7bf9e5a07d9cc0372f1f8890379485115e32fdfacfd4bf23ed35543787bd078f",
+      "output_digest": "2bfdf6ddcfaa7ce78f5d653f83684a42162806db047f086171834ff859798be6",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -90674,7 +91163,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -90765,9 +91254,9 @@
       "run_id": "fission: other split",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "3e63f8e2a306a25913eba9288c3305a61e5a15236ed835ba684c7be872da9d1f",
-      "output_digest": "174aff0e753a5985da98ed2f44d0d71eb083b1224cbf0ea68fa045c0d6036c2b",
+      "output_digest": "8f65262c0fdb5f6d64d8e3823085b429681f7b9436ee949cac97313d56a68f17",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -90936,7 +91425,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -91025,9 +91514,9 @@
       "run_id": "fission: barely",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "96599ba44e9542d1eef58d5e9d3b99b15ac5bfcb0fe922f3c227435adee74cc0",
-      "output_digest": "7e70c230db94b843379b19e4cb4df22c8cc60c1f32fdf95be49746b63f8233c2",
+      "output_digest": "281cfbe4868d14be3d0f5864c581633760d1e6a48e45a2b20b0673bbbc6fbde3",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -91161,6 +91650,266 @@
       "fuel_per_day": 3.6440158828344265
     }
   },
+  "fission: unlucky": {
+    "model": {
+      "id": "physics.foundations.fission",
+      "version": "1.0.0",
+      "name": "Fission (IB Foundations)",
+      "description": "A chain reaction in uranium-235, generation by generation, held by control rods, and the energy that each fission releases."
+    },
+    "units": {
+      "energy": "MeV",
+      "power": "MW",
+      "mass": "u",
+      "fuel": "kg"
+    },
+    "assumptions": [
+      {
+        "id": "shares",
+        "statement": "Each neutron has the same chances, whatever happened before. The shares are made up to show the idea; a real reactor's depend on its size, fuel and temperature."
+      },
+      {
+        "id": "moderator",
+        "statement": "Without a moderator the neutrons stay fast, and uranium-238 captures most of them before they split a uranium-235 nucleus: here 90%, an illustration."
+      },
+      {
+        "id": "one_reaction",
+        "statement": "Every fission makes the same two nuclei. Really there are hundreds of ways to split, and the products decay and release some 20 MeV more later."
+      },
+      {
+        "id": "generations",
+        "statement": "All neutrons of a generation act at once. In a real reactor a few come seconds late, which gives the control rods time to act."
+      }
+    ],
+    "equations": [
+      {
+        "id": "multiplication",
+        "text": "k = neutrons per fission × share that causes another",
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
+      },
+      {
+        "id": "growth",
+        "text": "fissions after g generations = 100 × kᵍ",
+        "meaning": "The average. Single runs scatter around it."
+      },
+      {
+        "id": "energy",
+        "text": "E = Δm × c², with 1 u × c² = 931.5 MeV",
+        "meaning": "The products are lighter than what went in. The missing mass is the energy."
+      },
+      {
+        "id": "power",
+        "text": "fissions a second = power ÷ energy of one fission",
+        "meaning": "The heat goes through a heat exchanger to the turbines."
+      }
+    ],
+    "lines": [
+      {
+        "id": "fissions",
+        "label": "This reaction",
+        "x": [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0],
+        "y": [100.0, 92.0, 81.0, 80.0, 79.0, 74.0, 81.0, 70.0, 64.0, 62.0, 65.0, 57.0, 60.0]
+      },
+      {
+        "id": "average",
+        "label": "Average",
+        "x": [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0],
+        "y": [
+          100.0, 101.28000000000002, 102.57638400000002, 103.88936171520004, 105.21914554515462,
+          106.56595060813261, 107.92999477591674, 109.31149870904848, 110.71068589252431,
+          112.12778267194865, 113.56301829014961, 115.01662492426352, 116.48883772329413
+        ]
+      },
+      {
+        "id": "by_rods",
+        "label": "Neutrons that go on",
+        "x": [0.0, 100.0],
+        "y": [1.6, 0.0]
+      },
+      {
+        "id": "one",
+        "label": "Steady",
+        "x": [0.0, 100.0],
+        "y": [1.0, 1.0]
+      },
+      {
+        "id": "here",
+        "label": "This run",
+        "x": [36.7],
+        "y": [1.0128000000000001]
+      }
+    ],
+    "checks": [
+      {
+        "id": "neutrons",
+        "label": "Every neutron is accounted for",
+        "value": 0.0,
+        "threshold": 0.0,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "Escaped, absorbed, captured or used for the next fission. The gap is relative to the size of the numbers it is made of."
+      },
+      {
+        "id": "fuel",
+        "label": "A day's fuel holds a day's energy",
+        "value": 1.2056327160493826e-16,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "Mass times energy per kilogram, against power times time. The gap is relative to the size of the numbers it is made of."
+      },
+      {
+        "id": "steady",
+        "label": "With the steady rod share one neutron goes on",
+        "value": 0.0,
+        "threshold": 1.4210854715202004e-14,
+        "passed": true,
+        "kind": "exact_identity",
+        "note": "The shares multiplied again with that rod share. The gap is relative to the size of the numbers it is made of."
+      }
+    ],
+    "notes": [],
+    "method_note": "The averages and energies are exact formulas with measured masses (AME2020). The reaction itself is drawn at random: another seed gives another one.",
+    "metadata": {
+      "run_id": "fission: unlucky",
+      "created_at": "2026-01-01T00:00:00Z",
+      "input_hash": "ed58971de6913b7739e8fb3bf691886ef641df861c9eb872dcc14f947ab0bdf2",
+      "output_digest": "7eba7ff79c6aa65d6113bf9d51332cc52fee444c42520444bdf84a9c7eecc237",
+      "simforge_version": "0.1.0",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
+      "python_implementation": "CPython",
+      "python_version": "3.12",
+      "numpy_version": "2.5.4",
+      "scipy_version": "1.18.1",
+      "platform": "test",
+      "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+      "elapsed_ms": 1,
+      "experiment_saved": true,
+      "saved_run": null
+    },
+    "parameters": {
+      "rods": 36.7,
+      "moderator": "water",
+      "released": 2.5,
+      "escaped": 20.0,
+      "captured": 20.0,
+      "reaction": "barium_krypton",
+      "power": 3000.0,
+      "seed": 3
+    },
+    "result": {
+      "multiplication": 1.0128000000000001,
+      "behaviour": "grows",
+      "after": 116.48883772329413,
+      "steady_rods": 37.5,
+      "captured_used": 20.0,
+      "generations": [
+        {
+          "fissions": 100,
+          "neutrons": 250,
+          "escaped": 48,
+          "absorbed": 84,
+          "captured": 26
+        },
+        {
+          "fissions": 92,
+          "neutrons": 229,
+          "escaped": 41,
+          "absorbed": 85,
+          "captured": 22
+        },
+        {
+          "fissions": 81,
+          "neutrons": 205,
+          "escaped": 33,
+          "absorbed": 66,
+          "captured": 26
+        },
+        {
+          "fissions": 80,
+          "neutrons": 205,
+          "escaped": 45,
+          "absorbed": 54,
+          "captured": 27
+        },
+        {
+          "fissions": 79,
+          "neutrons": 197,
+          "escaped": 39,
+          "absorbed": 61,
+          "captured": 23
+        },
+        {
+          "fissions": 74,
+          "neutrons": 191,
+          "escaped": 33,
+          "absorbed": 62,
+          "captured": 15
+        },
+        {
+          "fissions": 81,
+          "neutrons": 205,
+          "escaped": 38,
+          "absorbed": 71,
+          "captured": 26
+        },
+        {
+          "fissions": 70,
+          "neutrons": 181,
+          "escaped": 43,
+          "absorbed": 53,
+          "captured": 21
+        },
+        {
+          "fissions": 64,
+          "neutrons": 160,
+          "escaped": 32,
+          "absorbed": 49,
+          "captured": 17
+        },
+        {
+          "fissions": 62,
+          "neutrons": 157,
+          "escaped": 31,
+          "absorbed": 44,
+          "captured": 17
+        },
+        {
+          "fissions": 65,
+          "neutrons": 160,
+          "escaped": 31,
+          "absorbed": 52,
+          "captured": 20
+        },
+        {
+          "fissions": 57,
+          "neutrons": 141,
+          "escaped": 26,
+          "absorbed": 45,
+          "captured": 10
+        },
+        {
+          "fissions": 60,
+          "neutrons": 150,
+          "escaped": 37,
+          "absorbed": 50,
+          "captured": 15
+        }
+      ],
+      "mass_lost": 0.18602116788001055,
+      "energy": 173.27762104707182,
+      "energy_joules": 2.7762135563672508,
+      "fissions_per_second": 10.80608511949484,
+      "fuel_per_day": 3.6440158828344265,
+      "energy_per_kilogram": 7.113031565559103
+    },
+    "summary": {
+      "multiplication": 1.0128000000000001,
+      "behaviour": "grows",
+      "energy": 173.27762104707182,
+      "fuel_per_day": 3.6440158828344265
+    }
+  },
   "fission: almost": {
     "model": {
       "id": "physics.foundations.fission",
@@ -91196,7 +91945,7 @@
       {
         "id": "multiplication",
         "text": "k = neutrons per fission × share that causes another",
-        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows."
+        "meaning": "Below 1 the reaction dies out, at 1 it is steady, above 1 it grows. The page calls it steady within 0.01 of 1."
       },
       {
         "id": "growth",
@@ -91285,9 +92034,9 @@
       "run_id": "fission: almost",
       "created_at": "2026-01-01T00:00:00Z",
       "input_hash": "8b480b678233f82f58498f5e81087081130b55a68afe0acb011f820f03c0b2a3",
-      "output_digest": "37f9a94246465c329f48e820b885fe06b18f2ef9f79f442f4319279f9b1691f0",
+      "output_digest": "eab6817fda57319cd02962086eb09520a060bd6ed2cf488fbd56a813b45b55dc",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -91709,7 +92458,7 @@
       "input_hash": "3bc61ffc9eba98a70a8e4695733299419a3a594bde3190dededf6bb1ff6054b6",
       "output_digest": "d6d6d1f349b7c32e9e5b151228d41d85bde063a31514040d4df2866960d7a027",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -92036,7 +92785,7 @@
       "input_hash": "af6d16cb2bc8ab28f45700227fe4d2ff84cfd7f0d74b07636b0d0dcc3bd6be7d",
       "output_digest": "9bb9a3e9b775803712431e66f57c88c2cb0518dfeaa21ba4b2eaf08131f31c49",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -92363,7 +93112,7 @@
       "input_hash": "1fe0c854b92fea227e0a450510c6feabe7e61147d112c612a08c5ab4fb7c5d0d",
       "output_digest": "74102a6a3037a7e5db3af124fb1ab01503f0a30e62c9a18d693205961fcc62f4",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -92690,7 +93439,7 @@
       "input_hash": "e3563ad7d17c81b98a3fd7ff025eb18e2acf22b81c15a090bdb849de0416c13e",
       "output_digest": "a321a055e2470427f06e33cc7f06c165650839733d25ea7713ee22356cf5e6ab",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -93017,7 +93766,7 @@
       "input_hash": "95782ef8f22e046d2d5928007bab2bf2797c6e133e2a092a2ac2df185fd48063",
       "output_digest": "4a95c348ec27d707d72160004e61d74855fe11cc184aaad6a8cdb1c2ea1990df",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -93344,7 +94093,7 @@
       "input_hash": "6a2c63a491ec16dc3ed633caaa3d7944c50a57a775001d1e6870fa82aa6ade1d",
       "output_digest": "d3e34e599f5e4dbc6baf42be033674e2138b20cce8ae5a7cf3d6d32bcc8ddfc1",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -93671,7 +94420,7 @@
       "input_hash": "7c456d785f8af8a132cab1268fd65d7c43bb3ef4945705d810c7140685e24b09",
       "output_digest": "db2d760c4a4f9265ff2a624302d65c7c846b889e8250ffe04b3ae36983241d0f",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",
@@ -93998,7 +94747,7 @@
       "input_hash": "9f292d679ee6c81c59a63997747620bf6767502ac1b521b06e4e4c7e58065043",
       "output_digest": "23f9579aaf0fef204e2f20565b5ba4b30b20cdee626548b532ff051ac42b9458",
       "simforge_version": "0.1.0",
-      "git_commit": "a3c19453b3c07da8dc692916c73e136af9c19fc6-dirty",
+      "git_commit": "db52eddc5105c287638eb7e71052bc8dedcdf7aa-dirty",
       "python_implementation": "CPython",
       "python_version": "3.12",
       "numpy_version": "2.5.4",

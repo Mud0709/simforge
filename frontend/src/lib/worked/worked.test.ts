@@ -91,3 +91,22 @@ describe("the formula with this run's numbers", () => {
     expect(workedLine({ finds: "", formula: "", numbers: () => "2 × 2", value: 5 })).toBeNull();
   });
 });
+
+describe("every formula", () => {
+  // TypeScript lets an unknown key through here, and the page would silently leave its text out.
+  it("has only the parts that the page shows", () => {
+    const parts = new Set(["finds", "formula", "numbers", "value", "unit", "where"]);
+    const unknown = runs.flatMap(([name, r]) =>
+      (
+        (
+          FORMULAS[r.model.id as keyof typeof FORMULAS] as
+            ((r: ModelResponse) => object[]) | undefined
+        )?.(r) ?? []
+      )
+        .flatMap((f) => Object.keys(f))
+        .filter((k) => !parts.has(k))
+        .map((k) => `${name}: ${k}`),
+    );
+    expect(unknown).toEqual([]);
+  });
+});

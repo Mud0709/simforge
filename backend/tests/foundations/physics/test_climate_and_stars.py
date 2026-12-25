@@ -126,6 +126,11 @@ def test_known_stars(
     assert r.radius == pytest.approx(radius, rel=0.12), name
 
 
+def test_a_faint_cool_star_is_no_giant() -> None:
+    # 3600 K with the Sun's light: 2.6 times its radius, far from a giant's 10 and more.
+    assert star(temperature=3600, luminosity=1).region == "none"
+
+
 def test_delta_cephei_pulsates() -> None:
     assert star(5900, 2000).in_strip
     assert not star(5772, 1).in_strip

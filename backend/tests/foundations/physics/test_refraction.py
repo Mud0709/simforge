@@ -50,7 +50,9 @@ def test_out_of_glass() -> None:
 def test_equal_indices_change_nothing() -> None:
     r = ray(index_1=1.37, index_2=1.37, angle=71)
     assert (r.refracted_angle, r.bend) == (71, 0)
-    assert r.reflected_share == pytest.approx(0, abs=1e-25)
+    assert r.reflected_share == 0
+    out = model.run(RefractionInputs(index_1=1.5, index_2=1.5))
+    assert max(next(v for v in out.lines if v.id == "reflected").y) == 0
 
 
 def test_light_takes_the_quickest_path() -> None:

@@ -64,9 +64,9 @@ EQUATIONS = [
     ),
     Equation(
         id="balance",
-        text="(1 − albedo) × S ÷ 4 = σT⁴ − ½aσT⁴",
+        text="(1 − a)S ÷ 4 = σT⁴ − ½eσT⁴",
         meaning="In equilibrium the sunlight taken in equals the infrared sent out. a is the "
-        "share that the gases absorb; half of it comes back.",
+        "albedo and e the share of infrared that the gases absorb; half of it comes back.",
     ),
     Equation(
         id="warming",

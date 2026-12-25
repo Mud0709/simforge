@@ -17,7 +17,7 @@ function answer({ parameters: p, result: r }: R): string {
   const how =
     r.angle > 90
       ? `is turned back, by ${num(r.angle)}°`
-      : r.angle < 2
+      : r.angle < 5
         ? `flies almost straight on: it turns by only ${num(r.angle, 2)}°`
         : `is turned aside by ${num(r.angle)}°`;
   return `The alpha particle ${how}. At its closest it is ${close} fm from the centre of the nucleus, which has a radius of ${size} fm. Both are positive, so they push each other away.`;
@@ -59,7 +59,7 @@ export const goldFoil: KitModule<R> = {
   ],
   tryThis: [
     "Aim straight at the centre: set the offset to 0. Where does it stop?",
-    "Aim 100 fm beside it. Why did most alpha particles fly almost straight on?",
+    "Aim 1000 fm beside it. Why did most alpha particles fly almost straight on?",
     "Aim at the centre and raise the energy until the particle touches the nucleus.",
     "Which offset turns the particle by exactly 90°?",
   ],

@@ -103,6 +103,7 @@ SEQUENCE = (
     (41000, 5.5),
 )
 WIDTH = 0.7  # half the width of the band, in log₁₀ L
+GIANT = 10  # fainter stars above the band are too small for giants, in Suns
 
 
 def _sequence(t: float) -> float:
@@ -120,7 +121,7 @@ def _region(t: float, lum: float, radius: float) -> Region:
         return "white_dwarf"
     if abs(above) <= WIDTH:
         return "main_sequence"
-    if above > 0:
+    if above > 0 and lum >= GIANT:
         return "supergiant" if lum >= 1e4 else "giant"
     return "none"
 

@@ -5397,8 +5397,9 @@ of neutrons and the regions of the Hertzsprung-Russell diagram are illustrations
 ### Known limitations
 The greenhouse model has one layer at one temperature, no clouds, winds, seasons or feedback such as melting ice. Bohr's
 circles are a picture; only their energies are right for hydrogen, and nothing here works for other atoms. The gold
-nucleus stays still, and only the electric force acts, so runs that touch the nucleus carry a warning. Fission treats all
-neutrons alike and a generation as one instant, and leaves out some 20 MeV released later by decay. A star is a
+nucleus stays still, and only the electric force acts, so runs that touch the nucleus carry a warning. A red giant, for the page, has at least
+10 times the Sun's light. Fission treats all
+neutrons alike and a generation as one instant, calls a reaction steady when `k` is within 0.01 of 1, and leaves out some 20 MeV released later by decay. A star is a
 black body, and the mass and life of a main sequence star are rough scaling rules.
 
 ## IB Foundations, ninth set: the HL-only physics topics

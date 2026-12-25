@@ -55,7 +55,7 @@ export const levels: KitModule<R> = {
     },
   ],
   tryThis: [
-    "Four jumps down to level 2 give light you can see. Find all of them.",
+    "Jump down to level 2 from 3, 4, 5 and 6. Which colours do you get?",
     "Jump from 2 to 1. Why can't you see this light?",
     "Turn a jump round. Is it the same colour?",
     "Which jump gives off the least energy that you can find?",

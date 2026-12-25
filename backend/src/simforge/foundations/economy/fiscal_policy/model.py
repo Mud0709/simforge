@@ -45,7 +45,8 @@ ASSUMPTIONS = [
     ),
     Assumption(
         id="crowding_out",
-        statement="Crowding out is a chosen share of what the government borrows. In the theory "
+        statement="Crowding out is a chosen share of what the government borrows, before counting "
+        "the tax on extra output. In the theory "
         "it works through the interest rate, which rises when the government borrows more. A fall "
         "in borrowing is taken to work the same way in reverse.",
     ),

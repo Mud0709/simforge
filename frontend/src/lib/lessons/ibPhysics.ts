@@ -917,7 +917,7 @@ export const refraction: Plan<"physics.foundations.refraction"> = {
       change: "angle",
       to: "40",
       reply: (r) =>
-        `The ray in the air is at ${num(r.result.refracted_angle!)}° now, almost flat along the glass. ` +
+        `The ray in the air is at ${num(r.result.refracted_angle!)}° now, close to flat along the glass. ` +
         "It can’t lean further than 90°.",
     },
     {
