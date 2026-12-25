@@ -9,8 +9,7 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge in this order, each once its CI is green: `fix/review-visible-mistakes` (#111), `feature/ib-fiscal-refraction-normal`,
-`feature/ib-climate-atom-stars`, `feature/ib-physics-hl`. Each branch holds the ones before it.
+Merge `feature/ib-physics-hl` (#114) once its CI is green. #111, #112 and #113 are merged (2026-12-25).
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -38,7 +37,7 @@ Merge in this order, each once its CI is green: `fix/review-visible-mistakes` (#
   `docs/IB_FOUNDATIONS.md`.
 - Each set had a fresh independent review; its findings are fixed on its branch.
 
-## Before it: ten visible mistakes from the third review (#111, open)
+## Before it: ten visible mistakes from the third review (#111, merged)
 - Numbers and words that disagreed, refusals that stayed after a change (`useRefusal`), Quant pages that asked for a run
   that the data can't give. `e2e/third-review.spec.ts` has a browser test for each group.
 - A 4 s freeze after a click while a page was still loading: the page move is now skipped if the browser has not begun it
