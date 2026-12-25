@@ -29,6 +29,7 @@ import { Reproducibility } from "./Reproducibility";
 import { useReopenedRun } from "./useReopenedRun";
 import { MoreSettings } from "./Workspace";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 /** The inputs a saved sweep stores (`inputs=` in backend/.../routes/oscillator.py). */
 export interface StoredSweepInputs {
@@ -86,12 +87,12 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
   );
   const [touched, setTouched] = useState(false);
   const [running, setRunning] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [sweep, setSweep] = useState<ResonanceSweepResponse | null>(null);
   // The inputs the shown sweep was computed from: a shown result can outlive its inputs, so
   // say so rather than let it pass for the current settings.
   const [sweptKey, setSweptKey] = useState<string | null>(null);
   const inputsKey = JSON.stringify({ values, method });
+  const [error, setError] = useRefusal(inputsKey);
   useStartingRun("physics.oscillator.resonance_sweep", inputsKey, setSweep, setSweptKey);
   const stale = sweep !== null && sweptKey !== inputsKey;
 

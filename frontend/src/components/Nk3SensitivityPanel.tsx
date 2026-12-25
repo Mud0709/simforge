@@ -29,6 +29,7 @@ import { PlotlyChart } from "./PlotlyChart";
 import { Setting } from "./Setting";
 import { type FieldsAsText, NO_FIELDS } from "./useFields";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 /** A reopened run's inputs, as typed text (except the choices). */
 export interface SensitivityInputs {
@@ -149,7 +150,7 @@ export function Nk3SensitivityPanel({
   const [nPoints, setNPoints] = useState(initial?.n_points ?? String(N_POINTS.default));
   const [touched, setTouched] = useState(false);
   const [running, setRunning] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [libraryError, setLibraryError] = useState<string | null>(null);
   const [result, setResult] = useState<SensitivityResponse | null>(null);
   useStartingRun("economy.nk3.sensitivity", "", setResult);
 
@@ -160,7 +161,7 @@ export function Nk3SensitivityPanel({
         if (current) setLibrary(entries);
       })
       .catch((err: unknown) => {
-        if (current) setError(err instanceof ApiError ? err.message : "Unexpected error");
+        if (current) setLibraryError(err instanceof ApiError ? err.message : "Unexpected error");
       });
     return () => {
       current = false;
@@ -216,7 +217,9 @@ export function Nk3SensitivityPanel({
   });
 
   // A shown result can outlive its inputs (the form's parameters included): say so.
-  const stale = result !== null && JSON.stringify(keyOf(result)) !== JSON.stringify(keyOf(body()));
+  const currentKey = JSON.stringify(keyOf(body()));
+  const [error, setError] = useRefusal(currentKey);
+  const stale = result !== null && JSON.stringify(keyOf(result)) !== currentKey;
 
   const lesson = useLesson({
     plan: SENSITIVITY_LESSON,
@@ -267,6 +270,7 @@ export function Nk3SensitivityPanel({
     }
     setRunning(true);
     setError(null);
+    setLibraryError(null); // the run doesn't need the library
     try {
       setResult(await runSensitivity({ ...body(), ...lesson.unsaved }));
     } catch (err) {
@@ -290,7 +294,7 @@ export function Nk3SensitivityPanel({
             {running ? "Running…" : "Run sensitivity"}
           </button>
         }
-        error={error}
+        error={error ?? libraryError}
         controls={
           <>
             <Setting name="outcome" plain="What you want to explain.">

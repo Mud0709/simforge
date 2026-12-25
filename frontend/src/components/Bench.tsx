@@ -5,6 +5,7 @@ import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { useNowShown } from "@/lib/runs/openedRun";
 import type { ModelResponse, ValidationCheck } from "@/lib/api/client";
 import { useRunning } from "@/lib/api/running";
+import { useQuantData } from "@/lib/quant/dataset";
 import { partDrawn } from "@/lib/motion/journey";
 import { readings } from "@/lib/workspace/readings";
 import { BENCH_CASES, settingsOf } from "@/lib/workspace/settings";
@@ -34,6 +35,7 @@ export function Bench({
   tryThis = [],
   run,
   stale = false,
+  comparable = true,
   cases = BENCH_CASES,
   lesson,
   children,
@@ -49,6 +51,8 @@ export function Bench({
   /** The run on screen, and whether the settings have moved on since. */
   run: ModelResponse | null;
   stale?: boolean;
+  /** Whether the next run will have the number on screen, so that a guess about it means something. */
+  comparable?: boolean;
   /** Choices that bring settings of their own, so a switch between them can be named. */
   cases?: readonly { kind: string; label: string }[];
   /** The page's lesson for a newcomer, above the settings; the questions and sentences wait for its end. */
@@ -60,7 +64,10 @@ export function Bench({
 }) {
   const running = useRunning();
   const previous = usePreviousRun(run);
-  const guess = useGuess(previous, run);
+  const { dataset } = useQuantData();
+  const used = run && "dataset" in run ? run.dataset : null;
+  const otherData = used !== null && dataset !== null && used.sha256 !== dataset.sha256;
+  const guess = useGuess(previous, run, comparable && !otherData);
   const numbers = useMemo(() => (run ? readings(run) : null), [run]);
   useNowShown(run);
   const learning = lesson?.learning;

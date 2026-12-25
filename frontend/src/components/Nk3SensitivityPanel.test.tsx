@@ -1009,6 +1009,18 @@ describe("Nk3SensitivityPanel: a reopened run (initial)", () => {
     expect(screen.queryByRole("table")).toBeNull();
   });
 
+  it("lets go of a failed shock library once a run is asked for", async () => {
+    const fn = mockApi();
+    fn.mockImplementationOnce(() =>
+      Promise.resolve(new Response(JSON.stringify({ detail: "no library" }), { status: 500 })),
+    );
+    render(<Nk3SensitivityPanel parameters={PARAMS} initial={initial} />);
+    expect(await screen.findByRole("alert")).toBeVisible();
+    await run();
+    await tornadoTable();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("sends the reopened inputs when run", async () => {
     const fn = mockApi();
     await panel({ parameters: PARAMS, initial });

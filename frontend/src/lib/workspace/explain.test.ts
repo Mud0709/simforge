@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ModelResponse } from "@/lib/api/client";
 import { explain } from "./explain";
+import { hasOwnBefore } from "./readings";
 
 /**
  * A Solow economy worked out here from its definition, k' = (s k^α + (1 − δ) k) / ((1+n)(1+g)),
@@ -119,6 +120,11 @@ function futures(
 }
 
 describe("the Monte Carlo story", () => {
+  it("compares two runs, so it isn't told as one run's own before and after", () => {
+    expect(hasOwnBefore(futures())).toBe(false);
+    expect(hasOwnBefore({ model: { id: "economy.market" } } as ModelResponse)).toBe(true);
+  });
+
   it("says how far 9 in 10 futures reach, only while the gap reads as a percentage", () => {
     // 1.645 / sqrt(1 − 0.64) = 2.742, to two figures.
     expect(explain(null, futures())).toMatch(

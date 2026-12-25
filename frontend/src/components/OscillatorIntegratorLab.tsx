@@ -24,6 +24,7 @@ import { PlotlyChart } from "./PlotlyChart";
 import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Workspace";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 type Method = OscillatorIntegratorResponse["methods"][number];
 const METHOD_LABELS: Record<Method, string> = {
@@ -80,11 +81,11 @@ export function OscillatorIntegratorLab() {
   const [methods, setMethods] = useState<Method[]>(METHODS);
   const [touched, setTouched] = useState(false);
   const [running, setRunning] = useState(false);
-  const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<OscillatorIntegratorResponse | null>(null);
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, stepsText, [...methods].sort()]);
+  const [apiError, setApiError] = useRefusal(currentKey);
   useStartingRun("physics.oscillator.integrators", currentKey, setResult, setResultKey);
 
   const reopened = useReopenedRun(PAGE_MODELS, (run) => {

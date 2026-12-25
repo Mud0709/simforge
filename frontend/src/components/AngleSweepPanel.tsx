@@ -30,6 +30,7 @@ import { useFields } from "./useFields";
 import { type ReferenceRun, useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 /** The models whose response is a range-against-angle sweep. */
 export type SweepModelId =
@@ -105,12 +106,12 @@ export function SweepPanel<R extends SweepResponse>({
 }) {
   const [sweep, setSweep] = useState<R | null>(null);
   const [running, setRunning] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const field = adapter.angles;
   const [angles, setAngles] = useState(initialAngles ?? String(field?.default ?? ""));
   const [touched, setTouched] = useState(false);
   const [sweptKey, setSweptKey] = useState<string | null>(null);
   const currentKey = `${inputsKey}|${angles}`;
+  const [error, setError] = useRefusal(currentKey);
   // Which of the two sweeps R is depends on the adapter, so its setter fits the adapter's model.
   useStartingRun(
     adapter.modelId,

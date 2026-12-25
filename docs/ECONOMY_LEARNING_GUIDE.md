@@ -1479,6 +1479,11 @@ below potential forever. Fiscal presets exist so the IB vocabulary is there, but
 fiscal shock moves `d_t` in the IS curve exactly as a demand shock does, so the panel says "same
 channel as demand in this model" and the two give identical responses.
 
+**Read a permanent shock differently.** After a one-off shock everything comes back, so you ask how big the
+gap got and how long half of it took to fade. After a permanent one inflation never comes back: at the
+defaults it settles 2 points above target. So the page gives the biggest gap over the whole run, and the
+time to get *halfway to the new level* in place of the time to halve.
+
 ### 14.2 Unit shocks and linearity **[IB Maths]**
 Every preset has **size 1** (a log point for demand and fiscal, a percentage point for monetary and
 cost-push) and starts at period 1. Lag `j` means "j periods after the shock starts", so lag 0 is the

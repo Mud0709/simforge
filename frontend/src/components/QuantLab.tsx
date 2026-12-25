@@ -27,6 +27,7 @@ import { Workspace, runStatus } from "./Workspace";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 const PAGE_MODELS = ["quant.dataset_profile"] as const;
 /** Cleaning runs are made on this page too, from the same import settings. */
@@ -79,7 +80,6 @@ export function QuantLab() {
   );
   const [save, setSave] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
-  const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ProfileResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latestRequest = useRef(0);
@@ -124,6 +124,7 @@ export function QuantLab() {
   const source = sourceKind === "sample" ? `sample:${sampleId}` : `file:${fileVersion}`;
   const markers = parseMarkers(markersText);
   const currentKey = settingsKey(source, delimiter, markers, overrides);
+  const [error, setError] = useRefusal(currentKey);
   // Someone who comes back with a file of their own must not see the sample's profile as its.
   useStartingRun("quant.dataset_profile", currentKey, setResult, setResultKey, given === null);
   const stale = result !== null && resultKey !== currentKey;

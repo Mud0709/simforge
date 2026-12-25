@@ -30,6 +30,7 @@ import { PlotlyChart } from "./PlotlyChart";
 import { Setting } from "./Setting";
 import { type FieldsAsText, NO_FIELDS } from "./useFields";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 /** Inputs a reopened run brings back to the panel (all as typed text, except the preset). */
 export interface ImpulseInputs {
@@ -123,7 +124,7 @@ export function Nk3ImpulsePanel({
   const [horizon, setHorizon] = useState(initial?.horizon ?? String(HORIZON.default));
   const [touched, setTouched] = useState(false);
   const [running, setRunning] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [libraryError, setLibraryError] = useState<string | null>(null);
   const [result, setResult] = useState<ImpulseResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
 
@@ -140,7 +141,7 @@ export function Nk3ImpulsePanel({
         );
       })
       .catch((err: unknown) => {
-        if (current) setError(err instanceof ApiError ? err.message : "Unexpected error");
+        if (current) setLibraryError(err instanceof ApiError ? err.message : "Unexpected error");
       });
     return () => {
       current = false;
@@ -170,6 +171,7 @@ export function Nk3ImpulsePanel({
     : null;
   // A shown result can outlive its inputs (the form's parameters included): say so, never hide it.
   const bodyKey = JSON.stringify(body);
+  const [error, setError] = useRefusal(bodyKey);
   // The settings the page opened on. The form can be edited before the library arrives, and the
   // starting run belongs to these, not to the edits.
   const [openingKey] = useState(() =>
@@ -241,7 +243,7 @@ export function Nk3ImpulsePanel({
             {running ? "Running…" : "Run impulse responses"}
           </button>
         }
-        error={error}
+        error={error ?? libraryError}
         controls={
           <>
             <Setting name="preset" plain="What hits the economy, in period 0.">

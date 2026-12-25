@@ -70,4 +70,16 @@ describe("Bench", () => {
     expect(screen.queryByTestId("guess-result")).not.toBeInTheDocument();
     expect(screen.getByTestId("change-sentence")).toBeInTheDocument();
   });
+
+  it("asks for no guess when the next run can't be compared with this one", () => {
+    const bench = (comparable: boolean) => (
+      <Bench run={stored()} stale comparable={comparable} empty="" controls={null}>
+        <p>The graphs</p>
+      </Bench>
+    );
+    const view = render(bench(true));
+    expect(screen.getByRole("group", { name: "Guess first" })).toBeInTheDocument();
+    view.rerender(bench(false));
+    expect(screen.queryByRole("group", { name: "Guess first" })).not.toBeInTheDocument();
+  });
 });
