@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -67,6 +68,34 @@ def test_unpacked_once_when_first_imported(packed: Path, tmp_path: Path) -> None
     assert not list(finder.target.rglob("tests"))
     # The compiled code travels too: the host's disk keeps none that is made later.
     assert len(list(finder.target.rglob("*.pyc"))) == 2
+
+
+def test_another_process_may_unpack_first(
+    packed: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    finder = PackedLibraries(packed, tmp_path)
+    before = set(tmp_path.iterdir())
+
+    def full_disk(*_: object) -> None:
+        raise OSError("No space left on device")
+
+    with monkeypatch.context() as m:
+        m.setattr("os.replace", full_disk)
+        with pytest.raises(OSError, match="No space"):
+            finder.find_spec("sf_heavy", None)
+        assert set(tmp_path.iterdir()) == before  # nothing half-made stays on the small disk
+
+    move = os.replace
+
+    def beaten(partial: Path, target: Path) -> None:
+        shutil.copytree(partial, target)  # the other process
+        move(partial, target)
+
+    monkeypatch.setattr("os.replace", beaten)
+    spec = finder.find_spec("sf_heavy", None)
+    assert spec
+    assert spec.origin == str(finder.target / "sf_heavy/__init__.py")
+    assert set(tmp_path.iterdir()) == before | {finder.target}
 
 
 def test_an_ordinary_import_finds_it_and_its_version(packed: Path, tmp_path: Path) -> None:

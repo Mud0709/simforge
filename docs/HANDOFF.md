@@ -9,7 +9,7 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge `feature/first-run-wait` once its CI is green. The host builds only `main`, so then time a first run on the
+Merge #110 (`feature/first-run-wait`) once its CI is green. The host builds only `main`, so then time a first run on the
 live site after 10 quiet minutes, and look in the host's log: "Installing runtime dependencies" must be gone.
 
 ## Open decisions
@@ -36,21 +36,22 @@ live site after 10 quiet minutes, and look in the host's log: "Installing runtim
 - **Checked:** the host's own build tool makes the bundle here, twice in a row on a kept environment; all registered
   models give the same digests in it. Not checked: the live site. If its build fails, the host keeps the previous version online.
 
-## Recently merged (2026-12-24 and 25)
-- #108 a visual polish (decision 46); #100, #101, #102, #104 a lesson on every page (decision 45); #99, #105 six IB
-  pages; #103 speed and settings stay after a reload; #106 a dropped connection is retried.
+## Merged: motion between and inside pages (2026-12-25)
+- **#109:** what is chosen grows into its simulator and shrinks back on leaving; the page rises in piece by
+  piece; drawings, graphs, menus, folds and buttons move a little (ARCHITECTURE decision 44, `app/motion.css`,
+  `lib/motion/`).
+- A page that isn't a `ModelPage` or `LabIndex` needs its own `PageTransition`; a browser test checks. An
+  element that is replaced while it moves ends the whole animation without an error.
 
-## Before that: moving between pages (2026-12-24)
-- Pages fade and rise into each other in about 0.3 s, and a chosen question travels to the next page's
-  title (ARCHITECTURE decision 44). Results do not wait for it, and reduced motion turns it off.
-- A page that isn't a `ModelPage` or `LabIndex` needs its own `PageTransition`; a browser test checks.
-- Lab pages now show the menus' drawings.
-
-## Before that: eight IB pages (2026-12-24)
-- **#95:** springs (A.2, A.3), a ball in a fluid (A.2), resistance of wires and sensors (B.5), background count
-  and decay chains (E.3), a Sankey diagram on the energy page, and four learning log drafts. Reviewed.
-- **#91:** travelling waves (C.2), two-source interference (C.3), monetary policy (Econ 3.5), conditional
-  probability (AA 4.6, 4.11, 4.13), each with a picture, a worked formula, practice questions and a guide chapter.
+## Merged 2026-12-24 and 25
+- **#108:** the home page's sky on the lists and cards, a drawing for each IB simulation, one slider style, larger
+  key numbers, a tinted answer (decision 46). The guide's screenshots (`public/guide/`) still show the older look.
+- **#100, #101, #102, #104:** lessons and plain settings on every page (decision 45); they quote numbers of the
+  default runs.
+- **#99, #105:** six more IB pages (Econ 2.8 and 3.3 HL, AA 4.7 and 4.1, Physics D.2 and D.3).
+- **#103:** a new run keeps the page's speed, and a reload brings back the last saved run, its settings and the
+  speed (decisions 23, 42); not for changes never run, lesson runs or the Quant Lab pages.
+- **#106:** the public site sends a run once more when the connection drops, and says so (decision 37).
 
 ## Before that: wind on the projectiles and the figure-eight orbit (2026-12-24)
 - **Wind:** a steady, level wind on both projectile pages. With none, every number is as before, so versions

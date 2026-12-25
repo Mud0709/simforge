@@ -1,0 +1,314 @@
+/* Everything that moves. Colours, sizes and layout are in globals.css.
+   Three easings: --travel for what goes from one page to the next (it sets off, then glides in),
+   --flow for what arrives in place (fast, then settling), --press for touch. */
+:root {
+  --travel: cubic-bezier(0.32, 0.72, 0, 1);
+  --flow: cubic-bezier(0.22, 1, 0.36, 1);
+  --press: cubic-bezier(0.3, 0, 0.3, 1);
+}
+
+/* ---- Between pages: which piece becomes which is decided in lib/motion/journey.ts ---- */
+::view-transition {
+  pointer-events: none;
+}
+
+/* The bar belongs to every page, so it holds still, and a scrolled page leaves underneath it. */
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(site-header) {
+  z-index: 4;
+  animation: none;
+}
+
+::view-transition-old(site-header),
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(site-header),
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* The old page sinks back a little as it goes. The new page's pieces move by themselves. */
+::view-transition-old(.page) {
+  animation: sink 0.16s ease-in both;
+}
+
+::view-transition-new(.page) {
+  animation: appear 0.2s ease-out 0.05s both;
+}
+
+/* An open menu folds up behind the bar. */
+.nav-menu[open] .nav-panel {
+  view-transition-name: nav-panel;
+}
+
+::view-transition-group(nav-panel) {
+  z-index: 3;
+}
+
+::view-transition-old(nav-panel):only-child {
+  animation: fold-up 0.22s ease-in both;
+}
+
+/* The chosen row grows into the simulator: one card whose size and place change while its contents
+   change over. */
+::view-transition-group(surface) {
+  z-index: 1;
+  animation-duration: 0.55s;
+  animation-timing-function: var(--travel);
+}
+
+:root[data-grows]::view-transition-group(surface) {
+  overflow: clip;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 24px 60px -30px var(--more);
+}
+
+::view-transition-old(surface) {
+  animation: vanish 0.12s ease-out both;
+}
+
+::view-transition-new(surface) {
+  animation: appear 0.24s ease-out 0.04s both;
+}
+
+/* The row's words keep their size as the card grows; the simulator stays visible as it shrinks. */
+:root[data-grows="out"]::view-transition-old(surface) {
+  width: auto;
+  height: auto;
+}
+
+:root[data-grows="in"]::view-transition-old(surface) {
+  animation-duration: 0.26s;
+}
+
+/* With nothing to grow from, or to shrink into, it comes and goes like the rest of the page. */
+::view-transition-new(surface):only-child {
+  animation: rise 0.48s var(--flow) 0.1s both;
+}
+
+::view-transition-group(words) {
+  z-index: 2;
+  animation-duration: 0.55s;
+  animation-timing-function: var(--travel);
+}
+
+::view-transition-group(figure) {
+  z-index: 2;
+  animation-duration: 0.55s;
+  animation-timing-function: var(--travel);
+}
+
+::view-transition-old(words),
+::view-transition-new(words) {
+  animation-duration: 0.2s;
+}
+
+@keyframes sink {
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+@keyframes vanish {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+
+@keyframes fold-up {
+  to {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---- Menus ---- */
+  .nav-menu > summary::after {
+    transition: transform 0.24s var(--flow);
+  }
+
+  .nav-panel {
+    animation: unroll 0.34s var(--flow);
+  }
+
+  .nav-topics > *,
+  .nav-about {
+    animation: rise-small 0.42s var(--flow) backwards;
+  }
+
+  .nav-topics > :nth-child(2) {
+    animation-delay: 0.04s;
+  }
+
+  .nav-topics > :nth-child(3) {
+    animation-delay: 0.08s;
+  }
+
+  .nav-topics > :nth-child(4),
+  .nav-about {
+    animation-delay: 0.12s;
+  }
+
+  /* ---- The small drawings draw themselves: as a menu opens, and under the pointer ---- */
+  .nav-menu[open] .fig-main,
+  .carried-figure .fig-main,
+  :is(.home-labs > .card, .module):hover .fig-main {
+    animation: draw 0.8s var(--press) both;
+  }
+
+  .nav-menu[open] .fig-dot,
+  .carried-figure .fig-dot,
+  :is(.home-labs > .card, .module):hover .fig-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pop 0.4s var(--flow) 0.5s backwards;
+  }
+
+  /* ---- Cards and buttons answer the pointer ---- */
+  .module,
+  .home-labs > .card {
+    transition:
+      translate 0.35s var(--flow),
+      box-shadow 0.35s var(--flow);
+  }
+
+  .questions a .question,
+  .questions li::after {
+    transition: translate 0.3s var(--flow);
+  }
+
+  button,
+  .button {
+    transition:
+      scale 0.2s var(--flow),
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+
+  button:active:not(:disabled),
+  .button:active {
+    scale: 0.96;
+  }
+
+  @media (hover: hover) {
+    .module:hover,
+    .home-labs > .card:hover {
+      translate: 0 -4px;
+      box-shadow: 0 18px 34px -24px var(--more);
+    }
+
+    .questions li:hover .question,
+    .questions li:hover::after {
+      translate: 5px 0;
+    }
+  }
+
+  /* ---- A new answer, a new number, an opened fold, another graph ---- */
+  .what-happened > *,
+  .ws-readings dd {
+    animation: rise-small 0.45s var(--flow) backwards;
+  }
+
+  .what-happened > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  :is(.faq, .ws-details, .bench-details) summary::after {
+    transition: transform 0.3s var(--flow);
+  }
+
+  details[open]:not(.nav-menu) > :not(summary) {
+    animation: rise-small 0.36s var(--flow);
+  }
+}
+
+/* ---- Cards further down rise as they are scrolled into view; on paper nothing scrolls. Not the
+   graphs and numbers below a simulator: their buttons would shift under a press. ---- */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .home-labs > .card,
+    .home-ib,
+    .modules > .module,
+    .words {
+      animation: scroll-in linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+@keyframes unroll {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-10px);
+  }
+
+  to {
+    clip-path: inset(0 0 -40px 0);
+  }
+}
+
+@keyframes rise-small {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes scroll-in {
+  from {
+    transform: translateY(36px) scale(0.975);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
+  ::view-transition-old(*) {
+    display: none;
+  }
+}

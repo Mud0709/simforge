@@ -1381,20 +1381,32 @@ file's profile and change how it is read.
   them with the server's.
 
 ### 44. Moving between pages is animated by the browser, inside each page
-**Decision (2026-12-24).** `PageTransition` goes round what a page draws: the old page fades out as
-the new one rises 12 px, in about 0.3 s. A question chosen from a list travels to its place under the
-new page's title (`CarriedQuestion`), and a lab's drawing to the top of its own page. It uses React's
-`ViewTransition` and the browser's View Transitions, so there is no new dependency; a browser without them
-changes page at once, as before.
+**Decision (2026-12-24, extended 2026-12-25).** What is chosen (a question, a card, a menu link) grows into the
+simulator it leads to, and the simulator shrinks back into its row on the way out. The question
+glides to its place under the new title, a lab's drawing to the top of its page, and the rest of the
+page rises into place piece by piece. It uses React's `ViewTransition` and the browser's View
+Transitions, so there is no new dependency; a browser without them only gets the rising pieces.
+- **Who does what.** `PageTransition` goes round what a page draws. `lib/motion/journey.ts` decides which
+  piece becomes which, by giving both the same `view-transition-name` for the length of the move.
+  `app/motion.css` holds the look of everything that moves on the site.
 - **Results do not wait for it.** The new page loads under the animation. React holds a page's
   effects, and so the request for its first result, until an animation ends unless something updates, so
-  `PageTransition` updates at the start. Measured on a production build on one machine (median of 7),
-  the first result came 42 to 49 ms after the click, against 35 to 48 ms with no animation and 370 to
-  391 ms without that update.
+  `PageTransition` updates at the start. Measured on a production build on one machine (median of 7), the
+  first result is on the page 62 to 78 ms after the click.
+- **A moving piece must not be replaced.** The browser ends the whole animation, without an error, when
+  an element with a name leaves the page. So `Workspace` keeps one `.ws-view` element before and
+  after the first result, and a phone's fixed run button has no name of its own. Browser tests check
+  that the move lasts its full 0.55 s, not only that it starts.
 - **It sits in each page, not in the root layout.** Swapping pages from the layout also remade the
   layouts between, and the Quant layout keeps the file someone has opened, which was lost.
-- **Clicks:** the browser gives the arriving page no clicks until the animation ends, so it is kept short.
-- **Back and Forward** get a plain fade, because React leaves them out; a phone's own swipe gets none.
+- **Clicks:** the browser gives the arriving page no clicks until the animation ends. A press during it ends
+  it at once and is passed on to the button, link or menu under the pointer; a slider or list needs a
+  second press. The running move is remembered by hand, because `document.activeViewTransition` is
+  missing in some browsers that do animate, such as Chromium 141. A button also keeps its press when the page
+  scrolls to a run's answer under a pointer that stands still.
+- **Back and Forward** get the rising pieces only, because React leaves them out; the first page of a
+  visit is simply there. The Quant pages that wait for their data have no card to grow into: they
+  fade, and the bench rises when it is ready.
 - **Reduced motion** turns all of it off.
 **Rejected:** an animation library (a new dependency for the same effect), and sliding whole pages
 sideways, which suggests an order that the pages don't have.

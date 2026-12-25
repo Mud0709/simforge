@@ -1,5 +1,5 @@
 import { LabFigure } from "./LabFigure";
-import { CarriedFigure, PageTransition } from "./PageTransition";
+import { PageTransition } from "./PageTransition";
 import { QuestionList } from "./QuestionList";
 import { MENUS } from "@/lib/nav/menus";
 
@@ -8,9 +8,9 @@ export function LabIndex({ menu, about }: { menu: string; about: string }) {
   return (
     <PageTransition>
       <header className="page-header index-header">
-        <CarriedFigure lab={menu}>
+        <div className="carried-figure">
           <LabFigure of={menu} />
-        </CarriedFigure>
+        </div>
         <h1>{menu} simulations</h1>
         <p>{about}</p>
       </header>

@@ -37,13 +37,14 @@ const fish = (x: number, y: number, kind: string) => (
   <path
     key={`${x},${y}`}
     className={kind}
+    pathLength={1}
     d={`M${x - 11} ${y}Q${x} ${y - 11} ${x + 9} ${y}L${x + 16} ${y - 6}V${y + 6}L${x + 9} ${y}Q${x} ${y + 11} ${x - 11} ${y}Z`}
   />
 );
 
 const die = (x: number, pips: readonly (readonly [number, number])[], kind: string) => (
   <>
-    <rect className={kind} x={x} y={10} width={36} height={36} rx={7} />
+    <rect className={kind} pathLength={1} x={x} y={10} width={36} height={36} rx={7} />
     {pips.map(([i, j]) => ink(x + 18 + 10 * i, 28 + 10 * j, 3.2))}
   </>
 );
@@ -61,7 +62,7 @@ const FIGURES: Record<string, ReactNode> = {
   "/foundations/physics/collisions": (
     <>
       {soft(`M4 48H${W - 4}`)}
-      <circle className="fig-main" cx={26} cy={34} r={13} />
+      <circle className="fig-main" pathLength={1} cx={26} cy={34} r={13} />
       {main("M46 34H62M57 29L62 34L57 39")}
       {dot(104, 39, 8)}
       {main("M88 39H76M81 34L76 39L81 44")}
@@ -71,7 +72,7 @@ const FIGURES: Record<string, ReactNode> = {
     <>
       {soft("M10 50H118V14Z")}
       <g transform={`translate(66 31.3) rotate(${-SLOPE})`}>
-        <rect className="fig-main" x={-13} y={-18} width={26} height={17} rx={2} />
+        <rect className="fig-main" pathLength={1} x={-13} y={-18} width={26} height={17} rx={2} />
       </g>
       {dot(63, 21.6, 3)}
       {dashed("M63 21.6V46")}
@@ -104,7 +105,7 @@ const FIGURES: Record<string, ReactNode> = {
   "/foundations/physics/gravity": (
     <>
       <circle className="fig-ink" cx={64} cy={28} r={9} />
-      <circle className="fig-main" cx={64} cy={28} r={24} />
+      <circle className="fig-main" pathLength={1} cx={64} cy={28} r={24} />
       {dot(64 + 24 * Math.cos(-0.7), 28 + 24 * Math.sin(-0.7))}
     </>
   ),
@@ -114,6 +115,7 @@ const FIGURES: Record<string, ReactNode> = {
         <path
           key={bend}
           className={bend ? "fig-soft" : "fig-main"}
+          pathLength={1}
           d={`M34 28Q64 ${28 + bend} 94 28`}
         />
       ))}
@@ -179,6 +181,7 @@ const FIGURES: Record<string, ReactNode> = {
         <circle
           key={r}
           className={r === 16 ? "fig-soft" : "fig-main"}
+          pathLength={1}
           cx={74 - 0.6 * r}
           cy={28}
           r={r}
@@ -206,8 +209,8 @@ const FIGURES: Record<string, ReactNode> = {
   "/foundations/physics/circuits": (
     <>
       {soft("M34 13H16V44H60M68 44H112V13H94M56 13H72")}
-      <rect className="fig-main" x={34} y={7} width={22} height={12} rx={1} />
-      <rect className="fig-main" x={72} y={7} width={22} height={12} rx={1} />
+      <rect className="fig-main" pathLength={1} x={34} y={7} width={22} height={12} rx={1} />
+      <rect className="fig-main" pathLength={1} x={72} y={7} width={22} height={12} rx={1} />
       {main("M60 35V53M68 39V49")}
     </>
   ),

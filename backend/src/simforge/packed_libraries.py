@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import sys
 import tempfile
 import threading
@@ -34,9 +35,15 @@ class PackedLibraries(DistributionFinder):
                 return
             # Under another name until it is complete.
             partial = Path(tempfile.mkdtemp(dir=self.target.parent))
-            with zipfile.ZipFile(self.packed) as z:
-                z.extractall(partial)
-            os.replace(partial, self.target)
+            try:
+                with zipfile.ZipFile(self.packed) as z:
+                    z.extractall(partial)
+                os.replace(partial, self.target)
+            except OSError:
+                shutil.rmtree(partial, ignore_errors=True)
+                # Another process may have finished first; its copy is as good.
+                if not self.target.is_dir():
+                    raise
 
     def find_spec(
         self, fullname: str, path: Sequence[str] | None, target: ModuleType | None = None
