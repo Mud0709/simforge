@@ -34,6 +34,8 @@ review (fiscal policy, inverse normal, refraction) are built on top of it.
 - **Settings:** more gas discs lower Events to what one run may follow; a refusal goes when its settings change
   (`useRefusal`); a name typed after a run is saved when the box is left.
 - **Quant:** no guess and no run where the new data can't give one. Broken sentences on several pages.
+- **A 4 s freeze** after a click while a page was still loading, found through a test that failed now and then in CI:
+  the page move is now skipped if the browser has not begun it after 0.8 s (ARCHITECTURE decision 44).
 - No model or stored result changed; only messages and notes in the backend.
 - `e2e/third-review.spec.ts` has a browser test for each group.
 

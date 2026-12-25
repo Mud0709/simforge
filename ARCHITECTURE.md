@@ -1398,6 +1398,10 @@ Transitions, so there is no new dependency; a browser without them only gets the
 - **Who does what.** `PageTransition` goes round what a page draws. `lib/motion/journey.ts` decides which
   piece becomes which, by giving both the same `view-transition-name` for the length of the move.
   `app/motion.css` holds the look of everything that moves on the site.
+- **A move that never starts.** After a click within moments of a page loading, Chromium sometimes took no picture
+  of the old page until its own 4 s limit, and nothing moved meanwhile. `journey.ts` skips such a move after 0.8 s, so
+  the new page appears without its animation. **Observed** (2026-12-25, Chromium 141, six loading pages at once):
+  3 freezes in 373 tries before, 0 in 438 after.
 - **Results do not wait for it.** The new page loads under the animation. React holds a page's
   effects, and so the request for its first result, until an animation ends unless something updates, so
   `PageTransition` updates at the start. Measured on a production build on one machine (median of 7), the

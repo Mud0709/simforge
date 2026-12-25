@@ -18,6 +18,11 @@ const WORDS = ".question, .module-question";
 const PRESSABLE = "a, button, input, select, textarea, label, summary";
 /** Longer than the longest move, for pages that change without one. */
 const DONE_MS = 1500;
+/**
+ * Longer than a browser needs to take its picture of the old page: at most 0.24 s measured, and
+ * 0.54 s right after a page has loaded.
+ */
+const PICTURE_MS = 800;
 
 export const stillPlease = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
@@ -151,12 +156,26 @@ export function partDrawn(part: HTMLElement) {
   if (visited && from === null) comeIn(part);
 }
 
-/** Remember each move that React starts, from before its page is drawn until it is over. */
+/**
+ * Remember each move that React starts, from before its page is drawn until it is over.
+ *
+ * The browser first takes a picture of the old page and only then lets React draw the new one.
+ * After a click within moments of a page loading, Chromium sometimes takes no picture until its
+ * own limit of 4 s, and the site looks frozen. Such a move is skipped: the new page simply appears.
+ */
 function watchMoves() {
   if (!document.startViewTransition) return;
   const start = document.startViewTransition.bind(document);
-  document.startViewTransition = (update) => {
-    const mine = (move = start(update));
+  document.startViewTransition = (options) => {
+    const draw = typeof options === "function" ? options : options?.update;
+    const update = () => {
+      clearTimeout(late);
+      return draw?.();
+    };
+    const mine = (move = start(
+      typeof options === "object" && options ? { ...options, update } : update,
+    ));
+    const late = setTimeout(() => mine.skipTransition(), PICTURE_MS);
     const over = () => {
       if (move === mine) move = null;
     };
