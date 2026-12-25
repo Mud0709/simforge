@@ -1,4 +1,4 @@
-Last updated: 2026-12-25, the third review's ten visible mistakes, on `fix/review-visible-mistakes`
+Last updated: 2026-12-25, fourteen IB pages for the third review's missing topics, on `feature/ib-physics-hl`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,8 +9,7 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge the pull request of `fix/review-visible-mistakes` once its CI is green. The missing topics from the same
-review (fiscal policy, inverse normal, refraction) are built on top of it.
+Merge `feature/ib-physics-hl` (#114) once its CI is green. #111, #112 and #113 are merged (2026-12-25).
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -28,16 +27,21 @@ review (fiscal policy, inverse normal, refraction) are built on top of it.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## Last task: ten visible mistakes from the third review (2026-12-25)
-- **Numbers and words that disagreed:** the biggest inflation gap after a lasting shock (it was measured from the new
-  level, and is now from the target), the market's two comparisons, the pendulum's angle label, legend colours.
-- **Settings:** more gas discs lower Events to what one run may follow; a refusal goes when its settings change
-  (`useRefusal`); a name typed after a run is saved when the box is left.
-- **Quant:** no guess and no run where the new data can't give one. Broken sentences on several pages.
-- **A 4 s freeze** after a click while a page was still loading, found through a test that failed now and then in CI:
-  the page move is now skipped if the browser has not begun it after 0.8 s (ARCHITECTURE decision 44).
-- No model or stored result changed; only messages and notes in the backend.
-- `e2e/third-review.spec.ts` has a browser test for each group.
+## Last task: the missing IB topics (2026-12-25)
+- **Economics and maths:** fiscal policy (E13, 3.6), market power (E14, 2.11 HL), inverse normal (Q7), refraction (P18, C.3).
+- **Climate, the atom and stars:** greenhouse effect (P19, B.2), energy levels and gold foil (P20, P21, E.1), fission
+  (P22, E.4), fusion and stars (P23, E.5).
+- **HL-only physics:** rotation (P24, A.4), relativity (P25, A.5), thermodynamics (P26, B.4), induction (P27, D.4), quantum
+  physics (P28, E.2). Every IB Physics subtopic has a page now.
+- **Not built:** payoff matrices for oligopoly (2.11), supply-side policy (3.7), and what each module lists in
+  `docs/IB_FOUNDATIONS.md`.
+- Each set had a fresh independent review; its findings are fixed on its branch.
+
+## Before it: ten visible mistakes from the third review (#111, merged)
+- Numbers and words that disagreed, refusals that stayed after a change (`useRefusal`), Quant pages that asked for a run
+  that the data can't give. `e2e/third-review.spec.ts` has a browser test for each group.
+- A 4 s freeze after a click while a page was still loading: the page move is now skipped if the browser has not begun it
+  after 0.8 s (ARCHITECTURE decision 44).
 
 ## Merged 2026-12-25: a shorter first run on the public site (#110)
 - Libraries packed in, models imported on demand, the start asked for by the page's text (ARCHITECTURE decision
@@ -62,6 +66,6 @@ review (fiscal policy, inverse normal, refraction) are built on top of it.
 - **#106:** the public site sends a run once more when the connection drops, and says so (decision 37).
 
 ## Learning handoff
-- **What it is:** repairs to how results are told, not to how they are computed.
-- **Key concept:** every "went up" needs a "from what": the last run, the time before a shift, or the target.
-- **Trade-off:** the page repeats the server's cost formula to lower Events early; the server still has the last word.
+- **What it is:** fourteen small models, almost all closed formulas, each with a picture, a lesson and three questions.
+- **Key concept:** the new physics pages keep asking what stays the same: energy, angular momentum, the space-time interval.
+- **Trade-off:** each page leaves something real out so that one idea shows, and its assumptions say what.

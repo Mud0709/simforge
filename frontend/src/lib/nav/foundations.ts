@@ -30,6 +30,14 @@ export const PHYSICS: readonly ModuleCard[] = [
       "and the push that starts it moving up.",
   },
   {
+    name: "Rotation",
+    syllabus: "A.4 (HL)",
+    href: "/foundations/physics/rotation",
+    question: "What rolls down a slope the fastest?",
+    description:
+      "Race balls, cylinders and hoops down a slope. Then turn a wheel with a force and let clay fall on its rim.",
+  },
+  {
     name: "Springs",
     syllabus: "A.2, A.3 (SL and HL)",
     href: "/foundations/physics/springs",
@@ -80,6 +88,14 @@ export const PHYSICS: readonly ModuleCard[] = [
       "Shoot an electron, a proton or an alpha particle between charged plates. Then use a magnetic field to keep it straight.",
   },
   {
+    name: "Induction",
+    syllabus: "D.4 (HL)",
+    href: "/foundations/physics/induction",
+    question: "How does motion make a voltage?",
+    description:
+      "Slide a rod through a magnetic field, turn a coil like a generator, or switch a field off. See the voltage and which way the current flows.",
+  },
+  {
     name: "Energy levels",
     syllabus: "E.1 (Bohr’s model HL)",
     href: "/foundations/physics/energy-levels",
@@ -94,6 +110,14 @@ export const PHYSICS: readonly ModuleCard[] = [
     question: "How did a few bounces reveal the nucleus?",
     description:
       "Shoot an alpha particle at a gold nucleus. See how far it is turned aside, and use its closest approach to limit the size of the nucleus.",
+  },
+  {
+    name: "Quantum physics",
+    syllabus: "E.2 (HL)",
+    href: "/foundations/physics/quantum",
+    question: "Is light a wave or a stream of particles?",
+    description:
+      "Knock electrons out of a metal with light, bounce X-rays off electrons, and see electrons themselves behave like waves.",
   },
   {
     name: "Simple harmonic motion",
@@ -119,6 +143,14 @@ export const PHYSICS: readonly ModuleCard[] = [
     question: "Where does light go when it meets glass?",
     description:
       "Send a beam from one material into another and watch its crests turn. Find the angle where nothing gets through any more.",
+  },
+  {
+    name: "Relativity",
+    syllabus: "A.5 (HL)",
+    href: "/foundations/physics/relativity",
+    question: "Why does a fast traveller age less?",
+    description:
+      "Fly a ship to a star close to the speed of light. Compare the clocks and the distance on board with those on Earth.",
   },
   {
     name: "Two-source interference",
@@ -171,6 +203,14 @@ export const PHYSICS: readonly ModuleCard[] = [
     description:
       "Keep the temperature, pressure or volume the same and change the others. See the " +
       "particles before and after.",
+  },
+  {
+    name: "Thermodynamics",
+    syllabus: "B.4 (HL)",
+    href: "/foundations/physics/thermodynamics",
+    question: "How much of the heat can become work?",
+    description:
+      "Heat, squeeze and expand a gas under a piston. Follow the heat, the work and the entropy, up to the best engine there can be.",
   },
   {
     name: "Resistors in circuits",

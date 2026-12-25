@@ -5401,3 +5401,50 @@ nucleus stays still, and only the electric force acts, so runs that touch the nu
 10 times the Sun's light. Fission treats all
 neutrons alike and a generation as one instant, calls a reaction steady when `k` is within 0.01 of 1, and leaves out some 20 MeV released later by decay. A star is a
 black body, and the mass and life of a main sequence star are rough scaling rules.
+
+## IB Foundations, ninth set: the HL-only physics topics
+
+Models `physics.foundations.{rotation,relativity,thermodynamics,induction,quantum}`, all v1.0.0. Code:
+`backend/src/simforge/foundations/physics/<module>/`. Tests:
+`backend/tests/foundations/physics/test_physics_hl.py`, the cases in `test_registry.py` and `test_golden_digests.py`; page
+text in `frontend/src/lib/foundations/kit/kit.test.ts`.
+
+**Status of the claims.** All five are closed forms of their models, right to rounding; nothing is stepped in time. The
+pictures of photons, electrons and molecules are illustrations: only their positions in time, angles and lengths that
+the page names as to scale come from the run.
+
+### Formulas
+| Module | Formulas |
+|---|---|
+| Rotation | `a = g sin θ/(1 + β)` with `I = βmr²`, if `μ ≥ β tan θ/(1 + β)`, otherwise it slips; `τ = Fr sin θ = Iα`, `ΔL = τΔt`, `Iω` kept |
+| Relativity | `γ = 1/√((1 − v)(1 + v))`, `Δt = γΔt₀`, `L = L₀/γ`, `u = (u′ + v)/(1 + u′v)`, `(cΔt)² − Δx²` |
+| Thermodynamics | `Q = ΔU + W`, `ΔU = 3/2 nRΔT`, `PV^(5/3)` constant without heat, `ΔS = Δ(k ln Ω)`, `η = 1 − T_cold/T_hot` |
+| Induction | `ε = −NΔΦ/Δt`: rod `BvL`, coil `NBAω sin ωt`, changing field `NAΔB/Δt`; force on the rod `BIL` |
+| Quantum physics | `E = hf − Φ`; `Δλ = h/mc × (1 − cos θ)`; `λ = h/√(2meV)` and `d sin θ = λ` |
+
+### Tested
+- **Hand-worked cases** for every mode, such as a ball on a 30° slope, a ship at 0.8c, 1000 J of work at constant
+  pressure, a rod at 0.6 V and photons of 3.10 eV.
+- **Independent references:** the four moments of inertia by integrating `r²` over the mass; 12 random slopes against a
+  simulated friction force that is not told whether to roll (within 0.002 m/s, the creep of the smoothed force); 100 random
+  journeys against a boost matrix built from the rapidity (1e-9); `γ` at 0.999999c in 40 digits; 30 random changes of a gas
+  against integrated work and `∫dQ/T` (1e-8); 20 random coils against the flux's slope from a complex step (1e-11 of the
+  peak); 60 random Compton collisions against a root of the energy and momentum balances (1e-6).
+- **Measured values:** the muon's mean life of 2.197 µs; Davisson and Germer's peak at 50° for 54 V (the page gives 50.9°).
+- **Refused:** a Carnot engine whose cold reservoir isn't colder, engines and free expansions that don't expand.
+
+### Per-run checks
+| Module | Checks |
+|---|---|
+| Rotation | slope: `energy`, `along`, `no_slip`; axle: `impulse`, `work`, `conserved` |
+| Relativity | `interval`, `arrival`, `far_clock`, and `probe` for a ship |
+| Thermodynamics | `ideal_gas`, `area` (Simpson's rule under the drawn curve, within 1 part in 10,000; its own error stays below 1 in 50,000), `carnot`, `reservoirs` |
+| Induction | `faraday` (the emf against the slope of the flux), `power`, `heat` |
+| Quantum physics | `threshold`, `power`; `momentum`, `energy`; `energy`, `wave` |
+
+### Known limitations
+Bodies are rigid and even, static and dynamic friction are equal, and the clay lands without any sideways speed. The ship
+never speeds up or slows down, and the muons lose no speed, although real ones lose some 2 GeV in the air. The gas is
+monatomic and every change but the free expansion is infinitely slow. Self-induction is left out. The Compton electron is
+free and at rest; the diffracted electrons are treated without relativity, which moves their wavelength by at most
+0.05%; and refraction at the crystal's surface is left out.

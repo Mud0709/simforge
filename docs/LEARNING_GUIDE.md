@@ -156,6 +156,11 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part F26 — IB Foundations: the gold foil experiment](#part-f26--ib-foundations-the-gold-foil-experiment)
 - [Part F27 — IB Foundations: fission](#part-f27--ib-foundations-fission)
 - [Part F28 — IB Foundations: fusion and stars](#part-f28--ib-foundations-fusion-and-stars)
+- [Part F29 — IB Foundations: rotation](#part-f29--ib-foundations-rotation)
+- [Part F30 — IB Foundations: relativity](#part-f30--ib-foundations-relativity)
+- [Part F31 — IB Foundations: thermodynamics](#part-f31--ib-foundations-thermodynamics)
+- [Part F32 — IB Foundations: induction](#part-f32--ib-foundations-induction)
+- [Part F33 — IB Foundations: quantum physics](#part-f33--ib-foundations-quantum-physics)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -3388,7 +3393,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:345-357 -->
+<!-- src: backend/src/simforge/api/outputs.py:360-372 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -8422,6 +8427,186 @@ end as neutron stars or black holes. The page's masses and lives are rules of th
 - **EF28.1** Vega: 9600 K, 47 times the Sun's light, parallax 0.130 arcseconds. Find its radius and distance.
 - **EF28.2** Why must a white dwarf be small? Use `L = 4πR²σT⁴`.
 
+## Part F29 — IB Foundations: rotation
+
+`/foundations/physics/rotation`, model `physics.foundations.rotation` v1.0.0.
+
+### F29.1 Everything has a twin **[IB A.4, HL]**
+Push a door near its hinge and it hardly moves; push at the handle and it swings. What turns things is the **torque**
+`τ = Fr sin θ`, force times distance from the axis. Each idea from straight motion has such a twin:
+
+| Straight | Turning |
+|---|---|
+| force `F` | torque `τ` |
+| mass `m` | moment of inertia `I = Σmr²` |
+| `F = ma` | `τ = Iα` |
+| momentum `p = mv` | angular momentum `L = Iω` |
+| `½mv²` | `½Iω²` |
+
+`I` depends on *where* the mass is. A hoop has all of it at the rim, so it is harder to turn than a ball of the same mass.
+
+### F29.2 The race down the slope **[IB A.4, HL]**
+A rolling body has to share its energy between moving along and turning. A hoop puts half into turning, a solid ball only
+2/7, so the ball wins. Size and mass cancel; only the shape counts. Friction makes it turn. If the slope is too steep for
+the grip, the body slips:
+
+<!-- src: backend/src/simforge/foundations/physics/rotation/model.py:92-93 -->
+```python
+    if r.friction >= needed:
+        a = GRAVITY * s / (1 + beta)
+```
+
+`beta` is `I ÷ mr²`: 2/5 for the ball, 1 for the hoop.
+
+### F29.3 Clay on a wheel **[IB A.4, HL]**
+Clay drops onto a wheel that turns freely. No torque acts from outside, so `L = Iω` stays the same. `I` grew, so `ω`
+falls. A skater does the reverse: arms in, `I` falls, `ω` rises. The clay costs kinetic energy, because it slides until
+it sticks.
+
+**Checkpoint:** a can of soup and an empty can of the same mass race down a slope. Treat the soup as sliding inside
+without friction. Which one wins, and why?
+
+### F29.4 Exercises (no solutions)
+- **EF29.1** A 2 kg cylinder of radius 0.1 m rolls down 3 m of a 25° slope. Find its speed.
+- **EF29.2** Which friction coefficient does a hoop need to roll down 30°?
+
+## Part F30 — IB Foundations: relativity
+
+`/foundations/physics/relativity`, model `physics.foundations.relativity` v1.0.0.
+
+### F30.1 One strange fact **[IB A.5, HL]**
+Walk forwards on a train and your speeds add. Light doesn't do that: everyone measures the same `c`, however they move.
+Take that as true and something else has to give. It is time and distance.
+
+Picture a clock in which light bounces between two mirrors. On a passing ship the light has to go along a slant, which is
+longer. Its speed is the same, so one tick takes longer. That factor is `γ`:
+
+<!-- src: backend/src/simforge/foundations/physics/relativity/model.py:84-84 -->
+```python
+    return 1 / math.sqrt((1 - v) * (1 + v))
+```
+
+`(1 − v)(1 + v)` equals `1 − v²`, but keeps more correct digits when `v` is close to 1.
+
+### F30.2 The same trip, told twice **[IB A.5, HL]**
+A star 8 light years away, a ship at 0.8c, `γ = 1.67`. On Earth: 8 ÷ 0.8 = 10 years. On board 6 years pass. The crew
+doesn't see its own clock run slow. For them the *way* is shorter, 8 ÷ 1.67 = 4.8 light years. The two stories
+differ, and both give the same arrival. The **proper time** belongs to the clock that is present at both events, here the ship's.
+
+What both agree on is the interval `(cΔt)² − Δx²`: 100 − 64 = 36, and on board 6² − 0 = 36.
+
+### F30.3 Muons **[IB A.5, HL]**
+Muons form about 10 km up and half of them decay every 1.52 µs. Without relativity, after 33.5 µs almost none would be left at
+the ground. A fifth of them arrive, because for them only 3.35 µs pass.
+
+**Checkpoint:** for the crew, Earth's clocks run slow. How can Earth still have aged 10 years when they arrive? (Look at the
+line "same time for the ship".)
+
+### F30.4 Exercises (no solutions)
+- **EF30.1** Find `γ` for 0.6c, and the time on board for a trip of 3 light years.
+- **EF30.2** A ship at 0.5c fires a probe forwards at 0.5c. Find its speed for Earth.
+
+## Part F31 — IB Foundations: thermodynamics
+
+`/foundations/physics/thermodynamics`, model `physics.foundations.thermodynamics` v1.0.0.
+
+### F31.1 A bank account for energy **[IB B.4, HL]**
+Heat `Q` is paid in, work `W` is paid out, and the **internal energy** is the balance: `Q = ΔU + W`. For an ideal gas the
+balance shows only on the thermometer. On a pressure-volume diagram the work is the area under the curve.
+
+At constant pressure, 2500 J of heat double the volume of our gas. It pushes the piston with 1000 J, and 1500 J stay
+inside, because it has to get hotter to keep up the pressure:
+
+<!-- src: backend/src/simforge/foundations/physics/thermodynamics/model.py:110-111 -->
+```python
+        work = a.pressure * (b.volume - a.volume)
+        heat, entropy = energy + work, 2.5 * spread
+```
+
+Kilopascals times litres are joules.
+
+### F31.2 Why heat never becomes work completely **[IB B.4, HL]**
+At constant temperature all the heat becomes work, but only once. An engine has to go back to its start, and squeezing the
+gas costs work. It costs less if the gas is cold, so an engine needs a cold side and gives heat to it. Carnot's cycle is the
+best there can be: `1 − T_cold ÷ T_hot`. Between 600 K and 300 K that is half.
+
+### F31.3 Entropy **[IB B.4, HL]**
+Open a door to an empty room and the gas fills both. Nobody has ever seen it all go back. That isn't forbidden, only
+hopelessly unlikely: with twice the space there are twice as many places for *every* molecule. **Entropy** counts the
+arrangements, `S = k ln Ω`. The **second law** says it never falls in an isolated system. The free expansion shows it: no
+heat, no work, the same temperature, but more entropy.
+
+**Checkpoint:** a fridge makes its inside colder, so the entropy there falls. Why does that not break the second law?
+
+### F31.4 Exercises (no solutions)
+- **EF31.1** A gas at 200 kPa grows from 3 to 5 litres at constant pressure. Find `W`, `ΔU` and `Q` (monatomic).
+- **EF31.2** A power station works between 800 K and 300 K and reaches 40%. How far is that from the limit?
+
+## Part F32 — IB Foundations: induction
+
+`/foundations/physics/induction`, model `physics.foundations.induction` v1.0.0.
+
+### F32.1 Only change counts **[IB D.4, HL]**
+Hold a magnet still inside a coil: nothing. Move it: the needle jumps. The **flux** `Φ = BA cos θ` tells how much
+field passes through a loop. **Faraday's law** says that the voltage is how fast the flux changes, `ε = −NΔΦ/Δt`. There are three
+ways to change it, and the page has all three: the area (a rod on rails), the angle (a generator) and the field.
+
+### F32.2 Lenz: no free lunch **[IB D.4, HL]**
+The minus sign means that the current acts *against* the change. The rod moves right, so the force on its current points
+left, and somebody has to keep pulling. If it pointed right, the rod would speed itself up for ever, and energy would
+come from nothing. The work of pulling is exactly the energy that the resistor turns into heat.
+
+### F32.3 The generator **[IB D.4, HL]**
+<!-- src: backend/src/simforge/foundations/physics/induction/model.py:97-97 -->
+```python
+            return top * omega * math.sin(omega * t)
+```
+
+`top` is the greatest flux linkage `NBA`. The voltage is greatest when no flux passes through the coil, since just then it
+changes fastest. Twice the turning rate gives twice the frequency *and* twice the peak.
+
+**Checkpoint:** a magnet falls through a copper pipe. Why does it fall slowly, although copper isn't magnetic?
+
+### F32.4 Exercises (no solutions)
+- **EF32.1** A 1.2 m rod moves at 5 m/s across 0.08 T. Find the voltage, and the force if the circuit has 0.4 Ω.
+- **EF32.2** A generator has 200 turns of 50 cm² in 0.3 T. How fast must it turn to reach a peak of 12 V?
+
+## Part F33 — IB Foundations: quantum physics
+
+`/foundations/physics/quantum`, model `physics.foundations.quantum` v1.0.0.
+
+### F33.1 A ticket machine **[IB E.2, HL]**
+A ticket costs 2.3 and the machine takes one coin at a time. A thousand coins of 1 get you nothing; one coin of 3 gets you a
+ticket and 0.7 change. That is the **photoelectric effect**. Light comes in photons of `E = hf`, and an electron must pay
+the **work function** `Φ` with a single one:
+
+<!-- src: backend/src/simforge/foundations/physics/quantum/model.py:85-86 -->
+```python
+    left = photon - r.work_function
+    out = left > 0
+```
+
+Brighter light means more photons, so more electrons, but none of them faster. A wave would fill any purse in time, so
+light can't be only a wave.
+
+### F33.2 Billiards with light **[IB E.2, HL]**
+An X-ray photon hits an electron and bounces off with less energy, so with a longer wavelength:
+`Δλ = h/mc × (1 − cos θ)`, at most 4.85 pm. This **Compton effect** follows from conserving energy and momentum, as
+for two balls. So a photon has momentum too. For visible light the change is far too small to notice.
+
+### F33.3 Electrons that make a pattern **[IB E.2, HL]**
+De Broglie turned it round: if waves act like particles, particles have a wavelength `λ = h/p`. Speed electrons up
+with 54 V and it is 0.167 nm, about the distance between atoms in a crystal. So the rows of atoms act as a diffraction
+grating. Davisson and Germer found the peak at 50°; the page's simple formula gives 50.9°.
+
+You have a wavelength too, some 10⁻³⁶ m when you walk. No gap is that small.
+
+**Checkpoint:** which of the three experiments shows light as particles, and which shows particles as waves?
+
+### F33.4 Exercises (no solutions)
+- **EF33.1** Zinc has a work function of 4.3 eV. Find the longest wavelength that frees electrons. Is it visible?
+- **EF33.2** Which voltage gives electrons a wavelength of 0.1 nm?
+
 ## Appendix — Symbol table
 
 | Symbol | Meaning | Units | Code name |
@@ -8517,6 +8702,8 @@ end as neutron stars or black holes. The page's masses and lives are rules of th
 **Added with the rest of the IB physics pages (2026-12-23):** Parts F7 to F13 (slope, energy,
 standing waves, Doppler, heating, gas laws, circuits), and F14 (a moving trolley, a collision in a
 plane, the map of a gravitational field).
+
+**Added with the HL-only physics topics (2026-12-25):** Parts F29 to F33.
 
 **Added with climate, the atom and stars (2026-12-25):** Parts F24 to F28.
 

@@ -14,6 +14,23 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
 
 ---
 
+## Fourteen IB pages, and a page for every IB Physics subtopic (DRAFT, awaiting the author)
+- **Merged:** PRs #112 (2026-12-25, `7cfd80a`) and #113 (2026-12-25, `12bed5c`); this entry arrives with the third, #114.
+- **What changed:** fiscal policy, market power, inverse normal and refraction (#112); greenhouse effect, energy
+  levels, gold foil, fission and stars (#113); rotation, relativity, thermodynamics, induction and quantum physics (#114).
+- **Key concepts:** most of the new physics asks what stays the same (energy, angular momentum, the space-time
+  interval); a simple model is useful when it says what it leaves out.
+- **Where to look:** `docs/IB_FOUNDATIONS.md`, modules E13, E14, Q7 and P18 to P28.
+
+## Ten visible mistakes from the third review (DRAFT, awaiting the author)
+- **Merged:** PR #111 (2026-12-25, `f89ebe6`).
+- **What changed:** results, texts and graphs of the same run now agree (the biggest inflation gap, the market's two
+  comparisons, legend colours, the pendulum's label); settings no longer lead to runs that must fail; a click while a
+  page loads no longer freezes the site for 4 s.
+- **Key concepts:** every "went up" needs a "from what"; a test that fails now and then can be a real fault.
+- **Revisit:** `docs/LEARNING_GUIDE.md`, "Two comparisons, kept apart"; `docs/ECONOMY_LEARNING_GUIDE.md` 14.1,
+  permanent shocks.
+
 ## Faults from the second whole-site review (DRAFT, awaiting the author)
 - **Merged:** PR #88 (2026-12-24, `2d4a789`).
 - **What changed:** the Run button no longer disappears when a picture has nothing to play. The IB AD-AS page says

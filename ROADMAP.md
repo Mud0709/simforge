@@ -247,6 +247,7 @@ recorded plan; built modules are marked ✅ below).
 | E11, E12, Q5, Q6 ✅ | Common pool resources (2.8), the Phillips curve (3.3 HL), expected value (AA 4.7), sampling (AA 4.1) | built 2026-12-24 as four pages; Track B order unchanged |
 | E13, E14, Q7, P18 ✅ | Fiscal policy (3.6), market power (2.11 HL), the inverse normal (AA 4.9, 4.12), refraction (C.3) | built 2026-12-25 as four pages; Track B order unchanged |
 | P19 to P23 ✅ | Greenhouse effect (B.2), energy levels and gold foil (E.1), fission (E.4), fusion and stars (E.5) | built 2026-12-25 as five pages; Track B order unchanged |
+| P24 to P28 ✅ | Rotation (A.4), relativity (A.5), thermodynamics (B.4), induction (D.4), quantum physics (E.2) | built 2026-12-25 as five pages; Track B order unchanged |
 | P6, E10, Q4 ✅ | Travelling waves (C.2), two-source interference (C.3), monetary policy (3.5), conditional probability (AA 4.6, 4.11, 4.13) | built 2026-12-24 as four pages; Track B order unchanged |
 
 **Track B is the primary sequence and progresses independently.** The interleaving points are

@@ -4288,5 +4288,495 @@
       },
       "read": "result.mass_lost"
     }
+  },
+  {
+    "id": "spoke-torque",
+    "model": "physics.foundations.rotation",
+    "ask": "A force of 12 N acts on a wheel, 0.25 m from its axle. The angle between the force and the line from the axle is 30°. What is the torque?",
+    "unit": "N m",
+    "answer": 1.5,
+    "steps": [
+      {
+        "say": "sin 30° is 0.5. Use τ = Fr sin θ",
+        "calc": "12 × 0.25 × 0.5",
+        "gives": 1.5,
+        "unit": "N m"
+      }
+    ],
+    "slip": {
+      "calc": "12 × 0.25",
+      "value": 3,
+      "says": "Only the part of the force at a right angle to the line from the axle turns the wheel. Multiply by sin 30°."
+    },
+    "check": {
+      "run": {
+        "motion": "axle",
+        "force": 12,
+        "radius": 0.25,
+        "force_angle": 30
+      },
+      "read": "result.axle.torque"
+    }
+  },
+  {
+    "id": "clay-on-a-hoop",
+    "model": "physics.foundations.rotation",
+    "ask": "A hoop of 2 kg with a radius of 0.5 m turns at 6 rad/s. 1 kg of clay falls straight down and sticks to its rim. How fast does it turn now?",
+    "unit": "rad/s",
+    "answer": 4,
+    "steps": [
+      {
+        "say": "All the mass of a hoop is at the rim: I = mr²",
+        "calc": "2 × 0.5²",
+        "gives": 0.5,
+        "unit": "kg m²"
+      },
+      {
+        "say": "Its angular momentum L = Iω stays the same",
+        "calc": "0.5 × 6",
+        "gives": 3,
+        "unit": "kg m²/s"
+      },
+      {
+        "say": "The clay adds 1 × 0.5² to I",
+        "calc": "0.5 + 1 × 0.5²",
+        "gives": 0.75,
+        "unit": "kg m²"
+      },
+      {
+        "say": "Divide: ω = L ÷ I",
+        "calc": "3 ÷ 0.75",
+        "gives": 4,
+        "unit": "rad/s"
+      }
+    ],
+    "slip": {
+      "calc": "√(6² × 0.5 ÷ 0.75)",
+      "value": 4.9,
+      "says": "That keeps the kinetic energy the same, but sticking turns some of it into heat. Angular momentum is what stays."
+    },
+    "check": {
+      "run": {
+        "motion": "axle",
+        "shape": "hoop",
+        "mass": 2,
+        "radius": 0.5,
+        "force": 3,
+        "push_time": 2,
+        "added_mass": 1
+      },
+      "read": "result.axle.angular_speed_after"
+    }
+  },
+  {
+    "id": "rolling-cylinder",
+    "model": "physics.foundations.rotation",
+    "ask": "A solid cylinder (I = ½mr²) rolls down a slope of 30° without slipping. What is its acceleration? (g = 9.81 m/s²)",
+    "unit": "m/s²",
+    "answer": 3.27,
+    "steps": [
+      {
+        "say": "Without friction it would be g sin 30°",
+        "calc": "9.81 × 0.5",
+        "gives": 4.905,
+        "unit": "m/s²"
+      },
+      {
+        "say": "Part of the energy goes into turning: divide by 1 + ½",
+        "calc": "4.905 ÷ 1.5",
+        "gives": 3.27,
+        "unit": "m/s²"
+      }
+    ],
+    "slip": {
+      "calc": "9.81 × 0.5",
+      "value": 4.91,
+      "says": "That is a block that slides without friction. A body that rolls has to start turning as well."
+    },
+    "check": {
+      "run": {
+        "shape": "cylinder",
+        "angle": 30
+      },
+      "read": "result.slope.acceleration"
+    }
+  },
+  {
+    "id": "lorentz-factor",
+    "model": "physics.foundations.relativity",
+    "ask": "A ship flies at 0.6c. What is its Lorentz factor γ?",
+    "unit": "",
+    "answer": 1.25,
+    "steps": [
+      {
+        "say": "Find √(1 − v²/c²)",
+        "calc": "√(1 − 0.6²)",
+        "gives": 0.8,
+        "unit": ""
+      },
+      {
+        "say": "γ is 1 divided by that",
+        "calc": "1 ÷ 0.8",
+        "gives": 1.25,
+        "unit": ""
+      }
+    ],
+    "slip": {
+      "calc": "1 ÷ (1 − 0.6²)",
+      "value": 1.56,
+      "says": "The square root is missing."
+    },
+    "check": {
+      "run": {
+        "speed": 0.6
+      },
+      "read": "result.gamma"
+    }
+  },
+  {
+    "id": "contracted-way",
+    "model": "physics.foundations.relativity",
+    "ask": "A star is 12 light years from Earth. A ship flies there at 0.6c, so γ = 1.25. How long is the way for its crew?",
+    "unit": "ly",
+    "answer": 9.6,
+    "steps": [
+      {
+        "say": "12 light years is the proper length, measured at rest. The crew sees it move, so divide by γ",
+        "calc": "12 ÷ 1.25",
+        "gives": 9.6,
+        "unit": "ly"
+      }
+    ],
+    "slip": {
+      "calc": "12 × 1.25",
+      "value": 15,
+      "says": "Moving lengths shrink. It is the time between two ticks that gets longer."
+    },
+    "check": {
+      "run": {
+        "speed": 0.6,
+        "distance": 12
+      },
+      "read": "result.distance_inside"
+    }
+  },
+  {
+    "id": "adding-velocities",
+    "model": "physics.foundations.relativity",
+    "ask": "A ship flies at 0.6c and fires a probe forwards at 0.5c, as measured on board. How fast is the probe for someone on Earth?",
+    "unit": "c",
+    "answer": 0.846,
+    "steps": [
+      {
+        "say": "The simple sum, for the top of the fraction",
+        "calc": "0.6 + 0.5",
+        "gives": 1.1,
+        "unit": ""
+      },
+      {
+        "say": "The bottom: 1 + u′v/c²",
+        "calc": "1 + 0.6 × 0.5",
+        "gives": 1.3,
+        "unit": ""
+      },
+      {
+        "say": "Divide",
+        "calc": "1.1 ÷ 1.3",
+        "gives": 0.846,
+        "unit": "c"
+      }
+    ],
+    "slip": {
+      "calc": "0.6 + 0.5",
+      "value": 1.1,
+      "says": "That is faster than light. Close to c, velocities don’t simply add up."
+    },
+    "check": {
+      "run": {
+        "speed": 0.6,
+        "probe": 0.5
+      },
+      "read": "result.probe_outside"
+    }
+  },
+  {
+    "id": "piston-work",
+    "model": "physics.foundations.thermodynamics",
+    "ask": "A gas at a constant pressure of 200 kPa expands from 2 litres to 5 litres. How much work does it do? (1 kPa × 1 litre = 1 J)",
+    "unit": "J",
+    "answer": 600,
+    "steps": [
+      {
+        "say": "Find how much the volume grows",
+        "calc": "5 − 2",
+        "gives": 3,
+        "unit": "litres"
+      },
+      {
+        "say": "Multiply by the pressure: W = PΔV",
+        "calc": "200 × 3",
+        "gives": 600,
+        "unit": "J"
+      }
+    ],
+    "slip": {
+      "calc": "200 × 5",
+      "value": 1000,
+      "says": "Only the change of the volume counts, not the volume at the end."
+    },
+    "check": {
+      "run": {
+        "pressure": 200,
+        "volume": 2,
+        "expansion": 2.5
+      },
+      "read": "result.work"
+    }
+  },
+  {
+    "id": "first-law",
+    "model": "physics.foundations.thermodynamics",
+    "ask": "A gas takes in 2500 J of heat and does 1000 J of work. By how much does its internal energy change?",
+    "unit": "J",
+    "answer": 1500,
+    "steps": [
+      {
+        "say": "Q = ΔU + W, so ΔU = Q − W",
+        "calc": "2500 − 1000",
+        "gives": 1500,
+        "unit": "J"
+      }
+    ],
+    "slip": {
+      "calc": "2500 + 1000",
+      "value": 3500,
+      "says": "The work is done by the gas, so that energy leaves it. Subtract."
+    },
+    "check": {
+      "run": {},
+      "read": "result.energy"
+    }
+  },
+  {
+    "id": "carnot-limit",
+    "model": "physics.foundations.thermodynamics",
+    "ask": "An engine works between 500 K and 350 K. What is the highest efficiency it can have?",
+    "unit": "",
+    "answer": 0.3,
+    "steps": [
+      {
+        "say": "Carnot: η = 1 − T_cold ÷ T_hot",
+        "calc": "1 − 350 ÷ 500",
+        "gives": 0.3,
+        "unit": ""
+      }
+    ],
+    "slip": {
+      "calc": "1 − 77 ÷ 227",
+      "value": 0.661,
+      "says": "Those are the temperatures in °C. The formula needs kelvin."
+    },
+    "check": {
+      "run": {
+        "process": "carnot",
+        "temperature": 500,
+        "cold": 350
+      },
+      "read": "result.efficiency"
+    }
+  },
+  {
+    "id": "sliding-rod",
+    "model": "physics.foundations.induction",
+    "ask": "A rod 0.5 m long moves at 6 m/s straight across a field of 0.2 T. How large is the emf between its ends?",
+    "unit": "V",
+    "answer": 0.6,
+    "steps": [
+      {
+        "say": "Use ε = BvL",
+        "calc": "0.2 × 6 × 0.5",
+        "gives": 0.6,
+        "unit": "V"
+      }
+    ],
+    "slip": {
+      "calc": "0.2 × 6",
+      "value": 1.2,
+      "says": "The length of the rod is missing."
+    },
+    "check": {
+      "run": {
+        "field": 0.2,
+        "length": 0.5,
+        "speed": -6
+      },
+      "read": "result.emf"
+    }
+  },
+  {
+    "id": "field-switched-off",
+    "model": "physics.foundations.induction",
+    "ask": "A coil has 200 turns of 0.005 m². The field through it falls from 0.3 T to 0 in 0.1 s. How large is the emf?",
+    "unit": "V",
+    "answer": 3,
+    "steps": [
+      {
+        "say": "Flux through one turn at the start: Φ = BA",
+        "calc": "0.3 × 0.005",
+        "gives": 0.0015,
+        "unit": "Wb"
+      },
+      {
+        "say": "All of it goes in 0.1 s, in every turn: N × ΔΦ ÷ Δt",
+        "calc": "200 × 0.0015 ÷ 0.1",
+        "gives": 3,
+        "unit": "V"
+      }
+    ],
+    "slip": {
+      "calc": "0.0015 ÷ 0.1",
+      "value": 0.015,
+      "says": "That is the emf of a single turn. The turns are in series, so multiply by 200."
+    },
+    "check": {
+      "run": {
+        "setup": "change",
+        "field": 0.3,
+        "turns": 200,
+        "area": 50,
+        "end_field": 0,
+        "change_time": 0.1
+      },
+      "read": "result.emf"
+    }
+  },
+  {
+    "id": "generator-peak",
+    "model": "physics.foundations.induction",
+    "ask": "A generator coil has 100 turns of 0.01 m² in a field of 0.2 T. It turns 5 times a second. What is the largest emf?",
+    "unit": "V",
+    "answer": 6.28,
+    "steps": [
+      {
+        "say": "Angular speed: ω = 2πf",
+        "calc": "2 × π × 5",
+        "gives": 31.4,
+        "unit": "rad/s"
+      },
+      {
+        "say": "Largest emf: NBAω",
+        "calc": "100 × 0.2 × 0.01 × 31.416",
+        "gives": 6.28,
+        "unit": "V"
+      }
+    ],
+    "slip": {
+      "calc": "100 × 0.2 × 0.01 × 5",
+      "value": 1,
+      "says": "The formula needs ω in radians a second, which is 2π times the frequency."
+    },
+    "check": {
+      "run": {
+        "setup": "coil",
+        "turns": 100,
+        "area": 100,
+        "field": 0.2,
+        "frequency": 5
+      },
+      "read": "result.emf"
+    }
+  },
+  {
+    "id": "fastest-electron",
+    "model": "physics.foundations.quantum",
+    "ask": "Light of 300 nm falls on a metal with a work function of 2.1 eV. How much energy do the fastest electrons have? (hc = 1240 eV nm)",
+    "unit": "eV",
+    "answer": 2.03,
+    "steps": [
+      {
+        "say": "Energy of one photon: hc ÷ λ",
+        "calc": "1240 ÷ 300",
+        "gives": 4.13,
+        "unit": "eV"
+      },
+      {
+        "say": "Take off the work function",
+        "calc": "4.133 − 2.1",
+        "gives": 2.03,
+        "unit": "eV"
+      }
+    ],
+    "slip": {
+      "calc": "4.133 + 2.1",
+      "value": 6.23,
+      "says": "The electron has to pay the work function to get out. Subtract it."
+    },
+    "check": {
+      "run": {
+        "wavelength": 300,
+        "work_function": 2.1
+      },
+      "read": "result.photoelectric.max_energy"
+    }
+  },
+  {
+    "id": "electron-wavelength",
+    "model": "physics.foundations.quantum",
+    "ask": "An electron has a momentum of 5.40 × 10⁻²⁴ kg m/s. What is its wavelength? (h = 6.63 × 10⁻³⁴ J s)",
+    "unit": "nm",
+    "answer": 0.123,
+    "steps": [
+      {
+        "say": "λ = h ÷ p. The powers of ten give 10⁻¹⁰ m, which is 0.1 nm",
+        "calc": "6.63 ÷ 5.4 × 0.1",
+        "gives": 0.123,
+        "unit": "nm"
+      }
+    ],
+    "slip": {
+      "calc": "5.4 ÷ 6.63 × 0.1",
+      "value": 0.0814,
+      "says": "It is h divided by p: the faster the electron, the shorter its wave."
+    },
+    "check": {
+      "run": {
+        "experiment": "electrons",
+        "voltage": 100
+      },
+      "read": "result.electrons.wavelength"
+    }
+  },
+  {
+    "id": "compton-shift",
+    "model": "physics.foundations.quantum",
+    "ask": "A photon is scattered by an electron through 60°. By how much does its wavelength grow? (h ÷ mc = 2.426 pm)",
+    "unit": "pm",
+    "answer": 1.21,
+    "steps": [
+      {
+        "say": "cos 60° is 0.5",
+        "calc": "1 − 0.5",
+        "gives": 0.5,
+        "unit": ""
+      },
+      {
+        "say": "Multiply by h ÷ mc",
+        "calc": "2.426 × 0.5",
+        "gives": 1.21,
+        "unit": "pm"
+      }
+    ],
+    "slip": {
+      "calc": "2.426 × (1 + 0.5)",
+      "value": 3.64,
+      "says": "The formula has 1 − cos θ: a photon that isn’t turned at all keeps its wavelength."
+    },
+    "check": {
+      "run": {
+        "experiment": "compton",
+        "scattering": 60
+      },
+      "read": "result.compton.shift"
+    }
   }
 ]

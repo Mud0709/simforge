@@ -5,12 +5,22 @@ import {
   commons,
   exchangeRate,
   externalities,
+  fiscalPolicy,
   gdp,
+  marketPower,
   monetaryPolicy,
   phillips,
   trade,
 } from "./ibEconomy";
-import { distributions, expectedValue, probability, regression, sampling } from "./ibMaths";
+import {
+  distributions,
+  expectedValue,
+  inverseNormal,
+  probability,
+  regression,
+  sampling,
+} from "./ibMaths";
+import { fission, goldFoil, greenhouse, levels, stars } from "./ibModern";
 import {
   background,
   charges,
@@ -22,21 +32,14 @@ import {
   gasLaws,
   heating,
   interference,
+  refraction,
   resistance,
   slope,
   springs,
   standingWaves,
   waves,
 } from "./ibPhysics";
-import { fiscalPolicy } from "./ibEconomy";
-import { marketPower } from "./ibEconomy";
-import { inverseNormal } from "./ibMaths";
-import { refraction } from "./ibPhysics";
-import { greenhouse } from "./ibModern";
-import { levels } from "./ibModern";
-import { goldFoil } from "./ibModern";
-import { fission } from "./ibModern";
-import { stars } from "./ibModern";
+import { induction, quantum, relativity, rotation, thermodynamics } from "./ibPhysicsHl";
 import type { LessonPlan } from "./types";
 
 export const KIT_LESSONS: { readonly [K in KitId]?: LessonPlan<KitResponses[K]> } = {
@@ -72,6 +75,11 @@ export const KIT_LESSONS: { readonly [K in KitId]?: LessonPlan<KitResponses[K]> 
   "physics.foundations.gold_foil": goldFoil,
   "physics.foundations.fission": fission,
   "physics.foundations.stars": stars,
+  "physics.foundations.rotation": rotation,
+  "physics.foundations.relativity": relativity,
+  "physics.foundations.thermodynamics": thermodynamics,
+  "physics.foundations.induction": induction,
+  "physics.foundations.quantum": quantum,
   "quant.foundations.probability": probability,
   "quant.foundations.regression": regression,
   "quant.foundations.distributions": distributions,

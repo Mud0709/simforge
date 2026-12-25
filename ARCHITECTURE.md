@@ -1536,6 +1536,11 @@ starts by itself (someone who knows the topic would have to close it every time)
 | GET, POST | `/api/v1/foundations/physics/gold-foil/info`, `.../simulate` | IB Foundations P21: an alpha particle's path past a nucleus |
 | GET, POST | `/api/v1/foundations/physics/fission/info`, `.../simulate` | IB Foundations P22: a chain reaction by chance, and the energy released |
 | GET, POST | `/api/v1/foundations/physics/stars/info`, `.../simulate` | IB Foundations P23: radius, distance and kind of a star |
+| GET, POST | `/api/v1/foundations/physics/rotation/info`, `.../simulate` | IB Foundations P24: a body rolls down a slope, or is turned on an axle |
+| GET, POST | `/api/v1/foundations/physics/relativity/info`, `.../simulate` | IB Foundations P25: one journey, timed by two observers |
+| GET, POST | `/api/v1/foundations/physics/thermodynamics/info`, `.../simulate` | IB Foundations P26: a change of a gas, or a Carnot cycle |
+| GET, POST | `/api/v1/foundations/physics/induction/info`, `.../simulate` | IB Foundations P27: the emf in a rod, a turning coil or a changing field |
+| GET, POST | `/api/v1/foundations/physics/quantum/info`, `.../simulate` | IB Foundations P28: photoelectric effect, Compton scattering, electron diffraction |
 | POST | `/api/v1/foundations/physics/shm/simulate` | IB Foundations P5: SHM of a spring or a small-angle pendulum over two periods (x, v, a, energies), the 2.3 engine's x, the pendulum's exact period, and per-run checks |
 | GET | `/api/v1/foundations/physics/uncertainty/info`, `.../presets` | IB Foundations P11: model metadata and presets |
 | POST | `/api/v1/foundations/physics/uncertainty/simulate` | IB Foundations P11: two measurements combined by +, −, ×, ÷ or a power: the IB rule, the true worst case, the quadrature spread, a seeded sample and per-run checks |

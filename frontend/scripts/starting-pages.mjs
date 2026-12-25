@@ -113,6 +113,11 @@ export const PAGES = [
   page("physics.foundations.gold_foil", "/foundations/physics/gold-foil", "Run"),
   page("physics.foundations.fission", "/foundations/physics/fission", "Run"),
   page("physics.foundations.stars", "/foundations/physics/stars", "Run"),
+  page("physics.foundations.rotation", "/foundations/physics/rotation", "Run"),
+  page("physics.foundations.relativity", "/foundations/physics/relativity", "Run"),
+  page("physics.foundations.thermodynamics", "/foundations/physics/thermodynamics", "Run"),
+  page("physics.foundations.induction", "/foundations/physics/induction", "Run"),
+  page("physics.foundations.quantum", "/foundations/physics/quantum", "Run"),
   page("physics.foundations.deflection", "/foundations/physics/deflection", "Run"),
   page("quant.foundations.probability", "/foundations/quant/probability", "Run"),
 ];

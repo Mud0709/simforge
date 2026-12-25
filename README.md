@@ -317,6 +317,11 @@ or taxes its way towards full employment (`/foundations/economy/fiscal-policy`, 
 that revealed the nucleus (`/foundations/physics/gold-foil`, E.1), a chain reaction held by control rods
 (`/foundations/physics/fission`, E.4) and the size of a star that looks like a dot (`/foundations/physics/stars`, E.5).
 
+**IB Foundations: the HL-only physics topics** (Track A). Why a ball beats a hoop down a slope
+(`/foundations/physics/rotation`, A.4), why a fast traveller ages less (`/foundations/physics/relativity`, A.5), how much
+heat can become work (`/foundations/physics/thermodynamics`, B.4), how motion makes a voltage
+(`/foundations/physics/induction`, D.4) and three experiments on waves and particles (`/foundations/physics/quantum`, E.2).
+
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what
 is actually in it: row and column counts, inferred column types (with the reason for each,

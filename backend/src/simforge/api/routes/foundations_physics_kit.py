@@ -79,6 +79,12 @@ from simforge.foundations.physics.heating.schemas import (
     HeatingRequest,
     HeatingResponse,
 )
+from simforge.foundations.physics.induction import model as induction
+from simforge.foundations.physics.induction.schemas import (
+    InductionInputs,
+    InductionRequest,
+    InductionResponse,
+)
 from simforge.foundations.physics.interference import model as interference
 from simforge.foundations.physics.interference.schemas import (
     InterferenceInputs,
@@ -87,17 +93,35 @@ from simforge.foundations.physics.interference.schemas import (
 )
 from simforge.foundations.physics.levels import model as levels
 from simforge.foundations.physics.levels.schemas import LevelsInputs, LevelsRequest, LevelsResponse
+from simforge.foundations.physics.quantum import model as quantum
+from simforge.foundations.physics.quantum.schemas import (
+    QuantumInputs,
+    QuantumRequest,
+    QuantumResponse,
+)
 from simforge.foundations.physics.refraction import model as refraction
 from simforge.foundations.physics.refraction.schemas import (
     RefractionInputs,
     RefractionRequest,
     RefractionResponse,
 )
+from simforge.foundations.physics.relativity import model as relativity
+from simforge.foundations.physics.relativity.schemas import (
+    RelativityInputs,
+    RelativityRequest,
+    RelativityResponse,
+)
 from simforge.foundations.physics.resistance import model as resistance
 from simforge.foundations.physics.resistance.schemas import (
     ResistanceInputs,
     ResistanceRequest,
     ResistanceResponse,
+)
+from simforge.foundations.physics.rotation import model as rotation
+from simforge.foundations.physics.rotation.schemas import (
+    RotationInputs,
+    RotationRequest,
+    RotationResponse,
 )
 from simforge.foundations.physics.slope import model as slope
 from simforge.foundations.physics.slope.schemas import SlopeInputs, SlopeRequest, SlopeResponse
@@ -115,6 +139,12 @@ from simforge.foundations.physics.standing_waves.schemas import (
 )
 from simforge.foundations.physics.stars import model as stars
 from simforge.foundations.physics.stars.schemas import StarsInputs, StarsRequest, StarsResponse
+from simforge.foundations.physics.thermodynamics import model as thermodynamics
+from simforge.foundations.physics.thermodynamics.schemas import (
+    ThermodynamicsInputs,
+    ThermodynamicsRequest,
+    ThermodynamicsResponse,
+)
 from simforge.foundations.physics.waves import model as waves
 from simforge.foundations.physics.waves.schemas import WavesInputs, WavesRequest, WavesResponse
 
@@ -456,6 +486,76 @@ def _stars_headline(s: dict[str, Any]) -> str:
 STARS = kit_entry(stars, StarsRequest, StarsInputs, StarsResponse, _stars_headline, rounding())
 
 
+def _rotation_headline(s: dict[str, Any]) -> str:
+    spin = fmt.words(s["angular_speed"])
+    if s["motion"] == "axle":
+        return f"It ends up turning at {spin} rad/s"
+    return f"{'Rolls' if s['rolls'] else 'Slips'} down and arrives at {fmt.words(s['speed'])} m/s"
+
+
+ROTATION = kit_entry(
+    rotation, RotationRequest, RotationInputs, RotationResponse, _rotation_headline, rounding()
+)
+
+
+def _relativity_headline(s: dict[str, Any]) -> str:
+    unit = "years" if s["journey"] == "ship" else "µs"
+    out, own = fmt.words(s["time_outside"]), fmt.words(s["time_inside"])
+    return f"{out} {unit} outside, {own} for the {s['journey']}"
+
+
+RELATIVITY = kit_entry(
+    relativity,
+    RelativityRequest,
+    RelativityInputs,
+    RelativityResponse,
+    _relativity_headline,
+    rounding(),
+)
+
+
+def _thermodynamics_headline(s: dict[str, Any]) -> str:
+    does = f"Takes in {fmt.words(s['heat'])} J of heat and does {fmt.words(s['work'])} J of work"
+    if s["process"] == "carnot":
+        return f"Turns {fmt.words(100 * s['efficiency'])}% of the heat into work"
+    return does
+
+
+THERMODYNAMICS = kit_entry(
+    thermodynamics,
+    ThermodynamicsRequest,
+    ThermodynamicsInputs,
+    ThermodynamicsResponse,
+    _thermodynamics_headline,
+    rounding(),
+)
+
+
+def _induction_headline(s: dict[str, Any]) -> str:
+    peak = "up to " if s["setup"] == "coil" else ""
+    return f"Induces {peak}{fmt.words(abs(s['emf']))} V, {fmt.words(abs(s['current']))} A"
+
+
+INDUCTION = kit_entry(
+    induction, InductionRequest, InductionInputs, InductionResponse, _induction_headline, rounding()
+)
+
+
+def _quantum_headline(s: dict[str, Any]) -> str:
+    if s["experiment"] == "compton":
+        return f"The photon's wavelength grows by {fmt.words(s['shift'])} pm"
+    if s["experiment"] == "electrons":
+        return f"The electrons have a wavelength of {fmt.words(s['wavelength'])} nm"
+    if not s["emitted"]:
+        return "No electrons leave the metal"
+    return f"Electrons leave with up to {fmt.words(s['max_energy'])} eV"
+
+
+QUANTUM = kit_entry(
+    quantum, QuantumRequest, QuantumInputs, QuantumResponse, _quantum_headline, rounding()
+)
+
+
 @router.get("/slope/info")
 def slope_info() -> ModelInfo:
     return slope.MODEL_INFO
@@ -668,3 +768,55 @@ def stars_info() -> ModelInfo:
 @router.post("/stars/simulate")
 async def simulate_stars(request: StarsRequest, repo: Repository) -> StarsResponse:
     return await execute(STARS, request, repo, save=request.save_experiment)
+
+
+@router.get("/rotation/info")
+def rotation_info() -> ModelInfo:
+    return rotation.MODEL_INFO
+
+
+@router.post("/rotation/simulate")
+async def simulate_rotation(request: RotationRequest, repo: Repository) -> RotationResponse:
+    return await execute(ROTATION, request, repo, save=request.save_experiment)
+
+
+@router.get("/relativity/info")
+def relativity_info() -> ModelInfo:
+    return relativity.MODEL_INFO
+
+
+@router.post("/relativity/simulate")
+async def simulate_relativity(request: RelativityRequest, repo: Repository) -> RelativityResponse:
+    return await execute(RELATIVITY, request, repo, save=request.save_experiment)
+
+
+@router.get("/thermodynamics/info")
+def thermodynamics_info() -> ModelInfo:
+    return thermodynamics.MODEL_INFO
+
+
+@router.post("/thermodynamics/simulate")
+async def simulate_thermodynamics(
+    request: ThermodynamicsRequest, repo: Repository
+) -> ThermodynamicsResponse:
+    return await execute(THERMODYNAMICS, request, repo, save=request.save_experiment)
+
+
+@router.get("/induction/info")
+def induction_info() -> ModelInfo:
+    return induction.MODEL_INFO
+
+
+@router.post("/induction/simulate")
+async def simulate_induction(request: InductionRequest, repo: Repository) -> InductionResponse:
+    return await execute(INDUCTION, request, repo, save=request.save_experiment)
+
+
+@router.get("/quantum/info")
+def quantum_info() -> ModelInfo:
+    return quantum.MODEL_INFO
+
+
+@router.post("/quantum/simulate")
+async def simulate_quantum(request: QuantumRequest, repo: Repository) -> QuantumResponse:
+    return await execute(QUANTUM, request, repo, save=request.save_experiment)

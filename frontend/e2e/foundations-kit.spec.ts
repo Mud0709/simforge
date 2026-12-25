@@ -113,6 +113,24 @@ const PAGES: [path: string, answer: RegExp, letters: number][] = [
     /^This is a main sequence star.*as large as the Sun.*32\.6 light years.*about 10 billion years/,
     1,
   ],
+  // a = 9.81 sin 20 / 1.4 = 2.40; v = sqrt(2 x 2.40 x 4) = 4.38; a block: sqrt(2 x 9.81 sin 20 x 4) = 5.18.
+  [
+    "physics/rotation",
+    /^The solid ball rolls down in 1\.83 s and arrives at 4\.38 m\/s.*5\.18 m\/s/,
+    1,
+  ],
+  // 8/0.8 = 10 years; gamma = 1/0.6, so 6 years on board.
+  [
+    "physics/relativity",
+    /^On Earth.s clocks the journey takes 10 years.*only 6 years.*4\.8 light years/,
+    1,
+  ],
+  // 100 kPa x 10 L = 1000 J of work; 3/2 x 1000 J warms it.
+  ["physics/thermodynamics", /^40% of the heat becomes work: 1000 J of 2500 J.*1500 J/, 1],
+  // 0.5 x 3 x 0.4 = 0.6 V through 2 ohm; 0.5 x 0.3 x 0.4 = 0.06 N.
+  ["physics/induction", /^The moving rod makes a voltage of 0\.6 V.*0\.3 A.*0\.06 N/, 1],
+  // 1240/400 = 3.10 eV; 3.10 - 2.3 = 0.80 eV.
+  ["physics/quantum", /^Like particles here.*3\.1 eV.*2\.3 eV.*0\.8 eV/, 1],
   // 9 ill among 98.1 positives in 1000.
   ["quant/probability", /^A positive test moves.*1% to 9\.17%/, 0],
   // 2 x 0.3 + 5 x 0.15 + 20 x 0.05 = 2.35.

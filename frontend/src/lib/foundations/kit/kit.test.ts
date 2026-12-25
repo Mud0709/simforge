@@ -773,6 +773,43 @@ describe("greenhouse, energy levels, gold foil, fission and stars", () => {
   });
 });
 
+describe("rotation, relativity, thermodynamics, induction and quantum physics", () => {
+  it("rotation", () => {
+    // a = 9.81 sin 20° ÷ 1.4 = 2.397: √(8 ÷ 2.397) = 1.83 s and √(2 × 2.397 × 4) = 4.38 m/s.
+    expect(say("rotation: default")).toMatch(/1\.83 s.*4\.38 m\/s.*5\.18 m\/s.*29%/);
+    // Torque 0.8 N m for 2 s on 0.32 kg m²: 5 rad/s, then 0.32 ÷ 0.48 of it.
+    expect(say("rotation: axle")).toMatch(/5 rad\/s.*3\.33 rad\/s.*stays 1\.6/);
+    expect(marked("rotation: axle").map(([, w]) => Number(Number(w).toFixed(3)))).toEqual([
+      5, 3.333,
+    ]);
+  });
+  it("relativity", () => {
+    // γ = 1 ÷ 0.6: 10 years outside, 6 on board, and 8 light years become 4.8.
+    expect(say("relativity: default")).toMatch(/10 years.*6 years.*4\.8 light years/);
+    expect(say("relativity: muon")).toMatch(/33\.5 µs.*3\.35 µs.*21\.8%/);
+    expect(marked("relativity: default")[0]).toEqual([8, 10]);
+  });
+  it("thermodynamics", () => {
+    // W = 100 kPa × 10 litres, ΔU = 3/2 of that, so 2 parts of 5 become work.
+    expect(say("thermodynamics: default")).toMatch(/^40%.*1000 J of 2500 J.*1500 J/);
+    expect(say("thermodynamics: carnot")).toMatch(/^50%.*300 K/);
+    expect(say("thermodynamics: free")).toMatch(/no heat and no work.*2\.31 J\/K/);
+  });
+  it("induction", () => {
+    // BvL = 0.5 × 3 × 0.4; NBA2πf = 50 × 0.5 × 0.01 × 6.283; NΔBA ÷ Δt = 0.25 ÷ 0.2.
+    expect(say("induction: default")).toMatch(/0\.6 V.*0\.3 A anticlockwise.*0\.06 N/);
+    expect(say("induction: coil")).toMatch(/1\.57 V.*−1\.57 V/);
+    expect(say("induction: change")).toMatch(/1\.25 V/);
+  });
+  it("quantum physics", () => {
+    // 1240 ÷ 400 = 3.1 eV, less 2.3; 20 + 2.43 pm; sin θ = 0.167 ÷ 0.215.
+    expect(say("quantum: default")).toMatch(/3\.1 eV.*2\.3 eV.*0\.8 eV/);
+    expect(say("quantum: compton")).toMatch(/6\.71 keV.*20 pm to 22\.43 pm/);
+    expect(say("quantum: electrons")).toMatch(/0\.167 nm.*50\.9°/);
+    expect(say("quantum: red")).not.toMatch(/undefined|NaN/);
+  });
+});
+
 describe("a list of numbers", () => {
   const limits = { min: 3, max: 5 };
   it("reads numbers however they are separated", () => {

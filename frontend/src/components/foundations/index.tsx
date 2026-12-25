@@ -31,6 +31,11 @@ import { LevelsScene } from "./LevelsScene";
 import { FoilScene } from "./FoilScene";
 import { ReactorScene } from "./ReactorScene";
 import { StarScene } from "./StarScene";
+import { RotationScene } from "./RotationScene";
+import { RelativityScene } from "./RelativityScene";
+import { EngineScene } from "./EngineScene";
+import { InductionScene } from "./InductionScene";
+import { QuantumScene } from "./QuantumScene";
 import { WaveScene } from "./WaveScene";
 
 type Scenes = { [K in KitId]?: (run: KitResponses[K]) => ReactNode };
@@ -80,5 +85,14 @@ export const SCENES: Scenes = {
   "physics.foundations.gold_foil": (run) => <FoilScene key={run.metadata.run_id} run={run} />,
   "physics.foundations.fission": (run) => <ReactorScene key={run.metadata.run_id} run={run} />,
   "physics.foundations.stars": (run) => <StarScene key={run.metadata.run_id} run={run} />,
+  "physics.foundations.rotation": (run) => <RotationScene key={run.metadata.run_id} run={run} />,
+  "physics.foundations.relativity": (run) => (
+    <RelativityScene key={run.metadata.run_id} run={run} />
+  ),
+  "physics.foundations.thermodynamics": (run) => (
+    <EngineScene key={run.metadata.run_id} run={run} />
+  ),
+  "physics.foundations.induction": (run) => <InductionScene key={run.metadata.run_id} run={run} />,
+  "physics.foundations.quantum": (run) => <QuantumScene key={run.metadata.run_id} run={run} />,
   "quant.foundations.probability": (run) => <PeopleScene key={run.metadata.run_id} run={run} />,
 };

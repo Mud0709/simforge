@@ -120,6 +120,7 @@ describe("colours written in the components", () => {
       "foundations/StarScene.tsx #0b1020",
       "foundations/StarScene.tsx #111a33",
       "foundations/StarScene.tsx #334155",
+      "foundations/RelativityScene.tsx #0b1020",
     ]);
     const dir = path.resolve(__dirname);
     const faint = (readdirSync(dir, { recursive: true }) as string[])
