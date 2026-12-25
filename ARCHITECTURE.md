@@ -1366,7 +1366,7 @@ file's profile and change how it is read.
   them with the server's.
 
 ### 44. Moving between pages is animated by the browser, inside each page
-**Decision (2026-12-24, extended the same day).** What is chosen (a question, a card, a menu link) grows into the
+**Decision (2026-12-24, extended 2026-12-25).** What is chosen (a question, a card, a menu link) grows into the
 simulator it leads to, and the simulator shrinks back into its row on the way out. The question
 glides to its place under the new title, a lab's drawing to the top of its page, and the rest of the
 page rises into place piece by piece. It uses React's `ViewTransition` and the browser's View
@@ -1387,7 +1387,8 @@ Transitions, so there is no new dependency; a browser without them only gets the
 - **Clicks:** the browser gives the arriving page no clicks until the animation ends. A press during it ends
   it at once and is passed on to the button, link or menu under the pointer; a slider or list needs a
   second press. The running move is remembered by hand, because `document.activeViewTransition` is
-  missing in some browsers that do animate, such as Chromium 141.
+  missing in some browsers that do animate, such as Chromium 141. A button also keeps its press when the page
+  scrolls to a run's answer under a pointer that stands still.
 - **Back and Forward** get the rising pieces only, because React leaves them out; the first page of a
   visit is simply there. The Quant pages that wait for their data have no card to grow into: they
   fade, and the bench rises when it is ready.
@@ -1533,6 +1534,21 @@ starts by itself (someone who knows the topic would have to close it every time)
 | POST | `/api/v1/experiments/{run_id}/outputs` | Recompute a stored run's full response, with whether it is bit-identical; saves nothing |
 | GET | `/api/v1/experiments/{run_id}/export` | The run record as a versioned JSON download (`export_version: 1`) |
 
+### 46. One sky, one slider, and a drawing for every page on a list
+Built 2026-12-24. Static looks only; what moves is decision 44.
+- **The home page's sky is the site's one decoration** (`--plate` in `globals.css`): it tops the lab
+  and IB list pages, the cards on them and the invitation to a lesson. Pictures that are not
+  the cannon scene stand on a pale version of it (`--stage-bg`). Both have a dark version.
+- **Every IB card has its own drawing** (`ModuleFigure.tsx`), from the topic's formula like those of
+  `LabFigure`. They are pictures, not results, and are hidden from screen readers.
+- **Sliders are drawn by the page**, so they look alike in every browser. CSS can't read a slider's value,
+  so each one passes it as `--at` (`sliderAt`), which fills the track up to the thumb.
+- **The whole card, tile or row is the link**: the link's `::after` covers it, so there is still one link
+  for a keyboard or a screen reader.
+- **The answer stands on a tint** and the key numbers are larger, since they are what a run is for.
+**Rejected:** a colour per lab (blue, green and orange already mean something in the graphs) and
+photographs (they would say nothing about the model).
+
 ## Adding a new model (the intended pattern)
 
 1. Create `backend/src/simforge/<lab>/<model>/` with pure `analytical.py`/`numerical.py`
@@ -1553,7 +1569,7 @@ starts by itself (someone who knows the topic would have to close it every time)
    model or the page's defaults change. A `Bench` page also names its settings in
    `lib/workspace/settings.ts`.
    Name the terms its page shows in `lib/words.ts`. An IB page also gets its formula in
-   `lib/worked/`, a question in `lib/practice/questions.json` (a test fails without one), a plain line
+   `lib/worked/`, a drawing in `ModuleFigure.tsx` (a test fails without one), a question in `lib/practice/questions.json` (a test fails without one), a plain line
    on its settings and a lesson in `lib/lessons/` (listed in `e2e/lessons.spec.ts`; a kit page only needs
    its entry in `KIT_LESSONS`).
 5. Add a chapter to the lab's learning guide (`docs/`).

@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { ModuleFigure } from "./ModuleFigure";
+
 export interface ModuleCard {
   name: string;
   /** The part of the IB guide it follows. */
@@ -16,6 +18,7 @@ export function ModuleCards({ modules }: { modules: readonly ModuleCard[] }) {
     <ul className="modules">
       {modules.map((m) => (
         <li key={m.name} className="card module">
+          <ModuleFigure of={m.href} />
           <h2>
             <Link href={m.href}>{m.name}</Link>
           </h2>

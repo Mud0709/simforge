@@ -20,6 +20,7 @@ import {
   type ClockAnchor,
 } from "@/lib/animation/timeline";
 import { clockText, widestClock, widestOf } from "@/lib/animation/steady";
+import { sliderAt } from "@/lib/workspace/slider";
 import { RunBar, useLab } from "../playback";
 import { Reading } from "./SceneNote";
 
@@ -298,6 +299,7 @@ export function AnimationPlayer({
           max={n - 1}
           step={1}
           value={index}
+          style={sliderAt(index, 0, n - 1)}
           aria-valuetext={text}
           onChange={(e) => goTo(Number(e.target.value))}
           onKeyDown={onKeyDown}

@@ -173,13 +173,13 @@
   /* ---- The small drawings draw themselves: as a menu opens, and under the pointer ---- */
   .nav-menu[open] .fig-main,
   .carried-figure .fig-main,
-  .home-labs > .card:hover .fig-main {
+  :is(.home-labs > .card, .module):hover .fig-main {
     animation: draw 0.8s var(--press) both;
   }
 
   .nav-menu[open] .fig-dot,
   .carried-figure .fig-dot,
-  .home-labs > .card:hover .fig-dot {
+  :is(.home-labs > .card, .module):hover .fig-dot {
     transform-box: fill-box;
     transform-origin: center;
     animation: pop 0.4s var(--flow) 0.5s backwards;
@@ -193,7 +193,8 @@
       box-shadow 0.35s var(--flow);
   }
 
-  .questions a .question {
+  .questions a .question,
+  .questions li::after {
     transition: translate 0.3s var(--flow);
   }
 
@@ -217,7 +218,8 @@
       box-shadow: 0 18px 34px -24px var(--more);
     }
 
-    .questions a:hover .question {
+    .questions li:hover .question,
+    .questions li:hover::after {
       translate: 5px 0;
     }
   }
@@ -230,6 +232,10 @@
 
   .what-happened > :nth-child(2) {
     animation-delay: 0.08s;
+  }
+
+  :is(.faq, .ws-details, .bench-details) summary::after {
+    transition: transform 0.3s var(--flow);
   }
 
   details[open]:not(.nav-menu) > :not(summary) {

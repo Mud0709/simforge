@@ -168,16 +168,17 @@ function watchMoves() {
 /** Listen for the whole visit. Capture, so that the names are on before the router starts. */
 export function watchClicks() {
   watchMoves();
-  /** Where a press landed that hit the animation, until its click has been dealt with. */
-  let hurried: { x: number; y: number } | null = null;
+  /** The last press, until its click has been dealt with: where it was, and on what. */
+  let press: { x: number; y: number; on: Element | null; hurried: boolean } | null = null;
   document.addEventListener(
     "pointerdown",
     (e) => {
+      const target = e.target instanceof Element ? e.target : null;
       // The browser gives an arriving page no clicks: they land on the root element. Someone who
       // presses already has seen enough: finish the animation now, and pass a plain click on to
       // what is under it (below). A slider or list only gets the focus, and needs a second press.
-      hurried =
-        move || e.target === document.documentElement ? { x: e.clientX, y: e.clientY } : null;
+      const hurried = !!move || target === document.documentElement;
+      press = { x: e.clientX, y: e.clientY, on: target?.closest(PRESSABLE) ?? null, hurried };
       move?.skipTransition();
     },
     { capture: true },
@@ -187,11 +188,11 @@ export function watchClicks() {
     (e) => {
       const target = e.target instanceof Element ? e.target : null;
       const modified = e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
-      const press = hurried;
-      if (e.isTrusted) hurried = null;
-      if (press && e.isTrusted && !target?.closest(PRESSABLE)) {
-        const dragged = Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10;
-        if (dragged || modified) return;
+      const last = press;
+      if (e.isTrusted) press = null;
+      const still = last && Math.hypot(e.clientX - last.x, e.clientY - last.y) <= 10;
+      if (last?.hurried && e.isTrusted && !target?.closest(PRESSABLE)) {
+        if (!still || modified) return;
         // The new click stands for this one: a menu would take this one as a click elsewhere.
         e.stopImmediatePropagation();
         // Only once the animation is gone can the browser say what was under it.
@@ -203,6 +204,14 @@ export function watchClicks() {
         };
         if (move) move.finished.then(passOn, passOn);
         else passOn();
+        return;
+      }
+      // After a run the page scrolls to its answer. A button that left the pointer that way, and not
+      // because the pointer moved, was still pressed; the browser gives the click to what is round it.
+      const on = last?.on;
+      if (e.isTrusted && still && !modified && on && on !== target && target?.contains(on)) {
+        e.stopImmediatePropagation();
+        if (on instanceof HTMLElement) on.click();
         return;
       }
       const link = target?.closest<HTMLAnchorElement>("a[href]");

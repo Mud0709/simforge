@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, richer motion between and inside pages, on `feature/flowing-motion`
+Last updated: 2026-12-25, motion joined with the new look, on `feature/flowing-motion`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,8 +9,7 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge the open pull requests in this order, each once its CI is green and its base is `main`: #103, #100,
-#101, #102, #104, #106. Then time a first run on the live site after a quiet spell.
+Merge #109 once its CI is green, then time a first run on the live site after a quiet spell.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -28,33 +27,26 @@ Merge the open pull requests in this order, each once its CI is green and its ba
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## In review: lessons and plain settings on every page (2026-12-24)
-- #100 (IB pages, with the six newest), then #101 (Physics lab), #102 (Economy lab) and #104 (Quant lab), each on
-  top of the one before (ARCHITECTURE decision 45). Lessons quote numbers of the default runs.
+## In review: motion between and inside pages (2026-12-25)
+- **#109:** what is chosen grows into its simulator and shrinks back on leaving; the page rises in piece by
+  piece; drawings, graphs, menus, folds and buttons move a little (ARCHITECTURE decision 44, `app/motion.css`,
+  `lib/motion/`).
+- A page that isn't a `ModelPage` or `LabIndex` needs its own `PageTransition`; a browser test checks. An
+  element that is replaced while it moves ends the whole animation without an error.
 
-## Also in review: six more IB pages (2026-12-24)
-- **#105:** the electric field of two charges (D.2) and a charge between two plates (D.3).
-- **#99:** shared resources (Econ 2.8), the Phillips curve (3.3 HL), expected value (AA 4.7) and sampling (AA 4.1).
-
-## Also in review: speed and settings stay (2026-12-24)
-- #103: a new run keeps the page's speed, and a reload brings the last saved run, its settings and the speed back
-  (ARCHITECTURE decisions 23, 42). Not for changes that were never run, lesson runs, or the Quant Lab pages.
-- Open: a report that picking a speed put the settings back to their defaults. Not reproduced in Chromium or
-  WebKitGTK; a reload would have looked the same.
-
-## Also in review: a dropped connection (2026-12-24)
-- #106: the public site sends a run once more when the connection drops, and says so (ARCHITECTURE decision 37).
+## Merged 2026-12-24 and 25
+- **#108:** the home page's sky on the lists and cards, a drawing for each IB simulation, one slider style, larger
+  key numbers, a tinted answer (decision 46). The guide's screenshots (`public/guide/`) still show the older look.
+- **#100, #101, #102, #104:** lessons and plain settings on every page (decision 45); they quote numbers of the
+  default runs.
+- **#99, #105:** six more IB pages (Econ 2.8 and 3.3 HL, AA 4.7 and 4.1, Physics D.2 and D.3).
+- **#103:** a new run keeps the page's speed, and a reload brings back the last saved run, its settings and the
+  speed (decisions 23, 42); not for changes never run, lesson runs or the Quant Lab pages.
+- **#106:** the public site sends a run once more when the connection drops, and says so (decision 37).
 
 ## Before that: a faster public site (2026-12-24)
 - A page with models wakes the server when it opens; a run shows a moving line and the reason for a wait; pages
   load a 1.4 MB build of Plotly instead of 4.6 MB (ARCHITECTURE decisions 7, 37).
-
-## In review: motion between and inside pages (2026-12-24)
-- What is chosen grows into its simulator and shrinks back on leaving; the page rises in piece by piece;
-  drawings, graphs, menus, folds and buttons move a little (ARCHITECTURE decision 44, `app/motion.css`,
-  `lib/motion/`). A matter of taste: it waits for the author's look before it merges.
-- A page that isn't a `ModelPage` or `LabIndex` needs its own `PageTransition`; a browser test checks. An
-  element that is replaced while it moves ends the whole animation without an error.
 
 ## Before that: eight IB pages (2026-12-24)
 - **#95:** springs (A.2, A.3), a ball in a fluid (A.2), resistance of wires and sensors (B.5), background count

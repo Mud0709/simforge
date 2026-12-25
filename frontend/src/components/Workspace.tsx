@@ -198,10 +198,10 @@ export function Workspace({
     <WorkedFormula run={staleNote ? null : result} />
   );
   const name = !learning && (
-    <>
+    <div className="run-foot">
       <RunName run={staleNote ? null : result} />
       <RunReport run={staleNote ? null : result} fields={fields} cases={cases} />
-    </>
+    </div>
   );
   const question = !learning && tryThis.length > 0 && <TryThis questions={tryThis} />;
   const caution = warnings.length > 0 && (

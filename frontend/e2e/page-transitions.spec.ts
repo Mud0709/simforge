@@ -77,6 +77,17 @@ test("on a phone the simulator grows to its full size too", async ({ page }) => 
   expect(await moved(page)).toContain(SURFACE);
 });
 
+test("a card pressed beside its link grows too", async ({ page }) => {
+  await watchTransitions(page);
+  await page.goto("/foundations/physics");
+  const card = page.locator(".module", { hasText: "Simple harmonic motion" });
+  await card.scrollIntoViewIfNeeded();
+  await card.locator(".lab-figure").click({ force: true });
+  await expect(page).toHaveURL("/foundations/physics/shm");
+  expect(await lasted(page)).toBeGreaterThan(WHOLE_MOVE_MS);
+  expect(await moved(page)).toContain(SURFACE);
+});
+
 test("a simulator shrinks into the row that leads back to it", async ({ page }) => {
   await watchTransitions(page);
   await page.goto("/physics/projectile");
@@ -148,6 +159,28 @@ test("letting go of a drag over a link during the move does not follow it", asyn
   await ended(page);
   await expect(title(page)).toHaveText("Two-body orbits");
   await expect(page).toHaveURL("/physics/orbits");
+});
+
+test("a button pressed while the page scrolls under it still counts", async ({ page }) => {
+  await page.goto("/economy/solow");
+  await expect(page.getByRole("region", { name: "Key numbers" })).toBeVisible();
+  const tab = page.getByRole("tab").nth(1);
+  await tab.scrollIntoViewIfNeeded();
+  const box = (await tab.boundingBox())!;
+  await page.mouse.move(box.x + 10, box.y + 10);
+  await page.mouse.down();
+  await page.evaluate(() => scrollBy({ top: 90, behavior: "instant" }));
+  await page.mouse.up();
+  await expect(tab).toHaveAttribute("aria-selected", "true");
+
+  // Moving the pointer off a button before letting go still takes the press back.
+  const first = page.getByRole("tab").first();
+  const at = (await first.boundingBox())!;
+  await page.mouse.move(at.x + 10, at.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(at.x + 10, at.y - 60);
+  await page.mouse.up();
+  await expect(tab).toHaveAttribute("aria-selected", "true");
 });
 
 test("a graph's lines are uncovered once, and are whole afterwards", async ({ page }) => {

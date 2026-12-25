@@ -4,6 +4,7 @@ import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "rea
 
 import { G, type Throw, throwBall, whatHappened } from "@/lib/home/launch";
 import { stillPlease } from "@/lib/motion/journey";
+import { sliderAt } from "@/lib/workspace/slider";
 import { useSize } from "@/lib/workspace/useSize";
 import { LaunchStage } from "./animation/LaunchStage";
 
@@ -111,6 +112,7 @@ export function HomeLauncher({ children }: { children?: ReactNode }) {
             min={5}
             max={85}
             value={angle}
+            style={sliderAt(angle, 5, 85)}
             onChange={(e) => aim({ speed, angle: Number(e.target.value) })}
           />
         </label>
@@ -123,6 +125,7 @@ export function HomeLauncher({ children }: { children?: ReactNode }) {
             min={5}
             max={30}
             value={speed}
+            style={sliderAt(speed, 5, 30)}
             onChange={(e) => aim({ speed: Number(e.target.value), angle })}
           />
         </label>
