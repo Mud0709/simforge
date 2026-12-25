@@ -16,10 +16,10 @@ is in `CLAUDE.md`).
 - 323-333: 6. Pausing and resuming
 - 334-343: 7. Reply at the end of a tick
 
-## `ARCHITECTURE.md` (1614 lines)
+## `ARCHITECTURE.md` (1618 lines)
 - 7-19: System overview
 - 20-151: Repository layout
-- 152-1446: Key decisions
+- 152-1450: Key decisions
   - 154-159: 1. Modular monolith, not microservices
   - 160-169: 2. The scientific core is pure and framework-free
   - 170-189: 3. Validation at the boundary, with stated units
@@ -63,12 +63,12 @@ is in `CLAUDE.md`).
   - 1322-1341: 41. A page explains itself from the run's own numbers
   - 1342-1372: 42. A saved run opens on its result, can be deleted, and prints as one page
   - 1373-1391: 43. The data is changed on the page that uses it
-  - 1392-1422: 44. Moving between pages is animated by the browser, inside each page
-  - 1423-1446: 45. A lesson runs on the simulator, and a letter keeps one colour
-- 1447-1584: API endpoints
-  - 1570-1584: 46. One sky, one slider, and a drawing for every page on a list
-- 1585-1610: Adding a new model (the intended pattern)
-- 1611-1614: Deliberately not included (yet)
+  - 1392-1426: 44. Moving between pages is animated by the browser, inside each page
+  - 1427-1450: 45. A lesson runs on the simulator, and a letter keeps one colour
+- 1451-1588: API endpoints
+  - 1574-1588: 46. One sky, one slider, and a drawing for every page on a list
+- 1589-1614: Adding a new model (the intended pattern)
+- 1615-1618: Deliberately not included (yet)
 
 ## `README.md` (507 lines)
 - 16-444: What works today
