@@ -16,7 +16,6 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
-from scipy.stats import binom, chi2
 
 from simforge.core.schemas import Assumption, ModelInfo, ValidationCheck
 from simforge.foundations.physics.decay import core
@@ -79,6 +78,8 @@ class DecayComputation:
 
 def survivors_check(check_id: str, total: int, trials: int, q: float) -> ValidationCheck:
     """Total survivors over all runs against its exact Binomial(trials, q) law (plan D8)."""
+    from scipy.stats import binom  # slow to load, and only this needs it
+
     lo = float(binom.ppf(ALPHA / 2, trials, q))
     hi = float(binom.isf(ALPHA / 2, trials, q))
     where = "one half-life" if check_id == "survivors_at_half_life" else "the end"
@@ -114,6 +115,8 @@ def spread_check(counts_at_half_life: np.ndarray, n0: int) -> ValidationCheck:
     r = len(counts_at_half_life)
     dev = counts_at_half_life.astype(float) - n0 / 2
     stat = float(np.sum(dev * dev) / (n0 / 4))
+    from scipy.stats import chi2
+
     lo = float(chi2.ppf(ALPHA / 2, r))
     hi = float(chi2.isf(ALPHA / 2, r))
     outside = max(lo - stat, stat - hi, 0.0)

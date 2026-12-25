@@ -1,4 +1,4 @@
-Last updated: 2026-12-24, a dropped connection on `feature/retry-dropped-connection`
+Last updated: 2026-12-25, a shorter first run on the public site, on `feature/first-run-wait`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,8 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge the open pull requests in this order, each once its CI is green and its base is `main`: #103, #100,
-#101, #102, #104, #106. Then time a first run on the live site after a quiet spell.
+Merge `feature/first-run-wait` once its CI is green. The host builds only `main`, so then time a first run on the
+live site after 10 quiet minutes, and look in the host's log: "Installing runtime dependencies" must be gone.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -28,31 +28,17 @@ Merge the open pull requests in this order, each once its CI is green and its ba
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## In review: a visual polish (2026-12-24)
-- `feature/site-look`: the home page's sky on the lists and cards, a drawing for each IB simulation, one
-  slider style, larger key numbers, a tinted answer (ARCHITECTURE decision 46). For the author to look at
-  before it is merged. The guide's screenshots (`public/guide/`) still show the older look.
+## Last task: a shorter first run on the public site (2026-12-25)
+- **Cause, from the host's log:** it downloaded all libraries at every start (2.2 to 2.5 s), then imported every
+  lab. A run pressed early started a second server from nothing.
+- **Now:** libraries packed in, a page's models imported on demand, the start asked for by the page's text, and a
+  run waits for that start (ARCHITECTURE decision 37).
+- **Checked:** the host's own build tool makes the bundle here; all registered models give the same digests in
+  it. Not checked: the live site. If its build fails, the host keeps the previous version online.
 
-## In review: lessons and plain settings on every page (2026-12-24)
-- #100 (IB pages, with the six newest), then #101 (Physics lab), #102 (Economy lab) and #104 (Quant lab), each on
-  top of the one before (ARCHITECTURE decision 45). Lessons quote numbers of the default runs.
-
-## Also in review: six more IB pages (2026-12-24)
-- **#105:** the electric field of two charges (D.2) and a charge between two plates (D.3).
-- **#99:** shared resources (Econ 2.8), the Phillips curve (3.3 HL), expected value (AA 4.7) and sampling (AA 4.1).
-
-## Also in review: speed and settings stay (2026-12-24)
-- #103: a new run keeps the page's speed, and a reload brings the last saved run, its settings and the speed back
-  (ARCHITECTURE decisions 23, 42). Not for changes that were never run, lesson runs, or the Quant Lab pages.
-- Open: a report that picking a speed put the settings back to their defaults. Not reproduced in Chromium or
-  WebKitGTK; a reload would have looked the same.
-
-## Also in review: a dropped connection (2026-12-24)
-- #106: the public site sends a run once more when the connection drops, and says so (ARCHITECTURE decision 37).
-
-## Before that: a faster public site (2026-12-24)
-- A page with models wakes the server when it opens; a run shows a moving line and the reason for a wait; pages
-  load a 1.4 MB build of Plotly instead of 4.6 MB (ARCHITECTURE decisions 7, 37).
+## Recently merged (2026-12-24 and 25)
+- #108 a visual polish (decision 46); #100, #101, #102, #104 a lesson on every page (decision 45); #99, #105 six IB
+  pages; #103 speed and settings stay after a reload; #106 a dropped connection is retried.
 
 ## Before that: moving between pages (2026-12-24)
 - Pages fade and rise into each other in about 0.3 s, and a chosen question travels to the next page's

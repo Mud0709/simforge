@@ -9,7 +9,7 @@ import {
   removeRun,
 } from "@/lib/runs/browserRuns";
 import { startRun } from "./running";
-import { noteAnswer } from "./waking";
+import { noteAnswer, serverStarting } from "./waking";
 import type { components } from "./schema";
 
 type Schemas = components["schemas"];
@@ -345,6 +345,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const { signal, resent, done } = startRun();
   const run = () => send<T>(path, { ...init, signal });
   try {
+    const start = serverStarting(signal);
+    if (start) await start;
+    signal.throwIfAborted();
     return await run().catch(async (err: unknown) => {
       // Only a lost connection, once: a refusal would be the same again. And only where the server
       // stores nothing, because one with its own log may already have saved this run.

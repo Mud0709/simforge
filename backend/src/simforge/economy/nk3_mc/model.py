@@ -11,7 +11,6 @@ import time
 from dataclasses import dataclass
 
 import numpy as np
-from scipy import stats
 
 from simforge.core.schemas import Assumption, ModelInfo, ValidationCheck
 from simforge.economy.equations import Equation
@@ -153,6 +152,8 @@ def statistical_checks(x_final: FinalStats, n: int) -> list[ValidationCheck]:
     sd = x_final.exact_sd
     z = abs(x_final.mc_mean) / (sd / math.sqrt(n))
     chi = (n - 1) * x_final.mc_sd**2 / sd**2
+    from scipy import stats  # slow to load, and only this needs it
+
     lo, hi = stats.chi2.ppf(ALPHA / 2, n - 1), stats.chi2.ppf(1 - ALPHA / 2, n - 1)
     c_lo, c_hi = stats.binom.ppf(ALPHA / 2, n, 0.9), stats.binom.ppf(1 - ALPHA / 2, n, 0.9)
     count = x_final.coverage_90_count

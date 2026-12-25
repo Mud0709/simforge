@@ -45,7 +45,7 @@ describe("waking the public server", () => {
     render(<WakeServer />);
     await pass(0);
     expect(fetched).toHaveBeenCalledTimes(1);
-    expect(fetched.mock.calls[0]?.[0]).toBe("/api/v1/health");
+    expect(fetched.mock.calls[0]?.[0]).toBe("/api/v1/health?page=%2Fphysics%2Fgas");
     await pass(60_000);
     fireEvent.input(document.body);
     expect(fetched).toHaveBeenCalledTimes(1);
@@ -53,6 +53,38 @@ describe("waking the public server", () => {
     fireEvent.input(document.body);
     fireEvent.input(document.body);
     expect(fetched).toHaveBeenCalledTimes(2);
+  });
+
+  it("gets each page's own models ready, one at a time", async () => {
+    let first: (r: Response) => void = () => {};
+    fetched.mockImplementationOnce(() => new Promise((resolve) => (first = resolve)));
+    const { WakeServer } = await load();
+    const { rerender } = render(<WakeServer />);
+    path.now = "/economy/solow";
+    rerender(<WakeServer />);
+    await pass(0);
+    expect(fetched).toHaveBeenCalledTimes(1);
+    first(await ok());
+    await pass(0);
+    expect(fetched.mock.calls[1]?.[0]).toBe("/api/v1/health?page=%2Feconomy%2Fsolow");
+    path.now = "/physics/gas";
+    rerender(<WakeServer />);
+    await pass(0);
+    expect(fetched).toHaveBeenCalledTimes(2);
+  });
+
+  it("starts before the page's code is there, and doesn't ask twice", async () => {
+    window.history.replaceState({}, "", "/physics/gas");
+    const { WAKE_SCRIPT } = await import("./waking");
+    window.eval(WAKE_SCRIPT);
+    expect(fetched).toHaveBeenCalledTimes(1);
+    const { WakeServer, simulateSolow } = await load();
+    render(<WakeServer />);
+    await act(() => simulateSolow({}));
+    expect(fetched.mock.calls.map(([url]) => url)).toEqual([
+      "/api/v1/health?page=%2Fphysics%2Fgas",
+      "/api/v1/economy/solow/simulate",
+    ]);
   });
 
   it("leaves the server alone on a page with nothing to run, and at home", async () => {
@@ -69,6 +101,46 @@ describe("waking the public server", () => {
     const { WakeServer } = await load();
     render(<WakeServer />);
     expect(fetched).not.toHaveBeenCalled();
+  });
+});
+
+describe("a run pressed while the server is starting", () => {
+  /** The start never answers; a run does. */
+  const slowStart = (url: unknown) =>
+    String(url).includes("health") ? new Promise<Response>(() => {}) : ok();
+  const runs = () => fetched.mock.calls.filter(([url]) => !String(url).includes("health")).length;
+
+  it("waits for that start, so that it isn't given to a second sleeping server", async () => {
+    let started: (r: Response) => void = () => {};
+    fetched.mockImplementationOnce(() => new Promise((resolve) => (started = resolve)));
+    const { WakeServer, simulateSolow } = await load();
+    render(<WakeServer />);
+    const run = simulateSolow({});
+    await pass(3000);
+    expect(runs()).toBe(0);
+    started(await ok());
+    await pass(0);
+    expect(runs()).toBe(1);
+    await run;
+  });
+
+  it("is sent anyway after six seconds, and can be cancelled before", async () => {
+    fetched.mockImplementation(slowStart);
+    const { WakeServer, simulateSolow } = await load();
+    const { cancelRuns } = await import("./running");
+    render(<WakeServer />);
+    const cancelled = simulateSolow({}).catch((err: Error) => err.message);
+    await pass(1000);
+    act(cancelRuns);
+    await pass(0);
+    expect(await cancelled).toBe("Run cancelled.");
+    expect(runs()).toBe(0);
+    const run = simulateSolow({});
+    await pass(5900);
+    expect(runs()).toBe(0);
+    await pass(200);
+    expect(runs()).toBe(1);
+    await run;
   });
 });
 

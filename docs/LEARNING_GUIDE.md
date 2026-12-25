@@ -2090,15 +2090,18 @@ It splits on commas and spaces, then rejects non-numbers, non-positive values, v
 (`steps.ts:7-13` reads `openapi.json`), so the frontend and backend can't disagree about
 what's allowed.
 
-### [2] Sending it: `frontend/src/lib/api/client.ts:343-403`
+### [2] Sending it: `frontend/src/lib/api/client.ts:343-406`
 
-<!-- src: frontend/src/lib/api/client.ts:343-366 -->
+<!-- src: frontend/src/lib/api/client.ts:343-369 -->
 ```ts
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (init?.method !== "POST") return send(path, init);
   const { signal, resent, done } = startRun();
   const run = () => send<T>(path, { ...init, signal });
   try {
+    const start = serverStarting(signal);
+    if (start) await start;
+    signal.throwIfAborted();
     return await run().catch(async (err: unknown) => {
       // Only a lost connection, once: a refusal would be the same again. And only where the server
       // stores nothing, because one with its own log may already have saved this run.
@@ -2126,7 +2129,7 @@ as over. On the public site a run whose connection drops is sent once more; one 
 not, because it would only be refused again. `request<T>` has a *type parameter*: `T` is "whatever type the
 caller expects back". The sending itself is the next function:
 
-<!-- src: frontend/src/lib/api/client.ts:381-403 -->
+<!-- src: frontend/src/lib/api/client.ts:384-406 -->
 ```ts
 async function send<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -2209,7 +2212,7 @@ async def integrator_study(
 
 | Line | Meaning |
 |---|---|
-| 245 | A **decorator** that registers this function for `POST` requests to `/projectile/integrators`. The router adds `/physics` (line 37), and `main.py` adds `/api/v1`. |
+| 245 | A **decorator** that registers this function for `POST` requests to `/projectile/integrators`. The router adds `/physics` (line 37), and `api/app.py` adds `/api/v1`. |
 | 247 | **This type hint does real work.** Because `request` is declared as `IntegratorStudyRequest`, FastAPI parses the JSON body *into* that class and validates it (step [5]) before this function runs. Invalid input never reaches the science. `repo: Repository` is a *dependency*: FastAPI supplies the experiment-log database object (`api/dependencies.py`). |
 | 278 | The return type tells FastAPI how to turn the result back into JSON, and documents the API. |
 | 279 | Hands the request to the shared run path with this model's **registry entry** (`INTEGRATOR_STUDY`, defined just above in the same file): which function computes it, which inputs are hashed, what is stored, how the response is built. Every model endpoint is this one line. |
@@ -2955,12 +2958,19 @@ while the code, arriving late, still believed 20, and ran that. Now a tiny scrip
 part. It notes what you did and repeats it when the code is there (`lib/early.ts`).
 
 **A server that falls asleep.** The public site's server is a shop that shuts when nobody has come in for
-a few minutes. The next customer waits while the lights go on: Python has to load its libraries, and on
-the live site that took about 8 s (**observed**), against 0.2 s for the run itself. Three things help.
-The page knocks as soon as you open it, so the server starts while you are still reading
-(`lib/api/waking.ts`). It has less to load, because the big data libraries now wait until a run needs
-them. And if you do have to wait, the page says how long it has been and why. *Check yourself:* why does
-the second run after a break feel so much faster than the first, when the physics is the same?
+a few minutes. The next customer waits while it opens. On 2026-12-25 that took 6.6 s on the live site
+(**observed**), against 0.2 s for the run itself. The host's log showed why: at every opening the shop had
+all its stock delivered again (the Python libraries, 2.5 s), and then unpacked every shelf in all three labs to sell one thing.
+So now:
+
+- the stock stays in the shop: the libraries are small enough to be packed in with the server, and two big
+  ones that few runs need stay in a box until someone asks (`packed_libraries.py`);
+- only the shelf you came for is unpacked (`OnDemand` in `api/app.py`);
+- the page knocks before you have finished reading its first line (`lib/api/waking.ts`), and a run pressed
+  meanwhile waits at the same door. Going to a second door would mean opening a second shop.
+
+And if you do have to wait, the page says how long it has been and why. *Check yourself:* why does the second
+run after a break feel so much faster than the first, when the physics is the same?
 
 **A letter lost in the post.** Sometimes the connection breaks and no answer comes. If the letter was only
 "work this out for me", posting it again is safe: the same question has the same answer. If it was "work
@@ -7443,7 +7453,7 @@ the chance of surviving is exactly ½. That is what a half-life means.
 Counting the survivors of many coin flips is a binomial draw, so the code draws the number left
 directly, one step at a time, with its own random stream for each run:
 
-<!-- src: backend/src/simforge/foundations/physics/decay/core.py:34-40 -->
+<!-- src: backend/src/simforge/foundations/physics/decay/core.py:33-39 -->
 ```python
     for r, child in enumerate(np.random.SeedSequence(seed).spawn(runs)):
         rng = np.random.Generator(np.random.PCG64(child))
@@ -8266,6 +8276,8 @@ a tenth of the speed of light, relativity would change the numbers by about half
 **Added with the rest of the IB physics pages (2026-12-23):** Parts F7 to F13 (slope, energy,
 standing waves, Doppler, heating, gas laws, circuits), and F14 (a moving trolley, a collision in a
 plane, the map of a gravitational field).
+
+**Added with the shorter first wait (2026-12-25):** "A server that falls asleep" in 12.4, rewritten.
 
 **Added with the resent run (2026-12-24):** "A letter lost in the post" in 12.4.
 
