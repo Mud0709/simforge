@@ -29,6 +29,7 @@ import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Works
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 const MODELS = ["quant.foundations.descriptive"] as const;
 const FIRST = DATA_PRESETS[0]!;
@@ -46,11 +47,11 @@ export function DescriptiveLab() {
   const [presetNote, setPresetNote] = useState<string | null>(FIRST.note);
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
-  const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<DescriptiveResponse | null>(null);
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([text, fields]);
+  const [apiError, setApiError] = useRefusal(currentKey);
   useStartingRun("quant.foundations.descriptive", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 

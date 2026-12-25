@@ -130,4 +130,13 @@ describe("marksFor", () => {
     expect(marks.map((m) => m.bar)).toEqual(["right", "left"]);
     expect(answer.slice(marks[1]!.after)).toBe(".");
   });
+
+  it("says when the graph draws the point itself, so its colour is left alone", () => {
+    const find = (mode: string) =>
+      marksFor("economy.foundations.market", "from $10 to $8", "Demand and supply", [
+        { ...line("Equilibrium", [1, 2], [10, 8]), mode } as never,
+      ]).map((m) => m.drawn);
+    expect(find("markers")).toEqual([true, true]);
+    expect(find("lines")).toEqual([undefined, undefined]);
+  });
 });

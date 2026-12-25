@@ -131,7 +131,7 @@ PRESET_NOTES: dict[str, str] = {
     "geostationary": "r = 42 164 km: the period is one sidereal day, so the satellite stays over "
     "one point of the equator.",
     "moon_round_earth": "The Moon is not small next to the Earth (m/M ≈ 1.2%): compare the IB "
-    "period with the two-body period from the 4.3 engine.",
+    "period with the two-body period, which lets the Earth move too.",
     "earth_round_sun": "One year; the second radius is Mars's orbit.",
     "earth_moon_line": "Where do the Earth's and the Moon's fields cancel?",
     "sun_earth_line": "The null point is close to the Earth: the Sun is 333 000 times heavier.",

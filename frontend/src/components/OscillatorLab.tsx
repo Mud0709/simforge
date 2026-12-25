@@ -33,6 +33,7 @@ import { MoreSettings, STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun }
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 type FormValues = Record<string, string>;
 
@@ -51,12 +52,12 @@ export function OscillatorLab() {
   const [method, setMethod] = useState<SolverSettings["method"]>("DOP853");
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
-  const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<OscillatorResponse | null>(null);
   const previous = usePreviousRun(result);
   // The result is current only while the form still matches the inputs it came from.
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, method]);
+  const [apiError, setApiError] = useRefusal(currentKey);
   useStartingRun("physics.oscillator", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 

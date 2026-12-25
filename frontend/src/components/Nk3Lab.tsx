@@ -34,6 +34,7 @@ import { Asked } from "./asked";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 type FormValues = Record<string, string>;
 
@@ -83,11 +84,11 @@ export function Nk3Lab() {
   const [shocks, setShocks] = useState<ShockValues[]>([NK3_DEFAULT_SHOCK]);
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
-  const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<Nk3Response | null>(null);
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify({ values, shocks });
+  const [apiError, setApiError] = useRefusal(currentKey);
   useStartingRun("economy.nk3", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 

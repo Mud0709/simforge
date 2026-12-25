@@ -90,7 +90,8 @@ function PendulumSceneView({ t, theta, speed, other, caption }: Props) {
                 strokeWidth={4}
                 paintOrder="stroke"
               >
-                {Math.round(Math.abs(theta[read.index]!))}°
+                {/* Beside the moving rod, so it is this moment's angle and not the caption's. */}
+                {Math.round(Math.abs(now))}°
               </text>
             </>
           )}

@@ -38,6 +38,7 @@ import { parseBounded } from "./SeriesLab";
 import { useStartingRun } from "./useStartingRun";
 import { useLessonData } from "./useLessonData";
 import { useStartingSample } from "./useStartingSample";
+import { useRefusal } from "./useRefusal";
 
 type Method = ForecastResponse["resolved"]["methods"][number];
 type Scenario = ForecastCoverageResponse["scenario"];
@@ -337,7 +338,6 @@ function ForecastSection() {
   const [save, setSave] = useState(false);
   const [banded, setBanded] = useState<Method | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ForecastResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
@@ -405,6 +405,7 @@ function ForecastSection() {
     origins,
     initial,
   ]);
+  const [error, setError] = useRefusal(key);
   const fill = () => {
     setColumn("co2_ppm");
     setTimeColumn("month");
@@ -770,7 +771,6 @@ export function ForecastCoverageLab() {
   const [level, setLevel] = useState<0.8 | 0.95>(0.95);
   const [seed, setSeed] = useState("12345");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ForecastCoverageResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const reopened = useReopenedRun(COVERAGE_MODELS, (run) => {
@@ -790,6 +790,7 @@ export function ForecastCoverageLab() {
     setSeed(String(i.seed));
   });
   const key = JSON.stringify([scenario, n, horizon, reps, level, seed]);
+  const [error, setError] = useRefusal(key);
   useStartingRun("quant.series.forecast.coverage", key, setResult, setResultKey);
   const stale = result !== null && resultKey !== key;
   const lesson = useLesson({

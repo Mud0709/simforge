@@ -36,6 +36,7 @@ import { NeedsData } from "./NeedsData";
 import { useStartingRun } from "./useStartingRun";
 import { useLessonData } from "./useLessonData";
 import { useStartingSample } from "./useStartingSample";
+import { useRefusal } from "./useRefusal";
 
 type Confidence = 0.9 | 0.95 | 0.99;
 
@@ -141,7 +142,6 @@ function MatrixSection() {
   const [confidence, setConfidence] = useState<Confidence>(0.95);
   const [save, setSave] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CorrelationResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const [method, setMethod] = useState<"pearson" | "spearman">("pearson");
@@ -167,6 +167,7 @@ function MatrixSection() {
   );
 
   const key = JSON.stringify([dataset?.sha256, dataset?.options, recipe, names, confidence]);
+  const [error, setError] = useRefusal(key);
   const start = useStartingSample("lab_measurements");
   useStartingRun("quant.stats.correlation", key, setResult, setResultKey, start.started);
   const stale = result !== null && resultKey !== key;
@@ -184,9 +185,11 @@ function MatrixSection() {
     stale,
   });
   const badCount = names.length === 1 || names.length > 8;
+  // Cleaning can turn text into numbers, so only the raw data is judged here.
+  const tooFew = recipe.length === 0 && (dataset?.numbers ?? [0, 0]).length < 2;
 
   async function run() {
-    if (!dataset || badCount) return;
+    if (!dataset || badCount || tooFew) return;
     const id = ++latest.current;
     const requestKey = key;
     setBusy(true);
@@ -288,9 +291,14 @@ function MatrixSection() {
         tryThis={TRY_THIS.correlation}
         empty="Press Compute correlations. Every pair of columns appears here."
         action={
-          <button type="button" onClick={() => void run()} disabled={busy || badCount}>
+          <button type="button" onClick={() => void run()} disabled={busy || badCount || tooFew}>
             {busy ? "Computing…" : "Compute correlations"}
           </button>
+        }
+        problem={
+          tooFew
+            ? "A correlation needs two columns of numbers, and this data has fewer. Choose other data, or clean this first."
+            : null
         }
         error={error}
         controls={
@@ -461,7 +469,6 @@ export function CorrelationCoverageLab() {
   const [scenario, setScenario] = useState<"normal" | "t3">("normal");
   const [seed, setSeed] = useState("12345");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CoverageResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const reopened = useReopenedRun(COVERAGE_MODELS, (run) => {
@@ -481,6 +488,7 @@ export function CorrelationCoverageLab() {
     setSeed(String(i.seed));
   });
   const key = JSON.stringify([rho, n, reps, confidence, scenario, seed]);
+  const [error, setError] = useRefusal(key);
   useStartingRun("quant.stats.correlation.coverage", key, setResult, setResultKey);
   const stale = result !== null && resultKey !== key;
   const lesson = useLesson({

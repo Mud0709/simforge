@@ -29,7 +29,7 @@ export function guessTopic(shown: ModelResponse | null, edited: string | null): 
 /** "the range", "the average force", "κ". */
 export function named(topic: Reading): string {
   const label = inSentence(topic.label);
-  const name = /^(the|its|how) /i.test(label) ? label : `the ${label}`;
+  const name = /^(the|its|how|this|what) /i.test(label) ? label : `the ${label}`;
   // "the fit, R²," closes its comma before the sentence goes on.
   return name.includes(", ") ? `${name},` : name;
 }
@@ -39,8 +39,11 @@ const reading = (r: ModelResponse, id: string) => {
   return [...(all?.items ?? []), ...(all?.spoken ?? [])].find((i) => readingId(i) === id);
 };
 
-/** Which way a number went between two runs, or null when they do not both have it. */
+const dataOf = (r: ModelResponse) => ("dataset" in r ? r.dataset?.sha256 : undefined);
+
+/** Which way a number went between two runs, or null when they don't both have it or their data differ. */
 export function wayOf(id: string, previous: ModelResponse, current: ModelResponse): Way | null {
+  if (dataOf(previous) !== dataOf(current)) return null;
   const [a, b] = [reading(previous, id), reading(current, id)];
   if (!a || !b) return null;
   if (a.unit !== b.unit)

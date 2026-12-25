@@ -21,6 +21,21 @@ export const INTERVENTION_CURVE_FIELDS = [
   }),
 ] as const satisfies readonly NumericFieldSpec[];
 
+/** The same four settings in a job market, where firms buy and workers sell. */
+const JOB_WORDS: Record<string, string> = {
+  demand_intercept: "How many workers firms would want if the wage were 0.",
+  demand_slope: "How many fewer workers firms want when the wage is $1 higher.",
+  supply_intercept:
+    "Sets where the supply of workers starts. Minus means the wage must reach some level before anyone works.",
+  supply_slope: "How many more people want to work when the wage is $1 higher.",
+};
+
+/** The curves' settings, in the words of the policy's own market. */
+export const curveFields = (kind: InterventionKind): NumericFieldSpec[] =>
+  INTERVENTION_CURVE_FIELDS.map((f) =>
+    kind === "minimum_wage" ? { ...f, plain: JOB_WORDS[f.name] } : f,
+  );
+
 export type InterventionKind =
   "tax" | "percentage_tax" | "subsidy" | "price_ceiling" | "price_floor" | "minimum_wage";
 export type Side = "sellers" | "buyers";

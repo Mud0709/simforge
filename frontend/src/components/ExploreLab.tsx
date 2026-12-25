@@ -27,6 +27,7 @@ import { NeedsData } from "./NeedsData";
 import { useStartingRun } from "./useStartingRun";
 import { useLessonData } from "./useLessonData";
 import { useStartingSample } from "./useStartingSample";
+import { useRefusal } from "./useRefusal";
 
 const MAX_COLUMNS = 8;
 const POINTS = "#2563eb";
@@ -273,7 +274,6 @@ export function ExploreLab() {
   const [timeColumn, setTimeColumn] = useState("");
   const [save, setSave] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
-  const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ExploreResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
@@ -294,6 +294,7 @@ export function ExploreLab() {
   );
 
   const key = JSON.stringify([dataset?.sha256, dataset?.options, recipe, names, timeColumn]);
+  const [error, setError] = useRefusal(key);
   const fill = () => setTimeColumn("date");
   const start = useStartingSample("lab_measurements", fill);
   useStartingRun("quant.data.explore", key, setResult, setResultKey, start.started);
@@ -379,6 +380,8 @@ export function ExploreLab() {
         lesson={lesson}
         run={result}
         stale={stale}
+        // The first number is about the first column, so it has to be plotted again.
+        comparable={names.length === 0 || names.includes(result?.columns[0]?.name ?? "")}
         tryThis={TRY_THIS.explore}
         empty="Press Explore to plot the columns and summarise each one."
         action={

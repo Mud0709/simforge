@@ -22,6 +22,7 @@ import { NeedsData } from "./NeedsData";
 import { SaveRun } from "./RunName";
 import { useLessonData } from "./useLessonData";
 import { useStartingSample } from "./useStartingSample";
+import { useRefusal } from "./useRefusal";
 
 /** The cleaned response in the shape the profile's summary view reads. */
 function asProfile(r: CleanResponse): ProfileResponse {
@@ -36,12 +37,12 @@ export function CleanPanel() {
   const { dataset, recipe, setRecipe } = useQuantData();
   const [save, setSave] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
-  const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CleanResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
 
   const key = JSON.stringify([dataset?.sha256, dataset?.options, recipe]);
+  const [error, setError] = useRefusal(key);
   const start = useStartingSample("messy_survey");
   const stale = result !== null && resultKey !== key;
   const table = useLessonData();

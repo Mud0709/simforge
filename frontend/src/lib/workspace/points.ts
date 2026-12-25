@@ -41,6 +41,8 @@ export interface Mark {
   yaxis: string;
   /** On a bar: the side its end is on. The letter goes there and the bar needs no dot. */
   bar?: "left" | "right" | "up" | "down";
+  /** The graph draws this point as a dot already, in the colour its legend gives. */
+  drawn?: boolean;
 }
 
 const extreme = (y: readonly Value[], score: (v: number) => number) =>
@@ -554,7 +556,8 @@ export function marksFor(
     if (px === undefined || py === undefined || i < 0) continue;
     const after = words.index + words[0].length;
     const mark = { after, nth: marks.filter((m) => m.after === after).length, yaxis };
-    marks.push({ ...mark, x: px, y: py, ...barEnd(line!, data, i) });
+    const drawn = (line as { mode?: string }).mode === "markers" && { drawn: true };
+    marks.push({ ...mark, x: px, y: py, ...drawn, ...barEnd(line!, data, i) });
   }
   return marks;
 }

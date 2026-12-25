@@ -633,7 +633,7 @@ export function foundationsGravityTables(r: FoundationsGravityResponse): Table[]
     const s = r.samples;
     tables.push({
       name: "orbit",
-      label: "both bodies about the barycentre (4.3 engine: Kepler's equation at each time)",
+      label: "both bodies about the barycentre (from Kepler's equation at each time)",
       columns: [
         col("t", s.t, u, "time"),
         col("x1", s.x1, u, "distance"),

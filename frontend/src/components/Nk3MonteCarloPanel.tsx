@@ -29,6 +29,7 @@ import { PlotlyChart } from "./PlotlyChart";
 import { Setting } from "./Setting";
 import { type FieldsAsText, NO_FIELDS } from "./useFields";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 /** One random shock as typed (text), and a reopened run's inputs. */
 export interface RandomShockValues {
@@ -140,7 +141,6 @@ export function Nk3MonteCarloPanel({
   const [seed, setSeed] = useState(initial?.seed ?? String(SEED.default));
   const [touched, setTouched] = useState(false);
   const [running, setRunning] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<MonteCarloResponse | null>(null);
   useStartingRun("economy.nk3.monte_carlo", "", setResult);
 
@@ -170,16 +170,15 @@ export function Nk3MonteCarloPanel({
     setShocks((prev) => prev.map((s, j) => (j === i ? { ...s, ...patch } : s)));
 
   // A shown result can outlive its inputs (the form's parameters included): say so, never hide it.
-  const stale =
-    result !== null &&
-    JSON.stringify(inputsOf(result)) !==
-      JSON.stringify({
-        parameters: sorted(parameters),
-        shocks: shocks.map((s) => [s.kind, Number(s.persistence), Number(s.sigma)]),
-        horizon: Number(horizon),
-        n_paths: Number(nPaths),
-        seed: Number(seed),
-      });
+  const currentKey = JSON.stringify({
+    parameters: sorted(parameters),
+    shocks: shocks.map((s) => [s.kind, Number(s.persistence), Number(s.sigma)]),
+    horizon: Number(horizon),
+    n_paths: Number(nPaths),
+    seed: Number(seed),
+  });
+  const [error, setError] = useRefusal(currentKey);
+  const stale = result !== null && JSON.stringify(inputsOf(result)) !== currentKey;
 
   const lesson = useLesson({
     plan: MONTE_CARLO_LESSON,

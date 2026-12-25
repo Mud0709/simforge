@@ -23,6 +23,7 @@ import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Works
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 const MODELS = ["physics.foundations.decay"] as const;
 type Stored = Parameters<typeof toDecayValues>[0];
@@ -32,13 +33,13 @@ export function DecayLab() {
   const [values, setValues] = useState<Record<string, string>>(() => toDecayValues({}));
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
-  const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<FoundationsDecayResponse | null>(null);
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const [presets, setPresets] = useState<FoundationsDecayPreset[]>([]);
   const [presetNote, setPresetNote] = useState<string | null>(null);
   const currentKey = JSON.stringify(values);
+  const [apiError, setApiError] = useRefusal(currentKey);
   useStartingRun("physics.foundations.decay", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
