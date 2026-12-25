@@ -8,6 +8,7 @@ import { RUNS_IN_BROWSER } from "@/lib/runs/browserRuns";
  */
 const QUIET = 4 * 60_000; // ms without an answer after which it may have been switched off
 const LONGEST_WAIT = 6_000; // ms that a run waits for a start already under way
+const GIVE_UP = 30_000; // ms for a start to answer, and between tries after a failure
 
 const HAS_MODELS = "^/(physics|economy|quant|foundations)(/|$)";
 const READY = "/api/v1/health?page=";
@@ -20,8 +21,11 @@ export const WAKE_SCRIPT = RUNS_IN_BROWSER
   ? `
 if (new RegExp("${HAS_MODELS}").test(location.pathname)) window.simforgeWake = {
   page: location.pathname,
-  answer: fetch("${READY}" + encodeURIComponent(location.pathname), { cache: "no-store" })
-    .then((res) => res.ok, () => false),
+  answer: Promise.race([
+    fetch("${READY}" + encodeURIComponent(location.pathname), { cache: "no-store" })
+      .then((res) => res.ok, () => false),
+    new Promise((resolve) => setTimeout(resolve, ${GIVE_UP}, false)),
+  ]),
 };`
   : "";
 
@@ -30,9 +34,12 @@ type WakeWindow = Window & {
 };
 
 let answered = -Infinity;
-/** The pages whose models it has been asked to load since it last started. */
-const pages = new Set<string>();
+let failed = -Infinity;
+/** The pages whose models it has loaded since it last started. */
+const ready = new Set<string>();
 let starting: Promise<unknown> | null = null;
+/** The page to get ready next: only the latest, not those passed through meanwhile. */
+let wanted: string | null = null;
 
 /** The server has just answered something, so it is awake. */
 export function noteAnswer() {
@@ -41,29 +48,32 @@ export function noteAnswer() {
 
 export const mayBeAsleep = () => RUNS_IN_BROWSER && Date.now() - answered > QUIET;
 
-/** Have the server ready for a page. Nobody waits for this, so a failure is not shown. */
-export function wakeServer(page: string) {
-  if (!RUNS_IN_BROWSER || !new RegExp(HAS_MODELS).test(page)) return;
-  if (starting) {
-    if (!pages.has(page)) void starting.then(() => wakeServer(page)); // one start at a time
-    return;
-  }
-  if (mayBeAsleep()) pages.clear();
-  if (pages.has(page)) return;
-  pages.add(page);
-  const w = window as WakeWindow;
-  const early = w.simforgeWake?.page === page ? w.simforgeWake.answer : null;
-  delete w.simforgeWake;
-  const answer =
-    early ??
+const answerFor = (page: string) =>
+  Promise.race([
     fetch(READY + encodeURIComponent(page), { cache: "no-store" }).then(
       (res) => res.ok,
       () => false,
-    );
-  starting = answer.then((ok) => {
-    if (ok) noteAnswer();
-    else pages.delete(page);
+    ),
+    new Promise<boolean>((resolve) => setTimeout(resolve, GIVE_UP, false)),
+  ]);
+
+/** Have the server ready for a page. Nobody waits for this, so a failure is not shown. */
+export function wakeServer(page: string) {
+  if (!RUNS_IN_BROWSER || !new RegExp(HAS_MODELS).test(page)) return;
+  wanted = page;
+  if (starting || Date.now() - failed < GIVE_UP) return;
+  if (mayBeAsleep()) ready.clear();
+  if (ready.has(page)) return;
+  const w = window as WakeWindow;
+  const early = w.simforgeWake?.page === page ? w.simforgeWake.answer : null;
+  delete w.simforgeWake;
+  starting = (early ?? answerFor(page)).then((ok) => {
     starting = null;
+    if (ok) {
+      noteAnswer();
+      ready.add(page);
+    } else failed = Date.now();
+    if (wanted && wanted !== page) wakeServer(wanted);
   });
 }
 

@@ -16,10 +16,10 @@ is in `CLAUDE.md`).
 - 323-333: 6. Pausing and resuming
 - 334-343: 7. Reply at the end of a tick
 
-## `ARCHITECTURE.md` (1583 lines)
+## `ARCHITECTURE.md` (1584 lines)
 - 7-19: System overview
 - 20-151: Repository layout
-- 152-1424: Key decisions
+- 152-1425: Key decisions
   - 154-159: 1. Modular monolith, not microservices
   - 160-169: 2. The scientific core is pure and framework-free
   - 170-189: 3. Validation at the boundary, with stated units
@@ -55,20 +55,20 @@ is in `CLAUDE.md`).
   - 1077-1100: 33. Two-body orbits: exact from Kepler's equation, a safeguarded solver, replay within tolerance (roadmap 4.3)
   - 1101-1118: 35. Long-run integrator comparison: a relative-motion study on the 2.4 driver, errors against the 4.3 exact orbit (roadmap 4.4)
   - 1119-1149: 36. A kinetic-theory gas: an event-queue engine beside 4.2's, statistics with stated error rates (roadmap 4.5)
-  - 1150-1191: 37. The public site stores no runs; each browser keeps its own
-  - 1192-1223: 38. A run can be cancelled, and every page works without a mouse or sight (roadmap 7.3)
-  - 1224-1260: 34. IB Foundations live in their own area, on the same studio core (Track A)
-  - 1261-1296: 39. Pictures move only through computed values; simple pages share one lab component
-  - 1297-1311: 40. The later IB Foundations modules share one kit (Track A)
-  - 1312-1331: 41. A page explains itself from the run's own numbers
-  - 1332-1362: 42. A saved run opens on its result, can be deleted, and prints as one page
-  - 1363-1381: 43. The data is changed on the page that uses it
-  - 1382-1400: 44. Moving between pages is animated by the browser, inside each page
-  - 1401-1424: 45. A lesson runs on the simulator, and a letter keeps one colour
-- 1425-1553: API endpoints
-  - 1539-1553: 46. One sky, one slider, and a drawing for every page on a list
-- 1554-1579: Adding a new model (the intended pattern)
-- 1580-1583: Deliberately not included (yet)
+  - 1150-1192: 37. The public site stores no runs; each browser keeps its own
+  - 1193-1224: 38. A run can be cancelled, and every page works without a mouse or sight (roadmap 7.3)
+  - 1225-1261: 34. IB Foundations live in their own area, on the same studio core (Track A)
+  - 1262-1297: 39. Pictures move only through computed values; simple pages share one lab component
+  - 1298-1312: 40. The later IB Foundations modules share one kit (Track A)
+  - 1313-1332: 41. A page explains itself from the run's own numbers
+  - 1333-1363: 42. A saved run opens on its result, can be deleted, and prints as one page
+  - 1364-1382: 43. The data is changed on the page that uses it
+  - 1383-1401: 44. Moving between pages is animated by the browser, inside each page
+  - 1402-1425: 45. A lesson runs on the simulator, and a letter keeps one colour
+- 1426-1554: API endpoints
+  - 1540-1554: 46. One sky, one slider, and a drawing for every page on a list
+- 1555-1580: Adding a new model (the intended pattern)
+- 1581-1584: Deliberately not included (yet)
 
 ## `README.md` (497 lines)
 - 16-434: What works today

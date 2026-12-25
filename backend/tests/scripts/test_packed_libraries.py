@@ -30,6 +30,7 @@ def packed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         "sf_heavy/part.py": "VALUE = 42",
         "sf_heavy/tests/test_part.py": "",
         "sf_heavy/part/tests/data.csv": "1",
+        "sf_heavy-1.5.dist-info/METADATA": "Metadata-Version: 2.1\nName: sf_heavy\nVersion: 1.5\n",
         "scipy/tests/test_it.py": "",
         "scipy/__init__.py": "",
     }.items():
@@ -38,7 +39,10 @@ def packed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(slim, "PACKED", ("sf_heavy",))
     slim.drop_tests(site)
     slim.pack(site, tmp_path / "libraries.zip")
-    assert sorted(p.name for p in site.rglob("*") if p.is_file()) == ["__init__.py"]  # scipy's
+    # Nothing of it stays, not even its record: the host keeps this environment for its next build
+    # and would otherwise not install it again.
+    assert [p.name for p in site.iterdir()] == ["scipy"]
+    assert [p.name for p in (site / "scipy").iterdir()] == ["__init__.py"]
     return tmp_path / "libraries.zip"
 
 
@@ -65,10 +69,11 @@ def test_unpacked_once_when_first_imported(packed: Path, tmp_path: Path) -> None
     assert len(list(finder.target.rglob("*.pyc"))) == 2
 
 
-def test_an_ordinary_import_finds_it(packed: Path, tmp_path: Path) -> None:
+def test_an_ordinary_import_finds_it_and_its_version(packed: Path, tmp_path: Path) -> None:
     code = (
         "import sys; from pathlib import Path; from simforge.packed_libraries import install; "
-        "install(Path(sys.argv[1])); import sf_heavy; print(sf_heavy.VALUE)"
+        "install(Path(sys.argv[1])); from importlib.metadata import version; "
+        "print(version('sf_heavy')); import sf_heavy; print(sf_heavy.VALUE)"
     )
     out = subprocess.run(
         [sys.executable, "-c", code, str(packed)],
@@ -78,7 +83,7 @@ def test_an_ordinary_import_finds_it(packed: Path, tmp_path: Path) -> None:
         check=True,
         timeout=60,
     )
-    assert out.stdout.strip() == "42"
+    assert out.stdout.split() == ["1.5", "42"]
 
 
 def test_a_copy_of_your_own_has_nothing_packed(tmp_path: Path) -> None:

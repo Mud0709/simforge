@@ -42,10 +42,13 @@ def pack(site: Path, target: Path) -> None:
                 force=True,
                 invalidation_mode=PycInvalidationMode.UNCHECKED_HASH,
             )
-            for f in sorted((site / library).rglob("*")):
-                if f.is_file():
-                    z.write(f, f.relative_to(site))
-            shutil.rmtree(site / library)
+            # The record of the installation goes too. The host keeps this environment for its next
+            # build, and with the record there the library would count as still installed.
+            for folder in (site / library, *site.glob(f"{library}-*.dist-info")):
+                for f in sorted(folder.rglob("*")):
+                    if f.is_file():
+                        z.write(f, f.relative_to(site))
+                shutil.rmtree(folder)
 
 
 if __name__ == "__main__":

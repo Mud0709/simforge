@@ -7,7 +7,7 @@ Both are set before the app is created. Anything set explicitly in the environme
 Idle time switches the server off, so each start should be short: only the models a visitor asks for
 are imported (``OnDemand``), and two large libraries stay zipped until a run needs them.
 
-The host installs the libraries but not this package itself, so ``src`` is put on the import path.
+The host has not always installed this package itself, so ``src`` is put on the import path.
 """
 
 from __future__ import annotations

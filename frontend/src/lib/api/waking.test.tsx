@@ -73,6 +73,37 @@ describe("waking the public server", () => {
     expect(fetched).toHaveBeenCalledTimes(2);
   });
 
+  it("skips the pages passed through during a start", async () => {
+    let first: (r: Response) => void = () => {};
+    fetched.mockImplementationOnce(() => new Promise((resolve) => (first = resolve)));
+    const { WakeServer } = await load();
+    const { rerender } = render(<WakeServer />);
+    for (path.now of ["/economy/solow", "/quant/clean", "/physics/pendulum"])
+      rerender(<WakeServer />);
+    first(await ok());
+    await pass(0);
+    expect(fetched.mock.calls.slice(1).map(([url]) => url)).toEqual([
+      "/api/v1/health?page=%2Fphysics%2Fpendulum",
+    ]);
+  });
+
+  it.each([
+    ["fails", () => Promise.resolve(new Response("", { status: 500 }))],
+    ["never answers", () => new Promise<Response>(() => {})],
+  ])("tries at most every half minute when the server %s", async (_what, answer) => {
+    fetched.mockImplementation(answer);
+    const { WakeServer } = await load();
+    render(<WakeServer />);
+    for (let i = 0; i < 100; i++) {
+      fireEvent.input(document.body);
+      await pass(100);
+    }
+    expect(fetched).toHaveBeenCalledTimes(1);
+    await pass(60_000);
+    fireEvent.input(document.body);
+    expect(fetched).toHaveBeenCalledTimes(2);
+  });
+
   it("starts before the page's code is there, and doesn't ask twice", async () => {
     window.history.replaceState({}, "", "/physics/gas");
     const { WAKE_SCRIPT } = await import("./waking");

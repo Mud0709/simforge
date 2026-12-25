@@ -33,8 +33,8 @@ live site after 10 quiet minutes, and look in the host's log: "Installing runtim
   lab. A run pressed early started a second server from nothing.
 - **Now:** libraries packed in, a page's models imported on demand, the start asked for by the page's text, and a
   run waits for that start (ARCHITECTURE decision 37).
-- **Checked:** the host's own build tool makes the bundle here; all registered models give the same digests in
-  it. Not checked: the live site. If its build fails, the host keeps the previous version online.
+- **Checked:** the host's own build tool makes the bundle here, twice in a row on a kept environment; all registered
+  models give the same digests in it. Not checked: the live site. If its build fails, the host keeps the previous version online.
 
 ## Recently merged (2026-12-24 and 25)
 - #108 a visual polish (decision 46); #100, #101, #102, #104 a lesson on every page (decision 45); #99, #105 six IB

@@ -1159,8 +1159,8 @@ its own log refuses a sent run. `metadata` is outside the output digest, so no d
 
 **Hosting.** `vercel.json` deploys both halves as one Vercel project: `/api/*` goes to FastAPI
 (`backend/hosted.py`), everything else to Next.js, so there is still one origin and no CORS. The
-host installs the libraries but not SimForge's own package, so `hosted.py` puts `src`
-on the import path. Alternatives: one shared list (strangers could read and rename
+host first installed the libraries but not SimForge's own package, so `hosted.py` puts `src` first
+on the import path; its 2026-12 build tool installs both. Alternatives: one shared list (strangers could read and rename
 runs) and no saving online. Considered and not chosen: a fractional CPU for the ~10 s gas run.
 
 **The host sleeps when idle.** Measured on the public site: a projectile run after a quiet spell took 8.3 s
@@ -1168,7 +1168,8 @@ on 2026-12-24 and 6.6 s on 2026-12-25, against 0.2 s straight after. The run its
 - *Download nothing:* above 225 MB the host leaves the libraries out and downloads them at **every start**
   (2.2 and 2.5 s in its log). So its build runs `scripts/slim_libraries.py`: the libraries' own tests go, and
   pandas and statsmodels are zipped; `simforge/packed_libraries.py` unpacks them when a run first imports
-  one. That leaves room for most compiled code too. Uvicorn is a development dependency, because the host has its own.
+  one. Their installation records are zipped with them, because the host reuses the environment for its next
+  build and would take them for installed. That leaves room for most compiled code too. Uvicorn is a development dependency, because the host has its own.
 - *Load only what was asked for:* `hosted.py` runs `OnDemand` (`api/app.py`), which imports a routes module at
   its first request. `ROUTES` lists each module's addresses; a test compares it with the real routes. A
   saved run's replay and the API docs still load everything. pandas, statsmodels, `scipy.stats` (where few models
