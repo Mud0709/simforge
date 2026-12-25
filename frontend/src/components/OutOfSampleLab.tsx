@@ -33,6 +33,7 @@ import { NeedsData } from "./NeedsData";
 import { useStartingRun } from "./useStartingRun";
 import { useLessonData } from "./useLessonData";
 import { useStartingSample } from "./useStartingSample";
+import { useRefusal } from "./useRefusal";
 
 type Grid = WalkForwardRequest["grid"];
 type GridKind = Grid["kind"];
@@ -282,7 +283,6 @@ export function OutOfSampleLab() {
   const [seedText, setSeedText] = useState("12345");
   const [save, setSave] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<WalkForwardResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
@@ -390,6 +390,7 @@ export function OutOfSampleLab() {
     block,
     seed,
   ]);
+  const [error, setError] = useRefusal(key);
   const fill = () => {
     setColumn("price");
     setTimeColumn("date");
@@ -831,10 +832,10 @@ export function SharpeCoverageLab() {
   const [bootReps, setBootReps] = useState("200");
   const [seed, setSeed] = useState("12345");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SharpeCoverageResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const key = JSON.stringify([scenario, sharpe, n, reps, withBootstrap, bootReps, seed]);
+  const [error, setError] = useRefusal(key);
   useStartingRun("quant.backtest.walk_forward.coverage", key, setResult, setResultKey);
   const stale = result !== null && resultKey !== key;
   const lesson = useLesson({

@@ -246,10 +246,9 @@ def run(request: GasRequest) -> GasComputation:
         WorkBudget(WORK_LIMIT_GAS).charge(work_cost(request))  # refuses before any work
     except WorkBudgetExceededError as err:
         raise ModelDomainError(
-            f"the run needs about {work_cost(request):,} units of work (max_events × "
-            f"{event_cost(request):.1f} per event for {request.n} discs at this packing), above "
-            f"the limit {WORK_LIMIT_GAS:,}: lower max_events to at most "
-            f"{math.floor(WORK_LIMIT_GAS / event_cost(request)):,} or use fewer discs"
+            f"{request.n} discs and {request.max_events:,} events are too much for one run: lower "
+            f"max_events to at most {math.floor(WORK_LIMIT_GAS / event_cost(request)):,}, or use "
+            f"fewer discs (work {work_cost(request):,}, limit {WORK_LIMIT_GAS:,})"
         ) from err
 
     started = time.perf_counter()

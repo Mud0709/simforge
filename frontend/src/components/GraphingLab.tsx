@@ -31,6 +31,7 @@ import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Works
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 const MODELS = ["physics.foundations.graphing"] as const;
 
@@ -44,7 +45,6 @@ export function GraphingLab() {
   const [text, setText] = useState(() => formatPoints(DEFAULT_POINTS));
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
-  const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<FoundationsGraphingResponse | null>(null);
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
@@ -53,6 +53,7 @@ export function GraphingLab() {
   const referenceRun = useReferenceRun();
   const parsed = parsePoints(text);
   const currentKey = JSON.stringify(parsed.points);
+  const [apiError, setApiError] = useRefusal(currentKey);
   useStartingRun("physics.foundations.graphing", currentKey, setResult, setResultKey);
 
   const reopened = useReopenedRun(MODELS, (run) => setText(formatPoints(pointsOf(run.inputs))));

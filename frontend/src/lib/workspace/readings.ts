@@ -631,6 +631,8 @@ const AS_NOUN: Record<string, string> = {
   "Examine a price above equilibrium by": "how far above equilibrium to look",
   "Drag b, 0 = off (beyond IB)": "drag b",
   "Run for": "how long it runs",
+  From: "the smallest value counted",
+  To: "the largest value counted",
   "Digits of π to look for": "the number of digits",
   "No tax up to": "the income with no tax",
 };
@@ -740,6 +742,19 @@ export interface Case {
 export const readingId = (r: Reading) => r.id ?? r.label;
 
 /**
+ * Pages whose every run has a before and an after of its own, such as a market before and after a
+ * shift. There the change since the last run has to say so, or the two comparisons seem to clash.
+ * A Monte Carlo run has none, and its reason compares the two runs itself.
+ */
+export const hasOwnBefore = (r: ModelResponse) =>
+  /^(economy\.(?!nk3\.monte_carlo$)|quant\.foundations\.probability$)/.test(r.model.id);
+
+const sinceLastRun = (r: ModelResponse, effect: string) =>
+  hasOwnBefore(r) && !/ is (still|the same as before)/.test(effect)
+    ? effect.replace(/\.$/, " since your last run.")
+    : effect;
+
+/**
  * What the run did to the number the changed setting is about, or to the headline. When that
  * stayed put, also the first number that did move, so a change that did something says so.
  */
@@ -756,10 +771,9 @@ function effects(previous: ModelResponse, current: ModelResponse, only: string |
     pair([...is.items, ...(is.spoken ?? [])].find((i) => readingId(i) === t)),
   );
   if (!main) return "";
-  const first = effectOf(current, main.before, main.now);
+  const first = sinceLastRun(current, effectOf(current, main.before, main.now));
   if (topics.length > 1)
-    return [main, ...more]
-      .map((p) => (p ? effectOf(current, p.before, p.now) : ""))
+    return [first, ...more.map((p) => (p ? effectOf(current, p.before, p.now) : ""))]
       .join(" ")
       .trim();
   if (!only || main.before.value !== main.now.value) return first;

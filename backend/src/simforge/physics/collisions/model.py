@@ -149,8 +149,8 @@ def run(request: LineRequest) -> LineComputation:
         WorkBudget(WORK_LIMIT).charge(work_cost(request))  # refuses before any work (plan D6)
     except WorkBudgetExceededError as err:
         raise ModelDomainError(
-            f"this run needs {err.total} units of work (event cap × blocks), above the limit of "
-            f"{err.limit}: lower max_events or the number of blocks"
+            f"{len(request.blocks)} blocks and {request.max_events:,} events are too much for one "
+            f"run: lower max_events or use fewer blocks (work {err.total}, limit {err.limit})"
         ) from err
     b = request.blocks
     m = [x.mass for x in b]

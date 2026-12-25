@@ -19,6 +19,7 @@ import {
   type GasStart,
   M_HELIUM,
   MAX_SPECIES,
+  mostEvents,
   SPECIES_FIELDS,
   SPECIES_KEYS,
   START_OPTIONS,
@@ -39,6 +40,7 @@ import { GasScene } from "./animation/GasScene";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 const MODELS = ["physics.kinetic.gas"] as const;
 
@@ -57,18 +59,21 @@ export function GasLab() {
   const [form, setForm] = useState<GasFormValues>(() => toGasFormValues({}));
   const [presets, setPresets] = useState<GasPreset[]>([]);
   const [presetNote, setPresetNote] = useState<string | null>(null);
+  /** The number of events asked for, while the page has lowered it to one the discs leave room for. */
+  const [lowered, setLowered] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
-  const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<GasResponse | null>(null);
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify(form);
+  const [apiError, setApiError] = useRefusal(currentKey);
   useStartingRun("physics.kinetic.gas", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
   const reopened = useReopenedRun(MODELS, (run) => {
     setForm(toGasFormValues(run.inputs as Parameters<typeof toGasFormValues>[0]));
+    setLowered(null);
   });
 
   useEffect(() => {
@@ -94,7 +99,15 @@ export function GasLab() {
   // Any edit makes the preset's note out of date.
   const edit = (change: (prev: GasFormValues) => GasFormValues) => {
     setPresetNote(null);
-    setForm(change);
+    const next = change(form);
+    // More discs leave room for fewer events. The number asked for comes back with fewer discs.
+    const typed = next.values.max_events !== form.values.max_events;
+    const wanted = typed ? next.values.max_events! : (lowered ?? next.values.max_events!);
+    const most = mostEvents(next);
+    const over = !typed && most !== null && Number(wanted) > most;
+    setLowered(over ? wanted : null);
+    const events = over ? String(Math.floor(most / 100) * 100) : wanted;
+    setForm({ ...next, values: { ...next.values, max_events: events } });
   };
 
   const stale = result !== null && resultKey !== currentKey;
@@ -200,6 +213,13 @@ export function GasLab() {
             Add a second species
           </button>
         )}
+        {lowered !== null && (
+          <p className="note" role="status">
+            With this many discs a run follows fewer events, so Events went down from{" "}
+            {Number(lowered).toLocaleString("en")} to{" "}
+            {Number(form.values.max_events).toLocaleString("en")}.
+          </p>
+        )}
         <p className="note">
           An argon atom is about 40 u and a helium atom about 4 u, where 1 u is 1.66 × 10⁻²⁷ kg.
         </p>
@@ -232,6 +252,7 @@ export function GasLab() {
           name: presetName(p.id),
           load: () => {
             setForm(toGasFormValues(p.request));
+            setLowered(null);
             setPresetNote(p.note);
           },
         }))}

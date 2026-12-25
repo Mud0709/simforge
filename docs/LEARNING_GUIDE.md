@@ -2045,9 +2045,9 @@ differ from what's committed, so the two sides can't silently drift apart. (Run
 `frontend/src/**/*.test.ts(x)` (UI logic, with the network faked), and `frontend/e2e/`
 (the whole stack in a real browser).
 
-### [1] The form submit handler: `frontend/src/components/IntegratorLab.tsx:109-133`
+### [1] The form submit handler: `frontend/src/components/IntegratorLab.tsx:110-134`
 
-<!-- src: frontend/src/components/IntegratorLab.tsx:109-133 -->
+<!-- src: frontend/src/components/IntegratorLab.tsx:110-134 -->
 ```tsx
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -2078,17 +2078,17 @@ differ from what's committed, so the two sides can't silently drift apart. (Run
 
 | Line | Meaning |
 |---|---|
-| 109 | `async` means the function can `await` a slow operation (the network) without freezing the page. |
-| 110 | Stops the browser's default form behaviour, which would reload the page. |
-| 111 | Marks the form as "touched", so validation messages appear. |
-| 112 | **Client-side validation gate.** `hasErrors` (lines 80-89) checks every field, including *drag must be > 0 for this study*. `steps` is the parsed time-step list. If anything is invalid, stop *without* contacting the server. |
-| 113 | Remembers exactly which inputs this run is for (`currentKey`, all the form's values as one string). While the form still matches it, the results are current; once you edit anything, every input-dependent section says the results are out of date. |
-| 114-115 | Shows "Running…" and clears any old error message. `setX(...)` functions update React *state*, which makes the page re-render. |
-| 118 | Keeps the methods in a fixed order (Euler, RK4, Verlet), whatever order you ticked them in. Identical choices then produce identical requests, and identical input hashes ([8]). |
-| 119-126 | Sends the request (step [2]) and stores the response in state, which makes the results appear. `toProjectileParameters` turns the text boxes (strings) into numbers, field by field, so TypeScript checks every name against the API contract. `lesson.unsaved` keeps a lesson's runs out of the experiment log. |
-| 127 | Only after a successful reply: the shown results now belong to the remembered inputs. |
-| 128-129 | If the server refused the request, show its explanation (the old results stay, marked out of date if the inputs changed). |
-| 130-132 | `finally` runs whether it succeeded or failed: turn off "Running…". |
+| 110 | `async` means the function can `await` a slow operation (the network) without freezing the page. |
+| 111 | Stops the browser's default form behaviour, which would reload the page. |
+| 112 | Marks the form as "touched", so validation messages appear. |
+| 113 | **Client-side validation gate.** `hasErrors` (lines 81-90) checks every field, including *drag must be > 0 for this study*. `steps` is the parsed time-step list. If anything is invalid, stop *without* contacting the server. |
+| 114 | Remembers exactly which inputs this run is for (`currentKey`, all the form's values as one string). While the form still matches it, the results are current; once you edit anything, every input-dependent section says the results are out of date. |
+| 115-116 | Shows "Running…" and clears any old error message. A message belongs to the settings that were refused, so it also goes as soon as you change one (`useRefusal`). `setX(...)` functions update React *state*, which makes the page re-render. |
+| 119 | Keeps the methods in a fixed order (Euler, RK4, Verlet), whatever order you ticked them in. Identical choices then produce identical requests, and identical input hashes ([8]). |
+| 120-127 | Sends the request (step [2]) and stores the response in state, which makes the results appear. `toProjectileParameters` turns the text boxes (strings) into numbers, field by field, so TypeScript checks every name against the API contract. `lesson.unsaved` keeps a lesson's runs out of the experiment log. |
+| 128 | Only after a successful reply: the shown results now belong to the remembered inputs. |
+| 129-130 | If the server refused the request, show its explanation (the old results stay, marked out of date if the inputs changed). |
+| 131-133 | `finally` runs whether it succeeded or failed: turn off "Running…". |
 
 The time-step text is parsed by `parseSteps` (`frontend/src/lib/integrators/steps.ts:20-38`).
 It splits on commas and spaces, then rejects non-numbers, non-positive values, values over
@@ -2864,6 +2864,12 @@ page names the preset ("You loaded “Equal shares”, a different experiment fr
 compares nothing. The number it reports is
 the one your setting is about: longer contact time is about the force, not the energy.
 
+**Two comparisons, kept apart.** A market has a before and an after inside *one* run: the price before the
+shift and the price after it. The sentence above compares two *runs*. Put side by side they can seem to
+disagree ("the price went down from 10 to 7.33", "from $8 to $7.33") although both are right. So on these
+pages the first ends in "since your last run" and the second starts with "In this run". Whenever you write
+that something rose or fell, say from what.
+
 **A page is never blank.** A new visitor used to see a form and an empty space. Now every page opens
 on a run of its own default settings, worked out beforehand and stored in `public/starting/`. It is a
 real answer from the server, not a drawing: a script opens each page, presses Run and keeps the reply,
@@ -2878,7 +2884,8 @@ the CSS variable `--at`. For a launch angle of 45° on a slider from 0° to 90°
 **Guess first.** Change a setting and the page asks whether its main number will go up, go down or stay the
 same. You can ignore it and press Run. If you do guess, the result says whether you were right.
 A wrong guess is the useful kind: it shows you which part of your picture needs fixing, and you only
-notice it if you committed to an answer first (`lib/workspace/guess.ts`).
+notice it if you committed to an answer first (`lib/workspace/guess.ts`). The page only asks when the next
+run will have the same number to compare: after you switch to another data file it stays quiet.
 
 **The question and its answer.** Under each page's name is the one question it can answer, such as
 "Which angle throws furthest?". After a run the page answers it in the question's own words: "About
@@ -6845,6 +6852,11 @@ Most of a run is one small calculation, "when will these two discs touch?", done
 Part 25's function for it cost more than the arithmetic inside, so the engine has that formula written out in
 its loop, and pairs that are moving apart leave before any square root. The run takes about half as long and every
 number is the same to the last digit (**tested**).
+
+Every event costs more when there are more discs to re-check, so one run may follow fewer events with 200
+discs than with 40. When you move the discs slider past that point the page lowers Events for you and says so,
+and puts your number back if you take discs away again (`mostEvents` in `lib/kinetic/gas_fields.ts`, the server's
+own cost formula).
 
 How do we know the new engine is right? It is **cross-checked** against Part 25's engine, an
 independent implementation of the same rules: the same next event over 1,000 random states

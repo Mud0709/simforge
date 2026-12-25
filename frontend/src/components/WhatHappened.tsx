@@ -2,7 +2,12 @@ import { useMemo } from "react";
 
 import type { ModelResponse } from "@/lib/api/client";
 import { explain } from "@/lib/workspace/explain";
-import { type Case, type ChangeField, changeSentence } from "@/lib/workspace/readings";
+import {
+  type Case,
+  type ChangeField,
+  changeSentence,
+  hasOwnBefore,
+} from "@/lib/workspace/readings";
 import { MarkedAnswer } from "./AnswerPoints";
 
 /** After a run, right under it: what the last change did and, where the numbers show it, why. */
@@ -51,6 +56,7 @@ export function WhatHappened({
       {!first && result}
       {why && (
         <p data-testid="why">
+          {!first && result && hasOwnBefore(current) && "In this run: "}
           <MarkedAnswer text={why} />
         </p>
       )}

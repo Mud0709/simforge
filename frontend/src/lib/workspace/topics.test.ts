@@ -74,7 +74,7 @@ describe("changeSentence, on settings beside the headline", () => {
         r.parameters.income_effect = 0.3;
         r.income_elasticity.yed = 0.75; // 0.3 × 2000 ÷ 800
       }),
-    ).toContain("YED went up from 0.375 to 0.75.");
+    ).toContain("YED went up from 0.375 to 0.75 since your last run.");
   });
 
   it("describing data: a class width is about the mean estimated from the classes", () => {
@@ -92,7 +92,7 @@ describe("changeSentence, on settings beside the headline", () => {
       // 1000 − 50p = −200 + 100(p − 4.5) at p = 11, where 450 are traded.
       Object.assign(r.after, { consumer_price: 11, producer_price: 6.5, government_balance: 2025 });
     });
-    expect(sentence).toContain("Price buyers pay went up from 10 to 11.");
+    expect(sentence).toContain("Price buyers pay went up from 10 to 11 since your last run.");
     expect(sentence).toContain("What sellers keep went down from 7 to 6.5.");
     expect(sentence).toContain("Tax collected went up from 1500 to 2025.");
   });
@@ -141,5 +141,26 @@ describe("changeSentence, on settings beside the headline", () => {
       readFileSync("public/starting/physics.foundations.gravity.json", "utf8"),
     );
     expect(guessTopic(response, "radius")?.label).toBe("Field strength at the surface");
+  });
+
+  it("a page with a before of its own says which comparison is with the last run", () => {
+    const market = after("economy.foundations.market", (r) => {
+      r.parameters.demand_shift = 1;
+      r.after.equilibrium_price = 7.5;
+    });
+    expect(market).toMatch(
+      /New equilibrium price went (up|down) from \S+ to 7\.5 since your last run\.$/,
+    );
+    const thrown = after("physics.projectile", (r) => (r.parameters.speed = 1));
+    expect(thrown).not.toContain("since your last run");
+  });
+
+  it("error bars: the sentence has a subject", () => {
+    expect(
+      after("quant.stats.ols.coverage", (r) => {
+        r.n = 500;
+        r.counts.find((c: any) => c.method === "classical").coverage = 0.952;
+      }),
+    ).toMatch(/Usual error bars that held the true slope went up from [\d.]+% to 95\.2%\./);
   });
 });

@@ -187,8 +187,8 @@ PRESET_NOTES: dict[str, str] = {
     "break": "A cue disc into a triangle of 6 discs. The triangle has small gaps, because "
     "touching starts are refused: with touching discs the outcome would depend on the order "
     "the contacts are resolved.",
-    "box_of_eight": "Eight equal discs, elastic: a preview of a gas. No statistics are claimed "
-    "here (that is step 4b).",
+    "box_of_eight": "Eight equal discs, elastic: a very small gas, too few for reliable "
+    "statistics. For pressure and temperature, see the Gas page.",
 }
 
 

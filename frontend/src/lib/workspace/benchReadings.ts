@@ -26,10 +26,22 @@ const peak = (series: readonly number[]) =>
   series.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a), 0);
 
 /** A gap by its size and side, so "biggest" is compared by size and never by sign. */
-const gap = (label: string, v: number, unit: string): Reading => ({
+const gap = (label: string, v: number, unit: string, from = "normal"): Reading => ({
   label,
   value: Math.abs(v),
-  unit: v === 0 ? unit : `${unit} ${v > 0 ? "above" : "below"} normal`,
+  unit: v === 0 ? unit : `${unit} ${v > 0 ? "above" : "below"} ${from}`,
+});
+
+/** After a lasting shock a series heads for a new level, so its half-life is half the way there. */
+const halfWay = (
+  label: string,
+  name: string,
+  m: { steady_state: number; half_life: number | null },
+) => ({
+  id: label,
+  label: m.steady_state === 0 ? label : `Time for ${name} to get halfway to its new level`,
+  value: m.half_life,
+  unit: "periods",
 });
 
 const SIMULATED = "Counted in the simulation";
@@ -38,7 +50,7 @@ const SIMULATED = "Counted in the simulation";
 const coverage = (label: string, got: number | undefined, promised: number, n: number) => ({
   items: [
     share(label, got),
-    share("It promises", promised),
+    share("What they promise", promised),
     { label: "Samples drawn", value: n.toLocaleString("en") },
   ],
   how: SIMULATED,
@@ -74,10 +86,12 @@ export function benchReadings(r: ModelResponse): Readings | null {
     const { output_gap: x, inflation_gap: pi } = r.summary;
     return {
       items: [
-        { label: "Time for output's gap to halve", value: x.half_life, unit: "periods" },
-        gap("Biggest output gap", x.peak_value, "%"),
-        { label: "Time for inflation's gap to halve", value: pi.half_life, unit: "periods" },
-        gap("Biggest inflation gap", pi.peak_value, "points"),
+        halfWay("Time for output's gap to halve", "output", x),
+        // From the series: the summary's peak is the furthest from the long-run level, which a
+        // lasting shock moves away from zero.
+        gap("Biggest output gap", peak(r.output_gap), "%"),
+        halfWay("Time for inflation's gap to halve", "inflation", pi),
+        gap("Biggest inflation gap", peak(r.inflation_gap), "points", "target"),
       ],
       how: "Computed step by step for a shock of size 1 (small gaps read as percent)",
     };
@@ -164,11 +178,11 @@ export function benchReadings(r: ModelResponse): Readings | null {
     return {
       items: [
         share(
-          "Usual error bars held the true slope",
+          "Usual error bars that held the true slope",
           r.counts.find((c) => c.method === "classical")?.coverage,
         ),
-        share("Robust ones (HC3) held it", r.counts.find((c) => c.method === "HC3")?.coverage),
-        share("Both promise", r.confidence),
+        share("Robust ones (HC3) that held it", r.counts.find((c) => c.method === "HC3")?.coverage),
+        share("What both promise", r.confidence),
         { label: "Samples drawn", value: r.replications.toLocaleString("en") },
       ],
       how: SIMULATED,

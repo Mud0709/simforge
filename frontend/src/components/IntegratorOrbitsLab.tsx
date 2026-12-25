@@ -40,6 +40,7 @@ import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Works
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 const MODELS = ["physics.orbits.integrators"] as const;
 
@@ -52,11 +53,11 @@ export function IntegratorOrbitsLab() {
   const [presetNote, setPresetNote] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
   const [running, setRunning] = useState(false);
-  const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<OrbitIntegratorResponse | null>(null);
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, stepsText, [...methods].sort()]);
+  const [apiError, setApiError] = useRefusal(currentKey);
   useStartingRun("physics.orbits.integrators", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 
