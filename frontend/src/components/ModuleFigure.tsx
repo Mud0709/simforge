@@ -167,6 +167,59 @@ const FIGURES: Record<string, ReactNode> = {
       {soft("M64 28L98 4")}
     </>
   ),
+  "/foundations/physics/greenhouse": (
+    <>
+      {band("M4 50H124V58H4Z")}
+      {soft("M4 26H124")}
+      {main("M26 4V48")}
+      {soft("M62 48V8")}
+      {main("M94 28V48")}
+      {dashed("M94 24V6")}
+    </>
+  ),
+  "/foundations/physics/energy-levels": (
+    <>
+      {soft("M14 8H114")}
+      {soft("M14 14H114")}
+      {soft("M14 22H114")}
+      {soft("M14 52H114")}
+      {main("M50 22V50")}
+      {dot(50, 52, 3.5)}
+      {main("M66 38C69 32 72 32 75 38S81 44 84 38S90 32 93 38")}
+    </>
+  ),
+  "/foundations/physics/gold-foil": (
+    <>
+      {main("M6 40C50 40 62 36 78 6")}
+      {soft("M6 20C50 20 80 16 122 8")}
+      {soft("M6 47C56 47 60 47 60 48S56 50 6 51")}
+      {dot(70, 47, 4.5)}
+    </>
+  ),
+  "/foundations/physics/fission": (
+    <>
+      {dot(16, 30, 3)}
+      {soft("M20 30H38")}
+      {ink(46, 30, 7)}
+      {main("M54 26L82 12")}
+      {main("M54 34L82 48")}
+      {soft("M54 30H78")}
+      {dot(88, 10, 3)}
+      {dot(88, 50, 3)}
+      {ink(110, 12, 5)}
+      {ink(110, 48, 5)}
+    </>
+  ),
+  "/foundations/physics/stars": (
+    <>
+      {axes}
+      {band("M10 6C40 14 70 34 112 50V58C70 46 36 26 10 16Z")}
+      {soft("M78 12C90 6 104 8 104 14S88 24 80 20Z")}
+      {dot(62, 31, 3.5)}
+      {ink(28, 48)}
+      {ink(38, 51)}
+    </>
+  ),
   "/foundations/physics/shm": (
     <>
       {soft("M44 5H84")}

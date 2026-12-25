@@ -52,15 +52,20 @@ from simforge.api.routes.foundations_physics_kit import (
     DEFLECTION,
     DOPPLER,
     ENERGY,
+    FISSION,
     FLUID,
     GAS_LAWS,
+    GOLD_FOIL,
+    GREENHOUSE,
     HEATING,
     INTERFERENCE,
+    LEVELS,
     REFRACTION,
     RESISTANCE,
     SLOPE,
     SPRINGS,
     STANDING_WAVES,
+    STARS,
     WAVES,
 )
 from simforge.api.routes.foundations_quant import DESCRIPTIVE
@@ -135,19 +140,24 @@ from simforge.foundations.physics.decay.schemas import FoundationsDecayResponse
 from simforge.foundations.physics.deflection.schemas import DeflectionResponse
 from simforge.foundations.physics.doppler.schemas import DopplerResponse
 from simforge.foundations.physics.energy.schemas import EnergyResponse
+from simforge.foundations.physics.fission.schemas import FissionResponse
 from simforge.foundations.physics.fluid.schemas import FluidResponse
 from simforge.foundations.physics.gas_laws.schemas import GasLawsResponse
+from simforge.foundations.physics.gold_foil.schemas import GoldFoilResponse
 from simforge.foundations.physics.graphing.schemas import FoundationsGraphingResponse
 from simforge.foundations.physics.gravity.schemas import FoundationsGravityResponse
+from simforge.foundations.physics.greenhouse.schemas import GreenhouseResponse
 from simforge.foundations.physics.heating.schemas import HeatingResponse
 from simforge.foundations.physics.interference.schemas import InterferenceResponse
 from simforge.foundations.physics.kinematics.schemas import FoundationsKinematicsResponse
+from simforge.foundations.physics.levels.schemas import LevelsResponse
 from simforge.foundations.physics.refraction.schemas import RefractionResponse
 from simforge.foundations.physics.resistance.schemas import ResistanceResponse
 from simforge.foundations.physics.shm.schemas import FoundationsShmResponse
 from simforge.foundations.physics.slope.schemas import SlopeResponse
 from simforge.foundations.physics.springs.schemas import SpringsResponse
 from simforge.foundations.physics.standing_waves.schemas import StandingWavesResponse
+from simforge.foundations.physics.stars.schemas import StarsResponse
 from simforge.foundations.physics.uncertainty.schemas import FoundationsUncertaintyResponse
 from simforge.foundations.physics.waves.schemas import WavesResponse
 from simforge.foundations.quant.descriptive.schemas import DescriptiveResponse
@@ -292,6 +302,11 @@ ModelResponse = Annotated[
     | Annotated[MarketPowerResponse, Tag(MARKET_POWER.info.id)]
     | Annotated[InverseNormalResponse, Tag(INVERSE_NORMAL.info.id)]
     | Annotated[RefractionResponse, Tag(REFRACTION.info.id)]
+    | Annotated[GreenhouseResponse, Tag(GREENHOUSE.info.id)]
+    | Annotated[LevelsResponse, Tag(LEVELS.info.id)]
+    | Annotated[GoldFoilResponse, Tag(GOLD_FOIL.info.id)]
+    | Annotated[FissionResponse, Tag(FISSION.info.id)]
+    | Annotated[StarsResponse, Tag(STARS.info.id)]
     | Annotated[DeflectionResponse, Tag(DEFLECTION.info.id)],
     Discriminator(_model_id),
 ]

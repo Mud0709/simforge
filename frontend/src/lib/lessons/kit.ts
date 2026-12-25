@@ -32,6 +32,11 @@ import { fiscalPolicy } from "./ibEconomy";
 import { marketPower } from "./ibEconomy";
 import { inverseNormal } from "./ibMaths";
 import { refraction } from "./ibPhysics";
+import { greenhouse } from "./ibModern";
+import { levels } from "./ibModern";
+import { goldFoil } from "./ibModern";
+import { fission } from "./ibModern";
+import { stars } from "./ibModern";
 import type { LessonPlan } from "./types";
 
 export const KIT_LESSONS: { readonly [K in KitId]?: LessonPlan<KitResponses[K]> } = {
@@ -62,6 +67,11 @@ export const KIT_LESSONS: { readonly [K in KitId]?: LessonPlan<KitResponses[K]> 
   "economy.foundations.market_power": marketPower,
   "quant.foundations.inverse_normal": inverseNormal,
   "physics.foundations.refraction": refraction,
+  "physics.foundations.greenhouse": greenhouse,
+  "physics.foundations.levels": levels,
+  "physics.foundations.gold_foil": goldFoil,
+  "physics.foundations.fission": fission,
+  "physics.foundations.stars": stars,
   "quant.foundations.probability": probability,
   "quant.foundations.regression": regression,
   "quant.foundations.distributions": distributions,

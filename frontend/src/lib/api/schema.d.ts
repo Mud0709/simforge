@@ -1140,6 +1140,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/foundations/physics/energy-levels/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Levels Info */
+    get: operations["levels_info_api_v1_foundations_physics_energy_levels_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/energy-levels/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Levels */
+    post: operations["simulate_levels_api_v1_foundations_physics_energy_levels_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/foundations/physics/energy/info": {
     parameters: {
       query?: never;
@@ -1168,6 +1202,40 @@ export interface paths {
     put?: never;
     /** Simulate Energy */
     post: operations["simulate_energy_api_v1_foundations_physics_energy_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/fission/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Fission Info */
+    get: operations["fission_info_api_v1_foundations_physics_fission_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/fission/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Fission */
+    post: operations["simulate_fission_api_v1_foundations_physics_fission_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1236,6 +1304,40 @@ export interface paths {
     put?: never;
     /** Simulate Gas Laws */
     post: operations["simulate_gas_laws_api_v1_foundations_physics_gas_laws_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/gold-foil/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Gold Foil Info */
+    get: operations["gold_foil_info_api_v1_foundations_physics_gold_foil_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/gold-foil/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Gold Foil */
+    post: operations["simulate_gold_foil_api_v1_foundations_physics_gold_foil_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1338,6 +1440,40 @@ export interface paths {
     put?: never;
     /** Simulate Foundations Gravity */
     post: operations["simulate_foundations_gravity_api_v1_foundations_physics_gravity_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/greenhouse/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Greenhouse Info */
+    get: operations["greenhouse_info_api_v1_foundations_physics_greenhouse_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/greenhouse/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Greenhouse */
+    post: operations["simulate_greenhouse_api_v1_foundations_physics_greenhouse_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1678,6 +1814,40 @@ export interface paths {
     put?: never;
     /** Simulate Standing Waves */
     post: operations["simulate_standing_waves_api_v1_foundations_physics_standing_waves_simulate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/stars/info": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Stars Info */
+    get: operations["stars_info_api_v1_foundations_physics_stars_info_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/foundations/physics/stars/simulate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Simulate Stars */
+    post: operations["simulate_stars_api_v1_foundations_physics_stars_simulate_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -8414,6 +8584,218 @@ export interface components {
       /** Spending Change */
       spending_change: number;
     };
+    /** FissionInputs */
+    FissionInputs: {
+      /**
+       * Captured
+       * @description Share of the rest that nuclei absorb without splitting, in %.
+       * @default 20
+       */
+      captured?: number;
+      /**
+       * Escaped
+       * @description Share of the neutrons that leave the core, in %.
+       * @default 20
+       */
+      escaped?: number;
+      /**
+       * Moderator
+       * @description What slows the neutrons down.
+       * @default water
+       * @enum {string}
+       */
+      moderator?: "water" | "none";
+      /**
+       * Power
+       * @description Heat that the reactor gives, in MW.
+       * @default 3000
+       */
+      power?: number;
+      /**
+       * Reaction
+       * @description The two nuclei that uranium-235 splits into.
+       * @default barium_krypton
+       * @enum {string}
+       */
+      reaction?: "barium_krypton" | "xenon_strontium";
+      /**
+       * Released
+       * @description Neutrons that one fission sets free, on average.
+       * @default 2.5
+       */
+      released?: number;
+      /**
+       * Rods
+       * @description Share of the neutrons in the core that the control rods absorb, in %.
+       * @default 25
+       */
+      rods?: number;
+      /**
+       * Seed
+       * @description Picks the luck: the same seed repeats it.
+       * @default 1
+       */
+      seed?: number;
+    };
+    /** FissionRequest */
+    FissionRequest: {
+      /**
+       * Captured
+       * @description Share of the rest that nuclei absorb without splitting, in %.
+       * @default 20
+       */
+      captured?: number;
+      /**
+       * Escaped
+       * @description Share of the neutrons that leave the core, in %.
+       * @default 20
+       */
+      escaped?: number;
+      /**
+       * Moderator
+       * @description What slows the neutrons down.
+       * @default water
+       * @enum {string}
+       */
+      moderator?: "water" | "none";
+      /**
+       * Power
+       * @description Heat that the reactor gives, in MW.
+       * @default 3000
+       */
+      power?: number;
+      /**
+       * Reaction
+       * @description The two nuclei that uranium-235 splits into.
+       * @default barium_krypton
+       * @enum {string}
+       */
+      reaction?: "barium_krypton" | "xenon_strontium";
+      /**
+       * Released
+       * @description Neutrons that one fission sets free, on average.
+       * @default 2.5
+       */
+      released?: number;
+      /**
+       * Rods
+       * @description Share of the neutrons in the core that the control rods absorb, in %.
+       * @default 25
+       */
+      rods?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Seed
+       * @description Picks the luck: the same seed repeats it.
+       * @default 1
+       */
+      seed?: number;
+    };
+    /** FissionResponse */
+    FissionResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["FissionInputs"];
+      result: components["schemas"]["FissionResult"];
+      summary: components["schemas"]["FissionSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** FissionResult */
+    FissionResult: {
+      /**
+       * After
+       * @description Fissions expected in the last generation, from 100.
+       */
+      after: number;
+      /**
+       * Behaviour
+       * @enum {string}
+       */
+      behaviour: "dies out" | "steady" | "grows";
+      /**
+       * Captured Used
+       * @description Share captured without a split, as used, in %.
+       */
+      captured_used: number;
+      /**
+       * Energy
+       * @description Of one fission, in MeV.
+       */
+      energy: number;
+      /**
+       * Energy Joules
+       * @description The same in 10⁻¹¹ J.
+       */
+      energy_joules: number;
+      /**
+       * Energy Per Kilogram
+       * @description Of uranium-235, in 10¹³ J.
+       */
+      energy_per_kilogram: number;
+      /**
+       * Fissions Per Second
+       * @description For the chosen power, in 10¹⁹ a second.
+       */
+      fissions_per_second: number;
+      /**
+       * Fuel Per Day
+       * @description Uranium-235 split in a day at that power, in kg.
+       */
+      fuel_per_day: number;
+      /** Generations */
+      generations: components["schemas"]["Generation"][];
+      /**
+       * Mass Lost
+       * @description In one fission, in u.
+       */
+      mass_lost: number;
+      /**
+       * Multiplication
+       * @description Neutrons of one fission that cause another, on average.
+       */
+      multiplication: number;
+      /**
+       * Steady Rods
+       * @description Rod share that keeps the reaction steady, in %; null if none does.
+       */
+      steady_rods: number | null;
+    };
+    /** FissionSummary */
+    FissionSummary: {
+      /**
+       * Behaviour
+       * @enum {string}
+       */
+      behaviour: "dies out" | "steady" | "grows";
+      /** Energy */
+      energy: number;
+      /** Fuel Per Day */
+      fuel_per_day: number;
+      /** Multiplication */
+      multiplication: number;
+    };
     /** FitRule */
     FitRule: {
       /** Description */
@@ -10474,6 +10856,183 @@ export interface components {
       /** Real Growth Per Person */
       real_growth_per_person: number;
     };
+    /** Generation */
+    Generation: {
+      /**
+       * Absorbed
+       * @description By the control rods.
+       */
+      absorbed: number;
+      /**
+       * Captured
+       * @description By nuclei that didn't split.
+       */
+      captured: number;
+      /** Escaped */
+      escaped: number;
+      /** Fissions */
+      fissions: number;
+      /**
+       * Neutrons
+       * @description Set free by them.
+       */
+      neutrons: number;
+    };
+    /** GoldFoilInputs */
+    GoldFoilInputs: {
+      /**
+       * Energy
+       * @description Kinetic energy of the alpha particle, in MeV.
+       * @default 5
+       */
+      energy?: number;
+      /**
+       * Nucleons
+       * @description Protons and neutrons in the nucleus, A.
+       * @default 197
+       */
+      nucleons?: number;
+      /**
+       * Offset
+       * @description How far beside the nucleus the particle aims, in fm (10⁻¹⁵ m).
+       * @default 20
+       */
+      offset?: number;
+      /**
+       * Protons
+       * @description Protons in the nucleus, Z.
+       * @default 79
+       */
+      protons?: number;
+    };
+    /** GoldFoilRequest */
+    GoldFoilRequest: {
+      /**
+       * Energy
+       * @description Kinetic energy of the alpha particle, in MeV.
+       * @default 5
+       */
+      energy?: number;
+      /**
+       * Nucleons
+       * @description Protons and neutrons in the nucleus, A.
+       * @default 197
+       */
+      nucleons?: number;
+      /**
+       * Offset
+       * @description How far beside the nucleus the particle aims, in fm (10⁻¹⁵ m).
+       * @default 20
+       */
+      offset?: number;
+      /**
+       * Protons
+       * @description Protons in the nucleus, Z.
+       * @default 79
+       */
+      protons?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+    };
+    /** GoldFoilResponse */
+    GoldFoilResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["GoldFoilInputs"];
+      result: components["schemas"]["GoldFoilResult"];
+      summary: components["schemas"]["GoldFoilSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** GoldFoilResult */
+    GoldFoilResult: {
+      /**
+       * Angle
+       * @description How far the path turns, in °; 180 is straight back.
+       */
+      angle: number;
+      /**
+       * Closest
+       * @description Shortest distance between the two centres, in fm.
+       */
+      closest: number;
+      /**
+       * Density
+       * @description Of the nucleus, in 10¹⁷ kg/m³.
+       */
+      density: number;
+      /**
+       * Energy To Touch
+       * @description Enough for a head-on particle, in MeV.
+       */
+      energy_to_touch: number;
+      /**
+       * Head On
+       * @description The same for a particle that aims at the centre, in fm.
+       */
+      head_on: number;
+      /** Neutrons */
+      neutrons: number;
+      /**
+       * Nuclear Radius
+       * @description R₀ × A^(1/3), in fm.
+       */
+      nuclear_radius: number;
+      /**
+       * Right Angle Offset
+       * @description Aiming closer than this turns it back, in fm.
+       */
+      right_angle_offset: number;
+      /**
+       * Slowest
+       * @description Its speed at the closest point, in 10⁷ m/s.
+       */
+      slowest: number;
+      /**
+       * Speed
+       * @description Of the alpha particle far away, in 10⁷ m/s.
+       */
+      speed: number;
+      /**
+       * Touches
+       * @description The two nuclei meet, so electric repulsion isn't all.
+       */
+      touches: boolean;
+      /**
+       * Touching
+       * @description Both radii together, in fm.
+       */
+      touching: number;
+    };
+    /** GoldFoilSummary */
+    GoldFoilSummary: {
+      /** Angle */
+      angle: number;
+      /** Closest */
+      closest: number;
+      /** Touches */
+      touches: boolean;
+    };
     /** GraphPoint */
     GraphPoint: {
       /**
@@ -10556,6 +11115,186 @@ export interface components {
         components["schemas"]["simforge__foundations__physics__graphing__schemas__Line"] | null;
       /** N Points */
       n_points: number;
+    };
+    /** GreenhouseInputs */
+    GreenhouseInputs: {
+      /**
+       * Absorbed
+       * @description Share of the ground's infrared that greenhouse gases absorb, in %. It is also the emissivity of the atmosphere.
+       * @default 78
+       */
+      absorbed?: number;
+      /**
+       * Albedo
+       * @description Share of the sunlight that is scattered back.
+       * @default 0.3
+       */
+      albedo?: number;
+      /**
+       * Solar Constant
+       * @description Sunlight on 1 m² that faces the Sun, above the atmosphere, in W/m².
+       * @default 1361
+       */
+      solar_constant?: number;
+      /**
+       * Start Temperature
+       * @description Temperature of the ground at the start, in K.
+       * @default 255
+       */
+      start_temperature?: number;
+      /**
+       * Water Depth
+       * @description Depth of the water that has to warm up, in m. It sets how long it takes.
+       * @default 50
+       */
+      water_depth?: number;
+    };
+    /** GreenhouseRequest */
+    GreenhouseRequest: {
+      /**
+       * Absorbed
+       * @description Share of the ground's infrared that greenhouse gases absorb, in %. It is also the emissivity of the atmosphere.
+       * @default 78
+       */
+      absorbed?: number;
+      /**
+       * Albedo
+       * @description Share of the sunlight that is scattered back.
+       * @default 0.3
+       */
+      albedo?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Solar Constant
+       * @description Sunlight on 1 m² that faces the Sun, above the atmosphere, in W/m².
+       * @default 1361
+       */
+      solar_constant?: number;
+      /**
+       * Start Temperature
+       * @description Temperature of the ground at the start, in K.
+       * @default 255
+       */
+      start_temperature?: number;
+      /**
+       * Water Depth
+       * @description Depth of the water that has to warm up, in m. It sets how long it takes.
+       * @default 50
+       */
+      water_depth?: number;
+    };
+    /** GreenhouseResponse */
+    GreenhouseResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["GreenhouseInputs"];
+      result: components["schemas"]["GreenhouseResult"];
+      summary: components["schemas"]["GreenhouseSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** GreenhouseResult */
+    GreenhouseResult: {
+      /**
+       * Albedo Of All
+       * @description Scattered power ÷ incident power, again.
+       */
+      albedo_of_all: number;
+      /**
+       * Atmosphere Temperature
+       * @description In K; null when the atmosphere absorbs and emits nothing.
+       */
+      atmosphere_temperature: number | null;
+      /**
+       * Average Sunlight
+       * @description S ÷ 4: spread over the whole globe, in W/m².
+       */
+      average_sunlight: number;
+      /**
+       * Gases Absorb
+       * @description Of that, taken in by the atmosphere, in W/m².
+       */
+      gases_absorb: number;
+      /**
+       * Ground Emits
+       * @description σT⁴ of the ground, in W/m².
+       */
+      ground_emits: number;
+      /**
+       * Planet Emissivity
+       * @description Power sent to space ÷ what a black body as warm as the ground would send.
+       */
+      planet_emissivity: number;
+      /**
+       * Reflected
+       * @description In W/m².
+       */
+      reflected: number;
+      /**
+       * Sent Back
+       * @description From the atmosphere back to the ground, in W/m².
+       */
+      sent_back: number;
+      /**
+       * Settling Time
+       * @description Until 90% of the change is done, in years.
+       */
+      settling_time: number;
+      /**
+       * Straight Out
+       * @description Of that, straight through to space, in W/m².
+       */
+      straight_out: number;
+      /**
+       * Sunlight Absorbed
+       * @description In W/m².
+       */
+      sunlight_absorbed: number;
+      /**
+       * Surface Temperature
+       * @description Of the ground once nothing changes, in K.
+       */
+      surface_temperature: number;
+      /**
+       * Warming
+       * @description Between the two, in K.
+       */
+      warming: number;
+      /**
+       * Without Gases
+       * @description The same without greenhouse gases, in K.
+       */
+      without_gases: number;
+    };
+    /** GreenhouseSummary */
+    GreenhouseSummary: {
+      /** Surface Temperature */
+      surface_temperature: number;
+      /** Warming */
+      warming: number;
+      /** Without Gases */
+      without_gases: number;
     };
     /**
      * GroupRow
@@ -12278,6 +13017,144 @@ export interface components {
       p_value: number | null;
       /** Statistic */
       statistic: number | null;
+    };
+    /** LevelsInputs */
+    LevelsInputs: {
+      /**
+       * End Level
+       * @description Level n that the electron jumps to.
+       * @default 2
+       */
+      end_level?: number;
+      /**
+       * Start Level
+       * @description Level n that the electron jumps from.
+       * @default 3
+       */
+      start_level?: number;
+    };
+    /** LevelsRequest */
+    LevelsRequest: {
+      /**
+       * End Level
+       * @description Level n that the electron jumps to.
+       * @default 2
+       */
+      end_level?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Start Level
+       * @description Level n that the electron jumps from.
+       * @default 3
+       */
+      start_level?: number;
+    };
+    /** LevelsResponse */
+    LevelsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["LevelsInputs"];
+      result: components["schemas"]["LevelsResult"];
+      summary: components["schemas"]["LevelsSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** LevelsResult */
+    LevelsResult: {
+      /** End Energy */
+      end_energy: number;
+      /** End Radius */
+      end_radius: number;
+      /** End Speed */
+      end_speed: number;
+      /**
+       * Frequency
+       * @description In 10¹⁴ Hz.
+       */
+      frequency: number;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "emission" | "absorption";
+      /**
+       * Photon Energy
+       * @description Of the photon given off or taken in, in eV.
+       */
+      photon_energy: number;
+      /**
+       * Photon Joules
+       * @description The same in units of 10⁻¹⁹ J.
+       */
+      photon_joules: number;
+      /**
+       * Region
+       * @enum {string}
+       */
+      region: "ultraviolet" | "visible" | "infrared";
+      /**
+       * Start Energy
+       * @description Energy of the first level, in eV; below 0: bound.
+       */
+      start_energy: number;
+      /**
+       * Start Radius
+       * @description Radius of the first orbit in Bohr's model, in pm.
+       */
+      start_radius: number;
+      /**
+       * Start Speed
+       * @description Speed on it in Bohr's model, in 10⁶ m/s.
+       */
+      start_speed: number;
+      /**
+       * To Escape
+       * @description Energy that would free the electron at first, in eV.
+       */
+      to_escape: number;
+      /**
+       * Wavelength
+       * @description In a vacuum, in nm.
+       */
+      wavelength: number;
+    };
+    /** LevelsSummary */
+    LevelsSummary: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "emission" | "absorption";
+      /** Photon Energy */
+      photon_energy: number;
+      /**
+       * Region
+       * @enum {string}
+       */
+      region: "ultraviolet" | "visible" | "infrared";
+      /** Wavelength */
+      wavelength: number;
     };
     /**
      * LineMotion
@@ -17359,6 +18236,11 @@ export interface components {
         | components["schemas"]["MarketPowerResponse"]
         | components["schemas"]["InverseNormalResponse"]
         | components["schemas"]["RefractionResponse"]
+        | components["schemas"]["GreenhouseResponse"]
+        | components["schemas"]["LevelsResponse"]
+        | components["schemas"]["GoldFoilResponse"]
+        | components["schemas"]["FissionResponse"]
+        | components["schemas"]["StarsResponse"]
         | components["schemas"]["DeflectionResponse"];
     };
     /**
@@ -20113,6 +20995,162 @@ export interface components {
       medium: string;
       /** Wavelength */
       wavelength: number;
+    };
+    /** StarsInputs */
+    StarsInputs: {
+      /**
+       * Luminosity
+       * @description Power of all its light; 1 is the Sun's.
+       * @default 1
+       */
+      luminosity?: number;
+      /**
+       * Parallax
+       * @description Half of its yearly shift against far stars, in arcseconds.
+       * @default 0.1
+       */
+      parallax?: number;
+      /**
+       * Temperature
+       * @description Temperature of the star's surface, in K.
+       * @default 5772
+       */
+      temperature?: number;
+    };
+    /** StarsRequest */
+    StarsRequest: {
+      /**
+       * Luminosity
+       * @description Power of all its light; 1 is the Sun's.
+       * @default 1
+       */
+      luminosity?: number;
+      /**
+       * Parallax
+       * @description Half of its yearly shift against far stars, in arcseconds.
+       * @default 0.1
+       */
+      parallax?: number;
+      /**
+       * Save Experiment
+       * @default true
+       */
+      save_experiment?: boolean;
+      /**
+       * Temperature
+       * @description Temperature of the star's surface, in K.
+       * @default 5772
+       */
+      temperature?: number;
+    };
+    /** StarsResponse */
+    StarsResponse: {
+      /** Assumptions */
+      assumptions: components["schemas"]["Assumption"][];
+      /** Checks */
+      checks: components["schemas"]["ValidationCheck"][];
+      /** Equations */
+      equations: components["schemas"]["Equation"][];
+      /** Lines */
+      lines: components["schemas"]["simforge__foundations__kit__Line"][];
+      metadata: components["schemas"]["RunMetadata"];
+      /** Method Note */
+      method_note: string;
+      model: components["schemas"]["ModelInfo"];
+      /**
+       * Notes
+       * @description What a reader must know about this run.
+       */
+      notes: string[];
+      parameters: components["schemas"]["StarsInputs"];
+      result: components["schemas"]["StarsResult"];
+      summary: components["schemas"]["StarsSummary"];
+      /** Units */
+      units: {
+        [key: string]: string;
+      };
+    };
+    /** StarsResult */
+    StarsResult: {
+      /**
+       * Brightness
+       * @description Of its light on Earth, in W/m².
+       */
+      brightness: number;
+      /**
+       * Distance
+       * @description In parsecs.
+       */
+      distance: number;
+      /** Distance Au */
+      distance_au: number;
+      /**
+       * Distance Ly
+       * @description In light years.
+       */
+      distance_ly: number;
+      /** Fate */
+      fate: ("white dwarf" | "neutron star or black hole") | null;
+      /**
+       * Hydrogen Fused
+       * @description Each second, in 10⁹ kg; null for stars that don't live on hydrogen.
+       */
+      hydrogen_fused: number | null;
+      /**
+       * In Strip
+       * @description In the instability strip, where stars pulsate.
+       */
+      in_strip: boolean;
+      /**
+       * Lifetime
+       * @description Estimated time on the main sequence, in 10⁹ years.
+       */
+      lifetime: number | null;
+      /**
+       * Mass
+       * @description Estimated for a main sequence star, in masses of the Sun.
+       */
+      mass: number | null;
+      /**
+       * Mass Lost
+       * @description Turned into light each second, in 10⁹ kg.
+       */
+      mass_lost: number;
+      /**
+       * Peak Wavelength
+       * @description Where it shines most, in nm.
+       */
+      peak_wavelength: number;
+      /**
+       * Power
+       * @description In W.
+       */
+      power: number;
+      /**
+       * Radius
+       * @description In radii of the Sun.
+       */
+      radius: number;
+      /** Radius Km */
+      radius_km: number;
+      /**
+       * Region
+       * @description Its place on the Hertzsprung-Russell diagram.
+       * @enum {string}
+       */
+      region: "main_sequence" | "giant" | "supergiant" | "white_dwarf" | "none";
+    };
+    /** StarsSummary */
+    StarsSummary: {
+      /** Distance */
+      distance: number;
+      /** Radius */
+      radius: number;
+      /**
+       * Region
+       * @enum {string}
+       */
+      region: "main_sequence" | "giant" | "supergiant" | "white_dwarf" | "none";
     };
     /** Stationarity */
     Stationarity: {
@@ -23611,6 +24649,59 @@ export interface operations {
       };
     };
   };
+  levels_info_api_v1_foundations_physics_energy_levels_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_levels_api_v1_foundations_physics_energy_levels_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LevelsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LevelsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   energy_info_api_v1_foundations_physics_energy_info_get: {
     parameters: {
       query?: never;
@@ -23651,6 +24742,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EnergyResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  fission_info_api_v1_foundations_physics_fission_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_fission_api_v1_foundations_physics_fission_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FissionRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FissionResponse"];
         };
       };
       /** @description Validation Error */
@@ -23757,6 +24901,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["GasLawsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  gold_foil_info_api_v1_foundations_physics_gold_foil_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_gold_foil_api_v1_foundations_physics_gold_foil_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GoldFoilRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GoldFoilResponse"];
         };
       };
       /** @description Validation Error */
@@ -23907,6 +25104,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FoundationsGravityResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  greenhouse_info_api_v1_foundations_physics_greenhouse_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_greenhouse_api_v1_foundations_physics_greenhouse_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GreenhouseRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GreenhouseResponse"];
         };
       };
       /** @description Validation Error */
@@ -24428,6 +25678,59 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["StandingWavesResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  stars_info_api_v1_foundations_physics_stars_info_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ModelInfo"];
+        };
+      };
+    };
+  };
+  simulate_stars_api_v1_foundations_physics_stars_simulate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StarsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StarsResponse"];
         };
       };
       /** @description Validation Error */

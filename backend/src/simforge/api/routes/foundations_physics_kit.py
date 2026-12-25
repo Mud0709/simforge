@@ -47,6 +47,12 @@ from simforge.foundations.physics.doppler.schemas import (
 )
 from simforge.foundations.physics.energy import model as energy
 from simforge.foundations.physics.energy.schemas import EnergyInputs, EnergyRequest, EnergyResponse
+from simforge.foundations.physics.fission import model as fission
+from simforge.foundations.physics.fission.schemas import (
+    FissionInputs,
+    FissionRequest,
+    FissionResponse,
+)
 from simforge.foundations.physics.fluid import model as fluid
 from simforge.foundations.physics.fluid.schemas import FluidInputs, FluidRequest, FluidResponse
 from simforge.foundations.physics.gas_laws import model as gas_laws
@@ -54,6 +60,18 @@ from simforge.foundations.physics.gas_laws.schemas import (
     GasLawsInputs,
     GasLawsRequest,
     GasLawsResponse,
+)
+from simforge.foundations.physics.gold_foil import model as gold_foil
+from simforge.foundations.physics.gold_foil.schemas import (
+    GoldFoilInputs,
+    GoldFoilRequest,
+    GoldFoilResponse,
+)
+from simforge.foundations.physics.greenhouse import model as greenhouse
+from simforge.foundations.physics.greenhouse.schemas import (
+    GreenhouseInputs,
+    GreenhouseRequest,
+    GreenhouseResponse,
 )
 from simforge.foundations.physics.heating import model as heating
 from simforge.foundations.physics.heating.schemas import (
@@ -67,6 +85,8 @@ from simforge.foundations.physics.interference.schemas import (
     InterferenceRequest,
     InterferenceResponse,
 )
+from simforge.foundations.physics.levels import model as levels
+from simforge.foundations.physics.levels.schemas import LevelsInputs, LevelsRequest, LevelsResponse
 from simforge.foundations.physics.refraction import model as refraction
 from simforge.foundations.physics.refraction.schemas import (
     RefractionInputs,
@@ -93,6 +113,8 @@ from simforge.foundations.physics.standing_waves.schemas import (
     StandingWavesRequest,
     StandingWavesResponse,
 )
+from simforge.foundations.physics.stars import model as stars
+from simforge.foundations.physics.stars.schemas import StarsInputs, StarsRequest, StarsResponse
 from simforge.foundations.physics.waves import model as waves
 from simforge.foundations.physics.waves.schemas import WavesInputs, WavesRequest, WavesResponse
 
@@ -374,6 +396,66 @@ REFRACTION = kit_entry(
 )
 
 
+def _greenhouse_headline(s: dict[str, Any]) -> str:
+    warm, bare = fmt.words(s["surface_temperature"]), fmt.words(s["without_gases"])
+    return f"The ground settles at {warm} K; without greenhouse gases {bare} K"
+
+
+GREENHOUSE = kit_entry(
+    greenhouse,
+    GreenhouseRequest,
+    GreenhouseInputs,
+    GreenhouseResponse,
+    _greenhouse_headline,
+    rounding(),
+)
+
+
+def _levels_headline(s: dict[str, Any]) -> str:
+    does = {"emission": "Gives off", "absorption": "Takes in"}[s["kind"]]
+    return f"{does} a photon of {fmt.words(s['wavelength'])} nm ({s['region']})"
+
+
+LEVELS = kit_entry(
+    levels, LevelsRequest, LevelsInputs, LevelsResponse, _levels_headline, rounding()
+)
+
+
+def _gold_foil_headline(s: dict[str, Any]) -> str:
+    if s["touches"]:
+        return "The alpha particle reaches the nucleus"
+    return f"Turned by {fmt.words(s['angle'])}°, {fmt.words(s['closest'])} fm away at its closest"
+
+
+GOLD_FOIL = kit_entry(
+    gold_foil, GoldFoilRequest, GoldFoilInputs, GoldFoilResponse, _gold_foil_headline, rounding()
+)
+
+
+def _fission_headline(s: dict[str, Any]) -> str:
+    does = {"dies out": "dies out", "steady": "stays steady", "grows": "grows"}[s["behaviour"]]
+    return f"The chain reaction {does}: {fmt.words(s['multiplication'])} neutrons go on"
+
+
+FISSION = kit_entry(
+    fission, FissionRequest, FissionInputs, FissionResponse, _fission_headline, rounding()
+)
+
+
+def _stars_headline(s: dict[str, Any]) -> str:
+    kind = {
+        "main_sequence": "Main sequence star",
+        "giant": "Giant star",
+        "supergiant": "Supergiant",
+        "white_dwarf": "White dwarf",
+        "none": "Star",
+    }[s["region"]]
+    return f"{kind}, {fmt.words(s['radius'])} times the Sun's radius"
+
+
+STARS = kit_entry(stars, StarsRequest, StarsInputs, StarsResponse, _stars_headline, rounding())
+
+
 @router.get("/slope/info")
 def slope_info() -> ModelInfo:
     return slope.MODEL_INFO
@@ -536,3 +618,53 @@ def refraction_info() -> ModelInfo:
 @router.post("/refraction/simulate")
 async def simulate_refraction(request: RefractionRequest, repo: Repository) -> RefractionResponse:
     return await execute(REFRACTION, request, repo, save=request.save_experiment)
+
+
+@router.get("/greenhouse/info")
+def greenhouse_info() -> ModelInfo:
+    return greenhouse.MODEL_INFO
+
+
+@router.post("/greenhouse/simulate")
+async def simulate_greenhouse(request: GreenhouseRequest, repo: Repository) -> GreenhouseResponse:
+    return await execute(GREENHOUSE, request, repo, save=request.save_experiment)
+
+
+@router.get("/energy-levels/info")
+def levels_info() -> ModelInfo:
+    return levels.MODEL_INFO
+
+
+@router.post("/energy-levels/simulate")
+async def simulate_levels(request: LevelsRequest, repo: Repository) -> LevelsResponse:
+    return await execute(LEVELS, request, repo, save=request.save_experiment)
+
+
+@router.get("/gold-foil/info")
+def gold_foil_info() -> ModelInfo:
+    return gold_foil.MODEL_INFO
+
+
+@router.post("/gold-foil/simulate")
+async def simulate_gold_foil(request: GoldFoilRequest, repo: Repository) -> GoldFoilResponse:
+    return await execute(GOLD_FOIL, request, repo, save=request.save_experiment)
+
+
+@router.get("/fission/info")
+def fission_info() -> ModelInfo:
+    return fission.MODEL_INFO
+
+
+@router.post("/fission/simulate")
+async def simulate_fission(request: FissionRequest, repo: Repository) -> FissionResponse:
+    return await execute(FISSION, request, repo, save=request.save_experiment)
+
+
+@router.get("/stars/info")
+def stars_info() -> ModelInfo:
+    return stars.MODEL_INFO
+
+
+@router.post("/stars/simulate")
+async def simulate_stars(request: StarsRequest, repo: Repository) -> StarsResponse:
+    return await execute(STARS, request, repo, save=request.save_experiment)

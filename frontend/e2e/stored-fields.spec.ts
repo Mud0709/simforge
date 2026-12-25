@@ -868,6 +868,31 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { index_1: 1.61, index_2: 1.07, angle: 31.7, wavelength: 470 },
   ],
   [
+    "physics.foundations.greenhouse (hot start)",
+    "/foundations/physics/greenhouse/simulate",
+    { solar_constant: 590, albedo: 0.17, absorbed: 83, start_temperature: 311, water_depth: 73 },
+  ],
+  [
+    "physics.foundations.levels (absorption)",
+    "/foundations/physics/energy-levels/simulate",
+    { start_level: 2, end_level: 6 },
+  ],
+  [
+    "physics.foundations.gold_foil (silver)",
+    "/foundations/physics/gold-foil/simulate",
+    { energy: 5.3, offset: 17, protons: 47, nucleons: 108 },
+  ],
+  [
+    "physics.foundations.fission (fast neutrons)",
+    "/foundations/physics/fission/simulate",
+    { rods: 13, moderator: "none", released: 2.7, escaped: 11, captured: 17, seed: 5 },
+  ],
+  [
+    "physics.foundations.stars (Vega)",
+    "/foundations/physics/stars/simulate",
+    { temperature: 9600, luminosity: 47, parallax: 0.13 },
+  ],
+  [
     "physics.foundations.deflection (alpha)",
     "/foundations/physics/deflection/simulate",
     { particle: "alpha", speed: 1.7, voltage: 730, gap: 3.1, length: 8.3, magnetic: 13 },

@@ -112,6 +112,14 @@ describe("colours written in the components", () => {
       "foundations/HeatingScene.tsx #0f172a",
       // An unlit screen: the fringes are light on it, in both themes.
       "foundations/InterferenceScene.tsx #10131a",
+      // The dark ends of a spectrum, in the ultraviolet and infrared, and its unlit background.
+      "foundations/LevelsScene.tsx #3b0764",
+      "foundations/LevelsScene.tsx #450a0a",
+      "foundations/LevelsScene.tsx #0b1020",
+      // Its own night sky, and the frame of the picture on it.
+      "foundations/StarScene.tsx #0b1020",
+      "foundations/StarScene.tsx #111a33",
+      "foundations/StarScene.tsx #334155",
     ]);
     const dir = path.resolve(__dirname);
     const faint = (readdirSync(dir, { recursive: true }) as string[])

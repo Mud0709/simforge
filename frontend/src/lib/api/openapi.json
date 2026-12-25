@@ -10805,6 +10805,372 @@
         "title": "FiscalPolicySummary",
         "type": "object"
       },
+      "FissionInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "captured": {
+            "default": 20.0,
+            "description": "Share of the rest that nuclei absorb without splitting, in %.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Captured",
+            "type": "number"
+          },
+          "escaped": {
+            "default": 20.0,
+            "description": "Share of the neutrons that leave the core, in %.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Escaped",
+            "type": "number"
+          },
+          "moderator": {
+            "default": "water",
+            "description": "What slows the neutrons down.",
+            "enum": [
+              "water",
+              "none"
+            ],
+            "title": "Moderator",
+            "type": "string"
+          },
+          "power": {
+            "default": 3000.0,
+            "description": "Heat that the reactor gives, in MW.",
+            "maximum": 10000.0,
+            "minimum": 0.001,
+            "title": "Power",
+            "type": "number"
+          },
+          "reaction": {
+            "default": "barium_krypton",
+            "description": "The two nuclei that uranium-235 splits into.",
+            "enum": [
+              "barium_krypton",
+              "xenon_strontium"
+            ],
+            "title": "Reaction",
+            "type": "string"
+          },
+          "released": {
+            "default": 2.5,
+            "description": "Neutrons that one fission sets free, on average.",
+            "maximum": 3.0,
+            "minimum": 2.0,
+            "title": "Released",
+            "type": "number"
+          },
+          "rods": {
+            "default": 25.0,
+            "description": "Share of the neutrons in the core that the control rods absorb, in %.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Rods",
+            "type": "number"
+          },
+          "seed": {
+            "default": 1,
+            "description": "Picks the luck: the same seed repeats it.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "title": "FissionInputs",
+        "type": "object"
+      },
+      "FissionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "captured": {
+            "default": 20.0,
+            "description": "Share of the rest that nuclei absorb without splitting, in %.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Captured",
+            "type": "number"
+          },
+          "escaped": {
+            "default": 20.0,
+            "description": "Share of the neutrons that leave the core, in %.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Escaped",
+            "type": "number"
+          },
+          "moderator": {
+            "default": "water",
+            "description": "What slows the neutrons down.",
+            "enum": [
+              "water",
+              "none"
+            ],
+            "title": "Moderator",
+            "type": "string"
+          },
+          "power": {
+            "default": 3000.0,
+            "description": "Heat that the reactor gives, in MW.",
+            "maximum": 10000.0,
+            "minimum": 0.001,
+            "title": "Power",
+            "type": "number"
+          },
+          "reaction": {
+            "default": "barium_krypton",
+            "description": "The two nuclei that uranium-235 splits into.",
+            "enum": [
+              "barium_krypton",
+              "xenon_strontium"
+            ],
+            "title": "Reaction",
+            "type": "string"
+          },
+          "released": {
+            "default": 2.5,
+            "description": "Neutrons that one fission sets free, on average.",
+            "maximum": 3.0,
+            "minimum": 2.0,
+            "title": "Released",
+            "type": "number"
+          },
+          "rods": {
+            "default": 25.0,
+            "description": "Share of the neutrons in the core that the control rods absorb, in %.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Rods",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "seed": {
+            "default": 1,
+            "description": "Picks the luck: the same seed repeats it.",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "title": "FissionRequest",
+        "type": "object"
+      },
+      "FissionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/FissionInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/FissionResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/FissionSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "FissionResponse",
+        "type": "object"
+      },
+      "FissionResult": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "description": "Fissions expected in the last generation, from 100.",
+            "title": "After",
+            "type": "number"
+          },
+          "behaviour": {
+            "enum": [
+              "dies out",
+              "steady",
+              "grows"
+            ],
+            "title": "Behaviour",
+            "type": "string"
+          },
+          "captured_used": {
+            "description": "Share captured without a split, as used, in %.",
+            "title": "Captured Used",
+            "type": "number"
+          },
+          "energy": {
+            "description": "Of one fission, in MeV.",
+            "title": "Energy",
+            "type": "number"
+          },
+          "energy_joules": {
+            "description": "The same in 10\u207b\u00b9\u00b9 J.",
+            "title": "Energy Joules",
+            "type": "number"
+          },
+          "energy_per_kilogram": {
+            "description": "Of uranium-235, in 10\u00b9\u00b3 J.",
+            "title": "Energy Per Kilogram",
+            "type": "number"
+          },
+          "fissions_per_second": {
+            "description": "For the chosen power, in 10\u00b9\u2079 a second.",
+            "title": "Fissions Per Second",
+            "type": "number"
+          },
+          "fuel_per_day": {
+            "description": "Uranium-235 split in a day at that power, in kg.",
+            "title": "Fuel Per Day",
+            "type": "number"
+          },
+          "generations": {
+            "items": {
+              "$ref": "#/components/schemas/Generation"
+            },
+            "title": "Generations",
+            "type": "array"
+          },
+          "mass_lost": {
+            "description": "In one fission, in u.",
+            "title": "Mass Lost",
+            "type": "number"
+          },
+          "multiplication": {
+            "description": "Neutrons of one fission that cause another, on average.",
+            "title": "Multiplication",
+            "type": "number"
+          },
+          "steady_rods": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rod share that keeps the reaction steady, in %; null if none does.",
+            "title": "Steady Rods"
+          }
+        },
+        "required": [
+          "multiplication",
+          "behaviour",
+          "after",
+          "steady_rods",
+          "captured_used",
+          "generations",
+          "mass_lost",
+          "energy",
+          "energy_joules",
+          "fissions_per_second",
+          "fuel_per_day",
+          "energy_per_kilogram"
+        ],
+        "title": "FissionResult",
+        "type": "object"
+      },
+      "FissionSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "behaviour": {
+            "enum": [
+              "dies out",
+              "steady",
+              "grows"
+            ],
+            "title": "Behaviour",
+            "type": "string"
+          },
+          "energy": {
+            "title": "Energy",
+            "type": "number"
+          },
+          "fuel_per_day": {
+            "title": "Fuel Per Day",
+            "type": "number"
+          },
+          "multiplication": {
+            "title": "Multiplication",
+            "type": "number"
+          }
+        },
+        "required": [
+          "multiplication",
+          "behaviour",
+          "energy",
+          "fuel_per_day"
+        ],
+        "title": "FissionSummary",
+        "type": "object"
+      },
       "FitRule": {
         "additionalProperties": false,
         "properties": {
@@ -15142,6 +15508,313 @@
         "title": "GdpSummary",
         "type": "object"
       },
+      "Generation": {
+        "additionalProperties": false,
+        "properties": {
+          "absorbed": {
+            "description": "By the control rods.",
+            "title": "Absorbed",
+            "type": "integer"
+          },
+          "captured": {
+            "description": "By nuclei that didn't split.",
+            "title": "Captured",
+            "type": "integer"
+          },
+          "escaped": {
+            "title": "Escaped",
+            "type": "integer"
+          },
+          "fissions": {
+            "title": "Fissions",
+            "type": "integer"
+          },
+          "neutrons": {
+            "description": "Set free by them.",
+            "title": "Neutrons",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fissions",
+          "neutrons",
+          "escaped",
+          "absorbed",
+          "captured"
+        ],
+        "title": "Generation",
+        "type": "object"
+      },
+      "GoldFoilInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "energy": {
+            "default": 5.0,
+            "description": "Kinetic energy of the alpha particle, in MeV.",
+            "maximum": 50.0,
+            "minimum": 0.5,
+            "title": "Energy",
+            "type": "number"
+          },
+          "nucleons": {
+            "default": 197,
+            "description": "Protons and neutrons in the nucleus, A.",
+            "maximum": 300.0,
+            "minimum": 1.0,
+            "title": "Nucleons",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 20.0,
+            "description": "How far beside the nucleus the particle aims, in fm (10\u207b\u00b9\u2075 m).",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Offset",
+            "type": "number"
+          },
+          "protons": {
+            "default": 79,
+            "description": "Protons in the nucleus, Z.",
+            "maximum": 118.0,
+            "minimum": 1.0,
+            "title": "Protons",
+            "type": "integer"
+          }
+        },
+        "title": "GoldFoilInputs",
+        "type": "object"
+      },
+      "GoldFoilRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "energy": {
+            "default": 5.0,
+            "description": "Kinetic energy of the alpha particle, in MeV.",
+            "maximum": 50.0,
+            "minimum": 0.5,
+            "title": "Energy",
+            "type": "number"
+          },
+          "nucleons": {
+            "default": 197,
+            "description": "Protons and neutrons in the nucleus, A.",
+            "maximum": 300.0,
+            "minimum": 1.0,
+            "title": "Nucleons",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 20.0,
+            "description": "How far beside the nucleus the particle aims, in fm (10\u207b\u00b9\u2075 m).",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Offset",
+            "type": "number"
+          },
+          "protons": {
+            "default": 79,
+            "description": "Protons in the nucleus, Z.",
+            "maximum": 118.0,
+            "minimum": 1.0,
+            "title": "Protons",
+            "type": "integer"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          }
+        },
+        "title": "GoldFoilRequest",
+        "type": "object"
+      },
+      "GoldFoilResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/GoldFoilInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/GoldFoilResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/GoldFoilSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "GoldFoilResponse",
+        "type": "object"
+      },
+      "GoldFoilResult": {
+        "additionalProperties": false,
+        "properties": {
+          "angle": {
+            "description": "How far the path turns, in \u00b0; 180 is straight back.",
+            "title": "Angle",
+            "type": "number"
+          },
+          "closest": {
+            "description": "Shortest distance between the two centres, in fm.",
+            "title": "Closest",
+            "type": "number"
+          },
+          "density": {
+            "description": "Of the nucleus, in 10\u00b9\u2077 kg/m\u00b3.",
+            "title": "Density",
+            "type": "number"
+          },
+          "energy_to_touch": {
+            "description": "Enough for a head-on particle, in MeV.",
+            "title": "Energy To Touch",
+            "type": "number"
+          },
+          "head_on": {
+            "description": "The same for a particle that aims at the centre, in fm.",
+            "title": "Head On",
+            "type": "number"
+          },
+          "neutrons": {
+            "title": "Neutrons",
+            "type": "integer"
+          },
+          "nuclear_radius": {
+            "description": "R\u2080 \u00d7 A^(1/3), in fm.",
+            "title": "Nuclear Radius",
+            "type": "number"
+          },
+          "right_angle_offset": {
+            "description": "Aiming closer than this turns it back, in fm.",
+            "title": "Right Angle Offset",
+            "type": "number"
+          },
+          "slowest": {
+            "description": "Its speed at the closest point, in 10\u2077 m/s.",
+            "title": "Slowest",
+            "type": "number"
+          },
+          "speed": {
+            "description": "Of the alpha particle far away, in 10\u2077 m/s.",
+            "title": "Speed",
+            "type": "number"
+          },
+          "touches": {
+            "description": "The two nuclei meet, so electric repulsion isn't all.",
+            "title": "Touches",
+            "type": "boolean"
+          },
+          "touching": {
+            "description": "Both radii together, in fm.",
+            "title": "Touching",
+            "type": "number"
+          }
+        },
+        "required": [
+          "angle",
+          "closest",
+          "head_on",
+          "speed",
+          "slowest",
+          "nuclear_radius",
+          "touching",
+          "touches",
+          "energy_to_touch",
+          "right_angle_offset",
+          "density",
+          "neutrons"
+        ],
+        "title": "GoldFoilResult",
+        "type": "object"
+      },
+      "GoldFoilSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "angle": {
+            "title": "Angle",
+            "type": "number"
+          },
+          "closest": {
+            "title": "Closest",
+            "type": "number"
+          },
+          "touches": {
+            "title": "Touches",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "angle",
+          "closest",
+          "touches"
+        ],
+        "title": "GoldFoilSummary",
+        "type": "object"
+      },
       "GraphPoint": {
         "additionalProperties": false,
         "properties": {
@@ -15300,6 +15973,312 @@
           "ls_fits_all"
         ],
         "title": "GraphingOut",
+        "type": "object"
+      },
+      "GreenhouseInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "absorbed": {
+            "default": 78.0,
+            "description": "Share of the ground's infrared that greenhouse gases absorb, in %. It is also the emissivity of the atmosphere.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Absorbed",
+            "type": "number"
+          },
+          "albedo": {
+            "default": 0.3,
+            "description": "Share of the sunlight that is scattered back.",
+            "maximum": 0.95,
+            "minimum": 0.0,
+            "title": "Albedo",
+            "type": "number"
+          },
+          "solar_constant": {
+            "default": 1361.0,
+            "description": "Sunlight on 1 m\u00b2 that faces the Sun, above the atmosphere, in W/m\u00b2.",
+            "maximum": 10000.0,
+            "minimum": 100.0,
+            "title": "Solar Constant",
+            "type": "number"
+          },
+          "start_temperature": {
+            "default": 255.0,
+            "description": "Temperature of the ground at the start, in K.",
+            "maximum": 600.0,
+            "minimum": 100.0,
+            "title": "Start Temperature",
+            "type": "number"
+          },
+          "water_depth": {
+            "default": 50.0,
+            "description": "Depth of the water that has to warm up, in m. It sets how long it takes.",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Water Depth",
+            "type": "number"
+          }
+        },
+        "title": "GreenhouseInputs",
+        "type": "object"
+      },
+      "GreenhouseRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "absorbed": {
+            "default": 78.0,
+            "description": "Share of the ground's infrared that greenhouse gases absorb, in %. It is also the emissivity of the atmosphere.",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Absorbed",
+            "type": "number"
+          },
+          "albedo": {
+            "default": 0.3,
+            "description": "Share of the sunlight that is scattered back.",
+            "maximum": 0.95,
+            "minimum": 0.0,
+            "title": "Albedo",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "solar_constant": {
+            "default": 1361.0,
+            "description": "Sunlight on 1 m\u00b2 that faces the Sun, above the atmosphere, in W/m\u00b2.",
+            "maximum": 10000.0,
+            "minimum": 100.0,
+            "title": "Solar Constant",
+            "type": "number"
+          },
+          "start_temperature": {
+            "default": 255.0,
+            "description": "Temperature of the ground at the start, in K.",
+            "maximum": 600.0,
+            "minimum": 100.0,
+            "title": "Start Temperature",
+            "type": "number"
+          },
+          "water_depth": {
+            "default": 50.0,
+            "description": "Depth of the water that has to warm up, in m. It sets how long it takes.",
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Water Depth",
+            "type": "number"
+          }
+        },
+        "title": "GreenhouseRequest",
+        "type": "object"
+      },
+      "GreenhouseResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/GreenhouseInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/GreenhouseResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/GreenhouseSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "GreenhouseResponse",
+        "type": "object"
+      },
+      "GreenhouseResult": {
+        "additionalProperties": false,
+        "properties": {
+          "albedo_of_all": {
+            "description": "Scattered power \u00f7 incident power, again.",
+            "title": "Albedo Of All",
+            "type": "number"
+          },
+          "atmosphere_temperature": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "In K; null when the atmosphere absorbs and emits nothing.",
+            "title": "Atmosphere Temperature"
+          },
+          "average_sunlight": {
+            "description": "S \u00f7 4: spread over the whole globe, in W/m\u00b2.",
+            "title": "Average Sunlight",
+            "type": "number"
+          },
+          "gases_absorb": {
+            "description": "Of that, taken in by the atmosphere, in W/m\u00b2.",
+            "title": "Gases Absorb",
+            "type": "number"
+          },
+          "ground_emits": {
+            "description": "\u03c3T\u2074 of the ground, in W/m\u00b2.",
+            "title": "Ground Emits",
+            "type": "number"
+          },
+          "planet_emissivity": {
+            "description": "Power sent to space \u00f7 what a black body as warm as the ground would send.",
+            "title": "Planet Emissivity",
+            "type": "number"
+          },
+          "reflected": {
+            "description": "In W/m\u00b2.",
+            "title": "Reflected",
+            "type": "number"
+          },
+          "sent_back": {
+            "description": "From the atmosphere back to the ground, in W/m\u00b2.",
+            "title": "Sent Back",
+            "type": "number"
+          },
+          "settling_time": {
+            "description": "Until 90% of the change is done, in years.",
+            "title": "Settling Time",
+            "type": "number"
+          },
+          "straight_out": {
+            "description": "Of that, straight through to space, in W/m\u00b2.",
+            "title": "Straight Out",
+            "type": "number"
+          },
+          "sunlight_absorbed": {
+            "description": "In W/m\u00b2.",
+            "title": "Sunlight Absorbed",
+            "type": "number"
+          },
+          "surface_temperature": {
+            "description": "Of the ground once nothing changes, in K.",
+            "title": "Surface Temperature",
+            "type": "number"
+          },
+          "warming": {
+            "description": "Between the two, in K.",
+            "title": "Warming",
+            "type": "number"
+          },
+          "without_gases": {
+            "description": "The same without greenhouse gases, in K.",
+            "title": "Without Gases",
+            "type": "number"
+          }
+        },
+        "required": [
+          "average_sunlight",
+          "reflected",
+          "sunlight_absorbed",
+          "surface_temperature",
+          "without_gases",
+          "warming",
+          "atmosphere_temperature",
+          "ground_emits",
+          "straight_out",
+          "gases_absorb",
+          "sent_back",
+          "albedo_of_all",
+          "planet_emissivity",
+          "settling_time"
+        ],
+        "title": "GreenhouseResult",
+        "type": "object"
+      },
+      "GreenhouseSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "surface_temperature": {
+            "title": "Surface Temperature",
+            "type": "number"
+          },
+          "warming": {
+            "title": "Warming",
+            "type": "number"
+          },
+          "without_gases": {
+            "title": "Without Gases",
+            "type": "number"
+          }
+        },
+        "required": [
+          "surface_temperature",
+          "without_gases",
+          "warming"
+        ],
+        "title": "GreenhouseSummary",
         "type": "object"
       },
       "GroupRow": {
@@ -18749,6 +19728,269 @@
           "note"
         ],
         "title": "KpssOut",
+        "type": "object"
+      },
+      "LevelsInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "end_level": {
+            "default": 2,
+            "description": "Level n that the electron jumps to.",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "End Level",
+            "type": "integer"
+          },
+          "start_level": {
+            "default": 3,
+            "description": "Level n that the electron jumps from.",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Start Level",
+            "type": "integer"
+          }
+        },
+        "title": "LevelsInputs",
+        "type": "object"
+      },
+      "LevelsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "end_level": {
+            "default": 2,
+            "description": "Level n that the electron jumps to.",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "End Level",
+            "type": "integer"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "start_level": {
+            "default": 3,
+            "description": "Level n that the electron jumps from.",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Start Level",
+            "type": "integer"
+          }
+        },
+        "title": "LevelsRequest",
+        "type": "object"
+      },
+      "LevelsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/LevelsInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/LevelsResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/LevelsSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "LevelsResponse",
+        "type": "object"
+      },
+      "LevelsResult": {
+        "additionalProperties": false,
+        "properties": {
+          "end_energy": {
+            "title": "End Energy",
+            "type": "number"
+          },
+          "end_radius": {
+            "title": "End Radius",
+            "type": "number"
+          },
+          "end_speed": {
+            "title": "End Speed",
+            "type": "number"
+          },
+          "frequency": {
+            "description": "In 10\u00b9\u2074 Hz.",
+            "title": "Frequency",
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "emission",
+              "absorption"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "photon_energy": {
+            "description": "Of the photon given off or taken in, in eV.",
+            "title": "Photon Energy",
+            "type": "number"
+          },
+          "photon_joules": {
+            "description": "The same in units of 10\u207b\u00b9\u2079 J.",
+            "title": "Photon Joules",
+            "type": "number"
+          },
+          "region": {
+            "enum": [
+              "ultraviolet",
+              "visible",
+              "infrared"
+            ],
+            "title": "Region",
+            "type": "string"
+          },
+          "start_energy": {
+            "description": "Energy of the first level, in eV; below 0: bound.",
+            "title": "Start Energy",
+            "type": "number"
+          },
+          "start_radius": {
+            "description": "Radius of the first orbit in Bohr's model, in pm.",
+            "title": "Start Radius",
+            "type": "number"
+          },
+          "start_speed": {
+            "description": "Speed on it in Bohr's model, in 10\u2076 m/s.",
+            "title": "Start Speed",
+            "type": "number"
+          },
+          "to_escape": {
+            "description": "Energy that would free the electron at first, in eV.",
+            "title": "To Escape",
+            "type": "number"
+          },
+          "wavelength": {
+            "description": "In a vacuum, in nm.",
+            "title": "Wavelength",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "start_energy",
+          "end_energy",
+          "photon_energy",
+          "photon_joules",
+          "wavelength",
+          "frequency",
+          "region",
+          "start_radius",
+          "end_radius",
+          "start_speed",
+          "end_speed",
+          "to_escape"
+        ],
+        "title": "LevelsResult",
+        "type": "object"
+      },
+      "LevelsSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "emission",
+              "absorption"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "photon_energy": {
+            "title": "Photon Energy",
+            "type": "number"
+          },
+          "region": {
+            "enum": [
+              "ultraviolet",
+              "visible",
+              "infrared"
+            ],
+            "title": "Region",
+            "type": "string"
+          },
+          "wavelength": {
+            "title": "Wavelength",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "photon_energy",
+          "wavelength",
+          "region"
+        ],
+        "title": "LevelsSummary",
         "type": "object"
       },
       "LineMotion": {
@@ -29110,6 +30352,21 @@
                 "$ref": "#/components/schemas/RefractionResponse"
               },
               {
+                "$ref": "#/components/schemas/GreenhouseResponse"
+              },
+              {
+                "$ref": "#/components/schemas/LevelsResponse"
+              },
+              {
+                "$ref": "#/components/schemas/GoldFoilResponse"
+              },
+              {
+                "$ref": "#/components/schemas/FissionResponse"
+              },
+              {
+                "$ref": "#/components/schemas/StarsResponse"
+              },
+              {
                 "$ref": "#/components/schemas/DeflectionResponse"
               }
             ],
@@ -34921,6 +36178,322 @@
         "title": "StandingWavesSummary",
         "type": "object"
       },
+      "StarsInputs": {
+        "additionalProperties": false,
+        "properties": {
+          "luminosity": {
+            "default": 1.0,
+            "description": "Power of all its light; 1 is the Sun's.",
+            "maximum": 2000000.0,
+            "minimum": 1e-05,
+            "title": "Luminosity",
+            "type": "number"
+          },
+          "parallax": {
+            "default": 0.1,
+            "description": "Half of its yearly shift against far stars, in arcseconds.",
+            "maximum": 1.0,
+            "minimum": 0.0001,
+            "title": "Parallax",
+            "type": "number"
+          },
+          "temperature": {
+            "default": 5772.0,
+            "description": "Temperature of the star's surface, in K.",
+            "maximum": 50000.0,
+            "minimum": 2000.0,
+            "title": "Temperature",
+            "type": "number"
+          }
+        },
+        "title": "StarsInputs",
+        "type": "object"
+      },
+      "StarsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "luminosity": {
+            "default": 1.0,
+            "description": "Power of all its light; 1 is the Sun's.",
+            "maximum": 2000000.0,
+            "minimum": 1e-05,
+            "title": "Luminosity",
+            "type": "number"
+          },
+          "parallax": {
+            "default": 0.1,
+            "description": "Half of its yearly shift against far stars, in arcseconds.",
+            "maximum": 1.0,
+            "minimum": 0.0001,
+            "title": "Parallax",
+            "type": "number"
+          },
+          "save_experiment": {
+            "default": true,
+            "title": "Save Experiment",
+            "type": "boolean"
+          },
+          "temperature": {
+            "default": 5772.0,
+            "description": "Temperature of the star's surface, in K.",
+            "maximum": 50000.0,
+            "minimum": 2000.0,
+            "title": "Temperature",
+            "type": "number"
+          }
+        },
+        "title": "StarsRequest",
+        "type": "object"
+      },
+      "StarsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Assumption"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "equations": {
+            "items": {
+              "$ref": "#/components/schemas/Equation"
+            },
+            "title": "Equations",
+            "type": "array"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/simforge__foundations__kit__Line"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/RunMetadata"
+          },
+          "method_note": {
+            "title": "Method Note",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/ModelInfo"
+          },
+          "notes": {
+            "description": "What a reader must know about this run.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/StarsInputs"
+          },
+          "result": {
+            "$ref": "#/components/schemas/StarsResult"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/StarsSummary"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Units",
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "units",
+          "assumptions",
+          "equations",
+          "lines",
+          "checks",
+          "notes",
+          "method_note",
+          "metadata",
+          "parameters",
+          "result",
+          "summary"
+        ],
+        "title": "StarsResponse",
+        "type": "object"
+      },
+      "StarsResult": {
+        "additionalProperties": false,
+        "properties": {
+          "brightness": {
+            "description": "Of its light on Earth, in W/m\u00b2.",
+            "title": "Brightness",
+            "type": "number"
+          },
+          "distance": {
+            "description": "In parsecs.",
+            "title": "Distance",
+            "type": "number"
+          },
+          "distance_au": {
+            "title": "Distance Au",
+            "type": "number"
+          },
+          "distance_ly": {
+            "description": "In light years.",
+            "title": "Distance Ly",
+            "type": "number"
+          },
+          "fate": {
+            "anyOf": [
+              {
+                "enum": [
+                  "white dwarf",
+                  "neutron star or black hole"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fate"
+          },
+          "hydrogen_fused": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Each second, in 10\u2079 kg; null for stars that don't live on hydrogen.",
+            "title": "Hydrogen Fused"
+          },
+          "in_strip": {
+            "description": "In the instability strip, where stars pulsate.",
+            "title": "In Strip",
+            "type": "boolean"
+          },
+          "lifetime": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimated time on the main sequence, in 10\u2079 years.",
+            "title": "Lifetime"
+          },
+          "mass": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimated for a main sequence star, in masses of the Sun.",
+            "title": "Mass"
+          },
+          "mass_lost": {
+            "description": "Turned into light each second, in 10\u2079 kg.",
+            "title": "Mass Lost",
+            "type": "number"
+          },
+          "peak_wavelength": {
+            "description": "Where it shines most, in nm.",
+            "title": "Peak Wavelength",
+            "type": "number"
+          },
+          "power": {
+            "description": "In W.",
+            "title": "Power",
+            "type": "number"
+          },
+          "radius": {
+            "description": "In radii of the Sun.",
+            "title": "Radius",
+            "type": "number"
+          },
+          "radius_km": {
+            "title": "Radius Km",
+            "type": "number"
+          },
+          "region": {
+            "description": "Its place on the Hertzsprung-Russell diagram.",
+            "enum": [
+              "main_sequence",
+              "giant",
+              "supergiant",
+              "white_dwarf",
+              "none"
+            ],
+            "title": "Region",
+            "type": "string"
+          }
+        },
+        "required": [
+          "radius",
+          "radius_km",
+          "region",
+          "in_strip",
+          "distance",
+          "distance_ly",
+          "distance_au",
+          "brightness",
+          "peak_wavelength",
+          "power",
+          "mass_lost",
+          "hydrogen_fused",
+          "mass",
+          "lifetime",
+          "fate"
+        ],
+        "title": "StarsResult",
+        "type": "object"
+      },
+      "StarsSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "distance": {
+            "title": "Distance",
+            "type": "number"
+          },
+          "radius": {
+            "title": "Radius",
+            "type": "number"
+          },
+          "region": {
+            "enum": [
+              "main_sequence",
+              "giant",
+              "supergiant",
+              "white_dwarf",
+              "none"
+            ],
+            "title": "Region",
+            "type": "string"
+          }
+        },
+        "required": [
+          "radius",
+          "region",
+          "distance"
+        ],
+        "title": "StarsSummary",
+        "type": "object"
+      },
       "Stationarity": {
         "additionalProperties": false,
         "properties": {
@@ -40482,6 +42055,68 @@
         ]
       }
     },
+    "/api/v1/foundations/physics/energy-levels/info": {
+      "get": {
+        "operationId": "levels_info_api_v1_foundations_physics_energy_levels_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Levels Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/energy-levels/simulate": {
+      "post": {
+        "operationId": "simulate_levels_api_v1_foundations_physics_energy_levels_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LevelsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LevelsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Levels",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
     "/api/v1/foundations/physics/energy/info": {
       "get": {
         "operationId": "energy_info_api_v1_foundations_physics_energy_info_get",
@@ -40539,6 +42174,68 @@
           }
         },
         "summary": "Simulate Energy",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/fission/info": {
+      "get": {
+        "operationId": "fission_info_api_v1_foundations_physics_fission_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Fission Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/fission/simulate": {
+      "post": {
+        "operationId": "simulate_fission_api_v1_foundations_physics_fission_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FissionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FissionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Fission",
         "tags": [
           "foundations"
         ]
@@ -40663,6 +42360,68 @@
           }
         },
         "summary": "Simulate Gas Laws",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/gold-foil/info": {
+      "get": {
+        "operationId": "gold_foil_info_api_v1_foundations_physics_gold_foil_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Gold Foil Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/gold-foil/simulate": {
+      "post": {
+        "operationId": "simulate_gold_foil_api_v1_foundations_physics_gold_foil_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoldFoilRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoldFoilResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Gold Foil",
         "tags": [
           "foundations"
         ]
@@ -40839,6 +42598,68 @@
           }
         },
         "summary": "Simulate Foundations Gravity",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/greenhouse/info": {
+      "get": {
+        "operationId": "greenhouse_info_api_v1_foundations_physics_greenhouse_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Greenhouse Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/greenhouse/simulate": {
+      "post": {
+        "operationId": "simulate_greenhouse_api_v1_foundations_physics_greenhouse_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GreenhouseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GreenhouseResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Greenhouse",
         "tags": [
           "foundations"
         ]
@@ -41449,6 +43270,68 @@
           }
         },
         "summary": "Simulate Standing Waves",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/stars/info": {
+      "get": {
+        "operationId": "stars_info_api_v1_foundations_physics_stars_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Stars Info",
+        "tags": [
+          "foundations"
+        ]
+      }
+    },
+    "/api/v1/foundations/physics/stars/simulate": {
+      "post": {
+        "operationId": "simulate_stars_api_v1_foundations_physics_stars_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StarsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StarsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Simulate Stars",
         "tags": [
           "foundations"
         ]

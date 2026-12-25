@@ -26,6 +26,11 @@ import { RoundsScene } from "./RoundsScene";
 import { FirmScene } from "./FirmScene";
 import { ShareScene } from "./ShareScene";
 import { RefractionScene } from "./RefractionScene";
+import { GreenhouseScene } from "./GreenhouseScene";
+import { LevelsScene } from "./LevelsScene";
+import { FoilScene } from "./FoilScene";
+import { ReactorScene } from "./ReactorScene";
+import { StarScene } from "./StarScene";
 import { WaveScene } from "./WaveScene";
 
 type Scenes = { [K in KitId]?: (run: KitResponses[K]) => ReactNode };
@@ -68,5 +73,12 @@ export const SCENES: Scenes = {
   "physics.foundations.refraction": (run) => (
     <RefractionScene key={run.metadata.run_id} run={run} />
   ),
+  "physics.foundations.greenhouse": (run) => (
+    <GreenhouseScene key={run.metadata.run_id} run={run} />
+  ),
+  "physics.foundations.levels": (run) => <LevelsScene key={run.metadata.run_id} run={run} />,
+  "physics.foundations.gold_foil": (run) => <FoilScene key={run.metadata.run_id} run={run} />,
+  "physics.foundations.fission": (run) => <ReactorScene key={run.metadata.run_id} run={run} />,
+  "physics.foundations.stars": (run) => <StarScene key={run.metadata.run_id} run={run} />,
   "quant.foundations.probability": (run) => <PeopleScene key={run.metadata.run_id} run={run} />,
 };

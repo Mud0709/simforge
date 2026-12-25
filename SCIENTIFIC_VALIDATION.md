@@ -5353,3 +5353,51 @@ multiplier moves the demand curve at unchanged prices. Long-run monopolistic com
 shifts a firm's demand without changing its slope. Oligopoly is left out. Refraction has flat boundaries,
 one colour at a time and materials that absorb nothing. The Economics and Physics references were checked against the
 official guides; the Maths ones come from secondary sources.
+
+## IB Foundations, eighth set: climate, the atom and stars
+
+Models `physics.foundations.{greenhouse,levels,gold_foil,fission,stars}`, all v1.0.0. Code:
+`backend/src/simforge/foundations/physics/<module>/`. Tests: `test_climate_and_stars.py` and `test_nuclear.py` under
+`backend/tests/foundations/physics/`, the cases in `test_registry.py` and `test_golden_digests.py`; page text in
+`frontend/src/lib/foundations/kit/kit.test.ts`.
+
+**Status of the claims.** Greenhouse, energy levels, gold foil and stars are closed forms of their models, right to
+rounding; two of them (the warming curve and the particle's position in time) need one equation solved for its root.
+Fission's averages are exact and its single reaction is drawn by chance. The greenhouse absorption (78%), the shares
+of neutrons and the regions of the Hertzsprung-Russell diagram are illustrations, not measurements.
+
+### Formulas
+| Module | Formulas |
+|---|---|
+| Greenhouse | absorbed `(1 − a)S/4`; ground `σT⁴ = (1 − a)S/4 ÷ (1 − e/2)`; sent back `eσT⁴/2`; `C dT/dt = (1 − a)S/4 − (1 − e/2)σT⁴` with `C` of a layer of sea water |
+| Energy levels | `E = −13.606/n²` eV, `λ = hc/ΔE`, `r = n²a₀`, `mvr = nh/2π`; the nucleus stays still |
+| Gold foil | `tan(θ/2) = d/2b`, `d = 2Zke²/E`; closest `d/2 + √(d²/4 + b²)`; `R = 1.2 A^⅓` fm |
+| Fission | `k` = neutrons × product of the shares; steady rods `1 − 1/k₀`; `E = Δm × 931.494` MeV from atomic masses |
+| Stars | `L = 4πR²σT⁴`, `d = 1/p`, `λ = b/T`, `L = c²·dm/dt`; on the main sequence `L = M^3.5` and a life of `10 M/L` billion years |
+
+### Tested
+- **Hand-worked cases:** Earth at 254.6 K and 288.1 K, one black layer warming by `2^¼`; Bohr's ground state; a head-on
+  alpha at 45.5 fm and a right angle at half that offset; `k = 1.2`; 173.3 and 184.7 MeV; the Sun's 4.26 million tonnes a second.
+- **Measured values:** five hydrogen lines within 3 parts in 100,000 once the moving nucleus is allowed for (the page
+  leaves it out, so its wavelengths are 0.05% short); Earth's 288 K; the kind and the radius of eight known stars, the
+  radii within 12%.
+- **Independent references:** 25 random planets against LSODA (within 1e-7); 30 random alpha paths against DOP853 on
+  Newton's law (within 1e-4 of the path's size); 400 seeded reactions, whose mean lies within four standard errors.
+- **Refused:** a jump to the same level, and a nucleus with fewer nucleons than protons.
+
+### Per-run checks
+| Module | Checks |
+|---|---|
+| Greenhouse | `to_space`, `ground` and `layer` (in = out), `stored` (heat gained along a piece of the curve) |
+| Energy levels | `motion` (kinetic plus potential energy), `pull` (Coulomb's force is the centripetal force) |
+| Gold foil | `closest` (the drawn path), `angular_momentum` |
+| Fission | `neutrons` (all accounted for), `fuel`, `steady` |
+| Stars | `ratio` (the radius from the Sun's), `light` (brightness over a sphere) |
+
+### Known limitations
+The greenhouse model has one layer at one temperature, no clouds, winds, seasons or feedback such as melting ice. Bohr's
+circles are a picture; only their energies are right for hydrogen, and nothing here works for other atoms. The gold
+nucleus stays still, and only the electric force acts, so runs that touch the nucleus carry a warning. A red giant, for the page, has at least
+10 times the Sun's light. Fission treats all
+neutrons alike and a generation as one instant, calls a reaction steady when `k` is within 0.01 of 1, and leaves out some 20 MeV released later by decay. A star is a
+black body, and the mass and life of a main sequence star are rough scaling rules.

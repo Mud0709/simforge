@@ -885,6 +885,50 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         {"index_1": 1.33, "index_2": 1.71, "angle": 57.3, "wavelength": 533},
         None,
     ),
+    (  # Track A, P19
+        "physics.foundations.greenhouse",
+        "/api/v1/foundations/physics/greenhouse/simulate",
+        {
+            "solar_constant": 1523,
+            "albedo": 0.23,
+            "absorbed": 63,
+            "start_temperature": 271,
+            "water_depth": 37,
+        },
+        None,
+    ),
+    (  # Track A, P20
+        "physics.foundations.levels",
+        "/api/v1/foundations/physics/energy-levels/simulate",
+        {"start_level": 7, "end_level": 3},
+        None,
+    ),
+    (  # Track A, P21
+        "physics.foundations.gold_foil",
+        "/api/v1/foundations/physics/gold-foil/simulate",
+        {"energy": 7.7, "offset": 31, "protons": 47, "nucleons": 107},
+        None,
+    ),
+    (  # Track A, P22
+        "physics.foundations.fission",
+        "/api/v1/foundations/physics/fission/simulate",
+        {
+            "rods": 31,
+            "released": 2.43,
+            "escaped": 17,
+            "captured": 23,
+            "reaction": "xenon_strontium",
+            "power": 2700,
+            "seed": 7,
+        },
+        None,
+    ),
+    (  # Track A, P23
+        "physics.foundations.stars",
+        "/api/v1/foundations/physics/stars/simulate",
+        {"temperature": 9940, "luminosity": 25.4, "parallax": 0.379},
+        None,
+    ),
 ]
 
 

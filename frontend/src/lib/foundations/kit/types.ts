@@ -45,6 +45,11 @@ export interface KitResponses {
   "economy.foundations.market_power": Schemas["MarketPowerResponse"];
   "quant.foundations.inverse_normal": Schemas["InverseNormalResponse"];
   "physics.foundations.refraction": Schemas["RefractionResponse"];
+  "physics.foundations.greenhouse": Schemas["GreenhouseResponse"];
+  "physics.foundations.levels": Schemas["LevelsResponse"];
+  "physics.foundations.gold_foil": Schemas["GoldFoilResponse"];
+  "physics.foundations.fission": Schemas["FissionResponse"];
+  "physics.foundations.stars": Schemas["StarsResponse"];
   "quant.foundations.probability": Schemas["ProbabilityResponse"];
 }
 export type KitId = keyof KitResponses;

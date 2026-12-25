@@ -846,4 +846,123 @@ export const physics: Formulas = {
       unit: "nm",
     },
   ],
+  "physics.foundations.greenhouse": ({ parameters: p, result: r }) => [
+    {
+      finds: "Sunlight absorbed",
+      formula: "I = (1 − a) × S ÷ 4",
+      numbers: (n) => `(1 − ${n(p.albedo!)}) × ${n(p.solar_constant!)} ÷ 4`,
+      value: r.sunlight_absorbed,
+      unit: "W/m²",
+    },
+    {
+      finds: "Infrared the ground must give off",
+      formula: "I = sunlight absorbed ÷ (1 − ½e)",
+      numbers: (n) => `${n(r.sunlight_absorbed)} ÷ (1 − 0.5 × ${n(p.absorbed! / 100)})`,
+      value: r.ground_emits,
+      unit: "W/m²",
+      where: "The gases send half of what they absorb back down.",
+    },
+    {
+      finds: "Temperature of the ground",
+      formula: "I = σT⁴, so T = ⁴√(I ÷ σ)",
+      numbers: (n) => `√(√(${n(r.ground_emits)} ÷ (5.67 × 10⁻⁸)))`,
+      value: r.surface_temperature,
+      unit: "K",
+      where: "A fourth root is two square roots.",
+    },
+  ],
+  "physics.foundations.levels": ({ parameters: p, result: r }) => {
+    const [low, high] = [
+      Math.min(p.start_level!, p.end_level!),
+      Math.max(p.start_level!, p.end_level!),
+    ];
+    return [
+      {
+        finds: "Energy of the photon (HL)",
+        formula: "E = 13.6 ÷ n₁² − 13.6 ÷ n₂², lower level first",
+        numbers: () => `13.606 ÷ ${low}² − 13.606 ÷ ${high}²`,
+        value: r.photon_energy,
+        unit: "eV",
+      },
+      {
+        finds: "The same in joules",
+        formula: "1 eV = 1.60 × 10⁻¹⁹ J",
+        numbers: (n) => `${n(r.photon_energy)} × 1.602`,
+        value: r.photon_joules,
+        unit: "× 10⁻¹⁹ J",
+      },
+      {
+        finds: "Wavelength",
+        formula: "λ = hc ÷ E",
+        numbers: (n) => `1239.84 ÷ ${n(r.photon_energy)}`,
+        value: r.wavelength,
+        unit: "nm",
+        where: "hc is 1239.84 eV nm, or about 1240.",
+      },
+    ];
+  },
+  "physics.foundations.gold_foil": ({ parameters: p, result: r }) => [
+    {
+      finds: "Closest distance if aimed at the centre (HL)",
+      formula: "Eₖ = k × 2e × Ze ÷ d, so d = 2Z × ke² ÷ Eₖ",
+      numbers: (n) => `2 × ${n(p.protons!)} × 1.44 ÷ ${n(p.energy!)}`,
+      value: r.head_on,
+      unit: "fm",
+      where: "ke² is 1.44 MeV fm.",
+    },
+    {
+      finds: "Radius of the nucleus (HL)",
+      formula: "R = R₀ × ∛A",
+      numbers: (n) => `1.2 × ∛(${n(p.nucleons!)})`,
+      value: r.nuclear_radius,
+      unit: "fm",
+    },
+  ],
+  "physics.foundations.fission": ({ parameters: p, result: r }) => [
+    {
+      finds: "Neutrons that cause another fission",
+      formula: "neutrons × share that stays × not in the rods × not captured",
+      numbers: (n) =>
+        `${n(p.released!)} × ${n(1 - p.escaped! / 100)} × ${n(1 - p.rods! / 100)} × ${n(1 - r.captured_used / 100)}`,
+      value: r.multiplication,
+    },
+    {
+      finds: "Energy of one fission",
+      formula: "E = Δm × 931.5 MeV",
+      numbers: (n) => `${n(r.mass_lost)} × 931.5`,
+      value: r.energy,
+      unit: "MeV",
+    },
+    {
+      finds: "Fissions a second",
+      formula: "power ÷ energy of one fission",
+      numbers: (n) => `${n(p.power! / 1000)} ÷ ${n(r.energy_joules)} × 10`,
+      value: r.fissions_per_second,
+      unit: "× 10¹⁹",
+      where: "The power in 10⁹ W and the energy in 10⁻¹¹ J.",
+    },
+  ],
+  "physics.foundations.stars": ({ parameters: p, result: r }) => [
+    {
+      finds: "Radius, compared with the Sun’s",
+      formula: "L = 4πR²σT⁴, so R ÷ R☉ = √(L ÷ L☉) × (T☉ ÷ T)²",
+      numbers: (n) => `√(${n(p.luminosity!)}) × (5772 ÷ ${n(p.temperature!)})²`,
+      value: r.radius,
+    },
+    {
+      finds: "Distance",
+      formula: "d = 1 ÷ p",
+      numbers: (n) => `1 ÷ ${n(p.parallax!)}`,
+      value: r.distance,
+      unit: "pc",
+    },
+    {
+      finds: "Mass turned into light each second",
+      formula: "E = mc², so m = L ÷ c²",
+      numbers: (n) => `38.28 × ${n(p.luminosity!)} ÷ 8.987552`,
+      value: r.mass_lost,
+      unit: "× 10⁹ kg",
+      where: "The Sun gives 3.828 × 10²⁶ W, and c² is 8.987552 × 10¹⁶ m²/s².",
+    },
+  ],
 };

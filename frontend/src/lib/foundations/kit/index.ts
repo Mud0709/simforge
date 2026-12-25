@@ -33,6 +33,11 @@ import { fiscalPolicy } from "./fiscalPolicy";
 import { marketPower } from "./marketPower";
 import { inverseNormal } from "./inverseNormal";
 import { refraction } from "./refraction";
+import { greenhouse } from "./greenhouse";
+import { levels } from "./levels";
+import { goldFoil } from "./goldFoil";
+import { fission } from "./fission";
+import { stars } from "./stars";
 import type { KitId, KitModule, KitResponse, KitResponses } from "./types";
 
 export const KIT: { readonly [K in KitId]: KitModule<KitResponses[K]> } = {
@@ -67,6 +72,11 @@ export const KIT: { readonly [K in KitId]: KitModule<KitResponses[K]> } = {
   "economy.foundations.market_power": marketPower,
   "quant.foundations.inverse_normal": inverseNormal,
   "physics.foundations.refraction": refraction,
+  "physics.foundations.greenhouse": greenhouse,
+  "physics.foundations.levels": levels,
+  "physics.foundations.gold_foil": goldFoil,
+  "physics.foundations.fission": fission,
+  "physics.foundations.stars": stars,
   "quant.foundations.probability": probability,
 };
 

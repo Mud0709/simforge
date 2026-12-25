@@ -601,6 +601,36 @@ dispersion and lenses.
   Interference is on its own page (P6). The share that is reflected goes beyond the syllabus.
 - **Validation:** hand-worked cases; the ray against the path of least time; Brewster's angle.
 
+#### P19. The greenhouse effect (cost S)
+**Status: built (2026-12-25)** as `physics.foundations.greenhouse`, page `/foundations/physics/greenhouse`. Not built: the
+separate gases and their absorption spectra (the page describes them in words).
+- **Syllabus:** Physics B.2: solar constant, albedo, emissivity, `σT⁴`, energy balance, the greenhouse effect.
+- **Validation:** hand-worked cases; the warming curve against a numerical solution for 25 random planets.
+
+#### P20. Energy levels (cost S)
+**Status: built (2026-12-25)** as `physics.foundations.levels`, page `/foundations/physics/energy-levels`. Hydrogen only.
+- **Syllabus:** Physics E.1: discrete levels, emission and absorption spectra, `E = hf`; HL: `E = −13.6/n²` and Bohr's
+  quantised angular momentum.
+- **Validation:** five measured hydrogen lines; Bohr's ground state.
+
+#### P21. The gold foil experiment (cost M)
+**Status: built (2026-12-25)** as `physics.foundations.gold_foil`, page `/foundations/physics/gold-foil`.
+- **Syllabus:** Physics E.1: the experiment and what it showed; HL: `R = R₀A^⅓`, nuclear density, the closest distance
+  of a head-on particle, deviations at high energy. The formula for the angle goes beyond the syllabus.
+- **Validation:** hand-worked cases; 30 random paths against a numerical solution of Newton's law.
+
+#### P22. Fission (cost M)
+**Status: built (2026-12-25)** as `physics.foundations.fission`, page `/foundations/physics/fission`. Not built: waste over time.
+- **Syllabus:** Physics E.4: chain reaction, control rods, moderator, energy released.
+- **Validation:** hand-worked cases; the mean of 400 random reactions.
+
+#### P23. Fusion and stars (cost S)
+**Status: built (2026-12-25)** as `physics.foundations.stars`, page `/foundations/physics/stars`. Not built: a star's life as
+an animation.
+- **Syllabus:** Physics E.5: the Hertzsprung-Russell diagram, radius from temperature and luminosity, stellar parallax,
+  fusion as the source of energy, the effect of mass on a star's end.
+- **Validation:** the Sun by hand; radius and kind of eight known stars.
+
 #### P11. Measurement uncertainty and graphing (cost M; high IA value)
 **Status: built (2026-12-15)** as `physics.foundations.uncertainty` and
 `physics.foundations.graphing`, pages `/foundations/physics/uncertainty` and

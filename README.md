@@ -312,6 +312,11 @@ or taxes its way towards full employment (`/foundations/economy/fiscal-policy`, 
 (`/foundations/economy/market-power`, 2.11 HL), working backwards from a probability
 (`/foundations/quant/inverse-normal`, AA 4.9 and 4.12) and light at the edge of glass (`/foundations/physics/refraction`, C.3).
 
+**IB Foundations: climate, the atom and stars** (Track A). Why Earth is 33 K warmer than sunlight alone would make it
+(`/foundations/physics/greenhouse`, B.2), the colours of hydrogen (`/foundations/physics/energy-levels`, E.1), the bounce
+that revealed the nucleus (`/foundations/physics/gold-foil`, E.1), a chain reaction held by control rods
+(`/foundations/physics/fission`, E.4) and the size of a star that looks like a dot (`/foundations/physics/stars`, E.5).
+
 **Dataset profile** (`/quant/datasets`, the first Quant Research Lab feature). Upload a CSV
 file (UTF-8, at most 2 MiB and 50,000 rows) or use a bundled synthetic sample, and see what
 is actually in it: row and column counts, inferred column types (with the reason for each,

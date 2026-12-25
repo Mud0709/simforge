@@ -108,6 +108,11 @@ export const PAGES = [
   page("economy.foundations.market_power", "/foundations/economy/market-power", "Run"),
   page("quant.foundations.inverse_normal", "/foundations/quant/inverse-normal", "Run"),
   page("physics.foundations.refraction", "/foundations/physics/refraction", "Run"),
+  page("physics.foundations.greenhouse", "/foundations/physics/greenhouse", "Run"),
+  page("physics.foundations.levels", "/foundations/physics/energy-levels", "Run"),
+  page("physics.foundations.gold_foil", "/foundations/physics/gold-foil", "Run"),
+  page("physics.foundations.fission", "/foundations/physics/fission", "Run"),
+  page("physics.foundations.stars", "/foundations/physics/stars", "Run"),
   page("physics.foundations.deflection", "/foundations/physics/deflection", "Run"),
   page("quant.foundations.probability", "/foundations/quant/probability", "Run"),
 ];
