@@ -48,3 +48,4 @@ frontend/test-results/
 # Personal Claude Code settings (scripts/connect_vault.py writes the vault rules here)
 .claude/settings.local.json
 CLAUDE.local.md
+backend/packed_libraries.zip

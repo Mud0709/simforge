@@ -8,6 +8,7 @@ import { EARLY_SCRIPT } from "@/lib/early";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
+import { WAKE_SCRIPT } from "@/lib/api/waking";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { WakeServer } from "@/components/WakeServer";
 import "./globals.css";
@@ -23,7 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + EARLY_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + EARLY_SCRIPT + WAKE_SCRIPT }} />
         <a className="skip-link" href="#main">
           Skip to content
         </a>

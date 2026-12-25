@@ -6,7 +6,6 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
-    "uvicorn[standard]>=0.30",
     "pydantic>=2.8",
     "pydantic-settings>=2.4",
     "numpy>=2.0",
@@ -17,6 +16,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "uvicorn[standard]>=0.30",  # serves a copy of your own; the public host has its own server
     "pytest>=8.3",
     "pytest-cov>=5.0",
     "httpx2>=0.1",
@@ -59,6 +59,10 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "NPY", "PT", "C4"]
+
+[tool.vercel.scripts]
+# Above 225 MB the public host leaves the libraries out and downloads them at every start.
+build = "python scripts/slim_libraries.py"
 
 [tool.mypy]
 python_version = "3.12"

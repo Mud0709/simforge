@@ -1,4 +1,4 @@
-Last updated: 2026-12-25, motion joined with the new look, on `feature/flowing-motion`
+Last updated: 2026-12-25, a shorter first run on the public site, on `feature/first-run-wait`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,7 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge #109 once its CI is green, then time a first run on the live site after a quiet spell.
+Merge #110 (`feature/first-run-wait`) once its CI is green. The host builds only `main`, so then time a first run on the
+live site after 10 quiet minutes, and look in the host's log: "Installing runtime dependencies" must be gone.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -27,7 +28,15 @@ Merge #109 once its CI is green, then time a first run on the live site after a 
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## In review: motion between and inside pages (2026-12-25)
+## Last task: a shorter first run on the public site (2026-12-25)
+- **Cause, from the host's log:** it downloaded all libraries at every start (2.2 to 2.5 s), then imported every
+  lab. A run pressed early started a second server from nothing.
+- **Now:** libraries packed in, a page's models imported on demand, the start asked for by the page's text, and a
+  run waits for that start (ARCHITECTURE decision 37).
+- **Checked:** the host's own build tool makes the bundle here, twice in a row on a kept environment; all registered
+  models give the same digests in it. Not checked: the live site. If its build fails, the host keeps the previous version online.
+
+## Merged: motion between and inside pages (2026-12-25)
 - **#109:** what is chosen grows into its simulator and shrinks back on leaving; the page rises in piece by
   piece; drawings, graphs, menus, folds and buttons move a little (ARCHITECTURE decision 44, `app/motion.css`,
   `lib/motion/`).
@@ -43,16 +52,6 @@ Merge #109 once its CI is green, then time a first run on the live site after a 
 - **#103:** a new run keeps the page's speed, and a reload brings back the last saved run, its settings and the
   speed (decisions 23, 42); not for changes never run, lesson runs or the Quant Lab pages.
 - **#106:** the public site sends a run once more when the connection drops, and says so (decision 37).
-
-## Before that: a faster public site (2026-12-24)
-- A page with models wakes the server when it opens; a run shows a moving line and the reason for a wait; pages
-  load a 1.4 MB build of Plotly instead of 4.6 MB (ARCHITECTURE decisions 7, 37).
-
-## Before that: eight IB pages (2026-12-24)
-- **#95:** springs (A.2, A.3), a ball in a fluid (A.2), resistance of wires and sensors (B.5), background count
-  and decay chains (E.3), a Sankey diagram on the energy page, and four learning log drafts. Reviewed.
-- **#91:** travelling waves (C.2), two-source interference (C.3), monetary policy (Econ 3.5), conditional
-  probability (AA 4.6, 4.11, 4.13), each with a picture, a worked formula, practice questions and a guide chapter.
 
 ## Before that: wind on the projectiles and the figure-eight orbit (2026-12-24)
 - **Wind:** a steady, level wind on both projectile pages. With none, every number is as before, so versions

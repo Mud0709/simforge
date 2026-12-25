@@ -105,13 +105,15 @@ simforge/
 │   │   ├── persistence/             SQLite experiment log (stdlib sqlite3)
 │   │   ├── api/                     FastAPI routes (physics, oscillator, economy, quant, experiments; each
 │   │   │                              model's registry entry sits next to its route),
+│   │   │                              app.py (app factory, OnDemand for the public site),
 │   │   │                              runs.py (ModelEntry + the shared run path), registry.py
 │   │   │                              (every model by id), recording.py (run metadata +
 │   │   │                              experiment log), errors, body_limit.py (request-size guard),
 │   │   │                              rerun.py (the refusals shared by replay and recompute),
 │   │   │                              replay.py, outputs.py (recomputed outputs, roadmap 1.6)
 │   │   ├── config.py                Settings from SIMFORGE_* environment variables
-│   │   └── main.py                  App factory
+│   │   ├── packed_libraries.py      Unpacks pandas and statsmodels on the public host
+│   │   └── main.py                  The whole API, for a server of your own
 │   ├── tests/                       pytest: physics/, economy/, quant/ (reference tests), api/,
 │   │                                persistence
 │   └── scripts/export_openapi.py    Writes the API contract for the frontend
@@ -1157,16 +1159,29 @@ its own log refuses a sent run. `metadata` is outside the output digest, so no d
 
 **Hosting.** `vercel.json` deploys both halves as one Vercel project: `/api/*` goes to FastAPI
 (`backend/hosted.py`), everything else to Next.js, so there is still one origin and no CORS. The
-host installs the libraries (about 280 MB) but not SimForge's own package, so `hosted.py` puts `src`
-on the import path. Alternatives: one shared list (strangers could read and rename
+host first installed the libraries but not SimForge's own package, so `hosted.py` puts `src` first
+on the import path; its 2026-12 build tool installs both. Alternatives: one shared list (strangers could read and rename
 runs) and no saving online. Considered and not chosen: a fractional CPU for the ~10 s gas run.
 
-**The host sleeps when idle.** Measured on the public site on 2026-12-24: a projectile run took 8.3 s
-after 9 quiet minutes and 0.2 s straight after. Nearly all of it is Python loading its libraries.
-- *Start early:* `WakeServer` asks for `/api/v1/health` when a page with models opens, and again when a
-  setting changes after 4 quiet minutes (`lib/api/waking.ts`). It does nothing on a server of your own.
-- *Load less:* pandas, statsmodels and `scipy.signal` are imported inside the functions that use them,
-  so a start loads 1,411 modules instead of 2,003. The first run that needs one waits for it instead.
+**The host sleeps when idle.** Measured on the public site: a projectile run after a quiet spell took 8.3 s
+on 2026-12-24 and 6.6 s on 2026-12-25, against 0.2 s straight after. The run itself takes milliseconds.
+- *Download nothing:* above 225 MB the host leaves the libraries out and downloads them at **every start**
+  (2.2 and 2.5 s in its log). So its build runs `scripts/slim_libraries.py`: the libraries' own tests go, and
+  pandas and statsmodels are zipped; `simforge/packed_libraries.py` unpacks them when a run first imports
+  one. Their installation records are zipped with them, because the host reuses the environment for its next
+  build and would take them for installed. That leaves room for most compiled code too. Uvicorn is a development dependency, because the host has its own.
+- *Load only what was asked for:* `hosted.py` runs `OnDemand` (`api/app.py`), which imports a routes module at
+  its first request. `ROUTES` lists each module's addresses; a test compares it with the real routes. A
+  saved run's replay and the API docs still load everything. pandas, statsmodels, `scipy.stats` (where few models
+  of a module need it) and `scipy.signal` are imported inside the functions that use them.
+- *Start early:* a small script in the page's text (`WAKE_SCRIPT` in `lib/api/waking.ts`) asks for
+  `/api/v1/health?page=...` before the rest of the code arrives, which gets that page's models ready.
+  `WakeServer` does the same on each move to another page, and when a setting changes after 4 quiet minutes.
+- *One start at a time:* a run pressed meanwhile waits for that start, at most 6 s. Sent at once it went to a
+  second server, which started from nothing as well (two starts in the host's log). None of this happens on a
+  server of your own.
+- *Measured here:* the bundle that the host's own build tool makes answers its first projectile run 1.1 s
+  after its process starts, on a cloud machine. The public site has not been timed with it yet.
 - *Say so:* after 0.6 s a run shows a moving line, the seconds so far and, after 3 s, whether
   the server was asleep (`CancelRun.tsx`).
 - *A dropped connection:* the browser sends a run once more after 0.5 s and says so (`lib/api/client.ts`).
@@ -1556,7 +1571,8 @@ photographs (they would say nothing about the model).
    `ASSUMPTIONS`, `run()`).
 2. Write reference tests *first*. List them in `SCIENTIFIC_VALIDATION.md`.
 3. Add a route in `api/routes/` with the model's `ModelEntry` next to it, call
-   `execute(entry, ...)` from the endpoint, and add the entry to `api/registry.py`. The
+   `execute(entry, ...)` from the endpoint, and add the entry to `api/registry.py`. A new routes module, or
+   an address outside its module's others, also goes in `ROUTES` (`api/app.py`; a test fails without it). The
    registry test then checks that stored inputs rebuild the same computation.
 4. Run `make api-types`, then build the UI in `frontend/src/components/` inside `Workspace`
    (a study: inside `Bench`), in a `ModelPage` (it brings the page transition), with its route in `src/app/` and its entry in

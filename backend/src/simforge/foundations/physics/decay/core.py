@@ -13,7 +13,6 @@ import math
 from collections.abc import Sequence
 
 import numpy as np
-from scipy.stats import binom
 
 DISPLAY_POINTS = 200  # intervals; at most 201 display points (plan D9)
 FIT_MIN_EXPECTED = 100.0  # plan D5(c): expected total R·N₀·q at a fitted time
@@ -43,6 +42,8 @@ def simulate(
 
 def band(n0: int, q: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Pointwise 2.5 % and 97.5 % quantiles of Binomial(N₀, q): smallest k with CDF ≥ level."""
+    from scipy.stats import binom  # slow to load, and only this needs it
+
     return np.asarray(binom.ppf(0.025, n0, q)), np.asarray(binom.ppf(0.975, n0, q))
 
 
