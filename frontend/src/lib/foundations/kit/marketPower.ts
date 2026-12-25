@@ -248,7 +248,10 @@ export const marketPower: KitModule<R> = {
       rows: [
         ["Units a day", r.quantity],
         ["Price ($)", r.price],
-        ["Marginal revenue ($)", r.marginal_revenue],
+        [
+          r.capped ? "Marginal revenue without the limit ($)" : "Marginal revenue ($)",
+          r.marginal_revenue,
+        ],
         ["Marginal cost ($)", r.marginal_cost],
         ["Average cost ($)", r.average_cost ?? "none made"],
         ["Revenue ($ a day)", r.revenue],

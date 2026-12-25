@@ -62,6 +62,11 @@ def test_crowding_out() -> None:
     none_left = policy(crowding_out=100)
     assert none_left.spending_change == 0
     assert none_left.closing_spending is None
+    # −60 + 70 × 65/70 − 5 is 0, which floats miss by 1e-14.
+    none = policy(
+        saved=0, imported=5, taxed=30, government_change=-60, tax_change=-70, crowding_out=50
+    )
+    assert none.first_round == 0
     # Paid for by taxes, nothing is borrowed, so nothing is crowded out.
     assert policy(crowding_out=100, tax_change=40).investment_change == 0
 

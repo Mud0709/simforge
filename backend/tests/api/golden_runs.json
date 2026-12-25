@@ -3279,7 +3279,7 @@
  {
   "model_id": "economy.foundations.fiscal_policy",
   "model_version": "1.0.0",
-  "output_digest": "a24a743aee6ddd168e79fe669e5941f4dc8b8a12914d6db0ed2f236e816f83e7",
+  "output_digest": "e972952b65ffbe4cba0782161c9f7f877339f41b5aa4a570b20932c1dd010eaf",
   "inputs": {
    "ad_slope": 5.0,
    "crowding_out": 31.0,

@@ -71,6 +71,8 @@ def _through(n1: float, n2: float, sine: float) -> float | None:
 
 def _reflected(n1: float, n2: float, degrees: float) -> float:
     """Fresnel's formulas, averaged over the two directions of polarisation."""
+    if n1 == n2:
+        return 0.0  # no boundary for the light, up to 90°
     s1, c1 = math.sin(math.radians(degrees)), math.cos(math.radians(degrees))
     s2 = _through(n1, n2, s1)
     if s2 is None:

@@ -110,9 +110,11 @@ class FiscalPolicyInputs(KitInputs):
         return self.crowding_out / 100 * (self.tax_change - self.government_change)
 
     def first_round(self) -> float:
-        return (
-            self.government_change - self.tax_change * self.tax_effect() + self.investment_change()
-        )
+        taxes = self.tax_change * self.tax_effect()
+        total = self.government_change - taxes + self.investment_change()
+        # Parts that cancel leave a rounding error, which would look like a tiny change.
+        size = abs(self.government_change) + abs(taxes)
+        return 0.0 if abs(total) < 1e-12 * size else total
 
     def economy(self) -> FoundationsAdAsInputs:
         """The same economy on the AD-AS page, with this policy's change in spending."""

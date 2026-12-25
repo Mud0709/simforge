@@ -61,7 +61,9 @@ class MarketPowerInputs(KitInputs):
 
     @model_validator(mode="after")
     def _someone_would_pay(self) -> Self:
-        if self.market != "perfect" and self.top_price <= self.first_cost:
+        # In the long run entry and exit decide where a monopolistic firm's demand ends.
+        entry = self.market == "monopolistic" and self.horizon == "long"
+        if self.market != "perfect" and not entry and self.top_price <= self.first_cost:
             raise ValueError(
                 f"the first unit costs ${self.first_cost:g} to make and nobody would pay more than "
                 f"${self.top_price:g}: raise what buyers would pay, or lower the cost"

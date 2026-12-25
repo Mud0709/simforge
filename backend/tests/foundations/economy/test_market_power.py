@@ -120,3 +120,4 @@ def test_a_product_nobody_would_pay_for_is_refused() -> None:
     with pytest.raises(ValidationError, match="nobody would pay more"):
         MarketPowerInputs(top_price=4)
     MarketPowerInputs(top_price=4, market="perfect")  # not used there
+    MarketPowerInputs(top_price=4, market="monopolistic", horizon="long")

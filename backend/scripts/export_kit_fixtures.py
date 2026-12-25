@@ -345,6 +345,12 @@ CASES: list[tuple[str, str, dict[str, Any]]] = [
     ("fiscal-policy: multiplier", E + "fiscal-policy", {"rounds": "all"}),
     ("fiscal-policy: tax cut", E + "fiscal-policy", {"government_change": 0, "tax_change": -40}),
     ("fiscal-policy: closes", E + "fiscal-policy", {"rounds": "all", "government_change": 65}),
+    ("fiscal-policy: no gap before", E + "fiscal-policy", {"spending": 1000}),
+    (
+        "fiscal-policy: crowded in",
+        E + "fiscal-policy",
+        {"tax_change": 120, "crowding_out": 50},
+    ),
     ("fiscal-policy: crowded out", E + "fiscal-policy", {"crowding_out": 100}),
     (
         "fiscal-policy: cut",

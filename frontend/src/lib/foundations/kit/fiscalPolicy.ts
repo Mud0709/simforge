@@ -8,7 +8,7 @@ import type { FormValues, KitModule, KitResponses } from "./types";
 type R = KitResponses["economy.foundations.fiscal_policy"];
 const S = "FiscalPolicyRequest";
 const allRounds = (v: FormValues) => v.rounds === "all";
-/** One round shows these shares only through taxes: part of a tax cut is saved or spent abroad. */
+/** In one round these shares matter only for taxes: part of a tax cut is saved or spent abroad. */
 const shares = (v: FormValues) => allRounds(v) || Number(v.tax_change) !== 0;
 const nothing = (v: number) => Math.abs(v) < 1e-9;
 
@@ -34,6 +34,10 @@ function gap({ parameters: p, result: r }: R): string {
   if (p.government! + closing < 0)
     return ` Even spending nothing at all would not close the ${kind} gap.`;
   const g = p.government_change!;
+  if (nothing(closing)) {
+    const what = g > 0 ? "extra spending" : g < 0 ? "cut in spending" : "tax change";
+    return ` Without the ${what} there would be no gap.`;
+  }
   const [now, need] = apart(Math.abs(g), Math.abs(closing), billion);
   const more = closing > 0;
   const to = more ? `spend ${need} more` : `cut its spending by ${need}`;
@@ -49,7 +53,7 @@ function answer(run: R): string {
     return `The government changes nothing, so output stays at ${billion(a.output)}. Change its spending or its taxes to see which curve moves.`;
   if (nothing(r.spending_change))
     return p.crowding_out! > 0 && !nothing(r.investment_change)
-      ? `${cause(run)}, but total spending doesn't change: firms invest ${billion(Math.abs(r.investment_change))} ${r.investment_change < 0 ? "less" : "more"}. The policy is completely crowded out, and output stays at ${billion(a.output)}.`
+      ? `${cause(run)}, but total spending doesn't change: firms invest ${billion(Math.abs(r.investment_change))} ${r.investment_change < 0 ? "less" : "more"}. ${r.investment_change < 0 ? "The policy is completely crowded out, and" : "That makes up for all of it, so"} output stays at ${billion(a.output)}.`
       : `${cause(run)}, but total spending at home doesn't change, so output stays at ${billion(a.output)}.`;
   const more = r.spending_change > 0;
   const [y0, y1] = apart(b.output, a.output, billion);
@@ -101,13 +105,10 @@ export const fiscalPolicy: KitModule<R> = {
           }),
           when: shares,
         },
-        {
-          field: spec(S, "taxed", "Taxed of each extra $100", "$ (MPT × 100)", {
-            slider: { min: 0, max: 50, step: 1 },
-            plain: "Tax on extra income goes back to the government.",
-          }),
-          when: shares,
-        },
+        spec(S, "taxed", "Taxed of each extra $100", "$ (MPT × 100)", {
+          slider: { min: 0, max: 50, step: 1 },
+          plain: "Tax on extra income goes back to the government.",
+        }),
         {
           field: spec(S, "imported", "Spent on imports of each extra $100", "$ (MPM × 100)", {
             slider: { min: 0, max: 40, step: 1 },
@@ -171,7 +172,7 @@ export const fiscalPolicy: KitModule<R> = {
       government: "Budget balance",
       revenue: "Budget balance",
       saved: ["Multiplier", "Output"],
-      taxed: ["Multiplier", "Output"],
+      taxed: ["Multiplier", "Output", "Budget balance"],
       imported: ["Multiplier", "Output"],
     },
   }),
