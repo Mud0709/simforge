@@ -60,6 +60,8 @@ give feedback.
 - [Part 27 — IB Foundations: monetary policy](#part-27--ib-foundations-monetary-policy)
 - [Part 28 — IB Foundations: shared resources](#part-28--ib-foundations-shared-resources)
 - [Part 29 — IB Foundations: the Phillips curve](#part-29--ib-foundations-the-phillips-curve)
+- [Part 30 — IB Foundations: fiscal policy](#part-30--ib-foundations-fiscal-policy)
+- [Part 31 — IB Foundations: market power](#part-31--ib-foundations-market-power)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ---
@@ -2694,6 +2696,89 @@ model expectations properly.
 ### 29.5 Exercises (no solutions)
 - **EE29.1** Inflation is 10% and expected. How much extra unemployment, and for how long, brings it to 4%?
 - **EE29.2** Draw the same story in an AD-AS diagram with an upward-sloping SRAS.
+
+## Part 30 — IB Foundations: fiscal policy
+
+`/foundations/economy/fiscal-policy`, model `economy.foundations.fiscal_policy` v1.0.0. The economy is the one of the
+AD-AS page.
+
+### 30.1 A government in a slump **[IB 3.6]**
+The economy makes $935 billion a year and could make $1000 billion. The missing 65 is a **recessionary gap**: people
+and machines have nothing to do. The government can fill it by buying more itself, or by taxing less so that
+others buy more. Both are **expansionary** and move aggregate demand to the right. Against inflation it does the
+opposite.
+
+Spend $40 billion more and output rises by only $20 billion. The other half went into higher prices, because on
+the sloping part of the supply curve firms can make more only at higher cost.
+
+### 30.2 Spending beats a tax cut **[IB 3.6]**
+A new school is $40 billion of demand straight away. Of a tax cut, households save a part and spend a part on
+imports, so less reaches firms at home: $26.7 billion with the page's numbers.
+
+<!-- src: backend/src/simforge/foundations/economy/fiscal_policy/model.py:151-153 -->
+```python
+    n = SHOWN_ROUNDS if r.rounds == "all" else 1
+    each = [first * (1 - leak) ** i for i in range(n)]
+    running = [sum(each[: i + 1]) for i in range(n)]
+```
+
+### 30.3 Money that is spent again **[IB 3.6, HL]**
+What the builders earn, they spend too, minus what leaks out: saving, tax and imports. If half leaks away, the rounds
+are 40, 20, 10, 5 ... and add up to 80. That is the **multiplier**, `1/(MPS + MPT + MPM)`. In the code `each` holds
+the rounds and `leak` is the sum of the three shares. Below them the multiplier is used directly, so the answer does
+not depend on how many rounds are drawn.
+
+### 30.4 What it costs **[IB 3.6, HL]**
+The budget goes from a deficit of 10 to one of 45, not 50: people earn more, so they pay more tax. To borrow, the
+government competes with firms for loans. Interest rates rise and firms invest less: **crowding out**. At 100% the
+policy moves nothing.
+
+**Checkpoint:** the government spends 30 more and also taxes 30 more. Why does demand still rise?
+
+### 30.5 Exercises (no solutions)
+- **EE30.1** Saving 10%, tax 25% and imports 15%: find the multiplier. What is it for a country that imports 40%?
+- **EE30.2** Use it to find the extra spending that closes the gap, then check it. (AD has to rise by $130 billion.)
+
+## Part 31 — IB Foundations: market power
+
+`/foundations/economy/market-power`, model `economy.foundations.market_power` v1.0.0. All of it is HL.
+
+### 31.1 One more unit **[IB 2.11, HL]**
+A monopoly must lower its price to sell one more, and it lowers it for **all** units. So **marginal revenue** falls
+faster than the price: `P = 20 − 0.12Q`, but `MR = 20 − 0.24Q`. As long as the next unit brings in more than it costs,
+making it adds profit. The firm stops where `MR = MC`: 50 units. Buyers will pay $14 for that many.
+
+<!-- src: backend/src/simforge/foundations/economy/market_power/model.py:106-107 -->
+```python
+        quantity = (a - c) / (2 * (b + d))
+        price = a - b * quantity
+```
+
+### 31.2 Who pays **[IB 2.11, HL]**
+The 51st unit would cost about $8 and somebody would pay almost $14 for it. It isn't made, because selling it would
+push down the price of the other 50. All those missing trades, up to 80 units where demand meets `MC`, are the
+**welfare loss**: a triangle of $90 a day.
+
+Raise the fixed costs and nothing changes but the profit. They are the same at every output, so they can't change
+which output is best.
+
+### 31.3 Other markets **[IB 2.11, HL]**
+- **Perfect competition:** thousands of farms sell the same wheat. Each takes the price as it is, so `MR = P` and it
+  produces where `P = MC`. Profit draws in new farms until it is gone. Then `P` is the lowest average cost.
+- **Monopolistic competition:** cafés that each differ a little. One has some power over its price, but rivals take
+  buyers away until its demand curve just touches `AC`. The profit is normal, and there is still a small welfare loss.
+
+### 31.4 A price limit
+Set at $10.40 it makes the monopoly choose 80 units, because every unit then sells for the same price. Lower than that,
+the last units cost more than they bring in: the firm makes fewer and there is a shortage.
+
+The page has no **oligopoly**. There the best choice depends on what a few rivals do, which needs a payoff matrix.
+
+**Checkpoint:** why is a monopoly's price always on the elastic part of its demand curve?
+
+### 31.5 Exercises (no solutions)
+- **EE31.1** With `P = 30 − 0.1Q` and `MC = 6 + 0.1Q`, find the monopoly's output, its price and the welfare loss.
+- **EE31.2** Find the fixed costs at which the default monopoly makes only normal profit.
 
 ## Appendix — Symbol table
 

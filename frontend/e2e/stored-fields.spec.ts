@@ -832,6 +832,42 @@ const CASES: [string, string, Record<string, unknown>][] = [
     { charge_1: 3.7, charge_2: -1.3, distance: 7.1, point_x: 2.9, point_y: -3.3 },
   ],
   [
+    "economy.foundations.fiscal_policy (every round)",
+    "/foundations/economy/fiscal-policy/simulate",
+    {
+      rounds: "all",
+      government_change: -37,
+      tax_change: 13,
+      saved: 7,
+      taxed: 23,
+      imported: 19,
+      crowding_out: 31,
+    },
+  ],
+  [
+    "economy.foundations.market_power (long run)",
+    "/foundations/economy/market-power/simulate",
+    {
+      market: "monopolistic",
+      horizon: "long",
+      top_price: 23.1,
+      demand_slope: 0.17,
+      first_cost: 3.7,
+      cost_rise: 0.053,
+      fixed_cost: 230,
+    },
+  ],
+  [
+    "quant.foundations.inverse_normal (two values)",
+    "/foundations/quant/inverse-normal/simulate",
+    { find: "both", value_1: 13.7, probability_1: 0.23, value_2: 29.3, probability_2: 0.87 },
+  ],
+  [
+    "physics.foundations.refraction (out of glass)",
+    "/foundations/physics/refraction/simulate",
+    { index_1: 1.61, index_2: 1.07, angle: 31.7, wavelength: 470 },
+  ],
+  [
     "physics.foundations.deflection (alpha)",
     "/foundations/physics/deflection/simulate",
     { particle: "alpha", speed: 1.7, voltage: 730, gap: 3.1, length: 8.3, magnetic: 13 },

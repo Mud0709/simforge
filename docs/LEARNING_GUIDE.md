@@ -150,6 +150,7 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part F20 — IB Foundations: background count and decay chains](#part-f20--ib-foundations-background-count-and-decay-chains)
 - [Part F21 — IB Foundations: the electric field of two charges](#part-f21--ib-foundations-the-electric-field-of-two-charges)
 - [Part F22 — IB Foundations: a charge between two plates](#part-f22--ib-foundations-a-charge-between-two-plates)
+- [Part F23 — IB Foundations: refraction](#part-f23--ib-foundations-refraction)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -3382,7 +3383,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:318-330 -->
+<!-- src: backend/src/simforge/api/outputs.py:330-342 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -8203,6 +8204,41 @@ a tenth of the speed of light, relativity would change the numbers by about half
 - **EF22.2** Set the voltage to 0 and type in a magnetic field of 25 mT. The electron comes back out. Predict how far below
   the entrance it comes out.
 
+## Part F23 — IB Foundations: refraction
+
+`/foundations/physics/refraction`, model `physics.foundations.refraction` v1.0.0.
+
+### F23.1 Why light turns **[IB C.3]**
+Think of a marching band that walks at an angle from a road into mud. The people who reach the mud first slow down
+first, so the row turns. Light does the same. In glass of index 1.5 it travels at `c/1.5`, and the side of the beam
+that arrives first slows down first. If it arrives head-on, the whole row slows down at once and nothing turns.
+
+The crests can't break apart at the boundary: along it, both sides must have the same number of crests per length.
+That gives **Snell's law**, `n₁ sin θ₁ = n₂ sin θ₂`. The angles are measured from the normal. The frequency stays, so the
+wavelength shrinks with the speed.
+
+### F23.2 When it can't get out **[IB C.3]**
+From glass into air light bends away from the normal. At 41.8° the refracted ray would lie along the surface, `sin θ₂ = 1`.
+That is the **critical angle**, `sin θc = n₂/n₁`. Beyond it Snell's law asks for a sine above 1, which no angle has:
+
+<!-- src: backend/src/simforge/foundations/physics/refraction/model.py:68-69 -->
+```python
+    s = n1 * sine / n2
+    return s if s <= 1 else None
+```
+
+Then all the light is reflected. Optical fibres work this way. It never happens going into the denser side.
+
+### F23.3 The part that turns back
+Even clear glass reflects a little, 4% head-on, which is why you see yourself in a window at night. The page uses
+Fresnel's formulas for it. They are not in the syllabus; the shape of the curve is what to look at.
+
+**Checkpoint:** a straw in water looks bent. Which way does the light from its end turn as it leaves the water?
+
+### F23.4 Exercises (no solutions)
+- **EF23.1** Find the critical angle from diamond (2.42) into water (1.33), and compare it with diamond into air.
+- **EF23.2** Light passes through a flat window, 1.5 cm thick, at 40°. In which direction does it leave?
+
 ## Appendix — Symbol table
 
 | Symbol | Meaning | Units | Code name |
@@ -8298,6 +8334,8 @@ a tenth of the speed of light, relativity would change the numbers by about half
 **Added with the rest of the IB physics pages (2026-12-23):** Parts F7 to F13 (slope, energy,
 standing waves, Doppler, heating, gas laws, circuits), and F14 (a moving trolley, a collision in a
 plane, the map of a gravitational field).
+
+**Added with refraction (2026-12-25):** Part F23.
 
 **Added with the shorter first wait (2026-12-25):** "A server that falls asleep" in 12.4, rewritten.
 

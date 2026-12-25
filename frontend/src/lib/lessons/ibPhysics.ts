@@ -877,3 +877,62 @@ export const deflection: Plan<"physics.foundations.deflection"> = {
     },
   ],
 };
+
+export const refraction: Plan<"physics.foundations.refraction"> = {
+  offer: "See why light bends in glass, and when it can’t get out, in 4 short steps.",
+  steps: [
+    {
+      title: "Slower means closer",
+      settings: { angle: "0" },
+      say:
+        "The stripes are crests of light. In glass, light travels at two thirds of its speed in air. " +
+        "The same number of crests arrive each second, so in the glass they are closer together.",
+      ask: "Now let the light arrive at an angle: set {θ₁} to 40.",
+      change: "angle",
+      to: "40",
+      reply: (r) =>
+        "One end of each crest enters the glass first and slows down, so the crest turns. The ray " +
+        `goes on at ${num(r.result.refracted_angle!)}° to the normal instead of 40°.`,
+    },
+    {
+      title: "How much it bends",
+      settings: {},
+      say:
+        "Snell’s law says how much: {n₁} sin {θ₁} = {n₂} sin {θ₂}. The index {n} says how many times " +
+        "slower light is than in a vacuum: 1 for air, 1.5 for glass.",
+      ask: "Try diamond: set {n₂} to 2.42.",
+      change: "index_2",
+      to: "2.42",
+      reply: (r) =>
+        `The light bends more, to ${num(r.result.refracted_angle!)}°. Its speed is only ` +
+        `${num(r.result.speed_2)} × 10⁸ m/s, less than half of that in air.`,
+    },
+    {
+      title: "On the way out",
+      settings: { index_1: "1.5", index_2: "1", angle: "20" },
+      say:
+        "Now the light goes from glass into air. It speeds up, so it bends the other way, away from " +
+        "the normal. The ray in the air leans more than the one in the glass.",
+      ask: "Raise {θ₁} to 40.",
+      change: "angle",
+      to: "40",
+      reply: (r) =>
+        `The ray in the air is at ${num(r.result.refracted_angle!)}° now, close to flat along the glass. ` +
+        "It can’t lean further than 90°.",
+    },
+    {
+      title: "Trapped",
+      settings: { index_1: "1.5", index_2: "1", angle: "40" },
+      say:
+        "At a critical angle of 41.8° the ray in the air would lie flat on the boundary. Past that, " +
+        "Snell’s law has no answer: no angle has a sine above 1.",
+      ask: "Go past it: raise {θ₁} to 50.",
+      change: "angle",
+      to: "50",
+      meets: (_, r) => r.result.total_reflection,
+      reply:
+        "All of the light is reflected back into the glass. This is total internal reflection. An " +
+        "optical fibre uses it to carry your internet as light around corners.",
+    },
+  ],
+};

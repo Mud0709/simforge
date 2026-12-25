@@ -131,6 +131,42 @@ const FIGURES: Record<string, ReactNode> = {
       {dot(122, 47.5)}
     </>
   ),
+  "/foundations/economy/fiscal-policy": (
+    <>
+      {axes}
+      {soft("M12 10L74 50")}
+      {main("M40 6L108 50")}
+      {soft("M10 44H64L104 8")}
+      {dot(77.6, 31.8, 3.5)}
+    </>
+  ),
+  "/foundations/economy/market-power": (
+    <>
+      {axes}
+      {soft("M8 8L112 46")}
+      {main("M8 8L64 50")}
+      {soft("M8 48L112 20")}
+      {dot(43.6, 21, 3.5)}
+      {ink(43.6, 38.4)}
+    </>
+  ),
+  "/foundations/quant/inverse-normal": (
+    <>
+      {soft("M4 50H124")}
+      {band("M8 50L8 48.8L20 47L32 42L44 31L54 18.5L64 13L74 18.5L84 31V50Z")}
+      {main(curve((u) => 50 - 37 * bell(u)))}
+      {dashed("M84 50V8")}
+      {dot(84, 50, 3.5)}
+    </>
+  ),
+  "/foundations/physics/refraction": (
+    <>
+      {band("M4 28H124V54H4Z")}
+      {dashed("M64 4V52")}
+      {main("M30 4L64 28L80 53")}
+      {soft("M64 28L98 4")}
+    </>
+  ),
   "/foundations/physics/shm": (
     <>
       {soft("M44 5H84")}

@@ -67,6 +67,12 @@ from simforge.foundations.physics.interference.schemas import (
     InterferenceRequest,
     InterferenceResponse,
 )
+from simforge.foundations.physics.refraction import model as refraction
+from simforge.foundations.physics.refraction.schemas import (
+    RefractionInputs,
+    RefractionRequest,
+    RefractionResponse,
+)
 from simforge.foundations.physics.resistance import model as resistance
 from simforge.foundations.physics.resistance.schemas import (
     ResistanceInputs,
@@ -352,6 +358,22 @@ DEFLECTION = kit_entry(
 )
 
 
+def _refraction_headline(s: dict[str, Any]) -> str:
+    if s["total_reflection"]:
+        return f"Totally reflected: the critical angle is {fmt.words(s['critical_angle'])}°"
+    return f"The ray goes on at {fmt.words(s['refracted_angle'])}° to the normal"
+
+
+REFRACTION = kit_entry(
+    refraction,
+    RefractionRequest,
+    RefractionInputs,
+    RefractionResponse,
+    _refraction_headline,
+    rounding(),
+)
+
+
 @router.get("/slope/info")
 def slope_info() -> ModelInfo:
     return slope.MODEL_INFO
@@ -504,3 +526,13 @@ def deflection_info() -> ModelInfo:
 @router.post("/deflection/simulate")
 async def simulate_deflection(request: DeflectionRequest, repo: Repository) -> DeflectionResponse:
     return await execute(DEFLECTION, request, repo, save=request.save_experiment)
+
+
+@router.get("/refraction/info")
+def refraction_info() -> ModelInfo:
+    return refraction.MODEL_INFO
+
+
+@router.post("/refraction/simulate")
+async def simulate_refraction(request: RefractionRequest, repo: Repository) -> RefractionResponse:
+    return await execute(REFRACTION, request, repo, save=request.save_experiment)

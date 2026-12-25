@@ -844,6 +844,47 @@ CASES: list[tuple[str, str, dict[str, Any], bytes | None]] = [
         {"star_mass": 1.7, "size": 2.3, "nudge": 1.5, "mass_ratio": 1.002, "loops": 6},
         None,
     ),
+    (  # Track A, E13
+        "economy.foundations.fiscal_policy",
+        "/api/v1/foundations/economy/fiscal-policy/simulate",
+        {
+            "rounds": "all",
+            "government_change": 37,
+            "tax_change": -13,
+            "saved": 7,
+            "taxed": 23,
+            "imported": 19,
+            "crowding_out": 31,
+            "supply_model": "neoclassical",
+        },
+        None,
+    ),
+    (  # Track A, E14
+        "economy.foundations.market_power",
+        "/api/v1/foundations/economy/market-power/simulate",
+        {
+            "rule": "cap",
+            "price_cap": 12.3,
+            "top_price": 21.7,
+            "demand_slope": 0.13,
+            "first_cost": 3.1,
+            "cost_rise": 0.037,
+            "fixed_cost": 170,
+        },
+        None,
+    ),
+    (  # Track A, Q7
+        "quant.foundations.inverse_normal",
+        "/api/v1/foundations/quant/inverse-normal/simulate",
+        {"side": "middle", "probability": 0.83, "mean": 12.7, "spread": 3.3},
+        None,
+    ),
+    (  # Track A, P18
+        "physics.foundations.refraction",
+        "/api/v1/foundations/physics/refraction/simulate",
+        {"index_1": 1.33, "index_2": 1.71, "angle": 57.3, "wavelength": 533},
+        None,
+    ),
 ]
 
 

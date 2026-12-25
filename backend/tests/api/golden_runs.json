@@ -3275,5 +3275,129 @@
    "top_speed": 33.85318903190087,
    "turned": -44.710109634976725
   }
+ },
+ {
+  "model_id": "economy.foundations.fiscal_policy",
+  "model_version": "1.0.0",
+  "output_digest": "e972952b65ffbe4cba0782161c9f7f877339f41b5aa4a570b20932c1dd010eaf",
+  "inputs": {
+   "ad_slope": 5.0,
+   "crowding_out": 31.0,
+   "government": 200.0,
+   "government_change": 37.0,
+   "imported": 19.0,
+   "potential_output": 1000.0,
+   "revenue": 190.0,
+   "rounds": "all",
+   "saved": 7.0,
+   "spending": 870.0,
+   "sras_slope": 10.0,
+   "supply_model": "neoclassical",
+   "tax_change": -13.0,
+   "taxed": 23.0
+  },
+  "summary": {
+   "budget_after": -50.57770121035429,
+   "budget_before": -10.0,
+   "closing_spending": 85.6805947675513,
+   "multiplier": 2.0408163265306123,
+   "output_after": 954.2998498100538,
+   "output_before": 913.3333333333334,
+   "price_level_after": 95.42998498100539,
+   "price_level_before": 91.33333333333333,
+   "spending_change": 61.44977471508084
+  },
+  "environment": {
+   "numpy_version": "2.5.4",
+   "scipy_version": "1.18.1",
+   "platform": "linux-x86_64",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+  }
+ },
+ {
+  "model_id": "economy.foundations.market_power",
+  "model_version": "1.0.0",
+  "output_digest": "12e15a9371551ede43716eb01230132aeb4e72578e6afd929d28e29086f79cea",
+  "inputs": {
+   "cost_rise": 0.037,
+   "demand_slope": 0.13,
+   "first_cost": 3.1,
+   "fixed_cost": 170.0,
+   "horizon": "short",
+   "market": "monopoly",
+   "market_price": 12.0,
+   "price_cap": 12.3,
+   "rule": "cap",
+   "top_price": 21.7
+  },
+  "summary": {
+   "market": "monopoly",
+   "price": 12.3,
+   "profit": 301.7798816568047,
+   "profit_kind": "abnormal",
+   "quantity": 72.30769230769229,
+   "welfare_loss": 36.315140967629674
+  },
+  "environment": {
+   "numpy_version": "2.5.4",
+   "scipy_version": "1.18.1",
+   "platform": "linux-x86_64",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+  }
+ },
+ {
+  "model_id": "quant.foundations.inverse_normal",
+  "model_version": "1.0.0",
+  "output_digest": "7948d5239ae8d6647aedcc6dba630c9cef3389b7211ab1bbdaaf709a46eb0641",
+  "inputs": {
+   "find": "value",
+   "mean": 12.7,
+   "probability": 0.83,
+   "probability_1": 0.1,
+   "probability_2": 0.95,
+   "side": "middle",
+   "spread": 3.3,
+   "value": 180.0,
+   "value_1": 160.0,
+   "value_2": 185.0
+  },
+  "summary": {
+   "find": "value",
+   "high": 17.228272569695797,
+   "low": 8.171727430304204,
+   "mean": 12.7,
+   "spread": 3.3,
+   "z": 1.372203808998726
+  },
+  "environment": {
+   "numpy_version": "2.5.4",
+   "scipy_version": "1.18.1",
+   "platform": "linux-x86_64",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+  }
+ },
+ {
+  "model_id": "physics.foundations.refraction",
+  "model_version": "1.0.0",
+  "output_digest": "68880c586e35ba96ac0035b36c5cc1f20d1cd52688c10617bde81760bf677cea",
+  "inputs": {
+   "angle": 57.3,
+   "index_1": 1.33,
+   "index_2": 1.71,
+   "wavelength": 533.0
+  },
+  "summary": {
+   "critical_angle": null,
+   "reflected_share": 0.04166495656937556,
+   "refracted_angle": 40.88238367980199,
+   "speed_2": 1.7531722690058478,
+   "total_reflection": false
+  },
+  "environment": {
+   "numpy_version": "2.5.4",
+   "scipy_version": "1.18.1",
+   "platform": "linux-x86_64",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+  }
  }
 ]

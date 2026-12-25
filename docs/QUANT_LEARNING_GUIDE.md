@@ -52,6 +52,7 @@ in Part 8, without solutions on purpose: send me your working and I'll give feed
 - [Part 22 — IB Foundations Q4: how much does a clue change the chance?](#part-22--ib-foundations-q4-how-much-does-a-clue-change-the-chance)
 - [Part 23 — IB Foundations Q5: is this game worth playing?](#part-23--ib-foundations-q5-is-this-game-worth-playing)
 - [Part 24 — IB Foundations Q6: can a few students speak for a school?](#part-24--ib-foundations-q6-can-a-few-students-speak-for-a-school)
+- [Part 25 — IB Foundations Q7: from a probability back to a value](#part-25--ib-foundations-q7-from-a-probability-back-to-a-value)
 - [Changelog](#changelog)
 
 ---
@@ -2531,7 +2532,43 @@ its share. It would fail on a list with a rhythm of its own, such as every 25th 
 - **EQ24.2** From 40 to 160 students, by what factor does the scatter of a random sample shrink? Compare with
   `√4`, and explain the small difference (hint: 160 is a good part of 1000).
 
+## Part 25 — IB Foundations Q7: from a probability back to a value
+
+`/foundations/quant/inverse-normal`, model `quant.foundations.inverse_normal` v1.0.0.
+
+### 25.1 Asking the question backwards **[IB AA 4.9]**
+Part 20's normal curve answers "what share of people is shorter than 180 cm?". Here the share is given: which height has
+90% of people below it? Picture an edge that slides along the curve from the left and stops when 90% of the
+area lies behind it. With a mean of 170 and a standard deviation of 8 it stops at 180.25.
+
+A calculator's `invNorm` always counts from the left. "10% are above x" is the same as "90% are below x". For the middle
+95%, 2.5% is left on each side, so ask for 0.025 and 0.975.
+
+### 25.2 The z-value **[IB AA 4.12]**
+`z` counts standard deviations from the mean: `z = (x − μ)/σ`. Every normal curve has the same `z` for the same share,
+1.28 for 90%, so one table served for all of them. Turned round, `x = μ + zσ`.
+
+That also finds what is missing. If 90% of bottles must hold less than 180 ml and σ is 8, then `180 = μ + 1.2816 × 8`, so
+μ = 169.7. If both are missing you need two facts, and subtract one equation from the other:
+
+<!-- src: backend/src/simforge/foundations/quant/inverse_normal/model.py:79-80 -->
+```python
+        spread = (r.value_2 - r.value_1) / (z - z_1)
+        mean = r.value_1 - z_1 * spread
+```
+
+### 25.3 Questions without an answer
+"Half of the values are below 170, and the mean is 170. What is σ?" Any σ fits. "90% are below 160, and the mean is
+170" fits none, because half are already below 170. The page refuses both and says why.
+
+**Checkpoint:** x is two standard deviations above the mean. Which share do you type to get it back?
+
+### 25.4 Exercises (no solutions)
+- **EQ25.1** Marks are normal with mean 62 and σ = 11. The top 15% get a 7. From which mark?
+- **EQ25.2** 5% of parcels weigh under 2 kg and 10% over 5 kg. Find μ and σ by hand, then check them on the page.
+
 ## Changelog
+- **2026-12-25 (IB Foundations Q7):** Part 25 added: the inverse normal.
 - **2026-12-24 (IB Foundations Q5, Q6):** Parts 23 and 24 added: expected value and fair games, and sampling.
 - **2026-12-24 (IB Foundations Q4):** Part 22 added: conditional probability, independence and
   Bayes' theorem.

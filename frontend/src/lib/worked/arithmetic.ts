@@ -11,11 +11,12 @@ const FUNCTIONS: Record<string, (v: number) => number> = {
   cos: Math.cos,
   tan: Math.tan,
   "tan⁻¹": (v) => (Math.atan(v) * 180) / Math.PI,
+  "sin⁻¹": (v) => (Math.asin(v) * 180) / Math.PI,
   ln: Math.log,
   "√": Math.sqrt,
   "∛": Math.cbrt,
 };
-const TOKEN = /\s*(tan⁻¹|sin|cos|tan|ln|√|∛|π|\d+(?:\.\d+)?|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+|[()+−×÷°])/y;
+const TOKEN = /\s*(tan⁻¹|sin⁻¹|sin|cos|tan|ln|√|∛|π|\d+(?:\.\d+)?|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+|[()+−×÷°])/y;
 
 /** The value of a printed line of arithmetic; throws on anything it can't read. */
 export function evaluate(text: string): number {

@@ -1527,6 +1527,10 @@ starts by itself (someone who knows the topic would have to close it every time)
 | GET, POST | `/api/v1/foundations/economy/phillips/info`, `.../simulate` | IB Foundations E12: short-run and long-run Phillips curves after a demand or cost change |
 | GET, POST | `/api/v1/foundations/quant/expected-value/info`, `.../simulate` | IB Foundations Q5: expected value, fair price and simulated games |
 | GET, POST | `/api/v1/foundations/quant/sampling/info`, `.../simulate` | IB Foundations Q6: five sampling methods on a made-up school |
+| GET, POST | `/api/v1/foundations/economy/fiscal-policy/info`, `.../simulate` | IB Foundations E13: spending and taxes, the multiplier, crowding out, the output gap and the budget |
+| GET, POST | `/api/v1/foundations/economy/market-power/info`, `.../simulate` | IB Foundations E14: a monopoly, monopolistic competition or perfect competition in the short and long run |
+| GET, POST | `/api/v1/foundations/quant/inverse-normal/info`, `.../simulate` | IB Foundations Q7: a value, mean or standard deviation from a probability |
+| GET, POST | `/api/v1/foundations/physics/refraction/info`, `.../simulate` | IB Foundations P18: a light ray at the boundary of two materials |
 | POST | `/api/v1/foundations/physics/shm/simulate` | IB Foundations P5: SHM of a spring or a small-angle pendulum over two periods (x, v, a, energies), the 2.3 engine's x, the pendulum's exact period, and per-run checks |
 | GET | `/api/v1/foundations/physics/uncertainty/info`, `.../presets` | IB Foundations P11: model metadata and presets |
 | POST | `/api/v1/foundations/physics/uncertainty/simulate` | IB Foundations P11: two measurements combined by +, −, ×, ÷ or a power: the IB rule, the true worst case, the quadrature spread, a seeded sample and per-run checks |

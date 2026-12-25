@@ -5307,3 +5307,49 @@ Point charges that stay where they are, in empty space. The plates' field stops 
 left out, which is why a particle enters at 30 million m/s at most; a note says so if the plates make it faster. A run
 with more than 100 visible turns between the plates is refused (tested against the motion itself). The
 syllabus references come from secondary sources.
+
+## IB Foundations, seventh set: fiscal policy, market power, the inverse normal and refraction
+
+Models `economy.foundations.{fiscal_policy,market_power}`, `quant.foundations.inverse_normal` and
+`physics.foundations.refraction`, all v1.0.0. Code: `backend/src/simforge/foundations/<lab>/<module>/`. Tests:
+`test_fiscal_policy.py`, `test_market_power.py`, `test_inverse_normal.py` and `test_refraction.py` under
+`backend/tests/foundations/`, the cases in `test_registry.py` and `test_golden_digests.py`; page text in
+`frontend/src/lib/foundations/kit/kit.test.ts`.
+
+**Status of the claims.** Everything is a closed form, right to rounding; the inverse normal uses SciPy's `ndtri`. The
+two economies are made up: straight demand and supply lines, and costs of the form `F + cQ + dQ²`. The IB guide
+only draws these curves.
+
+### Formulas
+| Module | Formulas |
+|---|---|
+| Fiscal policy | first round `ΔG − ΔT·(1 − MPS − MPT − MPM)/(1 − MPT) + ΔI`, with `ΔI = −crowding out × (ΔG − ΔT)`; `k = 1/(MPS + MPT + MPM)`; `ΔAD = k × first round`; budget `T − G` |
+| Market power | `P = a − bQ`, `MR = a − 2bQ`, `MC = c + 2dQ`, `AC = F/Q + c + dQ`; `MR = MC`; long run: demand shifted in parallel until it touches `AC`; perfect competition `P = MC`, long run `P = c + 2√(Fd)` |
+| Inverse normal | `x = μ + zσ` with `Φ(z) = p`; two equations for an unknown `μ` and `σ` |
+| Refraction | `n₁ sin θ₁ = n₂ sin θ₂`, `v = c/n`, `λ = λ₀/n`, `sin θc = n₂/n₁`; share reflected by Fresnel's formulas, unpolarised |
+
+### Tested
+- **Hand-worked cases:** 40 more spending from 935 to 955 and a deficit of 45, the multiplier 2, a tax cut, crowding
+  out; a monopoly at 50 units and $14, limits of $11 and $9, a farm at $12, both long runs; `z` for five
+  probabilities as printed in tables; 40° into glass and 41.8° as its critical angle.
+- **Independent references:** 200 random policies followed round by round, with the first round in exact fractions; 150
+  random firms against a search over 300,001 outputs (within 1e-8 of revenue plus cost) and the welfare lost added up in
+  slices; 150 random normal curves integrated numerically (within 1e-7); 40 random rays against the path of least time;
+  the share reflected at Brewster's angle.
+- **Refused:** more leaks than income, a cut larger than the budget, a product nobody would buy, and probabilities that
+  no normal curve can have.
+
+### Per-run checks
+| Module | Checks |
+|---|---|
+| Fiscal policy | the AD-AS engine's own; `leaks` (saving, tax and imports of all rounds add up to the first round); `closes_gap` (the economy solved again) |
+| Market power | `best_output` (profit at 100 other outputs), `mr_mc`, `p_mc`, `normal_profit` in the long run |
+| Inverse normal | `back`, `back_1`: the probability again, by another function |
+| Refraction | `wave_speed`, `crests` (crests per length of boundary are equal on both sides) |
+
+### Known limitations
+Fiscal policy compares two equilibria: no time, no interest on the debt, and crowding out is a chosen share. The
+multiplier moves the demand curve at unchanged prices. Long-run monopolistic competition assumes that a new rival
+shifts a firm's demand without changing its slope. Oligopoly is left out. Refraction has flat boundaries,
+one colour at a time and materials that absorb nothing. The Economics and Physics references were checked against the
+official guides; the Maths ones come from secondary sources.

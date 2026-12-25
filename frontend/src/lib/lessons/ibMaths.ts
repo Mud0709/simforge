@@ -272,3 +272,60 @@ export const sampling: Plan<"quant.foundations.sampling"> = {
     },
   ],
 };
+
+export const inverseNormal: Plan<"quant.foundations.inverse_normal"> = {
+  offer: "Learn to work backwards from a probability, in 4 short steps.",
+  steps: [
+    {
+      title: "From a share to a value",
+      settings: {},
+      say:
+        "Heights have a mean {μ} of 170 cm and a standard deviation {σ} of 8 cm. How tall must you be " +
+        "to be taller than 90% of people? The edge moves until 90 of the 100 dots are below it: 180 cm.",
+      ask: "Ask for half of them: set {p} to 0.5.",
+      change: "probability",
+      to: "0.5",
+      reply:
+        "The edge stops at the mean, 170 cm. The curve is the same on both sides, so half of the " +
+        "values are always below the mean.",
+    },
+    {
+      title: "Counting in standard deviations",
+      settings: {},
+      say:
+        "Your calculator’s invNorm turns 0.9 into {z} = 1.28. So the value is 1.28 standard " +
+        "deviations above the mean: {x} = {μ} + {z}{σ} = 170 + 1.28 × 8.",
+      ask: "Make the heights more spread out: set {σ} to 12.",
+      change: "spread",
+      to: "12",
+      reply: (r) =>
+        `x moves to ${num(r.result.high!, 4)}, but {z} is still ${num(r.result.z)}. It depends only on the share.`,
+    },
+    {
+      title: "The middle part",
+      settings: { side: "middle", probability: "0.9" },
+      say:
+        "Now the 90% are in the middle, so 5% are left over on each side. The upper edge has 95% " +
+        "below it, not 90%. Forgetting this is a common mistake.",
+      ask: "Widen it: set {p} to 0.95.",
+      change: "probability",
+      to: "0.95",
+      reply: (r) =>
+        `Both ends are now ${num(r.result.z)} standard deviations from the mean. That 1.96 turns up ` +
+        "again and again in statistics.",
+    },
+    {
+      title: "Find the spread",
+      settings: { find: "spread" },
+      say:
+        "Exam questions often hide {σ}. Say 90% of people are below 180 cm and the mean is 170 cm. " +
+        "Those 10 cm are 1.28 standard deviations, so one is 10 ÷ 1.28 = 7.8 cm.",
+      ask: "What if 180 cm is taller than only 80% of people? Set {p} to 0.8.",
+      change: "probability",
+      to: "0.8",
+      reply: (r) =>
+        `{σ} grows to ${num(r.result.spread)} cm. More people are taller than 180 cm now, so the heights ` +
+        "must be more spread out.",
+    },
+  ],
+};

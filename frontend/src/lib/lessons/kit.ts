@@ -28,6 +28,10 @@ import {
   standingWaves,
   waves,
 } from "./ibPhysics";
+import { fiscalPolicy } from "./ibEconomy";
+import { marketPower } from "./ibEconomy";
+import { inverseNormal } from "./ibMaths";
+import { refraction } from "./ibPhysics";
 import type { LessonPlan } from "./types";
 
 export const KIT_LESSONS: { readonly [K in KitId]?: LessonPlan<KitResponses[K]> } = {
@@ -54,6 +58,10 @@ export const KIT_LESSONS: { readonly [K in KitId]?: LessonPlan<KitResponses[K]> 
   "physics.foundations.background": background,
   "physics.foundations.charges": charges,
   "physics.foundations.deflection": deflection,
+  "economy.foundations.fiscal_policy": fiscalPolicy,
+  "economy.foundations.market_power": marketPower,
+  "quant.foundations.inverse_normal": inverseNormal,
+  "physics.foundations.refraction": refraction,
   "quant.foundations.probability": probability,
   "quant.foundations.regression": regression,
   "quant.foundations.distributions": distributions,

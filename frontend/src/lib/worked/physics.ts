@@ -808,4 +808,42 @@ export const physics: Formulas = {
         : []),
     ];
   },
+  "physics.foundations.refraction": ({ parameters: p, result: r }) => [
+    ...(r.refracted_angle === null
+      ? []
+      : [
+          {
+            finds: "Angle of refraction",
+            formula: "sin θ₂ = n₁ sin θ₁ ÷ n₂",
+            numbers: (n) => `sin⁻¹(${n(p.index_1!)} × sin(${n(p.angle!)}°) ÷ ${n(p.index_2!)})`,
+            value: r.refracted_angle,
+            unit: "°",
+          } satisfies Formula,
+        ]),
+    ...(r.critical_angle === null
+      ? []
+      : [
+          {
+            finds: "Critical angle",
+            formula: "sin θc = n₂ ÷ n₁",
+            numbers: (n) => `sin⁻¹(${n(p.index_2!)} ÷ ${n(p.index_1!)})`,
+            value: r.critical_angle,
+            unit: "°",
+          } satisfies Formula,
+        ]),
+    {
+      finds: "Speed on the far side",
+      formula: "v = c ÷ n",
+      numbers: (n) => `2.998 ÷ ${n(p.index_2!)}`,
+      value: r.speed_2,
+      unit: "× 10⁸ m/s",
+    },
+    {
+      finds: "Wavelength there",
+      formula: "λ₂ = λ ÷ n₂",
+      numbers: (n) => `${n(p.wavelength!)} ÷ ${n(p.index_2!)}`,
+      value: r.wavelength_2,
+      unit: "nm",
+    },
+  ],
 };

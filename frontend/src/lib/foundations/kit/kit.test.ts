@@ -672,6 +672,62 @@ describe("electric fields", () => {
   });
 });
 
+describe("fiscal policy, market power, inverse normal and refraction", () => {
+  it("fiscal policy", () => {
+    // Half of the 40 becomes output on the sloping part: 5/(5 + 5).
+    expect(say("fiscal-policy: default")).toMatch(
+      /\$935 billion to \$955 billion.*87 to 91.*deficit of \$45 billion.*spend \$130 billion more/,
+    );
+    expect(marked("fiscal-policy: default")).toEqual([
+      [935, 87],
+      [955, 91],
+    ]);
+    // 1/(0.1 + 0.25 + 0.15) = 2, so half as much closes the gap.
+    expect(say("fiscal-policy: closes")).toMatch(/spends \$65 billion more.*That closes the gap/);
+    expect(say("fiscal-policy: tax cut")).toMatch(/would also have to spend \$103 billion more\.$/);
+    expect(say("fiscal-policy: cut")).toMatch(/cut its spending by \$50 billion, not \$30 billion/);
+    expect(say("fiscal-policy: crowded out")).toMatch(/firms invest \$40 billion less.*stays at/);
+    // Taxes up by 120 against spending of 40 more: borrowing falls by 80, and half of that is invested.
+    expect(say("fiscal-policy: crowded in")).toMatch(/invest \$40 billion more\. That makes up/);
+    expect(say("fiscal-policy: no gap before")).toMatch(/Without the extra spending there would/);
+    expect(say("fiscal-policy: far above")).toMatch(/Even spending nothing at all/);
+  });
+  it("market power", () => {
+    // MR = 20 - 0.24Q meets MC = 4 + 0.08Q at 50; demand meets MC at 80.
+    expect(marked("market-power: default")[0]).toEqual([50, 14]);
+    expect(marked("market-power: default")[1]![0]).toBeCloseTo(80, 9);
+    expect(marked("market-power: default")[1]![1]).toBeCloseTo(10.4, 9);
+    expect(say("market-power: limit")).toMatch(/sells 75 units a day at \$11 each.*\$100 a day/);
+    expect(say("market-power: low limit")).toMatch(/shortage.*close in the long run/);
+    expect(say("market-power: useless limit")).toMatch(/limit of \$15 changes nothing/);
+    // P = MC at Q = 100 for a price of 12.
+    expect(say("market-power: farm")).toMatch(/can't set the price.*100 units.*enter/);
+    expect(say("market-power: farm later")).toMatch(/lowest average cost.*normal profit/);
+    expect(say("market-power: brand later")).toMatch(/Rivals took buyers away/);
+    expect(say("market-power: stopped")).toMatch(/makes nothing.*fixed costs, \$200 a day/);
+  });
+  it("inverse normal", () => {
+    expect(say("inverse-normal: default")).toMatch(/^90% of the values are below 180\..*1\.28/);
+    expect(say("inverse-normal: half")).toMatch(/^Half of the values are below 170, the mean/);
+    expect(say("inverse-normal: middle")).toMatch(/middle 95%.*154 and 186.*1\.96.*2\.5%/);
+    expect(say("inverse-normal: mean")).toMatch(/^The mean must be 170\./);
+    expect(say("inverse-normal: both")).toMatch(
+      /^The mean is 171 and the standard deviation is 8\.54/,
+    );
+    expect(marked("inverse-normal: middle")).toHaveLength(2);
+  });
+  it("refraction", () => {
+    expect(say("refraction: default")).toMatch(/towards the normal, from 40° to 25\.4°.*4\.6%/);
+    expect(say("refraction: head-on")).toMatch(
+      /straight on, because it meets the boundary head-on/,
+    );
+    // sin C = 1/1.5.
+    expect(say("refraction: out")).toMatch(/away from the normal, from 30° to 48\.6°.*From 41\.8°/);
+    expect(say("refraction: trapped")).toMatch(/^None of it gets through.*41\.8°.*50°/);
+    expect(marked("refraction: trapped")).toHaveLength(0);
+  });
+});
+
 describe("a list of numbers", () => {
   const limits = { min: 3, max: 5 };
   it("reads numbers however they are separated", () => {

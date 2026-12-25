@@ -323,4 +323,91 @@ export const economy: Formulas = {
       },
     ];
   },
+  "economy.foundations.fiscal_policy": ({ parameters: p, result: r }) => {
+    const shares = (n: Print) => [p.saved!, p.taxed!, p.imported!].map((v) => n(v / 100));
+    return [
+      ...(p.rounds === "all"
+        ? [
+            {
+              finds: "Multiplier",
+              formula: "k = 1 ÷ (MPS + MPT + MPM)",
+              numbers: (n) => `1 ÷ (${shares(n).join(" + ")})`,
+              value: r.multiplier,
+            } satisfies Formula,
+          ]
+        : []),
+      ...(p.tax_change !== 0
+        ? [
+            {
+              finds: "First round out of the change in taxes, in $ billion",
+              formula: "−ΔT × (1 − MPS − MPT − MPM) ÷ (1 − MPT)",
+              numbers: (n) =>
+                `${n(-p.tax_change!)} × (1 − ${shares(n).join(" − ")}) ÷ (1 − ${n(p.taxed! / 100)})`,
+              value: r.from_taxes,
+              where: "A tax change is money after tax, so only saving and imports leak out of it.",
+            } satisfies Formula,
+          ]
+        : []),
+      {
+        finds: "Change in total spending, in $ billion",
+        formula: "ΔAD = k × first round",
+        numbers: (n) => `${n(r.multiplier)} × ${n(r.first_round)}`,
+        value: r.spending_change,
+      },
+      {
+        finds: "Budget balance after the change, in $ billion",
+        formula: "tax revenue − government spending",
+        numbers: (n) =>
+          `(${n(p.revenue!)} + ${n(p.tax_change!)} + ${n(r.extra_tax)}) − (${n(p.government!)} + ${n(p.government_change!)})`,
+        value: r.budget_after,
+        where: "The third part of the revenue is tax on the change in output.",
+      },
+    ];
+  },
+
+  "economy.foundations.market_power": ({ parameters: p, result: r }) => {
+    if (r.quantity === 0) return [];
+    const free = p.market !== "perfect" && !r.capped;
+    return [
+      ...(free
+        ? [
+            {
+              finds: "Output where MR = MC",
+              formula: "a − 2bQ = c + 2dQ, so Q = (a − c) ÷ (2b + 2d)",
+              numbers: (n) =>
+                `(${n(r.top_price!)} − ${n(p.first_cost!)}) ÷ (2 × ${n(p.demand_slope!)} + 2 × ${n(p.cost_rise!)})`,
+              value: r.quantity,
+              unit: "units",
+            } satisfies Formula,
+            {
+              finds: "Price",
+              formula: "P = a − bQ",
+              numbers: (n) => `${n(r.top_price!)} − ${n(p.demand_slope!)} × ${n(r.quantity)}`,
+              value: r.price,
+              unit: "$",
+            } satisfies Formula,
+          ]
+        : []),
+      {
+        finds: "Profit a day",
+        formula: "profit = (P − AC) × Q",
+        numbers: (n) => `(${n(r.price)} − ${n(r.average_cost!)}) × ${n(r.quantity)}`,
+        value: r.profit,
+        unit: "$",
+      },
+      ...(free
+        ? [
+            {
+              finds: "Welfare lost a day",
+              formula: "½ × (P − MC) × (best output − output)",
+              numbers: (n) =>
+                `0.5 × (${n(r.price)} − ${n(r.marginal_cost)}) × (${n(r.best_quantity!)} − ${n(r.quantity)})`,
+              value: r.welfare_loss,
+              unit: "$",
+              where: "The triangle between demand and marginal cost.",
+            } satisfies Formula,
+          ]
+        : []),
+    ];
+  },
 };
