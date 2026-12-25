@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { EXPERIMENTS, MENUS, type NavLink, type NavMenu, currentMenu } from "@/lib/nav/menus";
 import { LabFigure } from "./LabFigure";
@@ -22,8 +22,8 @@ export function SiteNav() {
       if (d !== except) d.removeAttribute("open");
     });
 
-  // A new page closes any open menu.
-  useEffect(() => closeAll(), [pathname]);
+  // A new page closes any open menu, in the same step, so that the menu is what the page grows out of.
+  useLayoutEffect(() => closeAll(), [pathname]);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -85,7 +85,8 @@ function NavPanel({
     <Link
       href={l.href}
       aria-current={pathname === l.href ? "page" : undefined}
-      onClick={onChoose}
+      // Choosing another page leaves the menu open until that page is there.
+      onClick={pathname === l.href ? onChoose : undefined}
       onPointerEnter={() => setQuestion(l.question)}
       onFocus={() => setQuestion(l.question)}
     >
@@ -131,7 +132,7 @@ function NavPanel({
           <Link
             href={menu.index.href}
             aria-current={pathname === menu.index.href ? "page" : undefined}
-            onClick={onChoose}
+            onClick={pathname === menu.index.href ? onChoose : undefined}
           >
             {menu.index.label}
           </Link>

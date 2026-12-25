@@ -11,6 +11,7 @@ import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { WakeServer } from "@/components/WakeServer";
 import "./globals.css";
+import "./motion.css";
 
 export const metadata: Metadata = {
   title: { default: "SimForge", template: "%s · SimForge" },

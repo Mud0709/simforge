@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 
 import { useNowShown } from "@/lib/runs/openedRun";
 import type { ModelResponse, ValidationCheck } from "@/lib/api/client";
 import { useRunning } from "@/lib/api/running";
+import { partDrawn } from "@/lib/motion/journey";
 import { readings } from "@/lib/workspace/readings";
 import { BENCH_CASES, settingsOf } from "@/lib/workspace/settings";
 import { checksWarning } from "@/lib/workspace/warnings";
@@ -64,6 +65,11 @@ export function Bench({
   useNowShown(run);
   const learning = lesson?.learning;
   const shown = useShowAnswer<HTMLDivElement>(learning ? null : run);
+  // On the data pages the bench waits for the data, so it arrives after its page.
+  const bench = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (bench.current) partDrawn(bench.current);
+  }, []);
   const settings = (
     <div className="card bench-controls">
       {!learning && tryThis.length > 0 && <TryThis questions={tryThis} heading="h2" />}
@@ -76,7 +82,7 @@ export function Bench({
         <p className="sr-only" aria-live="polite">
           {running ? "Running…" : children ? "The results are on this page." : ""}
         </p>
-        <div className="bench">
+        <div ref={bench} className="bench">
           {lesson?.card ? (
             <div className={learning ? "ws-side learning" : "ws-side"}>
               {lesson.card}

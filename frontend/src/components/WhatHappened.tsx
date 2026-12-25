@@ -41,7 +41,7 @@ export function WhatHappened({
     </p>
   );
   return (
-    <div className="what-happened">
+    <div className="what-happened" key={current.metadata.run_id}>
       {guess && (
         <p className="guess-result" data-testid="guess-result">
           {guess}

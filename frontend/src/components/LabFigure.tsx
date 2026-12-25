@@ -16,7 +16,7 @@ export function curve(y: (u: number) => number, from = 4, to = W - 4, n = 48): s
   }).join("");
 }
 
-export const main = (d: string) => <path className="fig-main" d={d} />;
+export const main = (d: string) => <path className="fig-main" pathLength={1} d={d} />;
 export const soft = (d: string) => <path className="fig-soft" d={d} />;
 export const dashed = (d: string) => <path className="fig-soft" strokeDasharray="3 4" d={d} />;
 export const dot = (x: number, y: number, r = 4) => (
@@ -63,14 +63,14 @@ const FIGURES: Record<string, ReactNode> = {
   "Collisions and gases": (
     <>
       {soft(`M4 50H${W - 4}`)}
-      <circle className="fig-main" cx={34} cy={34} r={15} />
+      <circle className="fig-main" pathLength={1} cx={34} cy={34} r={15} />
       <circle className="fig-dot" cx={84} cy={41} r={8} />
       {main("M98 41H120M114 36L120 41L114 46")}
     </>
   ),
   Fields: (
     <>
-      <ellipse className="fig-main" cx={56} cy={28} rx={50} ry={23} />
+      <ellipse className="fig-main" pathLength={1} cx={56} cy={28} rx={50} ry={23} />
       {/* The star sits at a focus: √(50² − 23²) = 44.4 from the middle. */}
       <circle className="fig-ink" cx={56 + 44.4} cy={28} r={5} />
       {dot(56 + 50 * Math.cos(3.9), 28 + 23 * Math.sin(3.9))}
