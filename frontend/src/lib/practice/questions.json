@@ -3826,5 +3826,467 @@
       },
       "read": "result.wavelength_2"
     }
+  },
+  {
+    "id": "albedo-sunlight",
+    "model": "physics.foundations.greenhouse",
+    "ask": "A planet’s solar constant is 800 W/m² and its albedo is 0.25. How much sunlight does it absorb on average for each square metre of its surface?",
+    "unit": "W/m²",
+    "answer": 150,
+    "steps": [
+      {
+        "say": "Spread the light over the whole globe: divide by 4",
+        "calc": "800 ÷ 4",
+        "gives": 200,
+        "unit": "W/m²"
+      },
+      {
+        "say": "Take off the share that is scattered back",
+        "calc": "200 × (1 − 0.25)",
+        "gives": 150,
+        "unit": "W/m²"
+      }
+    ],
+    "slip": {
+      "calc": "800 × 0.75",
+      "value": 600,
+      "says": "The planet catches light with a disc, but its surface is four times as large. Divide by 4."
+    },
+    "check": {
+      "run": {
+        "solar_constant": 800,
+        "albedo": 0.25
+      },
+      "read": "result.sunlight_absorbed"
+    }
+  },
+  {
+    "id": "black-body-planet",
+    "model": "physics.foundations.greenhouse",
+    "ask": "A planet without greenhouse gases absorbs 150 W/m². It radiates as a black body. How warm is it? (σ = 5.67 × 10⁻⁸ W m⁻² K⁻⁴)",
+    "unit": "K",
+    "answer": 227,
+    "steps": [
+      {
+        "say": "From I = σT⁴, T⁴ is",
+        "calc": "150 ÷ (5.67 × 10⁻⁸)",
+        "gives": 2650000000.0,
+        "unit": "K⁴"
+      },
+      {
+        "say": "Take the fourth root: two square roots",
+        "calc": "√(√(2.6455 × 10⁹))",
+        "gives": 227,
+        "unit": "K"
+      }
+    ],
+    "slip": {
+      "calc": "√(2.6455 × 10⁹)",
+      "value": 51434,
+      "says": "That is only one square root, which gives T². Take the root again."
+    },
+    "check": {
+      "run": {
+        "solar_constant": 800,
+        "albedo": 0.25,
+        "absorbed": 0
+      },
+      "read": "result.surface_temperature"
+    }
+  },
+  {
+    "id": "albedo-ratio",
+    "model": "physics.foundations.greenhouse",
+    "ask": "Of 340 W/m² of sunlight, a planet scatters 102 W/m² back to space. What is its albedo?",
+    "unit": "",
+    "answer": 0.3,
+    "steps": [
+      {
+        "say": "Divide the scattered power by the power that arrives",
+        "calc": "102 ÷ 340",
+        "gives": 0.3,
+        "unit": ""
+      }
+    ],
+    "slip": {
+      "calc": "238 ÷ 340",
+      "value": 0.7,
+      "says": "That is the share that is absorbed. The albedo is the share that is scattered."
+    },
+    "check": {
+      "run": {
+        "solar_constant": 1360,
+        "albedo": 0.3
+      },
+      "read": "result.albedo_of_all"
+    }
+  },
+  {
+    "id": "photon-wavelength",
+    "model": "physics.foundations.levels",
+    "ask": "An electron in hydrogen falls from −1.51 eV to −3.40 eV. What is the wavelength of the photon? (hc = 1240 eV nm)",
+    "unit": "nm",
+    "answer": 656,
+    "steps": [
+      {
+        "say": "The photon carries the difference",
+        "calc": "3.4 − 1.51",
+        "gives": 1.89,
+        "unit": "eV"
+      },
+      {
+        "say": "Turn it into a wavelength: λ = hc ÷ E",
+        "calc": "1240 ÷ 1.89",
+        "gives": 656,
+        "unit": "nm"
+      }
+    ],
+    "slip": {
+      "calc": "1240 ÷ 3.4",
+      "value": 365,
+      "says": "The photon carries only the difference between the two levels."
+    },
+    "check": {
+      "run": {
+        "start_level": 3,
+        "end_level": 2
+      },
+      "read": "result.wavelength"
+    }
+  },
+  {
+    "id": "bohr-level",
+    "model": "physics.foundations.levels",
+    "ask": "What is the energy of level 4 in hydrogen?",
+    "unit": "eV",
+    "answer": -0.85,
+    "steps": [
+      {
+        "say": "HL: E = −13.6 ÷ n². Square the level",
+        "calc": "4 × 4",
+        "gives": 16,
+        "unit": ""
+      },
+      {
+        "say": "Divide, and keep the minus sign: the electron is bound",
+        "calc": "−13.6 ÷ 16",
+        "gives": -0.85,
+        "unit": "eV"
+      }
+    ],
+    "slip": {
+      "calc": "−13.6 ÷ 4",
+      "value": -3.4,
+      "says": "The level has to be squared: that is the energy of level 2."
+    },
+    "check": {
+      "run": {
+        "start_level": 4,
+        "end_level": 1
+      },
+      "read": "result.start_energy"
+    }
+  },
+  {
+    "id": "photon-frequency",
+    "model": "physics.foundations.levels",
+    "ask": "A photon carries 10.2 eV. What is its frequency? (1 eV = 1.60 × 10⁻¹⁹ J, h = 6.63 × 10⁻³⁴ J s)",
+    "unit": "× 10¹⁴ Hz",
+    "answer": 24.6,
+    "steps": [
+      {
+        "say": "Turn the energy into joules",
+        "calc": "10.2 × 1.6",
+        "gives": 16.3,
+        "unit": "× 10⁻¹⁹ J"
+      },
+      {
+        "say": "Divide by h: f = E ÷ h",
+        "calc": "16.32 ÷ 6.63 × 10",
+        "gives": 24.6,
+        "unit": "× 10¹⁴ Hz"
+      }
+    ],
+    "slip": {
+      "calc": "10.2 ÷ 6.63 × 10",
+      "value": 15.4,
+      "says": "The energy has to be in joules before you divide by h."
+    },
+    "check": {
+      "run": {
+        "start_level": 2,
+        "end_level": 1
+      },
+      "read": "result.frequency"
+    }
+  },
+  {
+    "id": "closest-approach",
+    "model": "physics.foundations.gold_foil",
+    "ask": "An alpha particle of 6 MeV flies straight at a gold nucleus (Z = 79). How close does it get? (ke² = 1.44 MeV fm)",
+    "unit": "fm",
+    "answer": 37.9,
+    "steps": [
+      {
+        "say": "Multiply the two charges, in units of e",
+        "calc": "2 × 79",
+        "gives": 158,
+        "unit": ""
+      },
+      {
+        "say": "All kinetic energy becomes potential energy: d = 158 × ke² ÷ Eₖ",
+        "calc": "158 × 1.44 ÷ 6",
+        "gives": 37.9,
+        "unit": "fm"
+      }
+    ],
+    "slip": {
+      "calc": "79 × 1.44 ÷ 6",
+      "value": 19,
+      "says": "The alpha particle has two protons, so its charge is 2e."
+    },
+    "check": {
+      "run": {
+        "energy": 6,
+        "offset": 0
+      },
+      "read": "result.closest"
+    }
+  },
+  {
+    "id": "nuclear-radius",
+    "model": "physics.foundations.gold_foil",
+    "ask": "What is the radius of a nucleus with 64 nucleons? (R₀ = 1.2 fm)",
+    "unit": "fm",
+    "answer": 4.8,
+    "steps": [
+      {
+        "say": "Take the cube root of the nucleon number",
+        "calc": "∛(64)",
+        "gives": 4,
+        "unit": ""
+      },
+      {
+        "say": "Multiply by R₀",
+        "calc": "1.2 × 4",
+        "gives": 4.8,
+        "unit": "fm"
+      }
+    ],
+    "slip": {
+      "calc": "1.2 × √(64)",
+      "value": 9.6,
+      "says": "That is the square root. Volume grows with A, so the radius grows with the cube root."
+    },
+    "check": {
+      "run": {
+        "protons": 29,
+        "nucleons": 64
+      },
+      "read": "result.nuclear_radius"
+    }
+  },
+  {
+    "id": "neutrons-in-gold",
+    "model": "physics.foundations.gold_foil",
+    "ask": "A gold nucleus is written ¹⁹⁷Au with 79 protons. How many neutrons does it have?",
+    "unit": "neutrons",
+    "answer": 118,
+    "steps": [
+      {
+        "say": "The nucleon number counts protons and neutrons together",
+        "calc": "197 − 79",
+        "gives": 118,
+        "unit": "neutrons"
+      }
+    ],
+    "slip": {
+      "calc": "197 + 79",
+      "value": 276,
+      "says": "The upper number already includes the protons."
+    },
+    "check": {
+      "run": {},
+      "read": "result.neutrons"
+    }
+  },
+  {
+    "id": "fission-energy",
+    "model": "physics.foundations.fission",
+    "ask": "In a fission of uranium-235 the products are 0.186 u lighter than what went in. How much energy is released? (1 u is 931.5 MeV)",
+    "unit": "MeV",
+    "answer": 173,
+    "steps": [
+      {
+        "say": "Multiply the missing mass by 931.5 MeV",
+        "calc": "0.186 × 931.5",
+        "gives": 173,
+        "unit": "MeV"
+      }
+    ],
+    "slip": {
+      "calc": "0.186 ÷ 931.5",
+      "value": 0.0002,
+      "says": "Every u of missing mass gives 931.5 MeV, so multiply."
+    },
+    "check": {
+      "run": {},
+      "read": "result.energy"
+    }
+  },
+  {
+    "id": "neutrons-that-go-on",
+    "model": "physics.foundations.fission",
+    "ask": "Each fission frees 2.5 neutrons. 20% escape. The rods absorb half of the rest, and 20% of those left are captured. How many cause another fission?",
+    "unit": "",
+    "answer": 0.8,
+    "steps": [
+      {
+        "say": "Keep the 80% that stay",
+        "calc": "2.5 × 0.8",
+        "gives": 2,
+        "unit": ""
+      },
+      {
+        "say": "The rods absorb half of these",
+        "calc": "2 × 0.5",
+        "gives": 1,
+        "unit": ""
+      },
+      {
+        "say": "80% of the rest split a nucleus",
+        "calc": "1 × 0.8",
+        "gives": 0.8,
+        "unit": ""
+      }
+    ],
+    "slip": {
+      "calc": "2.5 × (1 − 0.2 − 0.5 − 0.2)",
+      "value": 0.25,
+      "says": "Each share is taken from what is left, so multiply the shares that go on."
+    },
+    "check": {
+      "run": {
+        "rods": 50
+      },
+      "read": "result.multiplication"
+    }
+  },
+  {
+    "id": "fissions-a-second",
+    "model": "physics.foundations.fission",
+    "ask": "A reactor gives 2000 MW of heat, and each fission releases 2.78 × 10⁻¹¹ J. How many fissions are there every second?",
+    "unit": "× 10¹⁹",
+    "answer": 7.19,
+    "steps": [
+      {
+        "say": "Divide the power by the energy of one fission: 2 × 10⁹ ÷ (2.78 × 10⁻¹¹), in units of 10¹⁹",
+        "calc": "2 ÷ 2.78 × 10",
+        "gives": 7.19,
+        "unit": "× 10¹⁹"
+      }
+    ],
+    "slip": {
+      "calc": "2 × 2.78",
+      "value": 5.56,
+      "says": "Each fission gives a little energy, so divide the power by it."
+    },
+    "check": {
+      "run": {
+        "power": 2000
+      },
+      "read": "result.fissions_per_second"
+    }
+  },
+  {
+    "id": "star-radius",
+    "model": "physics.foundations.stars",
+    "ask": "A star has 100 times the Sun’s luminosity and half its surface temperature. How many times larger is its radius?",
+    "unit": "times",
+    "answer": 40,
+    "steps": [
+      {
+        "say": "From L = 4πR²σT⁴ the radius grows with √L",
+        "calc": "√(100)",
+        "gives": 10,
+        "unit": ""
+      },
+      {
+        "say": "and with 1 ÷ T². Half the temperature gives",
+        "calc": "2²",
+        "gives": 4,
+        "unit": ""
+      },
+      {
+        "say": "Multiply both",
+        "calc": "10 × 4",
+        "gives": 40,
+        "unit": "times"
+      }
+    ],
+    "slip": {
+      "calc": "10 × 2",
+      "value": 20,
+      "says": "The luminosity goes with T⁴, so the radius goes with 1 ÷ T²: half the temperature makes it 4 times larger."
+    },
+    "check": {
+      "run": {
+        "temperature": 2886,
+        "luminosity": 100
+      },
+      "read": "result.radius"
+    }
+  },
+  {
+    "id": "star-parallax",
+    "model": "physics.foundations.stars",
+    "ask": "A star has a parallax of 0.25 arcseconds. How far away is it?",
+    "unit": "pc",
+    "answer": 4,
+    "steps": [
+      {
+        "say": "The distance in parsecs is 1 divided by the parallax",
+        "calc": "1 ÷ 0.25",
+        "gives": 4,
+        "unit": "pc"
+      }
+    ],
+    "slip": {
+      "calc": "0.25",
+      "value": 0.25,
+      "says": "The smaller the shift, the farther the star: divide 1 by the parallax."
+    },
+    "check": {
+      "run": {
+        "parallax": 0.25
+      },
+      "read": "result.distance"
+    }
+  },
+  {
+    "id": "star-mass-loss",
+    "model": "physics.foundations.stars",
+    "ask": "A star gives off 7.66 × 10²⁶ W. How much mass does it turn into light every second? (c² = 9.00 × 10¹⁶ m² s⁻²)",
+    "unit": "× 10⁹ kg",
+    "answer": 8.51,
+    "steps": [
+      {
+        "say": "E = mc², so divide the energy of one second by c², in units of 10⁹ kg",
+        "calc": "7.66 ÷ 9 × 10",
+        "gives": 8.51,
+        "unit": "× 10⁹ kg"
+      }
+    ],
+    "slip": {
+      "calc": "7.66 × 9",
+      "value": 68.9,
+      "says": "Energy is mass times c². To find the mass, divide."
+    },
+    "check": {
+      "run": {
+        "luminosity": 2
+      },
+      "read": "result.mass_lost"
+    }
   }
 ]

@@ -33,6 +33,11 @@ export const KIT_PAGES: Readonly<Record<KitId, string>> = {
   "economy.foundations.market_power": "/foundations/economy/market-power",
   "quant.foundations.inverse_normal": "/foundations/quant/inverse-normal",
   "physics.foundations.refraction": "/foundations/physics/refraction",
+  "physics.foundations.greenhouse": "/foundations/physics/greenhouse",
+  "physics.foundations.levels": "/foundations/physics/energy-levels",
+  "physics.foundations.gold_foil": "/foundations/physics/gold-foil",
+  "physics.foundations.fission": "/foundations/physics/fission",
+  "physics.foundations.stars": "/foundations/physics/stars",
   "quant.foundations.probability": "/foundations/quant/probability",
 };
 

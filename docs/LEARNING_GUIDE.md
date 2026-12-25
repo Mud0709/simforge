@@ -151,6 +151,11 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part F21 — IB Foundations: the electric field of two charges](#part-f21--ib-foundations-the-electric-field-of-two-charges)
 - [Part F22 — IB Foundations: a charge between two plates](#part-f22--ib-foundations-a-charge-between-two-plates)
 - [Part F23 — IB Foundations: refraction](#part-f23--ib-foundations-refraction)
+- [Part F24 — IB Foundations: the greenhouse effect](#part-f24--ib-foundations-the-greenhouse-effect)
+- [Part F25 — IB Foundations: energy levels](#part-f25--ib-foundations-energy-levels)
+- [Part F26 — IB Foundations: the gold foil experiment](#part-f26--ib-foundations-the-gold-foil-experiment)
+- [Part F27 — IB Foundations: fission](#part-f27--ib-foundations-fission)
+- [Part F28 — IB Foundations: fusion and stars](#part-f28--ib-foundations-fusion-and-stars)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -3376,7 +3381,7 @@ That is exactly what `POST /experiments/{id}/outputs` does. The log never stored
 (ARCHITECTURE decision 5: a projectile run has thousands of numbers, its inputs a dozen), so
 the curves of a stored run exist only after computing it again:
 
-<!-- src: backend/src/simforge/api/outputs.py:330-342 -->
+<!-- src: backend/src/simforge/api/outputs.py:345-357 -->
 ```python
 async def recompute_outputs(
     record: ExperimentRecord, body: RecomputeRequest, repo: ExperimentRepository
@@ -8227,6 +8232,184 @@ Fresnel's formulas for it. They are not in the syllabus; the shape of the curve 
 - **EF23.1** Find the critical angle from diamond (2.42) into water (1.33), and compare it with diamond into air.
 - **EF23.2** Light passes through a flat window, 1.5 cm thick, at 40°. In which direction does it leave?
 
+## Part F24 — IB Foundations: the greenhouse effect
+
+`/foundations/physics/greenhouse`, model `physics.foundations.greenhouse` v1.0.0.
+
+### F24.1 A bath with the tap running **[IB B.2]**
+Water runs into a bath with no plug. The level rises until the drain takes out as much as the tap brings in. Earth's
+temperature is that level. Sunlight is the tap. The drain is infrared: every warm body radiates `σT⁴` per
+square metre, more the hotter it is.
+
+A square metre facing the Sun gets 1361 W, the **solar constant**. Earth catches light like a disc, `πr²`, but spreads
+it over a sphere, `4πr²`, so the average is a quarter: 340 W. Clouds, ice and sand reflect 30% (the **albedo**). That
+leaves 238 W, and `σT⁴ = 238` gives 255 K. That is −19 °C, far too cold.
+
+### F24.2 A drain that is partly blocked **[IB B.2]**
+Air lets sunlight through but absorbs infrared: its gases have bonds that vibrate at those frequencies. The warm air
+then radiates in both directions, so half of what it absorbed comes back down. With 78% absorbed, 39% comes back and
+only 61% of `σT⁴` gets away. The ground must get hotter until that 61% is 238 W:
+
+<!-- src: backend/src/simforge/foundations/physics/greenhouse/model.py:104-105 -->
+```python
+    ground = taken / (1 - a / 2)  # σT⁴ in equilibrium
+    hot: float = (ground / STEFAN_BOLTZMANN) ** 0.25
+```
+
+That is 288 K, Earth's real average. More gas blocks more and the level rises: the **enhanced** greenhouse effect. The 78%
+was chosen to give 288 K, so this agreement is no proof. The proof is that satellites see the missing infrared.
+
+### F24.3 Why it takes years
+Water stores a lot of heat. The deeper the layer that warms, the slower the curve, but it ends at the same
+temperature. The page's 50 m take a few years; the whole ocean takes centuries.
+
+**Checkpoint:** ice melts and the darker sea appears. Which setting changes, and in which direction does the temperature go?
+
+### F24.4 Exercises (no solutions)
+- **EF24.1** Mars gets 590 W/m² with an albedo of 0.25. Find its temperature without greenhouse gases.
+- **EF24.2** Show that a perfect absorber (100%) warms the ground by the factor `2^¼`.
+
+## Part F25 — IB Foundations: energy levels
+
+`/foundations/physics/energy-levels`, model `physics.foundations.levels` v1.0.0.
+
+### F25.1 A ladder, not a ramp **[IB E.1]**
+On a ramp you can stand at any height; on a ladder only on the rungs. An electron in an atom has a ladder of energies.
+When it falls from one rung to a lower one, the difference leaves as one **photon** of light, `E = hf`. Fixed rungs
+give fixed differences, so a gas glows in a few exact colours: an **emission spectrum**. A fall from 3 to 2 is 1.89 eV,
+656 nm, the red of a hydrogen lamp.
+
+Going up needs a photon with exactly the difference. Cool gas takes those colours out of white light and leaves dark
+lines at the same places: an **absorption spectrum**. Each element has its own ladder, so this is how we know what
+stars are made of.
+
+### F25.2 Bohr's rule **[IB E.1, HL]**
+For hydrogen the rungs are `E = −13.6/n²` eV. The energy is negative because you would have to pay to set the electron
+free. Bohr got them by allowing only orbits with `mvr = nh/2π`:
+
+<!-- src: backend/src/simforge/foundations/physics/levels/model.py:90-92 -->
+```python
+def _speed(n: int) -> float:
+    """From mvr = nh/2π, in m/s."""
+    return n * PLANCK / (2 * math.pi * MASS * RADIUS * n * n)
+```
+
+The run checks itself by adding the kinetic and the electric energy on that circle. It gives the same `−13.6/n²`. The
+circles themselves are wrong: a real electron has no path. The energies survived, the picture did not.
+
+**Checkpoint:** why does a jump down to level 1 never give visible light?
+
+### F25.3 Exercises (no solutions)
+- **EF25.1** Which jump gives 434 nm? Work out its energy first.
+- **EF25.2** Find the least energy that frees an electron from level 2, and the longest wavelength that can do it.
+
+## Part F26 — IB Foundations: the gold foil experiment
+
+`/foundations/physics/gold-foil`, model `physics.foundations.gold_foil` v1.0.0.
+
+### F26.1 Cannonballs and tissue paper **[IB E.1]**
+People thought an atom was a soft ball of positive charge. Fast alpha particles should fly through thin gold foil like
+cannonballs through tissue paper. Nearly all did. About 1 in 8000 came back. So the positive charge, and almost all of the
+mass, sits in something tiny. Most particles miss it; the few that come close are thrown back.
+
+The page shows one nucleus at true scale. Aim 20 fm beside it and the particle turns by 97°. A gold atom is about
+270,000 fm across, so almost no particle is aimed that well.
+
+### F26.2 How close it gets **[IB E.1, HL]**
+Straight at the nucleus, it slows down until all its kinetic energy is electric potential energy: `E = k·2e·Ze/d`. For
+5 MeV and gold `d = 45.5 fm`. If it is aimed beside the centre it still moves sideways at the closest point, so it stops
+approaching earlier:
+
+<!-- src: backend/src/simforge/foundations/physics/gold_foil/model.py:112-113 -->
+```python
+    d = 2 * r.protons * KE2 / r.energy
+    closest = d / 2 + math.hypot(d / 2, b)
+```
+
+`KE2` is `ke²`, 1.44 MeV fm, which keeps powers of ten out of the way.
+
+### F26.3 The size of a nucleus **[IB E.1, HL]**
+`R = 1.2 fm × A^⅓`: the volume grows with the number of nucleons, so all nuclei are equally dense, 2.3 × 10¹⁷ kg/m³. Give
+the alpha enough energy and it touches. Then the **strong nuclear force** pulls as well, and the results no longer follow
+Rutherford's formula. The page warns you when that happens.
+
+**Checkpoint:** the energy doubles. What happens to the closest distance of a head-on particle?
+
+### F26.4 Exercises (no solutions)
+- **EF26.1** Find the closest distance for 7.7 MeV and silver (Z = 47).
+- **EF26.2** Use the page to find the offset that turns a 5 MeV particle by 90°. Compare it with the head-on distance.
+
+## Part F27 — IB Foundations: fission
+
+`/foundations/physics/fission`, model `physics.foundations.fission` v1.0.0.
+
+### F27.1 A rumour **[IB E.4]**
+If everyone who hears a rumour tells more than one new person, it spreads. If fewer, it dies. One neutron splits a
+uranium-235 nucleus, which sets 2 or 3 neutrons free. Some escape, some are absorbed by the **control rods**, some are
+captured without a split. What counts is how many are left to split another nucleus, `k`:
+
+<!-- src: backend/src/simforge/foundations/physics/fission/model.py:99-99 -->
+```python
+    k = r.released * stay * free * split
+```
+
+Above 1 the reaction grows, below 1 it dies out, and a reactor runs at exactly 1. With the page's numbers that needs rods
+that absorb 37.5%.
+
+A single reaction is a matter of chance, so the page draws one with random numbers beside the average. At `k = 1` a
+hundred fissions can become 61 twelve generations later. A real core has some 10¹⁹ a second, so there chance evens out.
+
+### F27.2 Slow neutrons split better **[IB E.4]**
+Fission neutrons are fast, and fast ones mostly get captured by uranium-238. The **moderator** slows them down by
+collisions with light nuclei, such as the hydrogen in water. It does not absorb them or slow the reaction: without it the reaction dies.
+
+### F27.3 Where the energy comes from **[IB E.4]**
+The pieces weigh 0.186 u less than the nucleus and the neutron did. `E = mc²` turns that into 173 MeV, mostly motion of
+the two pieces, which heats the water. A 3 GW core uses about 3.6 kg of uranium-235 a day.
+
+**Checkpoint:** rods in, moderator out: both stop the reaction. What does each one do to the neutrons?
+
+### F27.4 Exercises (no solutions)
+- **EF27.1** 2.4 neutrons, 25% escape, 15% are captured. Which rod setting keeps the reaction steady?
+- **EF27.2** With `k = 1.01`, after how many generations has the reaction doubled?
+
+## Part F28 — IB Foundations: fusion and stars
+
+`/foundations/physics/stars`, model `physics.foundations.stars` v1.0.0.
+
+### F28.1 Colour and brightness give the size **[IB E.5]**
+No telescope shows most stars as more than a dot. But colour gives the temperature, and each square metre at that
+temperature gives off `σT⁴`. If a cool star still shines brightly, it must have a lot of square metres. From
+`L = 4πR²σT⁴`:
+
+<!-- src: backend/src/simforge/foundations/physics/stars/model.py:132-133 -->
+```python
+    metres = math.sqrt(power / (4 * math.pi * SIGMA)) / t**2
+    radius = metres / SUN_RADIUS
+```
+
+Betelgeuse has 3600 K and 100,000 times the Sun's light: 800 times its radius.
+
+### F28.2 Your thumb and the horizon **[IB E.5]**
+Hold up a thumb and close one eye, then the other: it jumps against the background. Earth's orbit does the same to
+near stars. Half the shift over six months is the **parallax** `p`. In arcseconds, `d = 1/p` gives the distance in
+parsecs, 3.26 light years each. Far stars shift too little to measure.
+
+### F28.3 The Hertzsprung-Russell diagram **[IB E.5]**
+Plot luminosity against temperature, hot on the left. Most stars lie on one band, the **main sequence**: they fuse
+hydrogen into helium. Helium weighs 0.7% less, and the Sun turns that into light at 4.26 million tonnes a second.
+Fusion pushes out, gravity pulls in, and the two balance.
+
+A heavy star has more fuel but burns it far faster, so it lives much shorter. When the hydrogen in the core is used up,
+stars like the Sun become red giants and then **white dwarfs**. Those above about 8 solar masses become supergiants and
+end as neutron stars or black holes. The page's masses and lives are rules of thumb.
+
+**Checkpoint:** two stars have the same colour, and one is 100 times as luminous. How do their radii compare?
+
+### F28.4 Exercises (no solutions)
+- **EF28.1** Vega: 9600 K, 47 times the Sun's light, parallax 0.130 arcseconds. Find its radius and distance.
+- **EF28.2** Why must a white dwarf be small? Use `L = 4πR²σT⁴`.
+
 ## Appendix — Symbol table
 
 | Symbol | Meaning | Units | Code name |
@@ -8322,6 +8505,8 @@ Fresnel's formulas for it. They are not in the syllabus; the shape of the curve 
 **Added with the rest of the IB physics pages (2026-12-23):** Parts F7 to F13 (slope, energy,
 standing waves, Doppler, heating, gas laws, circuits), and F14 (a moving trolley, a collision in a
 plane, the map of a gravitational field).
+
+**Added with climate, the atom and stars (2026-12-25):** Parts F24 to F28.
 
 **Added with refraction (2026-12-25):** Part F23.
 

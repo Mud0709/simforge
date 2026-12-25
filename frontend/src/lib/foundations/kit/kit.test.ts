@@ -725,6 +725,46 @@ describe("fiscal policy, market power, inverse normal and refraction", () => {
   });
 });
 
+describe("greenhouse, energy levels, gold foil, fission and stars", () => {
+  it("greenhouse", () => {
+    // 238 W/m² absorbed; 39% of the ground's infrared comes back.
+    expect(say("greenhouse: default")).toMatch(/warms.*288 K.*255 K \(−19 °C\).*33\.5 K warmer/);
+    expect(say("greenhouse: no gases")).toMatch(/^The ground cools.*straight to space/);
+    expect(marked("greenhouse: default")[0]![1]).toBeCloseTo(288, 1); // the curve is still 0.1 K short
+  });
+  it("energy levels", () => {
+    // 13.606 × (1/4 − 1/9) = 1.89 eV.
+    expect(say("energy-levels: default")).toMatch(/gives off.*1\.89 eV.*656 nm: red light/);
+    expect(say("energy-levels: up")).toMatch(/exactly 2\.86 eV arrives.*434 nm: violet/);
+    expect(say("energy-levels: ultraviolet")).toMatch(/122 nm: ultraviolet, which nobody can see/);
+    expect(marked("energy-levels: default").map(([n]) => n)).toEqual([3, 2]);
+  });
+  it("gold foil", () => {
+    // 2 × 79 × 1.44 ÷ 5 = 45.5 fm.
+    expect(say("gold-foil: head-on")).toMatch(/stops 45\.5 fm.*straight back/);
+    expect(say("gold-foil: default")).toMatch(/turned back, by 97\.4°/);
+    expect(say("gold-foil: aside")).toMatch(/turned aside by 41\.5°/);
+    expect(say("gold-foil: light")).toMatch(/almost straight on/);
+    expect(say("gold-foil: touches")).toMatch(/strong nuclear force/);
+    expect(marked("gold-foil: touches")).toHaveLength(0);
+  });
+  it("fission", () => {
+    // 2.5 × 0.8 × 0.75 × 0.8 = 1.2, and 1 − 1/1.6 = 37.5%.
+    expect(say("fission: default")).toMatch(/1\.2 on average.*grows.*37\.5%/);
+    expect(say("fission: steady")).toMatch(/steady: that is how a reactor runs/);
+    expect(say("fission: fast")).toMatch(/needs a moderator/);
+    expect(say("fission: small")).toMatch(/Even without control rods/);
+  });
+  it("stars", () => {
+    expect(say("stars: default")).toMatch(/main sequence.*as large as the Sun.*32\.6 light years/);
+    // √100000 × (5772/3600)² = 813.
+    expect(say("stars: betelgeuse")).toMatch(/^This is a supergiant.*813 times/);
+    expect(say("stars: sirius b")).toMatch(/^This is a white dwarf/);
+    expect(say("stars: odd")).toMatch(/not a common kind/);
+    expect(marked("stars: default")[0]).toEqual([5772, 1]);
+  });
+});
+
 describe("a list of numbers", () => {
   const limits = { min: 3, max: 5 };
   it("reads numbers however they are separated", () => {

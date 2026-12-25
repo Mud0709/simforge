@@ -1518,6 +1518,11 @@ starts by itself (someone who knows the topic would have to close it every time)
 | GET, POST | `/api/v1/foundations/economy/market-power/info`, `.../simulate` | IB Foundations E14: a monopoly, monopolistic competition or perfect competition in the short and long run |
 | GET, POST | `/api/v1/foundations/quant/inverse-normal/info`, `.../simulate` | IB Foundations Q7: a value, mean or standard deviation from a probability |
 | GET, POST | `/api/v1/foundations/physics/refraction/info`, `.../simulate` | IB Foundations P18: a light ray at the boundary of two materials |
+| GET, POST | `/api/v1/foundations/physics/greenhouse/info`, `.../simulate` | IB Foundations P19: the ground and one layer of atmosphere, in balance and on the way there |
+| GET, POST | `/api/v1/foundations/physics/energy-levels/info`, `.../simulate` | IB Foundations P20: a jump between two levels of hydrogen and its photon |
+| GET, POST | `/api/v1/foundations/physics/gold-foil/info`, `.../simulate` | IB Foundations P21: an alpha particle's path past a nucleus |
+| GET, POST | `/api/v1/foundations/physics/fission/info`, `.../simulate` | IB Foundations P22: a chain reaction by chance, and the energy released |
+| GET, POST | `/api/v1/foundations/physics/stars/info`, `.../simulate` | IB Foundations P23: radius, distance and kind of a star |
 | POST | `/api/v1/foundations/physics/shm/simulate` | IB Foundations P5: SHM of a spring or a small-angle pendulum over two periods (x, v, a, energies), the 2.3 engine's x, the pendulum's exact period, and per-run checks |
 | GET | `/api/v1/foundations/physics/uncertainty/info`, `.../presets` | IB Foundations P11: model metadata and presets |
 | POST | `/api/v1/foundations/physics/uncertainty/simulate` | IB Foundations P11: two measurements combined by +, −, ×, ÷ or a power: the IB rule, the true worst case, the quadrature spread, a seeded sample and per-run checks |

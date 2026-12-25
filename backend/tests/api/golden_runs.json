@@ -3399,5 +3399,119 @@
    "platform": "linux-x86_64",
    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz"
   }
+ },
+ {
+  "model_id": "physics.foundations.greenhouse",
+  "model_version": "1.0.0",
+  "output_digest": "5b921de20273825829adae8a904a54a7e024fedd32377aef55e2d45289ebc847",
+  "inputs": {
+   "absorbed": 63.0,
+   "albedo": 0.23,
+   "solar_constant": 1523.0,
+   "start_temperature": 271.0,
+   "water_depth": 37.0
+  },
+  "summary": {
+   "surface_temperature": 294.75221829587315,
+   "warming": 26.601030440960983,
+   "without_gases": 268.15118785491217
+  },
+  "environment": {
+   "numpy_version": "2.5.4",
+   "scipy_version": "1.18.1",
+   "platform": "linux-x86_64",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+  }
+ },
+ {
+  "model_id": "physics.foundations.levels",
+  "model_version": "1.0.0",
+  "output_digest": "e4d5a050fd816555d0c7b4a5723c99570e08ce946f1b8ef45f43b93d890935f3",
+  "inputs": {
+   "end_level": 3,
+   "start_level": 7
+  },
+  "summary": {
+   "kind": "emission",
+   "photon_energy": 1.234076473738476,
+   "region": "infrared",
+   "wavelength": 1004.6719232691155
+  },
+  "environment": {
+   "numpy_version": "2.5.4",
+   "scipy_version": "1.18.1",
+   "platform": "linux-x86_64",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+  }
+ },
+ {
+  "model_id": "physics.foundations.gold_foil",
+  "model_version": "1.0.0",
+  "output_digest": "18888557e71868c6b19c9ad4f2f201ece76b0b1aea497dc1c7c7446aaf717e5a",
+  "inputs": {
+   "energy": 7.7,
+   "nucleons": 107,
+   "offset": 31.0,
+   "protons": 47
+  },
+  "summary": {
+   "angle": 31.65912521894942,
+   "closest": 41.01133444205253,
+   "touches": false
+  },
+  "environment": {
+   "numpy_version": "2.5.4",
+   "scipy_version": "1.18.1",
+   "platform": "linux-x86_64",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+  }
+ },
+ {
+  "model_id": "physics.foundations.fission",
+  "model_version": "1.0.0",
+  "output_digest": "5b927779a7b187a2975a1db721cb511f53ba7b23b466cdf5e9bc9ef0d5539543",
+  "inputs": {
+   "captured": 23.0,
+   "escaped": 17.0,
+   "moderator": "water",
+   "power": 2700.0,
+   "reaction": "xenon_strontium",
+   "released": 2.43,
+   "rods": 31.0,
+   "seed": 7
+  },
+  "summary": {
+   "behaviour": "grows",
+   "energy": 184.67968273284396,
+   "fuel_per_day": 3.077132007714349,
+   "multiplication": 1.07157897
+  },
+  "environment": {
+   "numpy_version": "2.5.4",
+   "scipy_version": "1.18.1",
+   "platform": "linux-x86_64",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+  }
+ },
+ {
+  "model_id": "physics.foundations.stars",
+  "model_version": "1.0.0",
+  "output_digest": "93687fca39901bb4864c4aa4e5d000870d877caa71dee02db08ed667c69abf8d",
+  "inputs": {
+   "luminosity": 25.4,
+   "parallax": 0.379,
+   "temperature": 9940.0
+  },
+  "summary": {
+   "distance": 2.638522427440633,
+   "radius": 1.6994064035400624,
+   "region": "main_sequence"
+  },
+  "environment": {
+   "numpy_version": "2.5.4",
+   "scipy_version": "1.18.1",
+   "platform": "linux-x86_64",
+   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz"
+  }
  }
 ]

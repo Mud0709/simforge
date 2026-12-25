@@ -80,6 +80,22 @@ export const PHYSICS: readonly ModuleCard[] = [
       "Shoot an electron, a proton or an alpha particle between charged plates. Then use a magnetic field to keep it straight.",
   },
   {
+    name: "Energy levels",
+    syllabus: "E.1 (Bohr’s model HL)",
+    href: "/foundations/physics/energy-levels",
+    question: "Why does a gas glow in only a few colours?",
+    description:
+      "Let an electron jump between the levels of a hydrogen atom. See the photon it gives off and the line it draws in the spectrum.",
+  },
+  {
+    name: "Gold foil",
+    syllabus: "E.1 (closest approach HL)",
+    href: "/foundations/physics/gold-foil",
+    question: "How did a few bounces reveal the nucleus?",
+    description:
+      "Shoot an alpha particle at a gold nucleus. See how far it is turned aside, and use its closest approach to limit the size of the nucleus.",
+  },
+  {
     name: "Simple harmonic motion",
     syllabus: "C.1 (SL; phase angle and energy HL)",
     href: "/foundations/physics/shm",
@@ -140,6 +156,14 @@ export const PHYSICS: readonly ModuleCard[] = [
       "the temperature stays the same.",
   },
   {
+    name: "Greenhouse effect",
+    syllabus: "B.2 (SL and HL)",
+    href: "/foundations/physics/greenhouse",
+    question: "What keeps Earth warmer than sunlight alone?",
+    description:
+      "Follow sunlight in and infrared out. Change the gases or the albedo and see where the temperature of the ground settles.",
+  },
+  {
     name: "The gas laws",
     syllabus: "B.3 (SL and HL)",
     href: "/foundations/physics/gas-laws",
@@ -173,6 +197,22 @@ export const PHYSICS: readonly ModuleCard[] = [
     description:
       "Let the same sample decay many times, read the half-life off the graph and compare it with " +
       "the true value.",
+  },
+  {
+    name: "Fission",
+    syllabus: "E.4 (SL and HL)",
+    href: "/foundations/physics/fission",
+    question: "What keeps a reactor from running away?",
+    description:
+      "Run a chain reaction in uranium-235. Move the control rods, take away the moderator and find the setting that keeps it steady.",
+  },
+  {
+    name: "Fusion and stars",
+    syllabus: "E.5 (SL and HL)",
+    href: "/foundations/physics/stars",
+    question: "How large is a star that looks like a dot?",
+    description:
+      "Use a star’s light, its colour and its yearly shift to find its size and distance. Place it on the Hertzsprung-Russell diagram.",
   },
   {
     name: "Background count and decay chains",

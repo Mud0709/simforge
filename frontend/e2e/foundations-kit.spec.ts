@@ -87,6 +87,32 @@ const PAGES: [path: string, answer: RegExp, letters: number][] = [
     /^The light bends towards the normal, from 40° to 25\.4°.*to 2\s×\s10⁸\sm\/s/,
     1,
   ],
+  // 238.2/0.61 W/m2 is sigma T^4 at 288 K; 238.2 alone at 255 K.
+  [
+    "physics/greenhouse",
+    /^The ground warms until it settles at 288 K \(14\.9 °C\).*as much energy as it takes in.*255 K.*33\.5 K warmer/,
+    1,
+  ],
+  // 13.6 (1/4 - 1/9) = 1.89 eV and 1240/1.89 = 656 nm.
+  [
+    "physics/energy-levels",
+    /^The electron falls from level 3.*to level 2.*1\.89 eV.*656 nm: red light/,
+    2,
+  ],
+  // d = 158 x 1.44/5 = 45.5 fm; tan(half the angle) = 45.5/40; closest d/2 + sqrt(d^2/4 + 400).
+  ["physics/gold-foil", /^The alpha particle is turned back, by 97\.4°.*53 fm.*6\.98 fm/, 1],
+  // 2.5 x 0.8 x 0.75 x 0.8 = 1.2; 1 - 1/1.6 = 37.5% keeps it steady.
+  [
+    "physics/fission",
+    /^Of the neutrons from one fission, 1\.2 on average cause another.*grows.*879 here.*37\.5% would keep it steady/,
+    1,
+  ],
+  // 1/0.1 = 10 parsecs of 3.26 light years.
+  [
+    "physics/stars",
+    /^This is a main sequence star.*as large as the Sun.*32\.6 light years.*about 10 billion years/,
+    1,
+  ],
   // 9 ill among 98.1 positives in 1000.
   ["quant/probability", /^A positive test moves.*1% to 9\.17%/, 0],
   // 2 x 0.3 + 5 x 0.15 + 20 x 0.05 = 2.35.
