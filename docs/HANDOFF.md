@@ -41,6 +41,8 @@ Merge in this order, each once its CI is green: `fix/review-visible-mistakes` (#
 ## Before it: ten visible mistakes from the third review (#111, open)
 - Numbers and words that disagreed, refusals that stayed after a change (`useRefusal`), Quant pages that asked for a run
   that the data can't give. `e2e/third-review.spec.ts` has a browser test for each group.
+- A 4 s freeze after a click while a page was still loading: the page move is now skipped if the browser has not begun it
+  after 0.8 s (ARCHITECTURE decision 44).
 
 ## Merged 2026-12-25: a shorter first run on the public site (#110)
 - Libraries packed in, models imported on demand, the start asked for by the page's text (ARCHITECTURE decision
