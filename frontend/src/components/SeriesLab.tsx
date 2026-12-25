@@ -28,6 +28,7 @@ import { NeedsData } from "./NeedsData";
 import { useStartingRun } from "./useStartingRun";
 import { useLessonData } from "./useLessonData";
 import { useStartingSample } from "./useStartingSample";
+import { useRefusal } from "./useRefusal";
 
 type Transform = SeriesResponse["transform"];
 type Annualise = 4 | 12 | 52 | 252;
@@ -318,7 +319,6 @@ function AnalyseSection() {
   const [deterministic, setDeterministic] = useState<Deterministic>("c");
   const [save, setSave] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SeriesResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
@@ -384,6 +384,7 @@ function AnalyseSection() {
     sentRobust,
     deterministic,
   ]);
+  const [error, setError] = useRefusal(key);
   const fill = () => {
     setColumn("price");
     setTimeColumn("date");

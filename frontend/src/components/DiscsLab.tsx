@@ -35,6 +35,7 @@ import { DiscScene } from "./animation/DiscScene";
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 const MODELS = ["physics.collisions.discs"] as const;
 const INITIAL = toDiscsFormValues({});
@@ -80,11 +81,11 @@ function DiscsForm({ reopenedRun, reopened }: Props) {
   const [presetNote, setPresetNote] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
-  const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<DiscsResponse | null>(null);
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, discs, rest]);
+  const [apiError, setApiError] = useRefusal(currentKey);
   useStartingRun("physics.collisions.discs", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 

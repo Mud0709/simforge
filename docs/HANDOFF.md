@@ -1,4 +1,4 @@
-Last updated: 2026-12-25, a shorter first run on the public site, on `feature/first-run-wait`
+Last updated: 2026-12-25, the third review's ten visible mistakes, on `fix/review-visible-mistakes`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,8 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge #110 (`feature/first-run-wait`) once its CI is green. The host builds only `main`, so then time a first run on the
-live site after 10 quiet minutes, and look in the host's log: "Installing runtime dependencies" must be gone.
+Merge the pull request of `fix/review-visible-mistakes` once its CI is green. The missing topics from the same
+review (fiscal policy, inverse normal, refraction) are built on top of it.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -28,13 +28,21 @@ live site after 10 quiet minutes, and look in the host's log: "Installing runtim
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## Last task: a shorter first run on the public site (2026-12-25)
-- **Cause, from the host's log:** it downloaded all libraries at every start (2.2 to 2.5 s), then imported every
-  lab. A run pressed early started a second server from nothing.
-- **Now:** libraries packed in, a page's models imported on demand, the start asked for by the page's text, and a
-  run waits for that start (ARCHITECTURE decision 37).
-- **Checked:** the host's own build tool makes the bundle here, twice in a row on a kept environment; all registered
-  models give the same digests in it. Not checked: the live site. If its build fails, the host keeps the previous version online.
+## Last task: ten visible mistakes from the third review (2026-12-25)
+- **Numbers and words that disagreed:** the biggest inflation gap after a lasting shock (it was measured from the new
+  level, and is now from the target), the market's two comparisons, the pendulum's angle label, legend colours.
+- **Settings:** more gas discs lower Events to what one run may follow; a refusal goes when its settings change
+  (`useRefusal`); a name typed after a run is saved when the box is left.
+- **Quant:** no guess and no run where the new data can't give one. Broken sentences on several pages.
+- **A 4 s freeze** after a click while a page was still loading, found through a test that failed now and then in CI:
+  the page move is now skipped if the browser has not begun it after 0.8 s (ARCHITECTURE decision 44).
+- No model or stored result changed; only messages and notes in the backend.
+- `e2e/third-review.spec.ts` has a browser test for each group.
+
+## Merged 2026-12-25: a shorter first run on the public site (#110)
+- Libraries packed in, models imported on demand, the start asked for by the page's text (ARCHITECTURE decision
+  37). Not timed on the live site yet: do so after 10 quiet minutes, and check that the host's log no longer says
+  "Installing runtime dependencies".
 
 ## Merged: motion between and inside pages (2026-12-25)
 - **#109:** what is chosen grows into its simulator and shrinks back on leaving; the page rises in piece by
@@ -53,13 +61,7 @@ live site after 10 quiet minutes, and look in the host's log: "Installing runtim
   speed (decisions 23, 42); not for changes never run, lesson runs or the Quant Lab pages.
 - **#106:** the public site sends a run once more when the connection drops, and says so (decision 37).
 
-## Before that: wind on the projectiles and the figure-eight orbit (2026-12-24)
-- **Wind:** a steady, level wind on both projectile pages. With none, every number is as before, so versions
-  stay. The best-angle, integrator and drag-comparison pages are still air only.
-- **Three stars, one path** (`/physics/three-body`): three equal stars on one figure eight; move one or
-  change its mass and see how long the eight lasts. Runs stop where two accuracies no longer agree.
-
 ## Learning handoff
-- **What it is:** two pages about electric fields: where two of them cancel, and what one does to a flying charge.
-- **Key concept:** fields add as arrows and potentials add as numbers, so zero field and zero potential are different places.
-- **Trade-off:** the plates' field stops sharply at their ends, so the path is an exact formula; a real field bulges out.
+- **What it is:** repairs to how results are told, not to how they are computed.
+- **Key concept:** every "went up" needs a "from what": the last run, the time before a shift, or the target.
+- **Trade-off:** the page repeats the server's cost formula to lower Events early; the server still has the last word.

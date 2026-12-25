@@ -16,10 +16,10 @@ is in `CLAUDE.md`).
 - 323-333: 6. Pausing and resuming
 - 334-343: 7. Reply at the end of a tick
 
-## `ARCHITECTURE.md` (1596 lines)
+## `ARCHITECTURE.md` (1609 lines)
 - 7-19: System overview
 - 20-151: Repository layout
-- 152-1437: Key decisions
+- 152-1450: Key decisions
   - 154-159: 1. Modular monolith, not microservices
   - 160-169: 2. The scientific core is pure and framework-free
   - 170-189: 3. Validation at the boundary, with stated units
@@ -30,45 +30,45 @@ is in `CLAUDE.md`).
   - 240-247: 8. Tooling
   - 248-254: 9. Generic numerics live apart from any model
   - 255-272: 10. One experiment-log path for every model, and a model registry
-  - 273-395: 11. One scientific workspace for every lab
-  - 396-412: 12. Per-run validation is data, not decoration
-  - 413-563: 13. Imported datasets live for one request; their identity is a hash
-  - 564-573: 14. Request bodies are capped before they are read
-  - 574-583: 15. Replay compares answers, not just questions
-  - 584-599: 16. The experiment log is generic (roadmap 1.5)
-  - 600-666: 17. Comparison and export (roadmap 1.6)
-  - 667-697: 18. Quadratic drag is a new model, not an option (roadmap 2.1)
-  - 698-732: 19. The quadratic-drag angle sweep is a new model built from 2.1 runs (roadmap 2.2)
-  - 733-752: 20. The oscillator is a pure exact solution plus a checked numerical solve (roadmap 2.3)
-  - 753-774: 21. The methods workbench is a model-free driver, with studies per model (roadmap 2.4)
-  - 775-804: 22. A resonance sweep is a new model built from 2.3 runs, on a shared sweep driver (roadmap 2.5)
-  - 805-838: 23. The animation plays back computed samples; the player is shared inside the Physics lab (roadmap 2.6)
-  - 839-866: 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
-  - 867-897: 25. AD-AS is a gap-form model with two contracting recurrences, and the shock editor is shared (roadmap 3.2)
-  - 898-932: 26. The NK model is in deviation form, refuses unstable sets exactly and has a second-order gap recurrence (roadmap 3.3)
-  - 933-958: 27. Impulse responses are a study model on the NK engine, with the shock library served as data (roadmap 3.4)
-  - 959-976: 28. Schools of thought are fixed, named parameter sets run through the 3.4 study (roadmap 3.5)
-  - 977-995: 29. Monte Carlo is a model of its own on the NK engine, with the seed as an input (roadmap 3.6)
-  - 996-1010: 30. Sensitivity is a study model over the 3.4 study, on the shared sweep driver (roadmap 3.7)
-  - 1011-1030: 31. Collisions are event-driven, and their samples are exact (roadmap 4.1)
-  - 1031-1076: 32. Discs in a box: 2-D events, no position correction, a stable root (roadmap 4.2)
-  - 1077-1100: 33. Two-body orbits: exact from Kepler's equation, a safeguarded solver, replay within tolerance (roadmap 4.3)
-  - 1101-1118: 35. Long-run integrator comparison: a relative-motion study on the 2.4 driver, errors against the 4.3 exact orbit (roadmap 4.4)
-  - 1119-1149: 36. A kinetic-theory gas: an event-queue engine beside 4.2's, statistics with stated error rates (roadmap 4.5)
-  - 1150-1192: 37. The public site stores no runs; each browser keeps its own
-  - 1193-1224: 38. A run can be cancelled, and every page works without a mouse or sight (roadmap 7.3)
-  - 1225-1261: 34. IB Foundations live in their own area, on the same studio core (Track A)
-  - 1262-1297: 39. Pictures move only through computed values; simple pages share one lab component
-  - 1298-1312: 40. The later IB Foundations modules share one kit (Track A)
-  - 1313-1332: 41. A page explains itself from the run's own numbers
-  - 1333-1363: 42. A saved run opens on its result, can be deleted, and prints as one page
-  - 1364-1382: 43. The data is changed on the page that uses it
-  - 1383-1413: 44. Moving between pages is animated by the browser, inside each page
-  - 1414-1437: 45. A lesson runs on the simulator, and a letter keeps one colour
-- 1438-1566: API endpoints
-  - 1552-1566: 46. One sky, one slider, and a drawing for every page on a list
-- 1567-1592: Adding a new model (the intended pattern)
-- 1593-1596: Deliberately not included (yet)
+  - 273-403: 11. One scientific workspace for every lab
+  - 404-420: 12. Per-run validation is data, not decoration
+  - 421-571: 13. Imported datasets live for one request; their identity is a hash
+  - 572-581: 14. Request bodies are capped before they are read
+  - 582-591: 15. Replay compares answers, not just questions
+  - 592-607: 16. The experiment log is generic (roadmap 1.5)
+  - 608-674: 17. Comparison and export (roadmap 1.6)
+  - 675-705: 18. Quadratic drag is a new model, not an option (roadmap 2.1)
+  - 706-740: 19. The quadratic-drag angle sweep is a new model built from 2.1 runs (roadmap 2.2)
+  - 741-760: 20. The oscillator is a pure exact solution plus a checked numerical solve (roadmap 2.3)
+  - 761-782: 21. The methods workbench is a model-free driver, with studies per model (roadmap 2.4)
+  - 783-812: 22. A resonance sweep is a new model built from 2.3 runs, on a shared sweep driver (roadmap 2.5)
+  - 813-846: 23. The animation plays back computed samples; the player is shared inside the Physics lab (roadmap 2.6)
+  - 847-874: 24. Shocks and equations are data in the response; deviations have their own recurrence (roadmap 3.1)
+  - 875-905: 25. AD-AS is a gap-form model with two contracting recurrences, and the shock editor is shared (roadmap 3.2)
+  - 906-940: 26. The NK model is in deviation form, refuses unstable sets exactly and has a second-order gap recurrence (roadmap 3.3)
+  - 941-966: 27. Impulse responses are a study model on the NK engine, with the shock library served as data (roadmap 3.4)
+  - 967-984: 28. Schools of thought are fixed, named parameter sets run through the 3.4 study (roadmap 3.5)
+  - 985-1003: 29. Monte Carlo is a model of its own on the NK engine, with the seed as an input (roadmap 3.6)
+  - 1004-1018: 30. Sensitivity is a study model over the 3.4 study, on the shared sweep driver (roadmap 3.7)
+  - 1019-1038: 31. Collisions are event-driven, and their samples are exact (roadmap 4.1)
+  - 1039-1084: 32. Discs in a box: 2-D events, no position correction, a stable root (roadmap 4.2)
+  - 1085-1108: 33. Two-body orbits: exact from Kepler's equation, a safeguarded solver, replay within tolerance (roadmap 4.3)
+  - 1109-1126: 35. Long-run integrator comparison: a relative-motion study on the 2.4 driver, errors against the 4.3 exact orbit (roadmap 4.4)
+  - 1127-1158: 36. A kinetic-theory gas: an event-queue engine beside 4.2's, statistics with stated error rates (roadmap 4.5)
+  - 1159-1201: 37. The public site stores no runs; each browser keeps its own
+  - 1202-1233: 38. A run can be cancelled, and every page works without a mouse or sight (roadmap 7.3)
+  - 1234-1270: 34. IB Foundations live in their own area, on the same studio core (Track A)
+  - 1271-1306: 39. Pictures move only through computed values; simple pages share one lab component
+  - 1307-1321: 40. The later IB Foundations modules share one kit (Track A)
+  - 1322-1341: 41. A page explains itself from the run's own numbers
+  - 1342-1372: 42. A saved run opens on its result, can be deleted, and prints as one page
+  - 1373-1391: 43. The data is changed on the page that uses it
+  - 1392-1426: 44. Moving between pages is animated by the browser, inside each page
+  - 1427-1450: 45. A lesson runs on the simulator, and a letter keeps one colour
+- 1451-1579: API endpoints
+  - 1565-1579: 46. One sky, one slider, and a drawing for every page on a list
+- 1580-1605: Adding a new model (the intended pattern)
+- 1606-1609: Deliberately not included (yet)
 
 ## `README.md` (497 lines)
 - 16-434: What works today
@@ -454,7 +454,7 @@ is in `CLAUDE.md`).
   - 5299-5304: Per-run checks
   - 5305-5309: Known limitations
 
-## `docs/ECONOMY_LEARNING_GUIDE.md` (2718 lines)
+## `docs/ECONOMY_LEARNING_GUIDE.md` (2723 lines)
 - 17-66: How to use this guide
   - 19-25: Difficulty labels
   - 26-33: Two passes
@@ -548,124 +548,124 @@ is in `CLAUDE.md`).
   - 1391-1408: 13.8 What is proved, tested and observed **[Beyond IB]**
   - 1409-1419: 13.9 Checkpoints (answers to yourself first)
   - 1420-1451: 13.10 Exercises (no solutions printed: send me your working)
-- 1452-1641: Part 14 — Shock library and impulse responses: one push, traced to the end
-  - 1462-1479: 14.1 What an impulse response is **[IB Econ]**
-  - 1480-1493: 14.2 Unit shocks and linearity **[IB Maths]**
-  - 1494-1507: 14.3 A worked example by hand **[IB Maths]**
-  - 1508-1528: 14.4 Peak, half-life and cumulative response **[IB Econ + IB Maths]**
-  - 1529-1545: 14.5 The sacrifice ratio **[IB Econ]**
-  - 1546-1571: 14.6 Why SR = 1/κ: a telescoping sum **[IB Maths]**
-  - 1572-1586: 14.7 How the code is organised **[Beyond IB]**
-  - 1587-1601: 14.8 What is proved, tested and observed **[Beyond IB]**
-  - 1602-1611: 14.9 Checkpoints (answers to yourself first)
-  - 1612-1641: 14.10 Exercises (no solutions printed: send me your working)
-- 1642-1796: Part 15 — Schools of thought: what follows if you assume this
-  - 1653-1663: 15.1 Why compare schools at all **[IB Econ]**
-  - 1664-1684: 15.2 The three sets **[IB Econ]**
-  - 1685-1695: 15.3 What all three share, and the honest label on New Classical **[IB Econ]**
-  - 1696-1712: 15.4 A worked example by hand **[IB Maths]**
-  - 1713-1727: 15.5 What is proved about the differences **[IB Maths]**
-  - 1728-1739: 15.6 Reading the comparison fairly **[IB Econ]**
-  - 1740-1751: 15.7 How the code is organised **[Beyond IB]**
-  - 1752-1762: 15.8 What is proved, tested and observed **[Beyond IB]**
-  - 1763-1770: 15.9 Checkpoints (answers to yourself first)
-  - 1771-1796: 15.10 Exercises (no solutions printed: send me your working)
-- 1797-1921: Part 16 — Monte Carlo: many random futures, one honest band
-  - 1808-1815: 16.1 Why simulate randomness at all **[IB Econ]**
-  - 1816-1828: 16.2 The random shock: AR(1) **[IB Maths]**
-  - 1829-1836: 16.3 Seeds: randomness you can repeat **[Beyond IB]**
-  - 1837-1852: 16.4 Exact against estimate **[IB Maths]**
-  - 1853-1860: 16.5 Pointwise bands and whole paths **[IB Econ + IB Maths]**
-  - 1861-1870: 16.6 Statistical checks and false alarms **[Beyond IB]**
-  - 1871-1879: 16.7 How the code is organised **[Beyond IB]**
-  - 1880-1888: 16.8 What is proved, tested and observed **[Beyond IB]**
-  - 1889-1895: 16.9 Checkpoints (answers to yourself first)
-  - 1896-1921: 16.10 Exercises (no solutions printed: send me your working)
-- 1922-2054: Part 17 — Sensitivity: which assumption matters most?
-  - 1933-1940: 17.1 Why sensitivity analysis **[IB Econ]**
-  - 1941-1960: 17.2 The tornado chart **[IB Econ]**
-  - 1961-1972: 17.3 Why κ and φ_π tie: the blind spot of one-at-a-time **[IB Maths]**
-  - 1973-1988: 17.4 The sweep and its corner **[IB Maths]**
-  - 1989-1996: 17.5 Gaps: where the model stops making sense **[IB Econ]**
-  - 1997-2007: 17.6 A surprise: what cumulative output measures **[IB Maths]**
-  - 2008-2017: 17.7 What is proved, tested and observed
-  - 2018-2023: 17.8 Limits
-  - 2024-2030: 17.9 Checkpoints (answer them yourself first)
-  - 2031-2054: 17.10 Exercises (no solutions printed: send me your working)
-- 2055-2151: Part 18 — IB Foundations: market equilibrium and elasticity
-  - 2065-2087: 18.1 Where the curves cross **[IB Econ 2.3]**
-  - 2088-2095: 18.2 Shortage and surplus **[IB Econ 2.3]**
-  - 2096-2103: 18.3 Consumer and producer surplus **[IB Econ 2.3, HL]**
-  - 2104-2117: 18.4 PED and why the IB formula has a direction **[IB Econ 2.5]**
-  - 2118-2126: 18.5 PED and total revenue **[IB Econ 2.5]**
-  - 2127-2133: 18.6 YED and PES **[IB Econ 2.5-2.6]**
-  - 2134-2142: 18.7 How we know the numbers are right
-  - 2143-2151: 18.8 Exercises (no solutions)
-- 2152-2229: Part 19 — IB Foundations: taxes, subsidies and price controls
-  - 2159-2178: 19.1 A tax drives a wedge **[IB Econ 2.7]**
-  - 2179-2185: 19.2 Who really pays: incidence **[IB Econ 2.7, HL]**
-  - 2186-2197: 19.3 Welfare: who gains, who loses, what disappears **[IB Econ 2.7, HL]**
-  - 2198-2209: 19.4 Maximum and minimum prices **[IB Econ 2.7]**
-  - 2210-2217: 19.5 How we know the numbers are right
-  - 2218-2229: 19.6 Exercises (no solutions)
-- 2230-2325: Part 20 — IB Foundations: the Lorenz curve and the Gini coefficient
-  - 2239-2246: 20.1 The Lorenz curve **[IB Econ 3.4]**
-  - 2247-2273: 20.2 The Gini coefficient as two areas **[IB Econ 3.4; calculating it is an extension]**
-  - 2274-2279: 20.3 A proportional tax alone changes nothing **[IB Econ 3.4, HL tax rates]**
-  - 2280-2293: 20.4 The transfer does the redistributing **[IB Econ 3.4]**
-  - 2294-2301: 20.5 How we know the numbers are right
-  - 2302-2312: 20.6 Four real countries
-  - 2313-2325: 20.7 Exercises (no solutions)
-- 2326-2363: Part 21 — IB Foundations: externalities
-  - 2332-2342: 21.1 Two costs, one market **[IB Econ 2.8]**
-  - 2343-2347: 21.2 The loss is a triangle **[IB Econ 2.8, HL]**
-  - 2348-2357: 21.3 Policies **[IB Econ 2.8]**
-  - 2358-2363: 21.4 Exercises (no solutions)
-- 2364-2413: Part 22 — IB Foundations: the AD-AS diagram
-  - 2369-2372: 22.1 Demand for everything **[IB Econ 3.2]**
-  - 2373-2401: 22.2 Two views of supply **[IB Econ 3.2]**
-  - 2402-2408: 22.3 Supply shocks **[IB Econ 3.2]**
-  - 2409-2413: 22.4 Exercises (no solutions)
-- 2414-2441: Part 23 — IB Foundations: exchange rates
-  - 2418-2423: 23.1 A currency has a price **[IB Econ 4.5]**
-  - 2424-2430: 23.2 What it does to prices **[IB Econ 4.5]**
-  - 2431-2437: 23.3 Fixing the rate **[IB Econ 4.5, HL]**
-  - 2438-2441: 23.4 Exercises (no solutions)
-- 2442-2470: Part 24 — IB Foundations: trade and protection
-  - 2446-2450: 24.1 Opening the border **[IB Econ 4.1]**
-  - 2451-2464: 24.2 Three ways to protect **[IB Econ 4.2; amounts HL]**
-  - 2465-2470: 24.3 Exercises (no solutions)
-- 2471-2500: Part 25 — IB Foundations: measuring GDP and inflation
-  - 2475-2482: 25.1 Peeling a number **[IB Econ 3.1]**
-  - 2483-2489: 25.2 Building an inflation rate **[IB Econ 3.3, HL]**
-  - 2490-2493: 25.3 Exercises (no solutions)
-  - 2494-2500: How we know the numbers in Parts 21-25 are right
-- 2501-2566: Part 26 — IB Foundations: percentage taxes, a minimum wage and tax bands
-  - 2503-2517: 26.1 A tax that grows with the price
-  - 2518-2529: 26.2 A minimum wage is a price floor nobody pays for
-  - 2530-2550: 26.3 Average and marginal tax rates
-  - 2551-2558: 26.4 Two new graphs on the market page
-  - 2559-2566: Exercises (no solutions)
-- 2567-2607: Part 27 — IB Foundations: monetary policy
-  - 2571-2577: 27.1 One price that moves the others **[IB 3.5]**
-  - 2578-2585: 27.2 Why output rises by less **[IB 3.2, 3.5]**
-  - 2586-2590: 27.3 The real interest rate **[IB 3.5]**
-  - 2591-2595: 27.4 Where it runs out **[IB 3.5]**
-  - 2596-2602: 27.5 The money market **[IB 3.5, HL]**
-  - 2603-2607: 27.6 Exercises (no solutions)
-- 2608-2659: Part 28 — IB Foundations: shared resources
-  - 2612-2616: 28.1 Two properties **[IB 2.8]**
-  - 2617-2625: 28.2 Why too many boats come **[IB 2.8]**
-  - 2626-2644: 28.3 How fish grow back
-  - 2645-2655: 28.4 Rules **[IB 2.8]**
-  - 2656-2659: 28.5 Exercises (no solutions)
-- 2660-2692: Part 29 — IB Foundations: the Phillips curve
-  - 2664-2668: 29.1 The short run **[IB 3.3, HL]**
-  - 2669-2677: 29.2 The long run **[IB 3.3, HL]**
-  - 2678-2681: 29.3 Dearer production **[IB 3.3, HL]**
-  - 2682-2688: 29.4 What this page leaves out
-  - 2689-2692: 29.5 Exercises (no solutions)
-- 2693-2718: Appendix — Symbol table
+- 1452-1646: Part 14 — Shock library and impulse responses: one push, traced to the end
+  - 1462-1484: 14.1 What an impulse response is **[IB Econ]**
+  - 1485-1498: 14.2 Unit shocks and linearity **[IB Maths]**
+  - 1499-1512: 14.3 A worked example by hand **[IB Maths]**
+  - 1513-1533: 14.4 Peak, half-life and cumulative response **[IB Econ + IB Maths]**
+  - 1534-1550: 14.5 The sacrifice ratio **[IB Econ]**
+  - 1551-1576: 14.6 Why SR = 1/κ: a telescoping sum **[IB Maths]**
+  - 1577-1591: 14.7 How the code is organised **[Beyond IB]**
+  - 1592-1606: 14.8 What is proved, tested and observed **[Beyond IB]**
+  - 1607-1616: 14.9 Checkpoints (answers to yourself first)
+  - 1617-1646: 14.10 Exercises (no solutions printed: send me your working)
+- 1647-1801: Part 15 — Schools of thought: what follows if you assume this
+  - 1658-1668: 15.1 Why compare schools at all **[IB Econ]**
+  - 1669-1689: 15.2 The three sets **[IB Econ]**
+  - 1690-1700: 15.3 What all three share, and the honest label on New Classical **[IB Econ]**
+  - 1701-1717: 15.4 A worked example by hand **[IB Maths]**
+  - 1718-1732: 15.5 What is proved about the differences **[IB Maths]**
+  - 1733-1744: 15.6 Reading the comparison fairly **[IB Econ]**
+  - 1745-1756: 15.7 How the code is organised **[Beyond IB]**
+  - 1757-1767: 15.8 What is proved, tested and observed **[Beyond IB]**
+  - 1768-1775: 15.9 Checkpoints (answers to yourself first)
+  - 1776-1801: 15.10 Exercises (no solutions printed: send me your working)
+- 1802-1926: Part 16 — Monte Carlo: many random futures, one honest band
+  - 1813-1820: 16.1 Why simulate randomness at all **[IB Econ]**
+  - 1821-1833: 16.2 The random shock: AR(1) **[IB Maths]**
+  - 1834-1841: 16.3 Seeds: randomness you can repeat **[Beyond IB]**
+  - 1842-1857: 16.4 Exact against estimate **[IB Maths]**
+  - 1858-1865: 16.5 Pointwise bands and whole paths **[IB Econ + IB Maths]**
+  - 1866-1875: 16.6 Statistical checks and false alarms **[Beyond IB]**
+  - 1876-1884: 16.7 How the code is organised **[Beyond IB]**
+  - 1885-1893: 16.8 What is proved, tested and observed **[Beyond IB]**
+  - 1894-1900: 16.9 Checkpoints (answers to yourself first)
+  - 1901-1926: 16.10 Exercises (no solutions printed: send me your working)
+- 1927-2059: Part 17 — Sensitivity: which assumption matters most?
+  - 1938-1945: 17.1 Why sensitivity analysis **[IB Econ]**
+  - 1946-1965: 17.2 The tornado chart **[IB Econ]**
+  - 1966-1977: 17.3 Why κ and φ_π tie: the blind spot of one-at-a-time **[IB Maths]**
+  - 1978-1993: 17.4 The sweep and its corner **[IB Maths]**
+  - 1994-2001: 17.5 Gaps: where the model stops making sense **[IB Econ]**
+  - 2002-2012: 17.6 A surprise: what cumulative output measures **[IB Maths]**
+  - 2013-2022: 17.7 What is proved, tested and observed
+  - 2023-2028: 17.8 Limits
+  - 2029-2035: 17.9 Checkpoints (answer them yourself first)
+  - 2036-2059: 17.10 Exercises (no solutions printed: send me your working)
+- 2060-2156: Part 18 — IB Foundations: market equilibrium and elasticity
+  - 2070-2092: 18.1 Where the curves cross **[IB Econ 2.3]**
+  - 2093-2100: 18.2 Shortage and surplus **[IB Econ 2.3]**
+  - 2101-2108: 18.3 Consumer and producer surplus **[IB Econ 2.3, HL]**
+  - 2109-2122: 18.4 PED and why the IB formula has a direction **[IB Econ 2.5]**
+  - 2123-2131: 18.5 PED and total revenue **[IB Econ 2.5]**
+  - 2132-2138: 18.6 YED and PES **[IB Econ 2.5-2.6]**
+  - 2139-2147: 18.7 How we know the numbers are right
+  - 2148-2156: 18.8 Exercises (no solutions)
+- 2157-2234: Part 19 — IB Foundations: taxes, subsidies and price controls
+  - 2164-2183: 19.1 A tax drives a wedge **[IB Econ 2.7]**
+  - 2184-2190: 19.2 Who really pays: incidence **[IB Econ 2.7, HL]**
+  - 2191-2202: 19.3 Welfare: who gains, who loses, what disappears **[IB Econ 2.7, HL]**
+  - 2203-2214: 19.4 Maximum and minimum prices **[IB Econ 2.7]**
+  - 2215-2222: 19.5 How we know the numbers are right
+  - 2223-2234: 19.6 Exercises (no solutions)
+- 2235-2330: Part 20 — IB Foundations: the Lorenz curve and the Gini coefficient
+  - 2244-2251: 20.1 The Lorenz curve **[IB Econ 3.4]**
+  - 2252-2278: 20.2 The Gini coefficient as two areas **[IB Econ 3.4; calculating it is an extension]**
+  - 2279-2284: 20.3 A proportional tax alone changes nothing **[IB Econ 3.4, HL tax rates]**
+  - 2285-2298: 20.4 The transfer does the redistributing **[IB Econ 3.4]**
+  - 2299-2306: 20.5 How we know the numbers are right
+  - 2307-2317: 20.6 Four real countries
+  - 2318-2330: 20.7 Exercises (no solutions)
+- 2331-2368: Part 21 — IB Foundations: externalities
+  - 2337-2347: 21.1 Two costs, one market **[IB Econ 2.8]**
+  - 2348-2352: 21.2 The loss is a triangle **[IB Econ 2.8, HL]**
+  - 2353-2362: 21.3 Policies **[IB Econ 2.8]**
+  - 2363-2368: 21.4 Exercises (no solutions)
+- 2369-2418: Part 22 — IB Foundations: the AD-AS diagram
+  - 2374-2377: 22.1 Demand for everything **[IB Econ 3.2]**
+  - 2378-2406: 22.2 Two views of supply **[IB Econ 3.2]**
+  - 2407-2413: 22.3 Supply shocks **[IB Econ 3.2]**
+  - 2414-2418: 22.4 Exercises (no solutions)
+- 2419-2446: Part 23 — IB Foundations: exchange rates
+  - 2423-2428: 23.1 A currency has a price **[IB Econ 4.5]**
+  - 2429-2435: 23.2 What it does to prices **[IB Econ 4.5]**
+  - 2436-2442: 23.3 Fixing the rate **[IB Econ 4.5, HL]**
+  - 2443-2446: 23.4 Exercises (no solutions)
+- 2447-2475: Part 24 — IB Foundations: trade and protection
+  - 2451-2455: 24.1 Opening the border **[IB Econ 4.1]**
+  - 2456-2469: 24.2 Three ways to protect **[IB Econ 4.2; amounts HL]**
+  - 2470-2475: 24.3 Exercises (no solutions)
+- 2476-2505: Part 25 — IB Foundations: measuring GDP and inflation
+  - 2480-2487: 25.1 Peeling a number **[IB Econ 3.1]**
+  - 2488-2494: 25.2 Building an inflation rate **[IB Econ 3.3, HL]**
+  - 2495-2498: 25.3 Exercises (no solutions)
+  - 2499-2505: How we know the numbers in Parts 21-25 are right
+- 2506-2571: Part 26 — IB Foundations: percentage taxes, a minimum wage and tax bands
+  - 2508-2522: 26.1 A tax that grows with the price
+  - 2523-2534: 26.2 A minimum wage is a price floor nobody pays for
+  - 2535-2555: 26.3 Average and marginal tax rates
+  - 2556-2563: 26.4 Two new graphs on the market page
+  - 2564-2571: Exercises (no solutions)
+- 2572-2612: Part 27 — IB Foundations: monetary policy
+  - 2576-2582: 27.1 One price that moves the others **[IB 3.5]**
+  - 2583-2590: 27.2 Why output rises by less **[IB 3.2, 3.5]**
+  - 2591-2595: 27.3 The real interest rate **[IB 3.5]**
+  - 2596-2600: 27.4 Where it runs out **[IB 3.5]**
+  - 2601-2607: 27.5 The money market **[IB 3.5, HL]**
+  - 2608-2612: 27.6 Exercises (no solutions)
+- 2613-2664: Part 28 — IB Foundations: shared resources
+  - 2617-2621: 28.1 Two properties **[IB 2.8]**
+  - 2622-2630: 28.2 Why too many boats come **[IB 2.8]**
+  - 2631-2649: 28.3 How fish grow back
+  - 2650-2660: 28.4 Rules **[IB 2.8]**
+  - 2661-2664: 28.5 Exercises (no solutions)
+- 2665-2697: Part 29 — IB Foundations: the Phillips curve
+  - 2669-2673: 29.1 The short run **[IB 3.3, HL]**
+  - 2674-2682: 29.2 The long run **[IB 3.3, HL]**
+  - 2683-2686: 29.3 Dearer production **[IB 3.3, HL]**
+  - 2687-2693: 29.4 What this page leaves out
+  - 2694-2697: 29.5 Exercises (no solutions)
+- 2698-2723: Appendix — Symbol table
 
 ## `docs/FOUNDATIONS_CODING_GUIDE.md` (892 lines)
 - 14-72: Chapter 0: How to use this guide
@@ -760,7 +760,7 @@ is in `CLAUDE.md`).
 - 724-736: Product structure (proposed)
 - 737-753: Sources
 
-## `docs/LEARNING_GUIDE.md` (8505 lines)
+## `docs/LEARNING_GUIDE.md` (8517 lines)
 - 31-170: How to use this guide
   - 33-42: Difficulty labels
   - 43-99: Suggested reading order
@@ -825,7 +825,7 @@ is in `CLAUDE.md`).
   - 1977-1997: 7.6 What the tests prove, and what they don't
 - 1998-2387: Part 8 — Tracing one request through the whole application
   - 2016-2041: The layers, and the rule that keeps them separate
-  - 2042-2092: [1] The form submit handler: `frontend/src/components/IntegratorLab.tsx:109-133`
+  - 2042-2092: [1] The form submit handler: `frontend/src/components/IntegratorLab.tsx:110-134`
   - 2093-2171: [2] Sending it: `frontend/src/lib/api/client.ts:343-406`
   - 2172-2201: [3] The proxy: `frontend/next.config.ts:6-21`
   - 2202-2275: [4] The endpoint: `backend/src/simforge/api/routes/physics.py:248-252`
@@ -856,318 +856,318 @@ is in `CLAUDE.md`).
   - 2745-2769: 11.5 From request to response
   - 2770-2790: 11.6 What the tests show, and what they don't
   - 2791-2815: 11.7 Exercises (no solutions printed)
-- 2816-3061: Part 12 — The Economy Lab: the Solow growth model
+- 2816-3068: Part 12 — The Economy Lab: the Solow growth model
   - 2823-2832: 12.1 What carries over from the Physics Lab
   - 2833-2840: 12.2 What is new, and shared by every lab from now on
-  - 2841-2933: 12.3 One layout for every page
-  - 2934-2985: 12.4 A run you can stop, and a page everyone can use
-  - 2986-2999: 12.4a Pages that check their own explanations
-  - 3000-3026: 12.4b Moving between pages without a wait
-  - 3027-3045: 12.4c A lesson inside the simulator
-  - 3046-3061: 12.5 Checkpoint
-- 3062-3099: Part 13 — Working tools: Claude Code skills and the session hook
-  - 3094-3099: 13.1 Checkpoint
-- 3100-3157: Part 14 — What reviewing the merged work taught us
-  - 3151-3157: 14.1 Checkpoint
-- 3158-3267: Part 15 — Replay: asking the same question twice
-  - 3163-3177: 15.1 Two hashes, two questions
-  - 3178-3184: 15.2 The model registry
-  - 3185-3192: 15.3 Migrating the experiment log without losing anything
-  - 3193-3225: 15.4 When the answers are not bit-identical: declared tolerances
-  - 3226-3232: 15.5 What the first replay found
-  - 3233-3247: 15.6 What CI found: same code, different CPU, different last bits
-  - 3248-3255: 15.7 Checkpoint
-  - 3256-3267: 15.8 Exercises
-- 3268-3355: Part 16 — The experiment log: find, reopen, replay, label
-  - 3272-3282: 16.1 The log page knows no model
-  - 3283-3291: 16.2 Reopening a run
-  - 3292-3323: 16.3 A reply that arrives too late
-  - 3324-3332: 16.4 Labels are not results
-  - 3333-3342: 16.5 Deleting, and a page to hand in
-  - 3343-3347: 16.6 Checkpoint
-  - 3348-3355: 16.7 Exercises
-- 3356-3632: Part 17 — Comparison and export: a reference run, CSV and JSON
-  - 3367-3411: 17.1 Why recompute instead of store, and how the digest proves it **[Beyond IB idea]**
-  - 3412-3434: 17.2 CSV, RFC 4180, and why `0.1 + 0.2` is written `0.30000000000000004` **[IB CS-ish]**
-  - 3435-3477: 17.3 CSV formula injection, and why numbers are exempt **[Security]**
-  - 3478-3510: 17.4 The reference run lives in the URL, not the database
-  - 3511-3549: 17.5 Relative change, and why a reference of 0 is undefined **[IB Maths]**
-  - 3550-3570: 17.6 Why replay tolerances are not significance tests **[IB Physics/Econ: uncertainty]**
-  - 3571-3577: 17.7 The JSON export
-  - 3578-3586: 17.8 Checkpoint
-  - 3587-3601: 17.9 Exercises
-  - 3602-3632: 17.10 A public site, and runs that stay in your own browser
-- 3633-4415: Part 18 — Quadratic drag: checking a model with no exact answer
-  - 3642-3686: 18.1 Why air resistance grows like v² for a fast ball **[IB core idea]**
-  - 3687-3708: 18.2 The equations, and why x and y no longer separate **[IB core → IB HL]**
-  - 3709-3727: 18.3 Terminal speed as a force balance **[IB core]**
-  - 3728-3801: 18.4 Straight up: the rise, with `tan` **[IB HL]**
-  - 3802-3891: 18.5 Coming down: the fall, with `tanh` **[IB HL → Beyond IB]**
-  - 3892-3907: 18.6 The c → 0 limit **[IB HL]**
-  - 3908-3927: 18.7 The energy balance **[IB core]**
-  - 3928-4018: 18.8 The hodograph invariant **[Beyond IB]**
-  - 4019-4053: 18.9 Two proved bounds, and why the solver needs them **[Beyond IB]**
-  - 4054-4146: 18.10 The stiffness guard, redesigned **[IB core idea → Beyond IB]**
-  - 4147-4218: 18.11 A wrong force law that passes three tests **[Beyond IB idea]**
-  - 4219-4238: 18.12 Why 2.1 is a new model, not an option on the old one
-  - 4239-4329: 18.13 The code
-  - 4330-4363: 18.14 What the evidence does and does not show
-  - 4364-4382: 18.15 Checkpoint
-  - 4383-4415: 18.16 Exercises
-- 4416-4836: Part 19 — Angle sweeps for both drag laws: finding a maximum you cannot write down
-  - 4433-4449: 19.1 Why drag lowers the best angle **[IB core idea]**
-  - 4450-4462: 19.2 One number for "how strong is the drag": ε **[IB core]**
-  - 4463-4537: 19.3 How much lower: the weak-drag formula **[IB HL → Beyond IB]**
-  - 4538-4554: 19.4 A sweep is about 100 runs of the 2.1 model **[IB core idea]**
-  - 4555-4584: 19.5 Refining the best angle with Brent **[Beyond IB]**
-  - 4585-4646: 19.6 The flat top, and how accurately we know the best angle **[IB HL]**
-  - 4647-4723: 19.7 A work budget, counted in evaluations, not seconds **[IB core idea]**
-  - 4724-4760: 19.8 Why a new model again
-  - 4761-4776: 19.9 Replay: what may move on another computer
-  - 4777-4791: 19.10 What the evidence does and does not show
-  - 4792-4807: 19.11 Checkpoint
-  - 4808-4836: 19.12 Exercises
-- 4837-5070: Part 20 — Oscillators: springs, damping and resonance
-  - 4855-4869: 20.1 Simple harmonic motion: the spring pulls back, the mass overshoots **[IB core, C.1]**
-  - 4870-4886: 20.2 Damping, and three regimes **[verify against the IB guide]**
-  - 4887-4909: 20.3 Driving, resonance and the phase lag **[verify against the IB guide]**
-  - 4910-4923: 20.4 Quality factor Q: how sharp the peak is **[verify; otherwise Beyond IB]**
-  - 4924-4963: 20.5 The exact solution, and three traps **[Beyond IB]**
-  - 4964-4977: 20.6 The steady state in code **[Beyond IB]**
-  - 4978-4993: 20.7 Scaling: why the solver works in dimensionless variables **[Beyond IB]**
-  - 4994-5027: 20.8 The checks: how the page knows a run is right **[Beyond IB]**
-  - 5028-5043: 20.9 The page and its presets **[SimForge]**
-  - 5044-5052: 20.10 Checkpoint **[answer in your own words]**
-  - 5053-5070: 20.11 Exercises (no solutions given)
-- 5071-5345: Part 21 — The methods workbench: symplectic steppers, shadow energy and event location
-  - 5089-5107: 21.1 Intuition: why Euler gains energy and a good method does not **[IB-friendly]**
-  - 5108-5163: 21.2 The two symplectic steppers, line by line **[Beyond IB, SimForge]**
-  - 5164-5201: 21.3 The shadow energy and why there is no drift **[Beyond IB]**
-  - 5202-5217: 21.4 The superconvergence trap: how not to measure an order **[Beyond IB, observed and tested]**
-  - 5218-5228: 21.5 Conditioning near `θ = 2`: a threshold must scale with what it measures **[Beyond IB]**
-  - 5229-5279: 21.6 Event location: placing the landing between two steps **[Beyond IB]**
-  - 5280-5306: 21.7 One landing helper for two adaptive solvers **[SimForge, bit-identical refactor]**
-  - 5307-5317: 21.8 The workbench driver **[SimForge]**
-  - 5318-5325: 21.9 Checkpoint **[answer in your own words]**
-  - 5326-5345: 21.10 Exercises (no solutions given)
-- 5346-5619: Part 22 — Measuring a resonance curve: lock-in, settle time, power balance and the sweep driver
-  - 5363-5376: 22.1 Intuition: how a resonance curve is measured **[IB-friendly]**
-  - 5377-5419: 22.2 Waiting out the transient: the settle time **[IB-friendly idea, Beyond IB maths]**
-  - 5420-5456: 22.3 The lock-in: reading amplitude and phase from samples **[Beyond IB]**
-  - 5457-5475: 22.4 The phase trap: `δ` near `π` and the wrap **[Beyond IB]**
-  - 5476-5492: 22.5 The power balance: an independent check on the phase **[IB-friendly]**
-  - 5493-5516: 22.6 Bounds that depend on a measurement **[Beyond IB]**
-  - 5517-5540: 22.7 The peak, and the estimate `u` **[Beyond IB, observed]**
-  - 5541-5556: 22.8 The cost: cycles and the work budget **[SimForge, observed]**
-  - 5557-5587: 22.9 One driver for three sweeps **[SimForge]**
-  - 5588-5596: 22.10 Checkpoint **[answer in your own words]**
-  - 5597-5619: 22.11 Exercises (no solutions given)
-- 5620-5914: Part 23 — Animation: showing samples, not motion
-  - 5635-5654: 23.1 Intuition: a film is a list of photographs **[IB-friendly]**
-  - 5655-5672: 23.2 Where the samples come from, and what "time" means here **[IB-friendly]**
-  - 5673-5715: 23.3 Sample-and-hold: which sample is on screen **[IB-friendly idea, simple code]**
-  - 5716-5752: 23.4 The clock: anchor it, do not add it up **[IB-friendly]**
-  - 5753-5797: 23.5 Aliasing and the stroboscope: when the samples lie about the motion **[IB-friendly idea]**
-  - 5798-5829: 23.6 The default rate, and the master timeline **[IB-friendly]**
-  - 5830-5856: 23.7 Equal aspect and the exact ghost **[IB-friendly]**
-  - 5857-5869: 23.8 Reduced motion, and not drawing too much **[IB-friendly]**
-  - 5870-5879: 23.9 What is proved, tested and observed
-  - 5880-5892: 23.10 Checkpoint **[answer in your own words]**
-  - 5893-5914: 23.11 Exercises (no solutions given)
-- 5915-6146: Part 24 — Collisions on a line: events, not time steps
-  - 5932-5942: 24.1 Intuition: skip the boring part **[IB-friendly]**
-  - 5943-5978: 24.2 When is the next collision? **[IB-friendly]**
-  - 5979-6038: 24.3 The collision rule: restitution **[IB-friendly]**
-  - 6039-6054: 24.4 Floating point: anchors and snapping **[IB-friendly idea]**
-  - 6055-6068: 24.5 The bookkeeping: four checks every run **[IB-friendly]**
-  - 6069-6090: 24.6 Galperin's billiard: π from collisions **[IB-friendly, with trigonometry]**
-  - 6091-6108: 24.7 Inelastic collapse: when the collisions crowd together **[Beyond IB]**
-  - 6109-6119: 24.8 What is proved, tested and observed
-  - 6120-6129: 24.9 Checkpoint **[answer in your own words]**
-  - 6130-6146: 24.10 Exercises (no solutions given)
-- 6147-6391: Part 25 — Discs in a box: collisions in two dimensions
-  - 6161-6172: 25.1 Intuition: the same engine, one more dimension **[IB-friendly]**
-  - 6173-6195: 25.2 When do two discs touch? A quadratic **[IB-friendly]**
-  - 6196-6232: 25.3 The collision rule: push along the line of centres **[IB-friendly]**
-  - 6233-6281: 25.4 Computing the root without losing digits **[IB-friendly idea]**
-  - 6282-6336: 25.5 No pushing apart, and the four checks **[IB-friendly]**
-  - 6337-6350: 25.6 Why 2-D collisions are chaotic **[Beyond IB, as an idea]**
-  - 6351-6364: 25.7 What is proved, tested and observed
-  - 6365-6373: 25.8 Checkpoint **[answer in your own words]**
-  - 6374-6391: 25.9 Exercises (no solutions given)
-- 6392-6585: Part 26 — Two-body orbits: Kepler's equation instead of time steps
-  - 6406-6425: 26.1 Intuition: two bodies are really one **[IB-friendly]**
-  - 6426-6448: 26.2 Ellipses and their numbers **[IB-friendly]**
-  - 6449-6461: 26.3 Kepler's three laws as checks **[IB-friendly]**
-  - 6462-6508: 26.4 Kepler's equation and Newton's method **[IB-friendly idea]**
-  - 6509-6528: 26.5 Long ellipses lose digits **[Beyond IB, as an idea]**
-  - 6529-6547: 26.6 The checks, and what they do and do not show
-  - 6548-6558: 26.7 What is proved, tested and observed
-  - 6559-6567: 26.8 Checkpoint **[answer in your own words]**
-  - 6568-6585: 26.9 Exercises (no solutions given)
-- 6586-6679: Part 27 — Long-run integrators on an orbit: what a fixed step cannot do
-  - 6598-6604: 27.1 Intuition: a step is a small lie, and orbits last a long time
-  - 6605-6617: 27.2 The four methods and what each one does to energy
-  - 6618-6625: 27.3 Angular momentum: exact for two methods, by a short proof
-  - 6626-6638: 27.4 The error measured against the exact orbit
-  - 6639-6646: 27.5 Fitted slopes: what the table does and does not say
-  - 6647-6657: 27.6 What a fixed step cannot do
-  - 6658-6667: 27.7 How we know (and what is cited)
-  - 6668-6679: Checkpoint and exercises
-- 6680-6885: Part 28 — A gas of hard discs: pressure, temperature and the spread of speeds
-  - 6694-6710: 28.1 Intuition: a gas is many collisions, and its numbers are averages **[IB-friendly]**
-  - 6711-6724: 28.2 Temperature is kinetic energy **[IB-friendly]**
-  - 6725-6745: 28.3 Pressure from wall hits **[IB-friendly]**
-  - 6746-6775: 28.4 Why the speeds spread out, and which law they follow **[Beyond IB, as an idea]**
-  - 6776-6797: 28.5 What a statistical test can and cannot say **[Beyond IB, as an idea]**
-  - 6798-6816: 28.6 Error bars, equilibration and the walls **[Beyond IB, as an idea]**
-  - 6817-6853: 28.7 Engineering: an event queue **[Beyond IB, as an idea]**
-  - 6854-6865: 28.8 What is proved, cited, tested, statistical and observed
-  - 6866-6869: 28.9 Checkpoint **[answer in your own words]**
-  - 6870-6885: 28.10 Exercises (no solutions given)
-- 6886-7003: Part 29 — Four moving pictures: a pendulum, a circle, π, and two kinds of air
-  - 6891-6917: 29.1 Does a bigger swing take longer? (`/physics/pendulum`)
-  - 6918-6931: 29.2 What sets the size and time of the circle? (`/physics/charged-particle`)
-  - 6932-6960: 29.3 How can collisions count the digits of π? (`/physics/collisions/pi`)
-  - 6961-6976: 29.4 Does it matter which kind of air drag you use? (`/physics/projectile/drag-comparison`)
-  - 6977-6988: 29.5 A picture is a claim
-  - 6989-7003: Checkpoint and exercises (no solutions)
-- 7004-7130: Part 30 — A wind on the ball, and three stars on one path
-  - 7009-7024: 30.1 Wind: the force depends on the speed through the air
-  - 7025-7048: 30.2 Linear drag: the wind moves the landing and nothing else
-  - 7049-7064: 30.3 Quadratic drag: the directions are tied together
-  - 7065-7078: 30.4 Three stars: why there is usually no formula **[beyond IB]**
-  - 7079-7088: 30.5 One solution, every size
-  - 7089-7103: 30.6 Kept, turned or lost
-  - 7104-7116: 30.7 When to stop believing a calculation
-  - 7117-7130: Checkpoint and exercises (no solutions)
-- 7131-7228: Part F1 — IB Foundations: momentum, impulse and collisions
-  - 7137-7151: F1.1 Momentum is kept; kinetic energy usually is not **[IB core]**
-  - 7152-7164: F1.2 Impulse and the force-time graph **[IB core]**
-  - 7165-7175: F1.3 Explosions **[IB core]**
-  - 7176-7189: F1.4 The coefficient of restitution **[Extension, beyond the IB guide]**
-  - 7190-7200: F1.5 Two dimensions **[IB HL]**
-  - 7201-7213: F1.6 How we know it is right
-  - 7214-7228: Exercises (no solutions)
-- 7229-7311: Part F2 — IB Foundations: gravitational fields and circular orbits
-  - 7235-7248: F2.1 Field strength falls with the square of the distance **[IB core]**
-  - 7249-7261: F2.2 A circular orbit is a fall that never lands **[IB core]**
-  - 7262-7275: F2.3 Potential and energy **[IB HL]**
-  - 7276-7282: F2.4 The field between two bodies **[IB HL]**
-  - 7283-7290: F2.5 What the IB picture leaves out **[Beyond IB]**
-  - 7291-7300: F2.6 How we know it is right
-  - 7301-7311: Exercises (no solutions)
-- 7312-7382: Part F3 — IB Foundations: simple harmonic motion
-  - 7319-7331: F3.1 The defining equation a = −ω²x **[IB core]**
-  - 7332-7341: F3.2 The period does not depend on the amplitude **[IB core]**
-  - 7342-7355: F3.3 Phase, velocity and energy **[IB HL]**
-  - 7356-7362: F3.4 How good is the small-angle pendulum? **[Beyond IB]**
-  - 7363-7372: F3.5 How we know it is right
-  - 7373-7382: Exercises (no solutions)
-- 7383-7447: Part F4 — IB Foundations: kinematics and motion graphs
-  - 7390-7403: F4.1 Three graphs, linked by gradient and area **[IB core]**
-  - 7404-7412: F4.2 The suvat equations **[IB core]**
-  - 7413-7421: F4.3 A projectile is two motions at once **[IB core]**
-  - 7422-7427: F4.4 What air resistance changes **[Beyond IB; qualitative in the guide]**
-  - 7428-7436: F4.5 How we know it is right
-  - 7437-7447: Exercises (no solutions)
-- 7448-7534: Part F5 — IB Foundations: radioactive decay as a random process
-  - 7455-7478: F5.1 Each nucleus is a coin **[IB core]**
-  - 7479-7494: F5.2 Random runs, one smooth curve **[IB core]**
-  - 7495-7504: F5.3 Reading the half-life off a noisy graph **[IB core, AHL]**
-  - 7505-7512: F5.4 Activity **[AHL]**
-  - 7513-7522: F5.5 How we know the numbers are right
-  - 7523-7534: F5.6 Exercises (no solutions)
-- 7535-7644: Part F6 — IB Foundations: uncertainties and graphs with error bars
-  - 7542-7548: F6.1 A measurement is a range **[IB core]**
-  - 7549-7579: F6.2 The IB rules **[IB core]**
-  - 7580-7587: F6.3 What the rule leaves out **[Beyond IB]**
-  - 7588-7597: F6.4 Worst case or typical? **[Beyond IB]**
-  - 7598-7621: F6.5 Error bars and the maximum and minimum gradient lines **[IB core]**
-  - 7622-7631: F6.6 How we know it is right
-  - 7632-7644: Exercises (no solutions)
-- 7645-7682: Part F7 — IB Foundations: forces on a slope
-  - 7649-7653: F7.1 Splitting the weight **[IB A.2]**
-  - 7654-7671: F7.2 Two kinds of friction **[IB A.2]**
-  - 7672-7677: F7.3 The angle that does not depend on the mass **[IB A.2]**
-  - 7678-7682: F7.4 Exercises (no solutions)
-- 7683-7712: Part F8 — IB Foundations: work, energy and power
-  - 7687-7691: F8.1 One budget, three accounts **[IB A.3]**
-  - 7692-7700: F8.2 Why the shape stops mattering **[IB A.3]**
-  - 7701-7707: F8.3 Power and efficiency **[IB A.3]**
-  - 7708-7712: F8.4 Exercises (no solutions)
-- 7713-7740: Part F9 — IB Foundations: standing waves
-  - 7717-7721: F9.1 Only some waves fit **[IB C.4]**
-  - 7722-7728: F9.2 Pipes **[IB C.4]**
-  - 7729-7734: F9.3 Where it comes from **[IB C.4]**
-  - 7735-7740: F9.4 Exercises (no solutions)
-- 7741-7778: Part F10 — IB Foundations: the Doppler effect
-  - 7745-7749: F10.1 Squeezed waves **[IB C.5]**
-  - 7750-7765: F10.2 A moving listener is not the same **[IB C.5, HL]**
-  - 7766-7773: F10.3 Light **[IB C.5]**
-  - 7774-7778: F10.4 Exercises (no solutions)
-- 7779-7806: Part F11 — IB Foundations: heating and changes of phase
-  - 7783-7788: F11.1 Two things energy can do **[IB B.1]**
-  - 7789-7801: F11.2 Reading the graph **[IB B.1]**
-  - 7802-7806: F11.3 Exercises (no solutions)
-- 7807-7833: Part F12 — IB Foundations: the gas laws
-  - 7811-7814: F12.1 Pressure is hits **[IB B.3]**
-  - 7815-7819: F12.2 Always kelvin **[IB B.3]**
-  - 7820-7827: F12.3 One law for all of them **[IB B.3]**
-  - 7828-7833: F12.4 Exercises (no solutions)
-- 7834-7866: Part F13 — IB Foundations: resistors in circuits
-  - 7838-7842: F13.1 Two rules **[IB B.5]**
-  - 7843-7847: F13.2 Working one out **[IB B.5]**
-  - 7848-7853: F13.3 The cell keeps some **[IB B.5]**
-  - 7854-7858: F13.4 Exercises (no solutions)
-  - 7859-7866: How we know the numbers in Parts F7-F13 are right
-- 7867-7908: Part F14 — IB Foundations: three new pictures on the first pages
-  - 7869-7873: F14.1 A trolley and its graphs
-  - 7874-7890: F14.2 A collision in a plane
-  - 7891-7901: F14.3 The map of a gravitational field
-  - 7902-7908: Exercises (no solutions)
-- 7909-7935: Part F15 — IB Foundations: travelling waves
-  - 7913-7918: F15.1 The wave moves, the medium does not **[IB C.2]**
-  - 7919-7924: F15.2 v = fλ **[IB C.2]**
-  - 7925-7931: F15.3 Phase difference **[IB C.2]**
-  - 7932-7935: F15.4 Exercises (no solutions)
-- 7936-7978: Part F16 — IB Foundations: two-source interference
-  - 7940-7946: F16.1 Two waves, one place **[IB C.3]**
-  - 7947-7966: F16.2 The fringe spacing **[IB C.3]**
-  - 7967-7973: F16.3 Wide slits **[IB C.3, HL]**
-  - 7974-7978: F16.4 Exercises (no solutions)
-- 7979-8005: Part F17 — IB Foundations: springs
-  - 7983-7986: F17.1 A force that grows **[IB A.2]**
-  - 7987-7995: F17.2 Energy as an area **[IB A.3]**
-  - 7996-8001: F17.3 Giving it all back **[IB A.3]**
-  - 8002-8005: F17.4 Exercises (no solutions)
-- 8006-8043: Part F18 — IB Foundations: falling through a fluid
-  - 8010-8014: F18.1 Three forces **[IB A.2]**
-  - 8015-8028: F18.2 Terminal speed **[IB A.2]**
-  - 8029-8039: F18.3 When Stokes' law stops working
-  - 8040-8043: F18.4 Exercises (no solutions)
-- 8044-8069: Part F19 — IB Foundations: resistance of wires and sensors
-  - 8048-8053: F19.1 A wire **[IB B.5]**
-  - 8054-8058: F19.2 Sensors **[IB B.5]**
-  - 8059-8065: F19.3 The potential divider **[IB B.5]**
-  - 8066-8069: F19.4 Exercises (no solutions)
-- 8070-8103: Part F20 — IB Foundations: background count and decay chains
-  - 8075-8080: F20.1 The count that never reaches zero **[IB E.3]**
-  - 8081-8099: F20.2 A daughter that decays too **[IB E.3]**
-  - 8100-8103: F20.3 Exercises (no solutions)
-- 8104-8150: Part F21 — IB Foundations: the electric field of two charges
-  - 8108-8116: F21.1 Force and field **[IB D.2]**
-  - 8117-8136: F21.2 Where the field is zero **[IB D.2]**
-  - 8137-8146: F21.3 Potential **[IB D.2, HL]**
-  - 8147-8150: F21.4 Exercises (no solutions)
-- 8151-8193: Part F22 — IB Foundations: a charge between two plates
-  - 8155-8164: F22.1 A thrown ball, sideways **[IB D.3]**
-  - 8165-8177: F22.2 A magnetic field **[IB D.3]**
-  - 8178-8182: F22.3 Choosing one speed **[IB D.3]**
-  - 8183-8188: F22.4 What this page leaves out
-  - 8189-8193: F22.5 Exercises (no solutions)
-- 8194-8274: Appendix — Symbol table
-- 8275-8505: Changes from the previous version of this guide
+  - 2841-2940: 12.3 One layout for every page
+  - 2941-2992: 12.4 A run you can stop, and a page everyone can use
+  - 2993-3006: 12.4a Pages that check their own explanations
+  - 3007-3033: 12.4b Moving between pages without a wait
+  - 3034-3052: 12.4c A lesson inside the simulator
+  - 3053-3068: 12.5 Checkpoint
+- 3069-3106: Part 13 — Working tools: Claude Code skills and the session hook
+  - 3101-3106: 13.1 Checkpoint
+- 3107-3164: Part 14 — What reviewing the merged work taught us
+  - 3158-3164: 14.1 Checkpoint
+- 3165-3274: Part 15 — Replay: asking the same question twice
+  - 3170-3184: 15.1 Two hashes, two questions
+  - 3185-3191: 15.2 The model registry
+  - 3192-3199: 15.3 Migrating the experiment log without losing anything
+  - 3200-3232: 15.4 When the answers are not bit-identical: declared tolerances
+  - 3233-3239: 15.5 What the first replay found
+  - 3240-3254: 15.6 What CI found: same code, different CPU, different last bits
+  - 3255-3262: 15.7 Checkpoint
+  - 3263-3274: 15.8 Exercises
+- 3275-3362: Part 16 — The experiment log: find, reopen, replay, label
+  - 3279-3289: 16.1 The log page knows no model
+  - 3290-3298: 16.2 Reopening a run
+  - 3299-3330: 16.3 A reply that arrives too late
+  - 3331-3339: 16.4 Labels are not results
+  - 3340-3349: 16.5 Deleting, and a page to hand in
+  - 3350-3354: 16.6 Checkpoint
+  - 3355-3362: 16.7 Exercises
+- 3363-3639: Part 17 — Comparison and export: a reference run, CSV and JSON
+  - 3374-3418: 17.1 Why recompute instead of store, and how the digest proves it **[Beyond IB idea]**
+  - 3419-3441: 17.2 CSV, RFC 4180, and why `0.1 + 0.2` is written `0.30000000000000004` **[IB CS-ish]**
+  - 3442-3484: 17.3 CSV formula injection, and why numbers are exempt **[Security]**
+  - 3485-3517: 17.4 The reference run lives in the URL, not the database
+  - 3518-3556: 17.5 Relative change, and why a reference of 0 is undefined **[IB Maths]**
+  - 3557-3577: 17.6 Why replay tolerances are not significance tests **[IB Physics/Econ: uncertainty]**
+  - 3578-3584: 17.7 The JSON export
+  - 3585-3593: 17.8 Checkpoint
+  - 3594-3608: 17.9 Exercises
+  - 3609-3639: 17.10 A public site, and runs that stay in your own browser
+- 3640-4422: Part 18 — Quadratic drag: checking a model with no exact answer
+  - 3649-3693: 18.1 Why air resistance grows like v² for a fast ball **[IB core idea]**
+  - 3694-3715: 18.2 The equations, and why x and y no longer separate **[IB core → IB HL]**
+  - 3716-3734: 18.3 Terminal speed as a force balance **[IB core]**
+  - 3735-3808: 18.4 Straight up: the rise, with `tan` **[IB HL]**
+  - 3809-3898: 18.5 Coming down: the fall, with `tanh` **[IB HL → Beyond IB]**
+  - 3899-3914: 18.6 The c → 0 limit **[IB HL]**
+  - 3915-3934: 18.7 The energy balance **[IB core]**
+  - 3935-4025: 18.8 The hodograph invariant **[Beyond IB]**
+  - 4026-4060: 18.9 Two proved bounds, and why the solver needs them **[Beyond IB]**
+  - 4061-4153: 18.10 The stiffness guard, redesigned **[IB core idea → Beyond IB]**
+  - 4154-4225: 18.11 A wrong force law that passes three tests **[Beyond IB idea]**
+  - 4226-4245: 18.12 Why 2.1 is a new model, not an option on the old one
+  - 4246-4336: 18.13 The code
+  - 4337-4370: 18.14 What the evidence does and does not show
+  - 4371-4389: 18.15 Checkpoint
+  - 4390-4422: 18.16 Exercises
+- 4423-4843: Part 19 — Angle sweeps for both drag laws: finding a maximum you cannot write down
+  - 4440-4456: 19.1 Why drag lowers the best angle **[IB core idea]**
+  - 4457-4469: 19.2 One number for "how strong is the drag": ε **[IB core]**
+  - 4470-4544: 19.3 How much lower: the weak-drag formula **[IB HL → Beyond IB]**
+  - 4545-4561: 19.4 A sweep is about 100 runs of the 2.1 model **[IB core idea]**
+  - 4562-4591: 19.5 Refining the best angle with Brent **[Beyond IB]**
+  - 4592-4653: 19.6 The flat top, and how accurately we know the best angle **[IB HL]**
+  - 4654-4730: 19.7 A work budget, counted in evaluations, not seconds **[IB core idea]**
+  - 4731-4767: 19.8 Why a new model again
+  - 4768-4783: 19.9 Replay: what may move on another computer
+  - 4784-4798: 19.10 What the evidence does and does not show
+  - 4799-4814: 19.11 Checkpoint
+  - 4815-4843: 19.12 Exercises
+- 4844-5077: Part 20 — Oscillators: springs, damping and resonance
+  - 4862-4876: 20.1 Simple harmonic motion: the spring pulls back, the mass overshoots **[IB core, C.1]**
+  - 4877-4893: 20.2 Damping, and three regimes **[verify against the IB guide]**
+  - 4894-4916: 20.3 Driving, resonance and the phase lag **[verify against the IB guide]**
+  - 4917-4930: 20.4 Quality factor Q: how sharp the peak is **[verify; otherwise Beyond IB]**
+  - 4931-4970: 20.5 The exact solution, and three traps **[Beyond IB]**
+  - 4971-4984: 20.6 The steady state in code **[Beyond IB]**
+  - 4985-5000: 20.7 Scaling: why the solver works in dimensionless variables **[Beyond IB]**
+  - 5001-5034: 20.8 The checks: how the page knows a run is right **[Beyond IB]**
+  - 5035-5050: 20.9 The page and its presets **[SimForge]**
+  - 5051-5059: 20.10 Checkpoint **[answer in your own words]**
+  - 5060-5077: 20.11 Exercises (no solutions given)
+- 5078-5352: Part 21 — The methods workbench: symplectic steppers, shadow energy and event location
+  - 5096-5114: 21.1 Intuition: why Euler gains energy and a good method does not **[IB-friendly]**
+  - 5115-5170: 21.2 The two symplectic steppers, line by line **[Beyond IB, SimForge]**
+  - 5171-5208: 21.3 The shadow energy and why there is no drift **[Beyond IB]**
+  - 5209-5224: 21.4 The superconvergence trap: how not to measure an order **[Beyond IB, observed and tested]**
+  - 5225-5235: 21.5 Conditioning near `θ = 2`: a threshold must scale with what it measures **[Beyond IB]**
+  - 5236-5286: 21.6 Event location: placing the landing between two steps **[Beyond IB]**
+  - 5287-5313: 21.7 One landing helper for two adaptive solvers **[SimForge, bit-identical refactor]**
+  - 5314-5324: 21.8 The workbench driver **[SimForge]**
+  - 5325-5332: 21.9 Checkpoint **[answer in your own words]**
+  - 5333-5352: 21.10 Exercises (no solutions given)
+- 5353-5626: Part 22 — Measuring a resonance curve: lock-in, settle time, power balance and the sweep driver
+  - 5370-5383: 22.1 Intuition: how a resonance curve is measured **[IB-friendly]**
+  - 5384-5426: 22.2 Waiting out the transient: the settle time **[IB-friendly idea, Beyond IB maths]**
+  - 5427-5463: 22.3 The lock-in: reading amplitude and phase from samples **[Beyond IB]**
+  - 5464-5482: 22.4 The phase trap: `δ` near `π` and the wrap **[Beyond IB]**
+  - 5483-5499: 22.5 The power balance: an independent check on the phase **[IB-friendly]**
+  - 5500-5523: 22.6 Bounds that depend on a measurement **[Beyond IB]**
+  - 5524-5547: 22.7 The peak, and the estimate `u` **[Beyond IB, observed]**
+  - 5548-5563: 22.8 The cost: cycles and the work budget **[SimForge, observed]**
+  - 5564-5594: 22.9 One driver for three sweeps **[SimForge]**
+  - 5595-5603: 22.10 Checkpoint **[answer in your own words]**
+  - 5604-5626: 22.11 Exercises (no solutions given)
+- 5627-5921: Part 23 — Animation: showing samples, not motion
+  - 5642-5661: 23.1 Intuition: a film is a list of photographs **[IB-friendly]**
+  - 5662-5679: 23.2 Where the samples come from, and what "time" means here **[IB-friendly]**
+  - 5680-5722: 23.3 Sample-and-hold: which sample is on screen **[IB-friendly idea, simple code]**
+  - 5723-5759: 23.4 The clock: anchor it, do not add it up **[IB-friendly]**
+  - 5760-5804: 23.5 Aliasing and the stroboscope: when the samples lie about the motion **[IB-friendly idea]**
+  - 5805-5836: 23.6 The default rate, and the master timeline **[IB-friendly]**
+  - 5837-5863: 23.7 Equal aspect and the exact ghost **[IB-friendly]**
+  - 5864-5876: 23.8 Reduced motion, and not drawing too much **[IB-friendly]**
+  - 5877-5886: 23.9 What is proved, tested and observed
+  - 5887-5899: 23.10 Checkpoint **[answer in your own words]**
+  - 5900-5921: 23.11 Exercises (no solutions given)
+- 5922-6153: Part 24 — Collisions on a line: events, not time steps
+  - 5939-5949: 24.1 Intuition: skip the boring part **[IB-friendly]**
+  - 5950-5985: 24.2 When is the next collision? **[IB-friendly]**
+  - 5986-6045: 24.3 The collision rule: restitution **[IB-friendly]**
+  - 6046-6061: 24.4 Floating point: anchors and snapping **[IB-friendly idea]**
+  - 6062-6075: 24.5 The bookkeeping: four checks every run **[IB-friendly]**
+  - 6076-6097: 24.6 Galperin's billiard: π from collisions **[IB-friendly, with trigonometry]**
+  - 6098-6115: 24.7 Inelastic collapse: when the collisions crowd together **[Beyond IB]**
+  - 6116-6126: 24.8 What is proved, tested and observed
+  - 6127-6136: 24.9 Checkpoint **[answer in your own words]**
+  - 6137-6153: 24.10 Exercises (no solutions given)
+- 6154-6398: Part 25 — Discs in a box: collisions in two dimensions
+  - 6168-6179: 25.1 Intuition: the same engine, one more dimension **[IB-friendly]**
+  - 6180-6202: 25.2 When do two discs touch? A quadratic **[IB-friendly]**
+  - 6203-6239: 25.3 The collision rule: push along the line of centres **[IB-friendly]**
+  - 6240-6288: 25.4 Computing the root without losing digits **[IB-friendly idea]**
+  - 6289-6343: 25.5 No pushing apart, and the four checks **[IB-friendly]**
+  - 6344-6357: 25.6 Why 2-D collisions are chaotic **[Beyond IB, as an idea]**
+  - 6358-6371: 25.7 What is proved, tested and observed
+  - 6372-6380: 25.8 Checkpoint **[answer in your own words]**
+  - 6381-6398: 25.9 Exercises (no solutions given)
+- 6399-6592: Part 26 — Two-body orbits: Kepler's equation instead of time steps
+  - 6413-6432: 26.1 Intuition: two bodies are really one **[IB-friendly]**
+  - 6433-6455: 26.2 Ellipses and their numbers **[IB-friendly]**
+  - 6456-6468: 26.3 Kepler's three laws as checks **[IB-friendly]**
+  - 6469-6515: 26.4 Kepler's equation and Newton's method **[IB-friendly idea]**
+  - 6516-6535: 26.5 Long ellipses lose digits **[Beyond IB, as an idea]**
+  - 6536-6554: 26.6 The checks, and what they do and do not show
+  - 6555-6565: 26.7 What is proved, tested and observed
+  - 6566-6574: 26.8 Checkpoint **[answer in your own words]**
+  - 6575-6592: 26.9 Exercises (no solutions given)
+- 6593-6686: Part 27 — Long-run integrators on an orbit: what a fixed step cannot do
+  - 6605-6611: 27.1 Intuition: a step is a small lie, and orbits last a long time
+  - 6612-6624: 27.2 The four methods and what each one does to energy
+  - 6625-6632: 27.3 Angular momentum: exact for two methods, by a short proof
+  - 6633-6645: 27.4 The error measured against the exact orbit
+  - 6646-6653: 27.5 Fitted slopes: what the table does and does not say
+  - 6654-6664: 27.6 What a fixed step cannot do
+  - 6665-6674: 27.7 How we know (and what is cited)
+  - 6675-6686: Checkpoint and exercises
+- 6687-6897: Part 28 — A gas of hard discs: pressure, temperature and the spread of speeds
+  - 6701-6717: 28.1 Intuition: a gas is many collisions, and its numbers are averages **[IB-friendly]**
+  - 6718-6731: 28.2 Temperature is kinetic energy **[IB-friendly]**
+  - 6732-6752: 28.3 Pressure from wall hits **[IB-friendly]**
+  - 6753-6782: 28.4 Why the speeds spread out, and which law they follow **[Beyond IB, as an idea]**
+  - 6783-6804: 28.5 What a statistical test can and cannot say **[Beyond IB, as an idea]**
+  - 6805-6823: 28.6 Error bars, equilibration and the walls **[Beyond IB, as an idea]**
+  - 6824-6865: 28.7 Engineering: an event queue **[Beyond IB, as an idea]**
+  - 6866-6877: 28.8 What is proved, cited, tested, statistical and observed
+  - 6878-6881: 28.9 Checkpoint **[answer in your own words]**
+  - 6882-6897: 28.10 Exercises (no solutions given)
+- 6898-7015: Part 29 — Four moving pictures: a pendulum, a circle, π, and two kinds of air
+  - 6903-6929: 29.1 Does a bigger swing take longer? (`/physics/pendulum`)
+  - 6930-6943: 29.2 What sets the size and time of the circle? (`/physics/charged-particle`)
+  - 6944-6972: 29.3 How can collisions count the digits of π? (`/physics/collisions/pi`)
+  - 6973-6988: 29.4 Does it matter which kind of air drag you use? (`/physics/projectile/drag-comparison`)
+  - 6989-7000: 29.5 A picture is a claim
+  - 7001-7015: Checkpoint and exercises (no solutions)
+- 7016-7142: Part 30 — A wind on the ball, and three stars on one path
+  - 7021-7036: 30.1 Wind: the force depends on the speed through the air
+  - 7037-7060: 30.2 Linear drag: the wind moves the landing and nothing else
+  - 7061-7076: 30.3 Quadratic drag: the directions are tied together
+  - 7077-7090: 30.4 Three stars: why there is usually no formula **[beyond IB]**
+  - 7091-7100: 30.5 One solution, every size
+  - 7101-7115: 30.6 Kept, turned or lost
+  - 7116-7128: 30.7 When to stop believing a calculation
+  - 7129-7142: Checkpoint and exercises (no solutions)
+- 7143-7240: Part F1 — IB Foundations: momentum, impulse and collisions
+  - 7149-7163: F1.1 Momentum is kept; kinetic energy usually is not **[IB core]**
+  - 7164-7176: F1.2 Impulse and the force-time graph **[IB core]**
+  - 7177-7187: F1.3 Explosions **[IB core]**
+  - 7188-7201: F1.4 The coefficient of restitution **[Extension, beyond the IB guide]**
+  - 7202-7212: F1.5 Two dimensions **[IB HL]**
+  - 7213-7225: F1.6 How we know it is right
+  - 7226-7240: Exercises (no solutions)
+- 7241-7323: Part F2 — IB Foundations: gravitational fields and circular orbits
+  - 7247-7260: F2.1 Field strength falls with the square of the distance **[IB core]**
+  - 7261-7273: F2.2 A circular orbit is a fall that never lands **[IB core]**
+  - 7274-7287: F2.3 Potential and energy **[IB HL]**
+  - 7288-7294: F2.4 The field between two bodies **[IB HL]**
+  - 7295-7302: F2.5 What the IB picture leaves out **[Beyond IB]**
+  - 7303-7312: F2.6 How we know it is right
+  - 7313-7323: Exercises (no solutions)
+- 7324-7394: Part F3 — IB Foundations: simple harmonic motion
+  - 7331-7343: F3.1 The defining equation a = −ω²x **[IB core]**
+  - 7344-7353: F3.2 The period does not depend on the amplitude **[IB core]**
+  - 7354-7367: F3.3 Phase, velocity and energy **[IB HL]**
+  - 7368-7374: F3.4 How good is the small-angle pendulum? **[Beyond IB]**
+  - 7375-7384: F3.5 How we know it is right
+  - 7385-7394: Exercises (no solutions)
+- 7395-7459: Part F4 — IB Foundations: kinematics and motion graphs
+  - 7402-7415: F4.1 Three graphs, linked by gradient and area **[IB core]**
+  - 7416-7424: F4.2 The suvat equations **[IB core]**
+  - 7425-7433: F4.3 A projectile is two motions at once **[IB core]**
+  - 7434-7439: F4.4 What air resistance changes **[Beyond IB; qualitative in the guide]**
+  - 7440-7448: F4.5 How we know it is right
+  - 7449-7459: Exercises (no solutions)
+- 7460-7546: Part F5 — IB Foundations: radioactive decay as a random process
+  - 7467-7490: F5.1 Each nucleus is a coin **[IB core]**
+  - 7491-7506: F5.2 Random runs, one smooth curve **[IB core]**
+  - 7507-7516: F5.3 Reading the half-life off a noisy graph **[IB core, AHL]**
+  - 7517-7524: F5.4 Activity **[AHL]**
+  - 7525-7534: F5.5 How we know the numbers are right
+  - 7535-7546: F5.6 Exercises (no solutions)
+- 7547-7656: Part F6 — IB Foundations: uncertainties and graphs with error bars
+  - 7554-7560: F6.1 A measurement is a range **[IB core]**
+  - 7561-7591: F6.2 The IB rules **[IB core]**
+  - 7592-7599: F6.3 What the rule leaves out **[Beyond IB]**
+  - 7600-7609: F6.4 Worst case or typical? **[Beyond IB]**
+  - 7610-7633: F6.5 Error bars and the maximum and minimum gradient lines **[IB core]**
+  - 7634-7643: F6.6 How we know it is right
+  - 7644-7656: Exercises (no solutions)
+- 7657-7694: Part F7 — IB Foundations: forces on a slope
+  - 7661-7665: F7.1 Splitting the weight **[IB A.2]**
+  - 7666-7683: F7.2 Two kinds of friction **[IB A.2]**
+  - 7684-7689: F7.3 The angle that does not depend on the mass **[IB A.2]**
+  - 7690-7694: F7.4 Exercises (no solutions)
+- 7695-7724: Part F8 — IB Foundations: work, energy and power
+  - 7699-7703: F8.1 One budget, three accounts **[IB A.3]**
+  - 7704-7712: F8.2 Why the shape stops mattering **[IB A.3]**
+  - 7713-7719: F8.3 Power and efficiency **[IB A.3]**
+  - 7720-7724: F8.4 Exercises (no solutions)
+- 7725-7752: Part F9 — IB Foundations: standing waves
+  - 7729-7733: F9.1 Only some waves fit **[IB C.4]**
+  - 7734-7740: F9.2 Pipes **[IB C.4]**
+  - 7741-7746: F9.3 Where it comes from **[IB C.4]**
+  - 7747-7752: F9.4 Exercises (no solutions)
+- 7753-7790: Part F10 — IB Foundations: the Doppler effect
+  - 7757-7761: F10.1 Squeezed waves **[IB C.5]**
+  - 7762-7777: F10.2 A moving listener is not the same **[IB C.5, HL]**
+  - 7778-7785: F10.3 Light **[IB C.5]**
+  - 7786-7790: F10.4 Exercises (no solutions)
+- 7791-7818: Part F11 — IB Foundations: heating and changes of phase
+  - 7795-7800: F11.1 Two things energy can do **[IB B.1]**
+  - 7801-7813: F11.2 Reading the graph **[IB B.1]**
+  - 7814-7818: F11.3 Exercises (no solutions)
+- 7819-7845: Part F12 — IB Foundations: the gas laws
+  - 7823-7826: F12.1 Pressure is hits **[IB B.3]**
+  - 7827-7831: F12.2 Always kelvin **[IB B.3]**
+  - 7832-7839: F12.3 One law for all of them **[IB B.3]**
+  - 7840-7845: F12.4 Exercises (no solutions)
+- 7846-7878: Part F13 — IB Foundations: resistors in circuits
+  - 7850-7854: F13.1 Two rules **[IB B.5]**
+  - 7855-7859: F13.2 Working one out **[IB B.5]**
+  - 7860-7865: F13.3 The cell keeps some **[IB B.5]**
+  - 7866-7870: F13.4 Exercises (no solutions)
+  - 7871-7878: How we know the numbers in Parts F7-F13 are right
+- 7879-7920: Part F14 — IB Foundations: three new pictures on the first pages
+  - 7881-7885: F14.1 A trolley and its graphs
+  - 7886-7902: F14.2 A collision in a plane
+  - 7903-7913: F14.3 The map of a gravitational field
+  - 7914-7920: Exercises (no solutions)
+- 7921-7947: Part F15 — IB Foundations: travelling waves
+  - 7925-7930: F15.1 The wave moves, the medium does not **[IB C.2]**
+  - 7931-7936: F15.2 v = fλ **[IB C.2]**
+  - 7937-7943: F15.3 Phase difference **[IB C.2]**
+  - 7944-7947: F15.4 Exercises (no solutions)
+- 7948-7990: Part F16 — IB Foundations: two-source interference
+  - 7952-7958: F16.1 Two waves, one place **[IB C.3]**
+  - 7959-7978: F16.2 The fringe spacing **[IB C.3]**
+  - 7979-7985: F16.3 Wide slits **[IB C.3, HL]**
+  - 7986-7990: F16.4 Exercises (no solutions)
+- 7991-8017: Part F17 — IB Foundations: springs
+  - 7995-7998: F17.1 A force that grows **[IB A.2]**
+  - 7999-8007: F17.2 Energy as an area **[IB A.3]**
+  - 8008-8013: F17.3 Giving it all back **[IB A.3]**
+  - 8014-8017: F17.4 Exercises (no solutions)
+- 8018-8055: Part F18 — IB Foundations: falling through a fluid
+  - 8022-8026: F18.1 Three forces **[IB A.2]**
+  - 8027-8040: F18.2 Terminal speed **[IB A.2]**
+  - 8041-8051: F18.3 When Stokes' law stops working
+  - 8052-8055: F18.4 Exercises (no solutions)
+- 8056-8081: Part F19 — IB Foundations: resistance of wires and sensors
+  - 8060-8065: F19.1 A wire **[IB B.5]**
+  - 8066-8070: F19.2 Sensors **[IB B.5]**
+  - 8071-8077: F19.3 The potential divider **[IB B.5]**
+  - 8078-8081: F19.4 Exercises (no solutions)
+- 8082-8115: Part F20 — IB Foundations: background count and decay chains
+  - 8087-8092: F20.1 The count that never reaches zero **[IB E.3]**
+  - 8093-8111: F20.2 A daughter that decays too **[IB E.3]**
+  - 8112-8115: F20.3 Exercises (no solutions)
+- 8116-8162: Part F21 — IB Foundations: the electric field of two charges
+  - 8120-8128: F21.1 Force and field **[IB D.2]**
+  - 8129-8148: F21.2 Where the field is zero **[IB D.2]**
+  - 8149-8158: F21.3 Potential **[IB D.2, HL]**
+  - 8159-8162: F21.4 Exercises (no solutions)
+- 8163-8205: Part F22 — IB Foundations: a charge between two plates
+  - 8167-8176: F22.1 A thrown ball, sideways **[IB D.3]**
+  - 8177-8189: F22.2 A magnetic field **[IB D.3]**
+  - 8190-8194: F22.3 Choosing one speed **[IB D.3]**
+  - 8195-8200: F22.4 What this page leaves out
+  - 8201-8205: F22.5 Exercises (no solutions)
+- 8206-8286: Appendix — Symbol table
+- 8287-8517: Changes from the previous version of this guide
 
 ## `docs/LEARNING_LOG.md` (596 lines)
 - 17-25: Faults from the second whole-site review (DRAFT, awaiting the author)

@@ -45,7 +45,7 @@ export function WheelScene({ run }: { run: R }) {
   return (
     <AnimationPlayer
       tracks={tracks}
-      unit="games"
+      unit="game"
       say={(i) => `game ${Math.min(games, Math.floor(times[i]! / GAME) + 1)}`}
     >
       {({ index: i, read }) => {

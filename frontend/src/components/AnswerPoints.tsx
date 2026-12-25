@@ -93,7 +93,7 @@ export function MarkedAnswer({ text }: { text: string }) {
   );
 }
 
-/** What a graph adds for the answer: a dot on each point, and its letter just off the line. */
+/** What a graph adds for the answer: a dot on each point of a line, and a letter just off it. */
 export function useAnswerPoints(
   title: string,
   data: Data[],
@@ -166,7 +166,8 @@ export function useAnswerPoints(
         borderpad: 4,
       };
     });
-    const dotted = marks.filter((m) => !m.bar);
+    // A point the graph draws itself keeps its own colour, so it matches the legend.
+    const dotted = marks.filter((m) => !m.bar && !m.drawn);
     const dots = [...new Set(dotted.map((m) => m.yaxis))].map((yaxis) => {
       const own = dotted.filter((m) => m.yaxis === yaxis);
       return {

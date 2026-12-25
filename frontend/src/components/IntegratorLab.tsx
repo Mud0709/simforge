@@ -28,6 +28,7 @@ import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Works
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 export const METHOD_LABELS: Record<IntegratorMethod, string> = {
   euler: "Forward Euler (order 1)",
@@ -51,11 +52,11 @@ export function IntegratorLab() {
   const [methods, setMethods] = useState<IntegratorMethod[]>(METHODS);
   const [touched, setTouched] = useState(false);
   const [running, setRunning] = useState(false);
-  const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<IntegratorStudyResponse | null>(null);
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([values, stepsText, [...methods].sort()]);
+  const [apiError, setApiError] = useRefusal(currentKey);
   useStartingRun("physics.projectile.integrators", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 

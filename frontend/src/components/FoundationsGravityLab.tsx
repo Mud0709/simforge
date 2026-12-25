@@ -35,6 +35,7 @@ import { STALE_INPUTS_NOTE, Workspace, runStatus, usePreviousRun } from "./Works
 import { useReferenceRun } from "./useReferenceRun";
 import { useReopenedRun } from "./useReopenedRun";
 import { useStartingRun } from "./useStartingRun";
+import { useRefusal } from "./useRefusal";
 
 const MODELS = ["physics.foundations.gravity"] as const;
 
@@ -50,11 +51,11 @@ export function FoundationsGravityLab() {
   const [presetNote, setPresetNote] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
-  const [apiError, setApiError] = useState<string | null>(null);
   const [result, setResult] = useState<FoundationsGravityResponse | null>(null);
   const previous = usePreviousRun(result);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const currentKey = JSON.stringify([kind, values]);
+  const [apiError, setApiError] = useRefusal(currentKey);
   useStartingRun("physics.foundations.gravity", currentKey, setResult, setResultKey);
   const referenceRun = useReferenceRun();
 

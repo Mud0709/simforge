@@ -69,4 +69,27 @@ describe("RunName", () => {
     rerender(<SaveRun save onChange={() => {}} run={null} />);
     expect(box()).toBeVisible();
   });
+
+  it("saves a name when the box is left, once", async () => {
+    render(
+      <>
+        <RunName run={run("a")} />
+        <a href="#elsewhere">Experiments</a>
+      </>,
+    );
+    await userEvent.type(box(), "Left behind");
+    await userEvent.click(screen.getByRole("link"));
+    expect(await screen.findByText("Saved in Experiments as “Left behind”.")).toBeVisible();
+    await userEvent.click(box());
+    await userEvent.click(screen.getByRole("link"));
+    expect(label.mock.calls).toEqual([["a", { name: "Left behind" }]]);
+  });
+
+  it("keeps a half-typed name while another window is in front", async () => {
+    render(<RunName run={run("a")} />);
+    await userEvent.type(box(), "Pendulum 50");
+    fireEvent.blur(box()); // the window lost focus: the box is still the document's active element
+    expect(label).not.toHaveBeenCalled();
+    expect(box()).toHaveValue("Pendulum 50");
+  });
 });

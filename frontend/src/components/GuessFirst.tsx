@@ -15,8 +15,13 @@ const WAYS: readonly [Way, string][] = [
 /**
  * One guess between two runs. It belongs to the run it was made on: the next run answers it, and
  * the one after that has forgotten it. `watch` goes round the settings, to learn which one moved.
+ * `comparable` is false when the next run can't be compared with this one: then nothing is asked.
  */
-export function useGuess(previous: ModelResponse | null, shown: ModelResponse | null) {
+export function useGuess(
+  previous: ModelResponse | null,
+  shown: ModelResponse | null,
+  comparable = true,
+) {
   const id = shown?.metadata.run_id ?? null;
   const [guess, setGuess] = useState<{ way: Way; topic: Reading; on: string } | null>(null);
   const [edits, setEdits] = useState<{ on: string | null; names: readonly string[] }>({
@@ -42,7 +47,7 @@ export function useGuess(previous: ModelResponse | null, shown: ModelResponse | 
     watch,
     ask: {
       // Once a guess is made it keeps its question, whatever else is changed before the run.
-      topic: made?.topic ?? topic,
+      topic: comparable ? (made?.topic ?? topic) : null,
       way: made?.way ?? null,
       onChoose: (way: Way | null) => {
         const about = made?.topic ?? topic;

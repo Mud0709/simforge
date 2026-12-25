@@ -79,9 +79,14 @@ for (const [path, answer, letters] of PAGES) {
     const id = await run(page);
     const why = page.getByTestId("why");
     await expect(why.locator(".point-letter")).toHaveCount(letters);
-    // The letters are read out as "(point A)"; without them the text is the answer itself.
+    // The letters are read out as "(point A)", and an answer that has its own "before" says
+    // it is about this run; without those the text is the answer itself.
     await expect
-      .poll(async () => (await why.innerText()).replace(/\s*\(point\s+[A-D]\s*\)\s*/g, " "))
+      .poll(async () =>
+        (await why.innerText())
+          .replace(/\s*\(point\s+[A-D]\s*\)\s*/g, " ")
+          .replace(/^In this run:\s*/, ""),
+      )
       .toMatch(answer);
     await expect(page.locator(".chart .main-svg").first()).toBeVisible();
     await page.goto(`/foundations/${path}?run=${id}`);

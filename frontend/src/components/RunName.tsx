@@ -10,7 +10,8 @@ type Outcome = { runId: string; name: string; error?: string };
 
 /**
  * A name for a run in Experiments. A name typed before a run goes on that run as soon as it is
- * saved; one typed afterwards goes on the run on screen. The run itself is never touched.
+ * saved; one typed afterwards goes on the run on screen, as soon as the box is left. The run itself
+ * is never touched.
  */
 export function RunName({
   run,
@@ -23,6 +24,7 @@ export function RunName({
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const runId = run?.metadata.experiment_saved ? run.metadata.run_id : null;
   const seen = useRef(runId);
+  const row = useRef<HTMLDivElement>(null);
 
   const save = useCallback(
     (to: string, name: string) =>
@@ -48,7 +50,7 @@ export function RunName({
   const ready = runId !== null && text.trim() !== "";
   const done = outcome && outcome.runId === runId ? outcome : null;
   return (
-    <div className="run-name-row">
+    <div ref={row} className="run-name-row">
       <label htmlFor={id}>Name this run</label>
       <input
         id={id}
@@ -58,6 +60,12 @@ export function RunName({
         placeholder="Optional"
         autoComplete="off"
         onChange={(e) => setText(e.target.value)}
+        onBlur={(e) => {
+          // The button does it itself. The rest of the page is reached by leaving the box.
+          // Going to another window isn't leaving it: the box is then still the active one.
+          if (document.activeElement === e.currentTarget) return;
+          if (ready && !row.current?.contains(e.relatedTarget)) void save(runId, text.trim());
+        }}
         onKeyDown={(e) => {
           if (e.key !== "Enter") return;
           e.preventDefault(); // inside a form, Enter would run the model

@@ -30,7 +30,7 @@ export function CommonsScene({ run }: { run: R }) {
   const full = run.parameters.fish_at_first!;
   const each = boatsEach(Math.max(...boats.y));
   return (
-    <AnimationPlayer tracks={tracks} unit="years" say={(i) => `year ${Math.floor(fish.x[i]!)}`}>
+    <AnimationPlayer tracks={tracks} unit="year" say={(i) => `year ${Math.floor(fish.x[i]!)}`}>
       {({ index: i, read }) => {
         // Year by year in words, so that they can be read while the picture plays.
         const year = Math.floor(fish.x[read.index]!);

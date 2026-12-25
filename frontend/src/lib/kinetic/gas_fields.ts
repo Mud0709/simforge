@@ -120,6 +120,19 @@ export function toGasFormValues(r: Partial<GasRequest>): GasFormValues {
   return { values, species, start };
 }
 
+/**
+ * The most events the server follows for this gas in one run (`event_cost` and `WORK_LIMIT_GAS` in
+ * `gas_model.py`): the more discs, the fewer. Null while a setting it depends on isn't a number.
+ */
+export function mostEvents({ species, values }: Pick<GasFormValues, "species" | "values">) {
+  const n = species.reduce((sum, s) => sum + Number(s.count || NaN), 0);
+  const [R, w, h] = ["radius", "box_width", "box_height"].map((k) => Number(values[k] || NaN));
+  const packing = (n * Math.PI * R! * R!) / ((w! - 2 * R!) * (h! - 2 * R!));
+  const ratio = 1.3 * Math.sqrt(n * packing);
+  const most = Math.floor(12_900_000 / (20 + n * (1 + ratio / (1 + ratio))));
+  return most > 0 ? most : null;
+}
+
 /** The request from the form's text values (the server checks the packing and the lattice). */
 export function toGasRequest(f: GasFormValues): GasRequest {
   const num = (s: string | undefined) => Number(s);

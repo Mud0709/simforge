@@ -36,6 +36,7 @@ import { NeedsData } from "./NeedsData";
 import { useStartingRun } from "./useStartingRun";
 import { useLessonData } from "./useLessonData";
 import { useStartingSample } from "./useStartingSample";
+import { useRefusal } from "./useRefusal";
 
 type Confidence = 0.9 | 0.95 | 0.99;
 type Hc = "HC0" | "HC1" | "HC2" | "HC3";
@@ -278,7 +279,6 @@ function FitSection() {
   const [timeColumn, setTimeColumn] = useState("");
   const [save, setSave] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<OlsResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const latest = useRef(0);
@@ -328,6 +328,7 @@ function FitSection() {
     robust,
     timeColumn.trim(),
   ]);
+  const [error, setError] = useRefusal(key);
   const fill = () => {
     setResponse("y");
     setPredictors(["x"]);
@@ -644,7 +645,6 @@ export function RegressionCoverageLab() {
   const [scenario, setScenario] = useState<"equal" | "unequal">("unequal");
   const [seed, setSeed] = useState("12345");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<OlsCoverageResponse | null>(null);
   const [resultKey, setResultKey] = useState<string | null>(null);
   const reopened = useReopenedRun(COVERAGE_MODELS, (run) => {
@@ -662,6 +662,7 @@ export function RegressionCoverageLab() {
     setSeed(String(i.seed));
   });
   const key = JSON.stringify([n, reps, confidence, scenario, seed]);
+  const [error, setError] = useRefusal(key);
   useStartingRun("quant.stats.ols.coverage", key, setResult, setResultKey);
   const stale = result !== null && resultKey !== key;
   const lesson = useLesson({

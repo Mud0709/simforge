@@ -73,16 +73,18 @@ export function hiddenOnLogAxes(data: Data[], layout: Partial<Layout>): number {
 /**
  * The y range for lines that are level apart from rounding: 5% either side of their value. Left to
  * itself the axis would zoom in until the last digits of 300 K looked like a jumpy temperature.
+ * `on` is the axis they are drawn against, on a graph that has several.
  */
 export function levelRange(
   data: Data[],
   axis: Partial<Layout["yaxis"]> = {},
+  on = "y",
 ): [number, number] | null {
   if (axis.range || axis.type || axis.rangemode) return null;
   let [low, high] = [Infinity, -Infinity];
   for (const t of data as { type?: string; y?: unknown; yaxis?: string; error_y?: unknown }[]) {
-    if ((t.type && t.type !== "scatter") || t.yaxis || t.error_y || !Array.isArray(t.y))
-      return null;
+    if ((t.yaxis ?? "y") !== on) continue;
+    if ((t.type && t.type !== "scatter") || t.error_y || !Array.isArray(t.y)) return null;
     for (const v of t.y)
       if (typeof v === "number" && Number.isFinite(v))
         [low, high] = [Math.min(low, v), Math.max(high, v)];
@@ -91,6 +93,17 @@ export function levelRange(
   const size = Math.max(Math.abs(low), Math.abs(high));
   const middle = (low + high) / 2;
   return [middle - 0.05 * size, middle + 0.05 * size];
+}
+
+/** The layout's extra y axes (`yaxis2` and on), each level where `levelRange` says so. */
+function levelAxes(data: Data[], layout: Partial<Layout>): Partial<Layout> {
+  const axes = Object.entries(layout).filter(([key]) => /^yaxis\d+$/.test(key));
+  return Object.fromEntries(
+    axes.map(([key, axis]) => {
+      const own = axis as Partial<Layout["yaxis"]>;
+      return [key, { ...own, ...fixed(levelRange(data, own, key.replace("axis", ""))) }];
+    }),
+  );
 }
 
 /** Traces with INK replaced by the theme's own colour, in lines, markers and error bars. */
@@ -245,6 +258,7 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
                 },
               },
               ...drawing,
+              ...levelAxes(own, layout),
               xaxis: { gridcolor: grid, zerolinecolor: grid, ...layout.xaxis, ...fixed(axes.x) },
               yaxis: {
                 gridcolor: grid,
