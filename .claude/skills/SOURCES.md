@@ -12,6 +12,16 @@ Project skills load automatically in every Claude Code session opened in this re
 | `simforge-status` | Written for SimForge | Project licence | — |
 | `autopilot` | Written for SimForge | Project licence | — (protocol for scheduled, unattended ticks; state in `.claude/autopilot/STATE.md`) |
 
+## Agents from outside
+
+The six files in `.claude/agents/agency/` come from
+[msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) at `687985b`, MIT,
+(c) 2025 AgentLand Contributors (LICENSE kept in that folder). Changes: a "SimForge scope" section
+that puts `CLAUDE.md` first, read-only tools and hook, a pinned model, shorter descriptions;
+persona, memory, success-metric and advanced sections removed, with the steps that install tools,
+keep a registry file or use an outside catalogue. Names are kept, so in this repository they
+take the place of the same agents installed for the user. The rest of that collection is not copied.
+
 Skills from the author's Claude account (marked *(account)* in `CLAUDE.md`, such as
 `anthropic-skills:learn` or `data:validate-data`) are not stored here; they are available
 only in sessions signed in to that account.
