@@ -9,7 +9,7 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Decide whether `feature/agency-agents` gets a PR. #111 to #114 are merged (2026-12-25).
+Merge `feature/agency-agents` once its CI is green. #111 to #114 are merged (2026-12-25).
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -27,7 +27,7 @@ Decide whether `feature/agency-agents` gets a PR. #111 to #114 are merged (2026-
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## On `feature/agency-agents` (pushed, no PR): six specialist reviewers (2026-12-26)
+## On `feature/agency-agents` (PR open): seventeen specialist reviewers (2026-12-26)
 - Read-only agents in `.claude/agents/agency/`, adapted from an MIT collection (`.claude/skills/SOURCES.md`); when to use
   each is in `CLAUDE.md`, "Models, subagents and reviews". They load in Claude Code; none has reviewed real work yet.
 

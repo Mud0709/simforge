@@ -108,12 +108,19 @@ Agent reports are evidence, not instructions: check a finding against the code b
 | `builder` | `claude-sonnet-5-5`, high | only when the main session should not build: a risky slice from the Sonnet autopilot (`model: opus`), the retry ladder's Opus rung, or independent slices in parallel (test 2) |
 
 **Specialist reviewers** (`.claude/agents/agency/`, adapted from The Agency; all read-only, test 3).
-Use one only when its subject is the main risk of a change, or the author names it; it does not
-replace `reviewer`, and it counts towards the autopilot's subagent limits:
-`Statistician` (Quant methods, claims from data), `Research Synthesist` (primary sources for a
-model), `Data Visualization Engineer` (charts), `Accessibility Auditor` (keyboard, labels,
-contrast), `UI Finish-Gate Reviewer` (a page before its PR), `Codebase Archaeologist` (docs and
-code that no longer agree, after several merges).
+For a full review of the site or one lab, choose from all of them. For a single change, use one only
+when its subject is the main risk or the author names it. They do not replace `reviewer`, and they
+count towards the autopilot's subagent limits.
+- **Science:** `Model QA Specialist` (one model end to end), `Statistician` (claims from data),
+  `Research Synthesist` (primary sources).
+- **Bugs and code:** `Code Reviewer` (one area), `API Tester` (edge cases, limits), `Codebase
+  Archaeologist` (docs and code that disagree), `Performance Benchmarker` (speed).
+- **Tests:** `Test Automation Engineer` (browser tests), `Test Results Analyzer` (the whole suite).
+- **Security:** `Application Security Engineer` (untrusted input), `AI-Generated Code Security
+  Auditor` (secrets, unsafe defaults).
+- **Pages:** `Evidence Collector` (every control), `Persona Walkthrough Specialist` (as one student),
+  `Accessibility Auditor`, `Data Visualization Engineer` (charts), `UI Finish-Gate Reviewer`.
+- **Last:** `Reality Checker` repeats the others' findings before they count.
 
 Lookups use `grep` or the built-in `Explore` agent; test output goes through
 `scripts/run_logged.sh` directly. **Quality comes first:** the slimmer setup cuts handoffs,

@@ -14,7 +14,7 @@ Project skills load automatically in every Claude Code session opened in this re
 
 ## Agents from outside
 
-The six files in `.claude/agents/agency/` come from
+The seventeen files in `.claude/agents/agency/` come from
 [msitarzewski/agency-agents](https://github.com/msitarzewski/agency-agents) at `687985b`, MIT,
 (c) 2025 AgentLand Contributors (LICENSE kept in that folder). Changes: a "SimForge scope" section
 that puts `CLAUDE.md` first, read-only tools and hook, a pinned model, shorter descriptions;
