@@ -1019,27 +1019,28 @@
     "when": {
       "parameters.case": "observer"
     },
-    "ask": "You cycle at 10 m/s towards a bell ringing at 800 Hz. Sound travels at 340 m/s. What frequency do you hear?",
+    "ask": "You ride a motorbike at 30 m/s towards a siren sounding at 800 Hz. Sound travels at 340 m/s. What frequency do you hear?",
     "unit": "Hz",
-    "answer": 824,
+    "answer": 871,
+    "margin": 3,
     "steps": [
       {
         "say": "You meet the waves sooner: f′ = f × (v + uo) ÷ v",
-        "calc": "800 × (340 + 10) ÷ 340",
-        "gives": 824,
+        "calc": "800 × (340 + 30) ÷ 340",
+        "gives": 871,
         "unit": "Hz"
       }
     ],
     "slip": {
-      "calc": "800 × (340 − 10) ÷ 340",
-      "value": 776,
-      "says": "That is for cycling away. Moving towards the bell, you hear a higher note."
+      "calc": "800 × (340 − 30) ÷ 340",
+      "value": 729,
+      "says": "That is for riding away. Moving towards the siren, you hear a higher note."
     },
     "check": {
       "run": {
         "case": "observer",
         "direction": "towards",
-        "speed": 10,
+        "speed": 30,
         "frequency": 800,
         "wave_speed": 340
       },

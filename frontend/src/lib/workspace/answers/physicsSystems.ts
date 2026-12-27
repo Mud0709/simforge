@@ -36,12 +36,18 @@ function share(f: number): string {
 
 /**
  * Whether a mass too damped to swing goes past the middle all the same. With no push and
- * β = √(γ² − ω₀²), x(t) changes sign once if v₀/x₀ < −(γ + β), and never otherwise.
+ * β = √(γ² − ω₀²), x(t) changes sign once if v₀/x₀ < −(γ + β), and never otherwise. A run that ends
+ * before then doesn't show it.
  */
 function crossesOnce({ parameters: p, derived: d }: OscillatorResponse): boolean {
   const [x0, v0] = [p.initial_displacement!, p.initial_velocity!];
   const beta = Math.sqrt(Math.max(0, d.damping_rate ** 2 - d.natural_angular_frequency ** 2));
-  return x0 !== 0 && v0 / x0 < -(d.damping_rate + beta) * (1 + 1e-9);
+  // x(t) ∝ A e^(2βt) + B, or 1 + At where β = 0.
+  const a = v0 + (d.damping_rate + beta) * x0;
+  if (x0 === 0 || a / x0 >= -1e-9 * Math.abs(v0 / x0)) return false;
+  const when =
+    beta > 1e-9 * d.damping_rate ? Math.log1p((-2 * beta * x0) / a) / (2 * beta) : -x0 / a;
+  return when < p.duration!;
 }
 
 function swing(r: OscillatorResponse): string | null {

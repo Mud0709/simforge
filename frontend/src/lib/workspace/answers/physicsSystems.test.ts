@@ -65,6 +65,9 @@ describe("what makes a swing die out", () => {
     // At b = 26 the slow and fast rates are 1 and 25 per second: the limit is v₀ = −2.5 m/s.
     expect(spring({ b: 26, v0: -2.6 })).toContain("go past the middle once");
     expect(spring({ b: 26, v0: -2.4 })).not.toContain("once");
+    // At b = 10 and v₀ = −0.501 it crosses at 0.1/0.001 = 100 s, long after the run.
+    expect(spring({ b: 10, v0: -0.501 })).not.toContain("once");
+    expect(spring({ b: 10, v0: -0.501, T: 101 })).toContain("go past the middle once");
     expect(spring({ b: 26, x0: -0.1, v0: 2.6 })).toContain("go past the middle once");
   });
   it("says when nothing moves", () => {

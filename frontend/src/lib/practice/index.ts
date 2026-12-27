@@ -94,12 +94,12 @@ const near = (a: number, b: number, share: number) =>
   Math.abs(a - b) <= share * Math.abs(b) * (1 + 1e-9);
 
 /**
- * The answer to `figures` figures, where the printed answer is itself rounded. An answer that
- * comes out exactly, such as 135, has nothing to round.
+ * The answer to `figures` figures, where the printed answer or a step before it is rounded. An
+ * answer that comes out exactly, such as 135, has nothing to round.
  */
 function shorter(q: Question, figures: number): number | null {
-  const full = evaluate(q.steps.at(-1)!.calc);
-  return near(full, q.answer, 1e-9) ? null : Number(full.toPrecision(figures));
+  const exact = q.steps.every((s) => near(evaluate(s.calc), s.gives, 1e-9));
+  return exact ? null : Number(evaluate(q.steps.at(-1)!.calc).toPrecision(figures));
 }
 
 /**
@@ -112,12 +112,12 @@ export function mark(q: Question, given: number): Mark {
   const margin = q.margin === undefined ? 0.01 : q.margin / Math.abs(q.answer);
   // "7.19e19" is as right as 7.19 where the unit box already says "× 10¹⁹".
   const power = /^× 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/.exec(q.unit)?.[1];
-  const inFull =
-    power && q.answer * 10 ** Number([...power].map((c) => RAISED.indexOf(c)).join(""));
-  if (same(q.answer, margin) || (inFull && same(inFull))) return { right: true, says: "Right." };
+  const tenTo = power && 10 ** Number([...power].map((c) => RAISED.indexOf(c)).join(""));
+  if (same(q.answer, margin) || (tenTo && same(q.answer * tenTo, margin)))
+    return { right: true, says: "Right." };
   if (q.margin === undefined) {
     const two = shorter(q, 2);
-    if (two !== null && same(two, 0))
+    if (two !== null && (same(two, 0) || (tenTo && same(two * tenTo, 0))))
       return { right: true, says: `Right, to two figures. To three it is ${q.answer}.` };
   }
   const wrong = (says: string): Mark => ({ right: false, says });

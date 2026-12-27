@@ -55,6 +55,11 @@ describe("mark", () => {
     // Two figures are enough where the answer had to be rounded, and one is not.
     [named("pendulum-period"), 1.55, true, /^Right\.$/],
     [named("pendulum-period"), 1.6, true, /two figures.*1\.55/],
+    // 720 ÷ 1.4 is rounded on the way, so 2.857 may be rounded at the end.
+    [named("real-growth"), 2.9, true, /two figures/],
+    [named("light-in-diamond"), 1.2e8, true, /two figures/],
+    // As if the siren moved: 800 × 340 ÷ 310 = 877.
+    [named("cyclist"), 877, false, /^Close/],
     [named("pendulum-period"), 1.5, false, /^Close/],
     [named("pendulum-period"), 2, false, /^Not yet/],
     [named("points-out-of-step"), 140, false, /^Close/], // exactly 135: nothing to round
