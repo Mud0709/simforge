@@ -9,15 +9,19 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { WAKE_SCRIPT } from "@/lib/api/waking";
+import { SITE_URL } from "@/lib/site";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { WakeServer } from "@/components/WakeServer";
 import "./globals.css";
 import "./motion.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "SimForge", template: "%s · SimForge" },
   description:
     "Physics, economics and data models you can change and run, with their assumptions and units shown.",
+  openGraph: { siteName: "SimForge", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
