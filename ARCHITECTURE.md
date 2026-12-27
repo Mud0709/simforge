@@ -1353,9 +1353,10 @@ file can't be shown until the file is chosen again. Storing the curves was the a
 old results of changed models, but the log would grow by megabytes and v1 to v3 runs would have none.
 
 **After a reload (2026-12-24).** A phone may reload a page by itself, and settings lived only in memory.
-`lib/runs/keptRun.ts` keeps one small note per tab (`sessionStorage`): the page, its last saved run and its
-speed. On a reload the page opens that run exactly as above, says so, and offers "Start from the
-defaults". Going to another page empties the note, so a page opened from the menu starts on its defaults.
+`lib/runs/keptRun.ts` keeps small notes per tab (`sessionStorage`), one for each of its last 12 pages: the page, its
+last saved run and its speed. On a reload, or by Back and Forward (since 2026-12-27), the page opens that run exactly as
+above, says so, and offers "Start from the defaults". A link empties the note of the page it opens, so a page opened from
+the menu starts on its defaults.
 Changes that were never run are lost, and the Quant Lab pages are left out, because
 most of them read a table that is not kept either. Storing every form's own text was the alternative: it would keep unrun
 changes too, but every page would need its own code for it.
@@ -1613,6 +1614,20 @@ Built 2026-12-27.
   They reach the graphing page through the same `?setup=` link.
 **Rejected:** storing shared setups on the server (it would need accounts or a clean-up rule), a sender's own text in
 a link (anyone could put words on the site), and points or streaks for targets.
+
+### 48. Settings scroll with the page, and one button puts them back
+Built 2026-12-27.
+- **No box that scrolls by itself.** The settings stick beside the picture. For a form taller than the window,
+  `useTallSide` sets a negative `top`, so it moves with the page until its end shows. Only a lesson keeps its own scroll.
+- **Reset is a remount.** `StartAgain` (in `ModelPage`) gives the simulator a new `key`, so every form goes back to its own
+  starting state without code of its own. It also drops the page's kept run and `?run=` or `?setup=`, but not `?target=`.
+- **A phone** has one row for the lesson's invitation, Run fixed at the bottom with a button to the settings beside it, and
+  in a lesson the one setting a step asks for straight under its text.
+- **A refused run says so beside Run**, naming the setting; the reason stays by the setting, which takes the focus.
+- **A saved graph is drawn again for paper**: light colours on white, three times the size, named after its title. The
+  results file of an IB page says what each number is and its unit, read from the API contract (`kit/meaning.ts`).
+- **At 200 saved runs** the browser drops the oldest that has no name or note first.
+**Rejected:** a reset function per form (about 100 forms, each a place to forget a setting).
 
 ## Adding a new model (the intended pattern)
 

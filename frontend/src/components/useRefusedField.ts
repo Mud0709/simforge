@@ -15,11 +15,9 @@ export function useRefusedField() {
         setTimeout(() => {
           const field = page.querySelector<HTMLInputElement>('[aria-invalid="true"]');
           const label = field?.labels?.[0]?.textContent?.trim();
-          const why = field && document.getElementById(`${field.id}-error`)?.textContent?.trim();
+          // The reason stays by the setting, which has the focus: said once, not twice.
           setRefused(
-            field
-              ? `It didn't run. Check “${label ?? "the settings"}”${why ? `: ${why}` : ""}`
-              : null,
+            field ? `It didn’t run. ${label ? `“${label}”` : "A setting"} needs changing.` : null,
           );
         }, 0);
       },

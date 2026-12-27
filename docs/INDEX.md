@@ -16,10 +16,10 @@ is in `CLAUDE.md`).
 - 323-333: 6. Pausing and resuming
 - 334-343: 7. Reply at the end of a tick
 
-## `ARCHITECTURE.md` (1646 lines)
+## `ARCHITECTURE.md` (1661 lines)
 - 7-19: System overview
 - 20-151: Repository layout
-- 152-1454: Key decisions
+- 152-1455: Key decisions
   - 154-159: 1. Modular monolith, not microservices
   - 160-169: 2. The scientific core is pure and framework-free
   - 170-189: 3. Validation at the boundary, with stated units
@@ -61,15 +61,16 @@ is in `CLAUDE.md`).
   - 1275-1310: 39. Pictures move only through computed values; simple pages share one lab component
   - 1311-1325: 40. The later IB Foundations modules share one kit (Track A)
   - 1326-1345: 41. A page explains itself from the run's own numbers
-  - 1346-1376: 42. A saved run opens on its result, can be deleted, and prints as one page
-  - 1377-1395: 43. The data is changed on the page that uses it
-  - 1396-1430: 44. Moving between pages is animated by the browser, inside each page
-  - 1431-1454: 45. A lesson runs on the simulator, and a letter keeps one colour
-- 1455-1616: API endpoints
-  - 1583-1597: 46. One sky, one slider, and a drawing for every page on a list
-  - 1598-1616: 47. A link carries settings in the address; a target is data that a test proves reachable
-- 1617-1642: Adding a new model (the intended pattern)
-- 1643-1646: Deliberately not included (yet)
+  - 1346-1377: 42. A saved run opens on its result, can be deleted, and prints as one page
+  - 1378-1396: 43. The data is changed on the page that uses it
+  - 1397-1431: 44. Moving between pages is animated by the browser, inside each page
+  - 1432-1455: 45. A lesson runs on the simulator, and a letter keeps one colour
+- 1456-1631: API endpoints
+  - 1584-1598: 46. One sky, one slider, and a drawing for every page on a list
+  - 1599-1617: 47. A link carries settings in the address; a target is data that a test proves reachable
+  - 1618-1631: 48. Settings scroll with the page, and one button puts them back
+- 1632-1657: Adding a new model (the intended pattern)
+- 1658-1661: Deliberately not included (yet)
 
 ## `README.md` (512 lines)
 - 16-449: What works today

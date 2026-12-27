@@ -292,21 +292,21 @@ export const MENUS: NavMenu[] = [
       {
         heading: "IB Physics",
         links: [
-          { href: "/foundations/physics", label: "IB Physics" },
+          { href: "/foundations/physics", label: "All physics pages" },
           ...parts("/foundations/physics", PHYSICS_THEMES),
         ],
       },
       {
         heading: "IB Economics",
         links: [
-          { href: "/foundations/economy", label: "IB Economics" },
+          { href: "/foundations/economy", label: "All economics pages" },
           ...parts("/foundations/economy", ECONOMICS_THEMES),
         ],
       },
       {
         heading: "IB Maths: data",
         links: [
-          { href: "/foundations/quant", label: "IB Maths: data" },
+          { href: "/foundations/quant", label: "All maths pages" },
           ...MATHS.map((m) => ({ href: m.href, label: m.name, question: m.question })),
         ],
       },

@@ -57,3 +57,55 @@ test("inequality: a switch to tax bands is called one change", async ({ page }) 
   await runSaved(page, page.getByRole("button", { name: RUN }).first());
   await expect(page.getByTestId("change-sentence")).toContainText("You switched to tax bands.");
 });
+
+test("the settings can be put back, and a run made from under them", async ({ page }) => {
+  await page.goto("/physics/oscillator", { waitUntil: "networkidle" });
+  const mass = page.locator("#field-mass");
+  const first = await mass.inputValue();
+  await mass.fill("3");
+  await runSaved(page, page.getByRole("button", { name: "See the result" }));
+  await page.getByRole("button", { name: "Reset the settings" }).click();
+  await expect(mass).toHaveValue(first);
+  await expect(page.locator(".chart .main-svg").first()).toBeVisible();
+  await page.reload();
+  await expect(mass).toHaveValue(first);
+});
+
+test("a refused setting is named beside Run", async ({ page }) => {
+  await page.goto("/foundations/physics/slope", { waitUntil: "networkidle" });
+  const field = page.locator(".ws-parameters input[type=text], .ws-parameters input[type=number]");
+  await field.first().fill("-1000000");
+  await page.getByRole("button", { name: RUN }).first().click();
+  await expect(page.locator(".run-bar .api-error")).toContainText("needs changing");
+});
+
+test("a saved graph is a PNG named after it", async ({ page }) => {
+  await page.goto("/physics/oscillator", { waitUntil: "networkidle" });
+  const chart = page.locator(".js-plotly-plot").first();
+  await chart.hover();
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    chart.locator('[data-title="Download plot as a PNG"]').click(),
+  ]);
+  expect(file.suggestedFilename()).toMatch(/^[a-z0-9-]+\.png$/);
+  expect(file.suggestedFilename()).not.toBe("newplot.png");
+});
+
+test("a phone shows the picture and Run first, with a way to the settings", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/foundations/physics/slope", { waitUntil: "networkidle" });
+  await expect(page.locator(".ws-view svg, .ws-view canvas").first()).toBeInViewport();
+  await expect(page.getByRole("button", { name: RUN }).first()).toBeInViewport();
+  const settings = page.locator(".ws-parameters");
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(settings.locator("input").first()).toBeInViewport();
+});
+
+test("the syllabus menu goes to one part of a subject and closes", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await nav.locator("summary", { hasText: "IB Foundations" }).click();
+  await nav.getByRole("link", { name: "C. Wave behaviour" }).click();
+  await expect(page).toHaveURL(/foundations\/physics#part-c$/);
+  await expect(page.getByRole("heading", { name: "C. Wave behaviour" })).toBeInViewport();
+});

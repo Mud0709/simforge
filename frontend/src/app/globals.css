@@ -765,7 +765,7 @@ main:has(> .page > .home-hero) {
   display: grid;
   grid-template-columns: minmax(0, 13fr) minmax(300px, 8fr);
   gap: 40px;
-  align-items: center;
+  align-items: start;
   margin-bottom: 24px;
 }
 
@@ -2719,7 +2719,7 @@ td.num {
 }
 
 /* Above the settings the rule goes underneath. */
-.no-scene .try-this,
+.ws-parameters .try-this,
 .bench-controls .try-this {
   margin: 0 0 18px;
   padding: 0 0 12px;

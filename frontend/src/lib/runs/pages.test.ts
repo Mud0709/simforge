@@ -10,7 +10,9 @@ const pageExists = (href: string) =>
 
 describe("the pages behind the links", () => {
   it("every menu link has a page", () => {
-    const hrefs = MENUS.flatMap((m) => m.groups.flatMap((g) => g.links.map((l) => l.href)));
+    const hrefs = MENUS.flatMap((m) =>
+      m.groups.flatMap((g) => g.links.map((l) => l.href.split("#")[0]!)),
+    );
     expect(hrefs.filter((h) => !pageExists(h))).toEqual([]);
   });
 

@@ -35,7 +35,9 @@ for (const { path, box, start, run } of [
     await expect(page.getByRole("button", { name: "Start from the defaults" })).toHaveCount(0);
   });
 
-test("a page opened again from another page starts on its defaults", async ({ page }) => {
+test("Back brings a page back as it was, and a link to it starts on its defaults", async ({
+  page,
+}) => {
   await page.goto("/physics/projectile");
   const setting = page.locator("#field-initial_speed");
   await expect(page.getByLabel("Playback rate")).toBeVisible();
@@ -45,6 +47,12 @@ test("a page opened again from another page starts on its defaults", async ({ pa
   await page.waitForURL("/");
   await expect(setting).toHaveCount(0); // the address changes a moment before the page does
   await page.goBack();
+  await expect(page.getByLabel("Playback rate")).toBeVisible();
+  await expect(setting).toHaveValue("13");
+  await page.getByRole("link", { name: "SimForge", exact: true }).first().click();
+  await page.waitForURL("/");
+  await expect(setting).toHaveCount(0);
+  await page.locator('main a[href="/physics/projectile"]').first().click();
   await expect(page.getByLabel("Playback rate")).toBeVisible();
   await expect(setting).toHaveValue("20");
 });
