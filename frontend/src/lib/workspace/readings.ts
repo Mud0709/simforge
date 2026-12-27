@@ -664,6 +664,19 @@ export const sameReading = (a: Reading, b: Reading) => readingText(a, 6) === rea
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
+/** The contract's own names for methods, as the pages write them. */
+const NAMES: Record<string, string> = {
+  euler: "Euler",
+  rk4: "RK4",
+  verlet: "Verlet",
+  velocity_verlet: "velocity Verlet",
+  symplectic_euler: "symplectic Euler",
+  per_unit: "amount per unit",
+  levied_on: "side that pays the tax",
+};
+const plain = (v: unknown) =>
+  v === true ? "on" : v === false ? "off" : (NAMES[String(v)] ?? String(v).replaceAll("_", " "));
+
 /** Lists of blocks, shocks or points count item by item, so two edits never pass for one. */
 function leaves(value: unknown, path: string, out: Record<string, unknown>) {
   if (value !== null && typeof value === "object")
@@ -908,8 +921,22 @@ export function changeSentence(
     const [was, is] = [field.say(a, previous), field.say(b, current)];
     return `You changed ${inSentence(field.label)} from ${was} to ${is}. ${effect}`.trim();
   }
-  if (!field || typeof a !== "number" || typeof b !== "number")
-    return `You changed one setting. ${effect}`.trim();
+  if (!field || typeof a !== "number" || typeof b !== "number") {
+    if (key === "jam_rule")
+      return `Jammed discs now ${b === "none" ? "keep bouncing" : "come to rest"}. ${effect}`.trim();
+    const name = field ? inSentence(field.label) : plain(key.split(".").at(-1)!);
+    if (Array.isArray(a) && Array.isArray(b) && [...a, ...b].every((v) => typeof v === "string")) {
+      const [added, dropped] = [b.filter((v) => !a.includes(v)), a.filter((v) => !b.includes(v))];
+      const says = [
+        added.length > 0 && `added ${added.map(plain).join(", ")}`,
+        dropped.length > 0 && `took out ${dropped.map(plain).join(", ")}`,
+      ].filter(Boolean);
+      return `You ${says.join(" and ") || "changed the order"} (${name}). ${effect}`.trim();
+    }
+    if (a == null || b == null || typeof a === "object" || typeof b === "object")
+      return `You changed the ${name}. ${effect}`.trim();
+    return `You changed the ${name} from ${plain(a)} to ${plain(b)}. ${effect}`.trim();
+  }
   // Both in the unit the new value reads best in, so the two can be compared.
   const shown = field.units && unitFor(field.units, b || a);
   const unit = shown ? ` ${shown.label}` : symbol(field.unit);

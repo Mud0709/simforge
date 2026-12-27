@@ -14,17 +14,27 @@ export const metadata: Metadata = { title: "How to use SimForge" };
 const PARTS = [
   {
     name: "The question",
-    at: [57.5, 8.1],
+    at: [62, 7.6],
     text: "What the page is about. The answer you get after a run comes back to it.",
   },
   {
+    name: "The lesson",
+    at: [2, 14.7],
+    text: "Start here if the topic is new. It explains one idea at a time, sets the page up for it and asks you to change one thing. Leave whenever you like.",
+  },
+  {
+    name: "Try this",
+    at: [2, 29.8],
+    text: "Something to test when you don't know where to start. Press Another question for the next one.",
+  },
+  {
     name: "The settings",
-    at: [2.1, 13.4],
-    text: "Type a number or move its slider. On the projectile page you can also drag the arrow.",
+    at: [2, 42],
+    text: "Type a number or move its slider. On the projectile page you can also drag the arrow. Reset the settings, at the end of the list, puts them all back.",
   },
   {
     name: "The run button",
-    at: [28.1, 66.6],
+    at: [32.1, 52.4],
     text: "Nothing changes until you press it. It says Launch here and Run on most other pages.",
   },
   {
@@ -33,19 +43,19 @@ const PARTS = [
     text: "It plays what happened. The dotted line is your run before this one. You can pause it or drag the slider to go back.",
   },
   {
+    name: "A target",
+    at: [97.4, 57],
+    text: "A few pages set you a goal and count your tries. You can send the same goal to a friend.",
+  },
+  {
     name: "What happened and why",
-    at: [97.9, 71.6],
+    at: [97.4, 71.4],
     text: "What your change did. You only get a reason if you changed one setting, because with two there's no telling which one did it.",
   },
   {
     name: "Graphs and numbers",
-    at: [71.6, 89.8],
-    text: "The tabs switch between graphs. The main numbers sit next to them.",
-  },
-  {
-    name: "Try this",
-    at: [2.2, 74.3],
-    text: "Something to test when you don't know where to start. Press Another question for the next one.",
+    at: [50, 95.6],
+    text: "The tabs switch between graphs. The main numbers sit next to them. The camera on a graph saves it as a picture for a report.",
   },
 ] as const;
 
@@ -116,9 +126,9 @@ export default function GuidePage() {
             <ThemeImage
               name="projectile"
               width={1200}
-              height={900}
+              height={1190}
               eager
-              alt="The projectile page after two launches: settings on the left, the cannon and the ball's path on the right, and the answer under them."
+              alt="The projectile page after two launches: a lesson and the settings on the left, the cannon and the ball's path on the right, and the answer under them."
             />
             {PARTS.map((p, i) => (
               <span
@@ -256,6 +266,10 @@ export default function GuidePage() {
               <Link href="/experiments">Experiments</Link> lists your saved runs. Physics and
               economics runs save themselves. The Quant pages that read a file only save if you tick
               the box.
+            </p>
+            <p>
+              Pressing Back, or reloading, also brings a page back as you left it. A link in the
+              menu opens it fresh.
             </p>
             <p>
               Type a name under the answer, before or after you run, and the run is listed with that

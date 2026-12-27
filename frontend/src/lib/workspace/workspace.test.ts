@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import type { ProjectileResponse } from "@/lib/api/client";
 import type { NumericFieldSpec } from "@/lib/fields";
 import { followPath, followTime } from "./follow";
@@ -196,7 +197,33 @@ describe("readings and the sentence about the last change", () => {
         ib: { standard_deviation: 1, iqr: 1 },
       }) as unknown as ProjectileResponse;
     expect(changeSentence(data([1, 2, 3], 2), data([9, 1, 2, 3], 3.75), [])).toBe(
-      "You changed one setting. Mean went up from 2 to 3.75.",
+      "You changed the values. Mean went up from 2 to 3.75.",
+    );
+  });
+
+  it("names a switch, a choice and a list of methods, not only numbers", () => {
+    const said = (id: string, change: (r: Record<string, object>) => object) => {
+      const file = readFileSync(`public/starting/${id}.json`, "utf8");
+      const { response } = JSON.parse(file) as { response: Record<string, object> };
+      return changeSentence(
+        response as unknown as ProjectileResponse,
+        { ...response, ...change(response) } as unknown as ProjectileResponse,
+        [],
+      );
+    };
+    expect(
+      said("economy.foundations.intervention", (r) => {
+        const { intervention } = r.parameters as { intervention: object };
+        return {
+          parameters: { ...r.parameters, intervention: { ...intervention, levied_on: "buyers" } },
+        };
+      }),
+    ).toMatch(/^You changed the side that pays the tax from sellers to buyers\. /);
+    expect(
+      said("physics.orbits.integrators", () => ({ methods: ["rk4", "velocity_verlet"] })),
+    ).toMatch(/^You took out Euler, symplectic Euler \(methods\)\. /);
+    expect(said("physics.collisions.discs", () => ({ jam_rule: "none" }))).toMatch(
+      /^Jammed discs now keep bouncing\. /,
     );
   });
 
@@ -248,7 +275,7 @@ describe("readings and the sentence about the last change", () => {
       "You changed contact time Δt from 0.1 s to 0.2 s. Average force went down from 60 N to 30 N.",
     );
     expect(changeSentence(crash(0.1), crash(0.1, 2), contact)).toBe(
-      "You changed one setting. Kinetic energy after stayed at 8 J. Impulse went up from 6 N s to 12 N s.",
+      "You changed the m1 from 1 to 2. Kinetic energy after stayed at 8 J. Impulse went up from 6 N s to 12 N s.",
     );
   });
 

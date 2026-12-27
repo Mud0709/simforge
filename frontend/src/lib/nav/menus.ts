@@ -1,3 +1,12 @@
+import {
+  ECONOMICS_THEMES,
+  MATHS,
+  PHYSICS_THEMES,
+  type Theme,
+  themeId,
+  themeLabel,
+} from "./foundations";
+
 /** The main navigation (Phase 7.1): five top-level items, each lab a menu grouped by topic. */
 /** `question` is the one the page asks under its title; the home page and the guide list it. */
 export type NavLink = { href: string; label: string; question?: string };
@@ -11,6 +20,9 @@ export const LAB_ABOUT = {
   Economics: "How economies react to saving, spending and interest rates.",
   Quant: "What a set of data can and can't tell you.",
 } as const;
+
+const parts = (page: string, themes: readonly Theme[]): NavLink[] =>
+  themes.map((t) => ({ href: `${page}#${themeId(t)}`, label: themeLabel(t) }));
 
 export const MENUS: NavMenu[] = [
   {
@@ -278,11 +290,24 @@ export const MENUS: NavMenu[] = [
     index: { href: "/foundations", label: "All IB modules" },
     groups: [
       {
-        heading: "By subject",
+        heading: "IB Physics",
         links: [
-          { href: "/foundations/physics", label: "IB Physics" },
-          { href: "/foundations/economy", label: "IB Economics" },
-          { href: "/foundations/quant", label: "IB Maths: data" },
+          { href: "/foundations/physics", label: "All physics pages" },
+          ...parts("/foundations/physics", PHYSICS_THEMES),
+        ],
+      },
+      {
+        heading: "IB Economics",
+        links: [
+          { href: "/foundations/economy", label: "All economics pages" },
+          ...parts("/foundations/economy", ECONOMICS_THEMES),
+        ],
+      },
+      {
+        heading: "IB Maths: data",
+        links: [
+          { href: "/foundations/quant", label: "All maths pages" },
+          ...MATHS.map((m) => ({ href: m.href, label: m.name, question: m.question })),
         ],
       },
     ],

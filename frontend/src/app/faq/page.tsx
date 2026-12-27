@@ -97,7 +97,7 @@ const GROUPS: {
       {
         q: "Who can see my saved runs?",
         a: RUNS_IN_BROWSER
-          ? `Only people who use this browser. Your runs are kept here and not on the server, so they won't show up on your other devices. It keeps your last ${MAX_RUNS}.`
+          ? `Only people who use this browser. Your runs are kept here and not on the server, so they won't show up on your other devices. It keeps ${MAX_RUNS}, and lets the oldest go first, but runs with a name or a note stay longest.`
           : "Anyone using the same copy of SimForge. There are no accounts, so there's one shared list. If it runs on your own computer, that's just you.",
       },
       {

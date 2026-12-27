@@ -26,7 +26,7 @@ export interface LessonOnPage {
 }
 
 /** Presses Run: the button of the page's form, or the one a study page has above its result. */
-function pressRun() {
+export function pressRun() {
   const form = document.getElementById("lab-form") as HTMLFormElement | null;
   if (form) form.requestSubmit();
   else document.querySelector<HTMLButtonElement>(".bench-run .run-bar > button")?.click();

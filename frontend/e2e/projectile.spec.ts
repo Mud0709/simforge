@@ -48,21 +48,13 @@ test("the run button stays reachable on a short window after a run", async ({ pa
   await expect(page.getByTestId("max-position-error")).toBeVisible();
   // While the page is still filling in, the browser can nudge the scroll position by itself.
   await expect(page.locator(".chart .main-svg").first()).toBeVisible();
-  // Scroll part-way down, where the panel is stuck to the top (near the very bottom of the
-  // page it scrolls away with its container, and would look fine either way).
-  await page.evaluate(() => window.scrollTo(0, 160));
-  // The lesson and the settings stick together, as one panel.
+  // Scrolled down, the settings stay beside the picture; a form taller than the window stops with
+  // its end in sight, so nothing in it needs a scroll of its own.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   const panel = page.locator(".ws-side");
-  await expect.poll(async () => (await panel.boundingBox())!.y).toBeCloseTo(14, 0);
-
-  // The stuck panel fits inside the window, so nothing in it is cut off below the screen...
-  const box = (await panel.boundingBox())!;
-  expect(box.y + box.height).toBeLessThanOrEqual(768);
-  // ...and the button is reached by scrolling inside the panel, not by moving the page.
-  const button = page.getByRole("button", { name: "Launch" });
-  await button.scrollIntoViewIfNeeded();
-  await expect(button).toBeInViewport();
-  expect(await page.evaluate(() => window.scrollY)).toBe(160);
+  expect(await panel.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  await page.locator(".settings-foot").scrollIntoViewIfNeeded();
+  await expect(page.getByRole("button", { name: "See the result" })).toBeInViewport();
 });
 
 test("invalid input is rejected without calling the API", async ({ page }) => {

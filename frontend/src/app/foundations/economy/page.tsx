@@ -3,8 +3,8 @@ import Link from "next/link";
 
 import { LabFigure } from "@/components/LabFigure";
 import { PageTransition } from "@/components/PageTransition";
-import { ModuleCards } from "@/components/ModuleCards";
-import { ECONOMICS } from "@/lib/nav/foundations";
+import { ModuleThemes } from "@/components/ModuleCards";
+import { ECONOMICS, ECONOMICS_THEMES } from "@/lib/nav/foundations";
 
 export const metadata: Metadata = { title: "IB Foundations: Economics" };
 
@@ -22,7 +22,7 @@ export default function FoundationsEconomyPage() {
           the syllabus and which go beyond it.
         </p>
       </header>
-      <ModuleCards modules={ECONOMICS} />
+      <ModuleThemes modules={ECONOMICS} themes={ECONOMICS_THEMES} />
     </PageTransition>
   );
 }

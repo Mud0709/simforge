@@ -23,6 +23,9 @@ import { MeasureCard } from "./MeasureCard";
 import { FlagProvider, TargetCard, useTargets } from "./Targets";
 import { Asked } from "./asked";
 import { useShowAnswer } from "./showAnswer";
+import { SettingsFoot } from "./StartAgain";
+import { useRefusedField } from "./useRefusedField";
+import { useTallSide } from "./useTallSide";
 import { ReportGraphs } from "./ReportGraphs";
 import { RunReport } from "./RunReport";
 import { WhatHappened } from "./WhatHappened";
@@ -183,6 +186,9 @@ export function Workspace({
   const warnings = useMemo(() => (result ? runWarnings(result) : []), [result]);
   const summary = numbers && <KeyNumbers numbers={numbers} stale={!!staleNote} card />;
   const guess = useGuess(previous, result);
+  const field = useRefusedField();
+  const page = useRef<HTMLDivElement>(null);
+  useTallSide(page);
   const targets = useTargets(staleNote ? null : result, result, !!learning);
   const link = useMemo(() => (result && !staleNote ? runPath(result) : null), [result, staleNote]);
   const view = useShowAnswer<HTMLDivElement>(learning ? null : result);
@@ -224,27 +230,37 @@ export function Workspace({
 
   const settings = (
     <Section id="parameters" title="Parameters" className="ws-parameters">
-      {/* Beside a scene the settings are few; a longer form would push the question out of sight. */}
-      {!filled(scene) && question}
+      {question}
       <Asked value={lesson?.asked ?? null}>{watch(guess.watch(parameters))}</Asked>
-      {filled(scene) && question}
       {/* The picture's own Run is a screen away from the step on a small window. */}
       {learning && (
         <button type="submit" form="lab-form" className="lesson-run" disabled={running}>
           {running ? "Running…" : "Run"}
         </button>
       )}
+      {!learning && <SettingsFoot running={running} />}
     </Section>
   );
 
   return (
     <AnswerPoints previous={previous} current={staleNote ? null : result}>
       <ReportGraphs>
-        <LabProvider runButton={runButton}>
+        <LabProvider
+          runButton={
+            <>
+              {runButton}
+              {field.refused && <p className="api-error">{field.refused}</p>}
+            </>
+          }
+        >
           <p className="sr-only" role="status" aria-live="polite">
             {status}
           </p>
-          <div className={filled(scene) ? "workspace" : "workspace no-scene"}>
+          <div
+            ref={page}
+            className={filled(scene) ? "workspace" : "workspace no-scene"}
+            {...field.watch}
+          >
             {lesson?.card ? (
               <div className={learning ? "ws-side learning" : "ws-side"}>
                 {lesson.card}
@@ -270,6 +286,13 @@ export function Workspace({
               {formula}
               {name}
             </section>
+            <button
+              type="button"
+              className="secondary to-settings"
+              onClick={() => page.current?.querySelector(".ws-parameters")?.scrollIntoView()}
+            >
+              Settings
+            </button>
             {(filled(scene) || summary || caution || filled(notice)) && (
               <div className="ws-below">
                 {notice}

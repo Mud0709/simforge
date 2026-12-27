@@ -14,6 +14,14 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
 
 ---
 
+## Marking, graphs and words that agree with the numbers (DRAFT, awaiting the author)
+- **Merged:** PR #117 (2026-12-27, `a401969`); its follow-ups #119 (exam labels) and #120 (layout, reset) come after it.
+- **What changed:** practice answers are marked strictly but accept sensible rounding; typing one setting no longer resets
+  another; the energy drift graph draws every method; answers claim only what the run shows.
+- **Key concepts:** a marking tolerance must be smaller than the mistake it should catch; a right number can still
+  sit beside a wrong story; a test that fills a box at once can't see a fault that happens key by key.
+- **Where to look:** `frontend/src/lib/practice/`, `frontend/e2e/complete-review.spec.ts`.
+
 ## Fourteen IB pages, and a page for every IB Physics subtopic (DRAFT, awaiting the author)
 - **Merged:** PRs #112 (2026-12-25, `7cfd80a`) and #113 (2026-12-25, `12bed5c`); this entry arrives with the third, #114.
 - **What changed:** fiscal policy, market power, inverse normal and refraction (#112); greenhouse effect, energy

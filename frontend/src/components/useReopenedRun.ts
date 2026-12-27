@@ -128,9 +128,20 @@ export function useReopenedRun(
     const kept = reopened !== null && modelIds.includes(reopened.model_id) ? reopened : null;
     if (!runId && !kept) return;
     let current = true;
+    // Someone can change a setting or pick an example while the last run is still being fetched.
+    // That is what they want now, so the last run no longer comes back over it.
+    let theirs = false;
+    const touched = (e: Event) => {
+      if (e.target instanceof Element && e.target.closest(".ws-parameters, .bench-controls"))
+        theirs = true;
+    };
+    const touches = ["input", "change", "click"] as const;
+    if (isBack) touches.forEach((t) => document.addEventListener(t, touched, true));
+    const settled = () => touches.forEach((t) => document.removeEventListener(t, touched, true));
     (runId ? getExperiment(runId) : Promise.resolve(kept as LoggedRun))
       .then(async (run) => {
-        if (!current) return;
+        if (!current || theirs) return;
+        settled();
         setBack(isBack);
         const shortId = run.run_id.slice(0, 8);
         if (!modelIds.includes(run.model_id)) {
@@ -171,7 +182,7 @@ export function useReopenedRun(
           });
       })
       .catch((err: unknown) => {
-        if (!current) return;
+        if (!current || theirs) return;
         if (isBack && err instanceof ApiError && err.status === 404) {
           // Deleted meanwhile: nothing to bring back, so the page opens on its defaults.
           forgetKept();
@@ -183,6 +194,7 @@ export function useReopenedRun(
       });
     return () => {
       current = false;
+      settled();
       formHolds(null);
     };
     // Reads the URL once, when the page opens.

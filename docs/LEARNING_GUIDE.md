@@ -5835,8 +5835,8 @@ rate). The limits 1 s and 30 s are display choices, like the 8 above.
 
 **A reload keeps them too.** What React holds in state lives only while the page is open, and a phone can
 reload a page to save memory. So the page writes down the id of its last saved run, and its speed, in
-`sessionStorage`: a small notebook the browser keeps for one tab. After a reload it opens that run again,
-with a button for the defaults. A change you made but never ran is not in the notebook.
+`sessionStorage`: a small notebook the browser keeps for one tab, with a line for each of the last 12 pages. After a
+reload, or when you press Back, it opens that run again, with a button for the defaults. A link starts the page afresh. A change you made but never ran is not in the notebook.
 
 **Two bodies on two clocks.** The quadratic-drag page has two tracks, each with its **own** time
 grid: the drag run (`t`) and the drag-free run (`vacuum_t`), which lands later. One slider needs

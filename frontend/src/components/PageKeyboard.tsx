@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect } from "react";
 
 import { cancelRunsElsewhere } from "@/lib/api/running";
-import { forgetOtherPages } from "@/lib/runs/keptRun";
+import { arrive } from "@/lib/runs/keptRun";
 import { replayEarly } from "@/lib/early";
 
 /** A wide table's own name: its caption, or else the nearest heading above it. */
@@ -67,7 +67,7 @@ export function PageKeyboard() {
 
   // As the page changes, not after: React holds other effects until the page transition is over,
   // and someone can press Back before that.
-  useLayoutEffect(forgetOtherPages, [pathname]);
+  useLayoutEffect(arrive, [pathname]);
 
   useEffect(replayEarly, []);
 

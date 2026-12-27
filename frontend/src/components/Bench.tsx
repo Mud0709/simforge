@@ -20,6 +20,8 @@ import { WhatHappened } from "./WhatHappened";
 import { KeyNumbers, TryThis, useDetailsOpen, usePreviousRun } from "./Workspace";
 import { Asked } from "./asked";
 import { useShowAnswer } from "./showAnswer";
+import { SettingsFoot } from "./StartAgain";
+import { useTallSide } from "./useTallSide";
 
 /**
  * The simulator layout for a page that answers with one study: settings on the left; on the
@@ -74,6 +76,7 @@ export function Bench({
   const shown = useShowAnswer<HTMLDivElement>(learning ? null : run);
   // On the data pages the bench waits for the data, so it arrives after its page.
   const bench = useRef<HTMLDivElement>(null);
+  useTallSide(bench);
   useLayoutEffect(() => {
     if (bench.current) partDrawn(bench.current);
   }, []);
@@ -81,6 +84,7 @@ export function Bench({
     <div className="card bench-controls">
       {!learning && tryThis.length > 0 && <TryThis questions={tryThis} heading="h2" />}
       <Asked value={lesson?.asked ?? null}>{guess.watch(controls)}</Asked>
+      {!learning && action && <SettingsFoot running={running} />}
     </div>
   );
   return (

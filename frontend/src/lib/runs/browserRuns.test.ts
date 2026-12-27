@@ -63,6 +63,14 @@ describe("runs kept in this browser", () => {
     expect(findRun("0")).toBeNull();
   });
 
+  it("drops runs that nobody named first", () => {
+    keep("named");
+    labelRun("named", { name: "for my IA" });
+    for (let i = 0; i < MAX_RUNS; i++) keep(String(i));
+    expect(findRun("named")).not.toBeNull();
+    expect(findRun("0")).toBeNull();
+  });
+
   it("changes only the labels it is given", () => {
     keep("1");
     labelRun("1", { name: "old", note: "kept" });
