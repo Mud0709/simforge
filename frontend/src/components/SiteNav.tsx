@@ -86,47 +86,34 @@ function NavPanel({
       href={l.href}
       aria-current={pathname === l.href ? "page" : undefined}
       // Choosing another page leaves the menu open until that page is there.
-      onClick={pathname === l.href ? onChoose : undefined}
+      onClick={pathname === l.href.split("#")[0] ? onChoose : undefined}
       onPointerEnter={() => setQuestion(l.question)}
       onFocus={() => setQuestion(l.question)}
     >
       {l.label}
     </Link>
   );
-  // A menu with one topic (IB) gives each of its links a drawing instead.
-  const only = menu.groups.length === 1 ? menu.groups[0] : undefined;
   return (
     <div className="nav-panel" onPointerLeave={() => setQuestion(undefined)}>
       <div className="nav-inner">
-        {only ? (
-          <ul className="nav-topics nav-tiles" aria-label={only.heading}>
-            {only.links.map((l) => (
-              <li key={l.href}>
-                <LabFigure of={l.label} />
-                {page(l)}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div className="nav-topics">
-            {menu.groups.map((g) => {
-              const id = `nav-${menu.label}-${g.heading}`.replaceAll(" ", "-");
-              return (
-                <div key={g.heading} className="nav-group">
-                  <LabFigure of={g.heading} />
-                  <p className="nav-heading" id={id}>
-                    {g.heading}
-                  </p>
-                  <ul aria-labelledby={id}>
-                    {g.links.map((l) => (
-                      <li key={l.href}>{page(l)}</li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-          </div>
-        )}
+        <div className="nav-topics">
+          {menu.groups.map((g) => {
+            const id = `nav-${menu.label}-${g.heading}`.replaceAll(" ", "-");
+            return (
+              <div key={g.heading} className="nav-group">
+                <LabFigure of={g.heading} />
+                <p className="nav-heading" id={id}>
+                  {g.heading}
+                </p>
+                <ul aria-labelledby={id}>
+                  {g.links.map((l) => (
+                    <li key={l.href}>{page(l)}</li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
         <div className="nav-about">
           <p>{question ?? menu.about}</p>
           <Link

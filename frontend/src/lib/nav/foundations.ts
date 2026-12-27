@@ -480,3 +480,31 @@ export const PHYSICS_LAB: readonly ModuleCard[] = [
       "makes the peak lower and wider.",
   },
 ];
+
+export interface Theme {
+  /** What a syllabus reference of this theme starts with: "A" for A.1, "2" for 2.1. */
+  part: string;
+  name: string;
+}
+export const PHYSICS_THEMES: readonly Theme[] = [
+  { part: "A", name: "Space, time and motion" },
+  { part: "B", name: "The particulate nature of matter" },
+  { part: "C", name: "Wave behaviour" },
+  { part: "D", name: "Fields" },
+  { part: "E", name: "Nuclear and quantum physics" },
+  { part: "Tool", name: "Data and uncertainty" },
+];
+export const ECONOMICS_THEMES: readonly Theme[] = [
+  { part: "2", name: "Microeconomics" },
+  { part: "3", name: "Macroeconomics" },
+  { part: "4", name: "The global economy" },
+];
+/** "Theme A", "Unit 2" or "Tool 3", as the guides call them. */
+export const themeLabel = ({ part, name }: Theme) =>
+  part === "Tool" ? name : `${/^\d/.test(part) ? "Unit " : ""}${part}. ${name}`;
+export const themeId = ({ part }: Theme) => `part-${part.toLowerCase()}`;
+/** The modules of one theme, in the guide's order. */
+export const modulesOf = (theme: Theme, modules: readonly ModuleCard[]) =>
+  modules
+    .filter((m) => m.syllabus.startsWith(theme.part))
+    .toSorted((a, b) => a.syllabus.slice(0, 3).localeCompare(b.syllabus.slice(0, 3)));

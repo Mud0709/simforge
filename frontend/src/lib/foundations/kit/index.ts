@@ -43,6 +43,7 @@ import { relativity } from "./relativity";
 import { thermodynamics } from "./thermodynamics";
 import { induction } from "./induction";
 import { quantum } from "./quantum";
+import { meaning } from "./meaning";
 import type { KitId, KitModule, KitResponse, KitResponses } from "./types";
 
 export const KIT: { readonly [K in KitId]: KitModule<KitResponses[K]> } = {
@@ -107,6 +108,17 @@ export function kitTables(r: KitResponse): Table[] {
           )
         : [[name, v]],
   );
+  // Each line is on a graph whose axes name its units, such as "Speed (10⁶ m/s)".
+  const axes = new Map(
+    kitModule(r)
+      .charts(r)
+      .flatMap((c) =>
+        c.data.map((t) => [
+          t.name,
+          [c.layout.xaxis, c.layout.yaxis].map((a) => a?.title?.text ?? ""),
+        ]),
+      ) as [string, [string, string]][],
+  );
   const points = r.lines.flatMap((l) => l.x.map((x, i) => [l.label, x, l.y[i]!] as const));
   return [
     {
@@ -115,6 +127,7 @@ export function kitTables(r: KitResponse): Table[] {
       columns: [
         { name: "quantity", values: cells.map(([k]) => k) },
         { name: "value", values: cells.map(([, v]) => v as number | string | boolean | null) },
+        { name: "what it is", values: cells.map(([k]) => meaning(r.model.id, k)) },
       ],
     },
     {
@@ -124,6 +137,8 @@ export function kitTables(r: KitResponse): Table[] {
         { name: "line", values: points.map(([l]) => l) },
         { name: "x", values: points.map(([, x]) => x) },
         { name: "y", values: points.map(([, , y]) => y) },
+        { name: "x is", values: points.map(([l]) => axes.get(l)?.[0] ?? "") },
+        { name: "y is", values: points.map(([l]) => axes.get(l)?.[1] ?? "") },
       ],
     },
   ];

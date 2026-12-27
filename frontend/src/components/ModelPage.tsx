@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { WORDS, type Word } from "@/lib/words";
 import { AboutProvider } from "./AboutModel";
 import { PageTransition } from "./PageTransition";
+import { StartAgain } from "./StartAgain";
 
 /**
  * A model page: its name, the question it answers and the simulator. The full description waits
@@ -48,7 +49,7 @@ export function ModelPage({
           <p>{lead}</p>
           {links && <p className="page-links">{links}</p>}
         </header>
-        {children}
+        <StartAgain>{children}</StartAgain>
         {words.length > 0 && (
           <section className="card words" aria-labelledby="words-heading">
             <h2 id="words-heading">Words on this page</h2>

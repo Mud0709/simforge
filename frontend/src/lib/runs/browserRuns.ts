@@ -8,7 +8,7 @@ import type { Lab, LoggedRun, RunLabels } from "@/lib/api/client";
 export const RUNS_IN_BROWSER = process.env.NEXT_PUBLIC_RUN_STORAGE === "browser";
 
 export const RUNS_KEY = "simforge.runs.v1";
-/** The oldest runs go first. A run is a few kilobytes, and browsers allow about 5 MB. */
+/** The oldest runs without a name or a note go first. A run is a few kilobytes, and browsers allow about 5 MB. */
 export const MAX_RUNS = 200;
 
 /**
@@ -55,18 +55,28 @@ function write(entries: Entry[]) {
   );
 }
 
+/** Without the oldest `n` runs, taking those that nobody named or wrote a note on first. */
+function dropOldest<E extends Entry>(runs: E[], n: number): E[] {
+  const oldest = runs.map((_, i) => i).reverse();
+  const plain = oldest.filter((i) => !runs[i]!.name && !runs[i]!.note);
+  const named = oldest.filter((i) => runs[i]!.name || runs[i]!.note);
+  const gone = new Set([...plain, ...named].slice(0, Math.max(0, n)));
+  return runs.filter((_, i) => !gone.has(i));
+}
+
 /** Keep a run, newest first. False if the browser refused. */
 export function keepRun(text: string): boolean {
   const added = open({ text, name: null, note: null });
   if (!added) return false;
-  const runs = [added, ...read()].slice(0, MAX_RUNS);
+  let kept = read();
+  kept = dropOldest(kept, kept.length + 1 - MAX_RUNS);
   while (true) {
     try {
-      write(runs);
+      write([added, ...kept]);
       return true;
     } catch {
-      if (runs.length === 1) return false;
-      runs.splice(Math.ceil(runs.length / 2)); // full: give up the older half and try again
+      if (kept.length === 0) return false;
+      kept = dropOldest(kept, Math.ceil(kept.length / 2)); // full: give up half and try again
     }
   }
 }
