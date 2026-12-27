@@ -89,13 +89,15 @@ export function TargetCard({ on }: { on: TargetsOnPage }) {
       : outcome(verdict, tries, hitOn);
   return (
     <section className="target" aria-labelledby="target-heading">
-      <h2 id="target-heading">
-        Target {n + 1} of {targets.length}
-      </h2>
-      <p>{target.say}</p>
-      <p className={verdict?.hit ? "target-says target-hit" : "target-says"} aria-live="polite">
-        {text}
-      </p>
+      <div className="target-text">
+        <h2 id="target-heading">
+          Target {n + 1} of {targets.length}
+        </h2>
+        <p>{target.say}</p>
+        <p className={verdict?.hit ? "target-says target-hit" : "target-says"} aria-live="polite">
+          {text}
+        </p>
+      </div>
       <div className="target-actions">
         {targets.length > 1 && (
           <button
