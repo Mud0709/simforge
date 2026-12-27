@@ -15,6 +15,7 @@ import {
   takeReadings,
   withRow,
 } from "@/lib/measure";
+import { Maths } from "./Maths";
 
 /** The table is kept while the site is open, so a look at the graph doesn't lose it. */
 const tables = new Map<string, readonly Row[]>();
@@ -100,8 +101,8 @@ export function MeasureCard({ run }: { run: ModelResponse | null }) {
           </div>
           {path && (
             <p className="note">
-              On the graph, x is {m.x.label} and y is {m.y.label}. {m.gradient} The uncertainty is
-              half the range of the five readings.
+              On the graph, x is {m.x.label} and y is {m.y.label}. <Maths text={m.gradient} /> The
+              uncertainty is half the range of the five readings.
             </p>
           )}
         </>

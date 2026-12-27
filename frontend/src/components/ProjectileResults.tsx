@@ -12,6 +12,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 
@@ -166,7 +167,9 @@ export function ProjectileSummary({ result }: Props) {
           </div>
         ))}
       </dl>
-      <p className="note">{analytical.method_note}</p>
+      <p className="note">
+        <Maths text={analytical.method_note} />
+      </p>
       <CsvDownloads response={result} />
     </>
   );

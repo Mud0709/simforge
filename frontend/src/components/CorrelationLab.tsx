@@ -24,6 +24,7 @@ import { Bench, BenchDetails } from "./Bench";
 import { ColumnChecks, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
 import { CoverageChart } from "./CoverageChart";
+import { Maths } from "./Maths";
 import { IntervalScene } from "./animation/IntervalScene";
 import { CsvDownloads } from "./CsvDownloads";
 import { PlotlyChart } from "./PlotlyChart";
@@ -356,7 +357,11 @@ function MatrixSection() {
                     checked={method === m}
                     onChange={() => setMethod(m)}
                   />
-                  {m === "pearson" ? "Pearson r (straight-line)" : "Spearman r_s (ranks)"}
+                  {m === "pearson" ? (
+                    "Pearson r (straight-line)"
+                  ) : (
+                    <Maths text={"Spearman r_s (ranks)"} />
+                  )}
                 </label>
               ))}
             </fieldset>
@@ -403,7 +408,9 @@ function MatrixSection() {
                       <th scope="col">Pearson r</th>
                       <th scope="col">Interval</th>
                       <th scope="col">p</th>
-                      <th scope="col">Spearman r_s</th>
+                      <th scope="col">
+                        <Maths text={"Spearman r_s"} />
+                      </th>
                       <th scope="col">Interval</th>
                       <th scope="col">p</th>
                     </tr>
@@ -434,7 +441,7 @@ function MatrixSection() {
                   {result.pairs.flatMap((p) =>
                     [...new Set([...p.pearson.notes, ...p.spearman.notes])].map((note) => (
                       <li key={`${p.a}-${p.b}-${note}`}>
-                        {name(p.a)} and {name(p.b)}: {note}
+                        {name(p.a)} and {name(p.b)}: <Maths text={note} />
                       </li>
                     )),
                   )}
@@ -451,7 +458,9 @@ function MatrixSection() {
               <AssumptionsList assumptions={result.assumptions} />
               <h3>Checks</h3>
               <ChecksTable checks={result.checks} format={num} />
-              <p className="note">{result.method_note}</p>
+              <p className="note">
+                <Maths text={result.method_note} />
+              </p>
             </BenchDetails>
           </div>
         )}
@@ -673,7 +682,9 @@ export function CorrelationCoverageLab() {
                   <tbody>
                     {rows.map(({ label, c }) => (
                       <tr key={label}>
-                        <th scope="row">{label}</th>
+                        <th scope="row">
+                          <Maths text={label} />
+                        </th>
                         <td>{num(c.target)}</td>
                         <td>
                           {integer(c.hits)} of {integer(result.replications)}
@@ -704,8 +715,8 @@ export function CorrelationCoverageLab() {
               )}
               {result.perfect_spearman > 0 && (
                 <p className="note">
-                  {integer(result.perfect_spearman)} samples had r_s = ±1: their interval is a
-                  single point and counts as a miss.
+                  {integer(result.perfect_spearman)} samples had <Maths text={"r_s"} /> = ±1: their
+                  interval is a single point and counts as a miss.
                 </p>
               )}
               <h3>Checks</h3>

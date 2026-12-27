@@ -1,5 +1,6 @@
 import type { ValidationCheck } from "@/lib/api/client";
 import { formatExp } from "@/lib/format";
+import { Maths } from "./Maths";
 
 const KIND_LABEL: Record<ValidationCheck["kind"], string> = {
   exact_identity: "Exact identity",
@@ -46,7 +47,7 @@ export function ChecksTable({
           {checks.map((c) => (
             <tr key={c.id} title={c.note} data-testid={`check-${c.id}`}>
               <th scope="row" className="check-label">
-                {c.label}
+                <Maths text={c.label} />
                 <span className="check-kind">{KIND_LABEL[c.kind]}</span>
               </th>
               <td className="num">{format(c.value)}</td>

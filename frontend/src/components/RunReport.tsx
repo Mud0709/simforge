@@ -11,6 +11,7 @@ import { type Case, type ChangeField, readingText, readings } from "@/lib/worksp
 import { settingRows } from "@/lib/workspace/report";
 import { runWarnings } from "@/lib/workspace/warnings";
 import { AnswerPoints, MarkedAnswer } from "./AnswerPoints";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 import { type Drawn, Printed, useOpenGraphs } from "./ReportGraphs";
 
@@ -169,7 +170,9 @@ function Report({
                 <dl>
                   {settings.map((s, i) => (
                     <div key={i}>
-                      <dt>{s.label}</dt>
+                      <dt>
+                        <Maths text={s.label} />
+                      </dt>
                       <dd>{s.value}</dd>
                     </div>
                   ))}
@@ -181,7 +184,9 @@ function Report({
                   <dl>
                     {numbers.items.map((item) => (
                       <div key={item.label}>
-                        <dt>{item.label}</dt>
+                        <dt>
+                          <Maths text={item.label} />
+                        </dt>
                         <dd>{readingText(item)}</dd>
                       </div>
                     ))}
@@ -201,7 +206,9 @@ function Report({
                 <h2>What the model assumes</h2>
                 <ul>
                   {assumptions.map((a) => (
-                    <li key={a.id}>{a.statement}</li>
+                    <li key={a.id}>
+                      <Maths text={a.statement} />
+                    </li>
                   ))}
                 </ul>
               </section>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { Maths } from "./Maths";
 import { WORDS, type Word } from "@/lib/words";
 import { AboutProvider } from "./AboutModel";
 import { LinkGuard } from "./LinkGuard";
@@ -59,8 +60,12 @@ export function ModelPage({
             <dl>
               {words.map((w) => (
                 <div key={w}>
-                  <dt>{WORDS[w][0]}</dt>
-                  <dd>{WORDS[w][1]}</dd>
+                  <dt>
+                    <Maths text={WORDS[w][0]} />
+                  </dt>
+                  <dd>
+                    <Maths text={WORDS[w][1]} />
+                  </dd>
                 </div>
               ))}
             </dl>

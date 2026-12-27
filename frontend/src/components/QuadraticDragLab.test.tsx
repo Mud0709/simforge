@@ -293,9 +293,9 @@ describe("QuadraticDragLab", () => {
     const results = region("Results");
     expect(results.getByText("Range (numerical)").nextSibling).toHaveTextContent("30.5 m");
     expect(results.getByText("Flight time (numerical)").nextSibling).toHaveTextContent("2.4 s");
-    expect(results.getByText("Terminal speed v_t (exact)").nextSibling).toHaveTextContent(
-      "31.3 m/s",
-    );
+    expect(
+      results.getByText("Terminal speed v_t (exact)").closest("dt")!.nextSibling,
+    ).toHaveTextContent("31.3 m/s");
     expect(results.getByText(/adaptive Runge-Kutta solve/)).toHaveTextContent(
       "DOP853, rtol = 1e-10, atol = 1e-10",
     );
@@ -378,7 +378,7 @@ describe("QuadraticDragLab", () => {
     await run(VERTICAL_VACUUM);
 
     const results = region("Results");
-    expect(results.getByText("Terminal speed v_t").nextSibling).toHaveTextContent(
+    expect(results.getByText("Terminal speed v_t").closest("dt")!.nextSibling).toHaveTextContent(
       "none: no drag (c = 0)",
     );
     const speed = charts.get("Speed against time")!;

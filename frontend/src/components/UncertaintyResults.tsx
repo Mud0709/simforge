@@ -9,6 +9,7 @@ import { OPERATIONS, roundResult } from "@/lib/foundations/uncertainty/fields";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 
 const SAMPLE = "rgba(100, 116, 139, 0.55)";
@@ -123,7 +124,9 @@ export function UncertaintySummary({ result }: Props) {
       <h3>The IB rule, step by step</h3>
       <ol data-testid="ib-steps">
         {ibSteps(result).map((s) => (
-          <li key={s}>{s}</li>
+          <li key={s}>
+            <Maths text={s} />
+          </li>
         ))}
       </ol>
       {rounded && (
@@ -177,7 +180,7 @@ export function UncertaintySummary({ result }: Props) {
       </div>
       {result.notes.map((n) => (
         <p key={n} className="note">
-          {n}
+          <Maths text={n} />
         </p>
       ))}
       <CsvDownloads response={result} />

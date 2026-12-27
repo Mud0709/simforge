@@ -23,6 +23,7 @@ import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { useLesson } from "./Lesson";
+import { Maths } from "./Maths";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
 import { Setting } from "./Setting";
@@ -273,10 +274,14 @@ function SchoolsResults({ result }: { result: SchoolsResponse }) {
           {result.assumptions
             .filter((a) => ["common_rule", "shared_phillips_curve", "stylised_sets"].includes(a.id))
             .map((a) => (
-              <li key={a.id}>{a.statement}</li>
+              <li key={a.id}>
+                <Maths text={a.statement} />
+              </li>
             ))}
         </ul>
-        <p className="note">{result.method_note}</p>
+        <p className="note">
+          <Maths text={result.method_note} />
+        </p>
         {result.schools.map((s) => (
           <details key={s.id}>
             <summary>Checks for the {s.name} set</summary>

@@ -24,6 +24,7 @@ import { Bench, BenchDetails } from "./Bench";
 import { ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
 import { CoverageChart } from "./CoverageChart";
+import { Maths } from "./Maths";
 import { IntervalScene } from "./animation/IntervalScene";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
@@ -727,7 +728,9 @@ function ForecastSection() {
             {result.notes.length > 0 && (
               <ul data-testid="forecast-notes">
                 {result.notes.map((n) => (
-                  <li key={n}>{n}</li>
+                  <li key={n}>
+                    <Maths text={n} />
+                  </li>
                 ))}
               </ul>
             )}
@@ -754,7 +757,9 @@ function ForecastSection() {
               <AssumptionsList assumptions={result.assumptions} />
               <h3>Checks</h3>
               <ChecksTable checks={result.checks} format={num} />
-              <p className="note">{result.method_note}</p>
+              <p className="note">
+                <Maths text={result.method_note} />
+              </p>
             </BenchDetails>
           </div>
         )}

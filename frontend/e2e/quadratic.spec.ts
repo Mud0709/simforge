@@ -27,7 +27,7 @@ test("run quadratic drag, find the run in the experiment log and reopen it", asy
   await expect(
     region("Results")
       .getByText("Terminal speed v_t (exact)")
-      .locator("xpath=following-sibling::dd"),
+      .locator("xpath=ancestor-or-self::dt/following-sibling::dd"),
   ).toHaveText(`${Number(vT.toPrecision(8))} m/s`);
   const validation = region("Validation");
   await expect(validation.getByTestId("check-energy_balance")).toContainText("Pass");

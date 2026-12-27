@@ -10,6 +10,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 
@@ -175,7 +176,9 @@ export function DiscsSummary({ result: r }: Props) {
       <dl className="stats">
         {rows.map(([label, v]) => (
           <div key={label}>
-            <dt>{label}</dt>
+            <dt>
+              <Maths text={label} />
+            </dt>
             <dd>{v}</dd>
           </div>
         ))}
@@ -196,7 +199,7 @@ export function DiscsSummary({ result: r }: Props) {
         .filter((n) => !(r.collapse_flag && n.startsWith("Looks like inelastic collapse")))
         .map((n) => (
           <p key={n} className="note" data-testid="run-note">
-            {n}
+            <Maths text={n} />
           </p>
         ))}
       <h3>Collisions</h3>

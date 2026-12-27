@@ -55,7 +55,7 @@ function pendulum(r: ModelResponse, name: string, length: number, period: number
     x: { label: "Length L (m)", of: (l) => l },
     y: { label: "T² (s²)", of: (t) => (t / 10) ** 2, slope: (t) => (2 * t) / 100 },
     gradient:
-      "T² = (4π²/g) × L, so the gradient is 4π²/g. Divide 4π² by it to get g. Big swings take " +
+      "T² = (4π² ÷ g) × L, so the gradient is 4π² ÷ g. Divide 4π² by it to get g. Big swings take " +
       "longer than this formula says, so keep the angle small.",
   };
 }
@@ -79,7 +79,7 @@ export function measurementOf(r: ModelResponse): Measurement | null {
       x: { label: "Weight mg (N)", of: (m) => m * r.parameters.gravity! },
       y: { label: "Stretch (m)", of: (cm) => cm / 100, slope: () => 0.01 },
       gradient:
-        "Stretch = weight ÷ k, so the gradient is 1/k. Divide 1 by it to get the spring constant.",
+        "Stretch = weight ÷ k, so the gradient is 1 ÷ k. Divide 1 by it to get the spring constant.",
     };
   return null;
 }

@@ -10,6 +10,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 
 const MISSING = "#64748b";
@@ -416,7 +417,9 @@ export function QuantAssumptions({ result }: Props) {
         Type overrides: {o.column_types?.length ?? 0}.
       </p>
       <h3>How it is computed</h3>
-      <p className="note">{result.method_note}</p>
+      <p className="note">
+        <Maths text={result.method_note} />
+      </p>
     </>
   );
 }

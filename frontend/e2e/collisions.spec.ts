@@ -26,7 +26,9 @@ const results = (page: Page) => region(page, "Results");
 
 /** The text in the value cell beside a Results label. */
 async function valueText(page: Page, label: string): Promise<string> {
-  const dd = results(page).getByText(label, { exact: true }).locator("xpath=following-sibling::dd");
+  const dd = results(page)
+    .getByText(label, { exact: true })
+    .locator("xpath=ancestor-or-self::dt/following-sibling::dd");
   return (await dd.first().textContent())!;
 }
 

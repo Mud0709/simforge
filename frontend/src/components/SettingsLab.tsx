@@ -11,6 +11,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { useLesson } from "./Lesson";
+import { Maths } from "./Maths";
 import { NumberField } from "./NumberField";
 import { PresetButtons } from "./Presets";
 import { ReferenceNotice, ReferenceRunPanel } from "./ReferenceRunPanel";
@@ -235,9 +236,13 @@ function Results({ rows, result }: { rows: readonly ResultRow[]; result: ModelRe
           <tbody>
             {rows.map(([what, value, how]) => (
               <tr key={what}>
-                <th scope="row">{what}</th>
+                <th scope="row">
+                  <Maths text={what} />
+                </th>
                 <td>{value}</td>
-                <td>{how}</td>
+                <td>
+                  <Maths text={how} />
+                </td>
               </tr>
             ))}
           </tbody>

@@ -17,6 +17,7 @@ import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { useLesson } from "./Lesson";
+import { Maths } from "./Maths";
 import { Setting } from "./Setting";
 import { NumberField } from "./NumberField";
 import { Graph, GraphTabs } from "./GraphTabs";
@@ -389,7 +390,7 @@ function Validation({ result }: { result: OscillatorIntegratorResponse }) {
     <>
       <ChecksTable checks={result.checks} />
       <p className="note">
-        <strong>Fit rule.</strong> {result.fit_rule.description}
+        <strong>Fit rule.</strong> <Maths text={result.fit_rule.description} />
       </p>
       <p className="note">
         Run <code>{metadata.run_id}</code> · input hash{" "}

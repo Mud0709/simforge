@@ -4,7 +4,8 @@
  * `components/EquationsList.tsx` exports `EquationsList({ equations })`, `equations` being the
  * API's `{ id, text, meaning }[]`. It renders a list with `aria-label="Equations"`, one
  * `<li data-testid="equation-<id>">` per equation, in the given order, showing the id, the
- * text exactly as sent and the meaning. Text is plain text, never interpreted as markup.
+ * text exactly as sent (for a screen reader; `Maths` draws it beside that in proper notation) and
+ * the meaning. Text is never interpreted as markup.
  */
 import { render, screen, within } from "@testing-library/react";
 
@@ -40,7 +41,7 @@ describe("EquationsList", () => {
         equations={[{ id: "X1", text: "a < b & <b>c</b>", meaning: "<i>not italic</i>" }]}
       />,
     );
-    expect(container.querySelector("b, i")).toBeNull();
+    expect(container.querySelector("b")).toBeNull();
     const item = screen.getByTestId("equation-X1");
     expect(item.textContent).toContain("a < b & <b>c</b>");
     expect(item.textContent).toContain("<i>not italic</i>");

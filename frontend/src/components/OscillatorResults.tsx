@@ -11,6 +11,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 
@@ -130,11 +131,15 @@ function OscillatorChartsView({
         <p className="note">
           The line is worked out in small steps. It is compared with the exact formula under Full
           results, checks and assumptions.
-          {series.envelope
-            ? driven
-              ? " The dotted curves, ±R e^(−γt), show how fast the effect of the start dies away."
-              : " The swings fit inside the dotted curves, ±R e^(−γt)."
-            : ""}
+          <Maths
+            text={
+              series.envelope
+                ? driven
+                  ? " The dotted curves, ±R e^(−γt), show how fast the effect of the start dies away."
+                  : " The swings fit inside the dotted curves, ±R e^(−γt)."
+                : ""
+            }
+          />
         </p>
       </Graph>
 
@@ -223,13 +228,16 @@ export function OscillatorSummary({ result }: Props) {
       <dl className="stats">
         {rows.map(([label, v]) => (
           <div key={label}>
-            <dt>{label}</dt>
+            <dt>
+              <Maths text={label} />
+            </dt>
             <dd>{v}</dd>
           </div>
         ))}
       </dl>
       <p className="note">
-        {result.method_note}, {n.method}, rtol = {String(n.rtol)}, atol = {String(n.atol)}
+        <Maths text={result.method_note} />, {n.method}, rtol = {String(n.rtol)}, atol ={" "}
+        {String(n.atol)}
       </p>
       <p className="note">
         Formulas are exact expressions of the inputs; numerical values come from the solver.

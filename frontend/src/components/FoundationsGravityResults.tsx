@@ -9,6 +9,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 import { OneBodyFieldMap, TwoBodyFieldScene } from "./foundations/FieldScene";
@@ -177,9 +178,13 @@ function Table({ rows, label }: { rows: Row[]; label: string }) {
         <tbody>
           {rows.map(([q, v, how, badge]) => (
             <tr key={q}>
-              <th scope="row">{q}</th>
+              <th scope="row">
+                <Maths text={q} />
+              </th>
               <td>{v}</td>
-              <td>{how}</td>
+              <td>
+                <Maths text={how} />
+              </td>
               <td>
                 <Badge text={badge} />
               </td>
@@ -264,7 +269,7 @@ export function FoundationsGravitySummary({ result: r }: Props) {
       <Table rows={rows} label="Gravity results" />
       {r.notes.map((n) => (
         <p key={n} className="note" data-testid="run-note">
-          {n}
+          <Maths text={n} />
         </p>
       ))}
       <CsvDownloads response={r} />

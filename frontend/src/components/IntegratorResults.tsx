@@ -10,6 +10,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 
 const COLORS: Record<MethodStudyResult["method"], string> = {
@@ -237,7 +238,7 @@ export function IntegratorValidation({ result }: Props) {
   return (
     <>
       <p className="note">
-        <strong>Fit rule.</strong> {result.fit_rule.description}
+        <strong>Fit rule.</strong> <Maths text={result.fit_rule.description} />
       </p>
       <ChecksTable checks={result.checks} />
       {result.results.map((m) => (

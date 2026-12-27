@@ -11,6 +11,7 @@ import { CsvDownloads } from "./CsvDownloads";
 import { EquationsList } from "./EquationsList";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { Graph, GraphTabs } from "./GraphTabs";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 
 const EQUALITY = "#64748b";
@@ -112,8 +113,8 @@ function InequalityChartsView({ result }: Props) {
       />
       <p className="note">
         Shaded area A is between the line of perfect equality and the Lorenz curve before the
-        policy. B is the area under that curve. The Gini coefficient is A/(A + B), so more bend
-        means a higher Gini.
+        policy. B is the area under that curve. The Gini coefficient is <Maths text={"A/(A + B)"} />
+        , so more bend means a higher Gini.
         {!changed && " The policy leaves the curve unchanged, so only one curve is drawn."}
       </p>
     </>
@@ -254,7 +255,9 @@ export function InequalityAssumptions({ result }: Props) {
       <EquationsList equations={result.equations} />
       <AssumptionsList assumptions={result.assumptions} />
       <h3>How it is computed</h3>
-      <p className="note">{result.method_note}</p>
+      <p className="note">
+        <Maths text={result.method_note} />
+      </p>
     </>
   );
 }

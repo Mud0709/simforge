@@ -22,6 +22,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Maths } from "./Maths";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
@@ -294,14 +295,16 @@ export function ResonanceSweepPanel({ reopened }: { reopened?: StoredSweepInputs
               <dl className="stats">
                 {rows.map(([label, id, text]) => (
                   <div key={id}>
-                    <dt>{label}</dt>
+                    <dt>
+                      <Maths text={label ?? ""} />
+                    </dt>
                     <dd data-testid={id}>{text}</dd>
                   </div>
                 ))}
               </dl>
               <p className="note">
                 The dots are simulated in small steps ({sweep.solver.method}). The dashed line is
-                the exact formula. {sweep.peak.uncertainty_note}
+                the exact formula. <Maths text={sweep.peak.uncertainty_note} />
               </p>
               <CsvDownloads response={sweep} />
               <ChecksTable checks={sweep.checks} />

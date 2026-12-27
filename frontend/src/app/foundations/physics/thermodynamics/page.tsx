@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { KitLab } from "@/components/KitLab";
 import { ModelPage } from "@/components/ModelPage";
+import { Maths } from "@/components/Maths";
 
 export const metadata: Metadata = { title: "Thermodynamics" };
 
@@ -20,8 +21,8 @@ export default function Page() {
             law, Q = ΔU + W, and the work is the area under the curve. To go on for ever, an engine
             has to bring the gas back to where it started, and for that it must give some heat away
             to something colder. The second law says why: the entropy of an isolated system never
-            falls. So even the best engine, Carnot’s, turns only 1 − T_cold ÷ T_hot of the heat into
-            work.
+            falls. So even the best engine, Carnot’s, turns only <Maths text="1 − T_cold ÷ T_hot" />{" "}
+            of the heat into work.
           </p>
           <p>
             Limits: the gas is ideal and monatomic, and the changes are slow and without friction.

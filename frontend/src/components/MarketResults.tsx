@@ -14,6 +14,7 @@ import { CsvDownloads } from "./CsvDownloads";
 import { EquationsList } from "./EquationsList";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { Graph, GraphTabs } from "./GraphTabs";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 
 type MarketState = MarketResponse["before"];
@@ -302,9 +303,13 @@ function MarketChartsView({ result }: Props) {
 function Row({ label, value, how }: { label: string; value: number | string; how: string }) {
   return (
     <tr>
-      <th scope="row">{label}</th>
+      <th scope="row">
+        <Maths text={label} />
+      </th>
       <td>{typeof value === "number" ? formatSig(value) : value}</td>
-      <td>{how}</td>
+      <td>
+        <Maths text={how} />
+      </td>
     </tr>
   );
 }
@@ -427,9 +432,10 @@ export function MarketSummary({ result }: Props) {
           </p>
         ))}
       <p className="note">
-        On a straight-line demand curve the IB formula, measured from P₀, gives exactly −bP₀/Q₀, so
-        PED changes along the line although its slope does not (HL). Measured backwards it gives a
-        different number: the IB formula depends on the direction of the change.
+        On a straight-line demand curve the IB formula, measured from P₀, gives exactly{" "}
+        <Maths text={"−bP₀/Q₀"} />, so PED changes along the line although its slope does not (HL).
+        Measured backwards it gives a different number: the IB formula depends on the direction of
+        the change.
       </p>
       <CsvDownloads response={result} />
     </>
@@ -442,7 +448,9 @@ export function MarketAssumptions({ result }: Props) {
       <EquationsList equations={result.equations} />
       <AssumptionsList assumptions={result.assumptions} />
       <h3>How it is computed</h3>
-      <p className="note">{result.method_note}</p>
+      <p className="note">
+        <Maths text={result.method_note} />
+      </p>
     </>
   );
 }

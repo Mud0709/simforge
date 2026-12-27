@@ -24,6 +24,7 @@ import { EquationsList } from "./EquationsList";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { useLesson } from "./Lesson";
+import { Maths } from "./Maths";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
 import { Setting } from "./Setting";
@@ -512,7 +513,9 @@ function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
                 const f = s[key];
                 return (
                   <tr key={key}>
-                    <th scope="row">{label}</th>
+                    <th scope="row">
+                      <Maths text={label} />
+                    </th>
                     <td data-testid={`mc-${key}-mean`}>{formatSig(f.mc_mean, 6)}</td>
                     <td>0</td>
                     <td data-testid={`mc-${key}-sd`}>{formatSig(f.mc_sd, 6)}</td>
@@ -532,8 +535,8 @@ function MonteCarloResults({ result }: { result: MonteCarloResponse }) {
         </div>
         <CsvDownloads response={result} />
         <p className="note">
-          Generator: {result.generator}; draws: {result.draw_order}; NumPy {result.numpy_version}.
-          {" " + result.method_note}
+          Generator: {result.generator}; draws: {result.draw_order}; NumPy {result.numpy_version}.{" "}
+          <Maths text={result.method_note} />
         </p>
         <h3>Equations</h3>
         <EquationsList equations={result.equations} />

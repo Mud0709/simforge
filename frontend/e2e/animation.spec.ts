@@ -89,7 +89,7 @@ test("quadratic page: End shows the vacuum flight time, the drag body landed; be
   // The drag body's own landing time is the Results row "Flight time (numerical)".
   const landing = results
     .getByText("Flight time (numerical)")
-    .locator("xpath=following-sibling::dd");
+    .locator("xpath=ancestor-or-self::dt/following-sibling::dd");
   expectDisplayed(await landing.textContent(), last(s.t!));
 
   const drag = marker(page, "numerical");

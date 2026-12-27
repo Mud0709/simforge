@@ -241,7 +241,7 @@ async function setText(el: HTMLElement, text: string) {
 }
 
 /** The value shown beside a Results label (the label is a <dt>, its value the next <dd>). */
-const valueOf = (label: string) => region("Results").getByText(label).nextSibling;
+const valueOf = (label: string) => region("Results").getByText(label).closest("dt")!.nextSibling;
 
 afterEach(() => {
   vi.unstubAllGlobals();

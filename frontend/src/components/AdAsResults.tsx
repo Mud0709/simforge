@@ -13,6 +13,7 @@ import { CsvDownloads } from "./CsvDownloads";
 import { EquationsList } from "./EquationsList";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { Graph, GraphTabs } from "./GraphTabs";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 
 const BASELINE = "#64748b";
@@ -269,7 +270,9 @@ function AdAsChartsView({
 function Stat({ label, id, value }: { label: string; id: string; value: number | null }) {
   return (
     <div>
-      <dt>{label}</dt>
+      <dt>
+        <Maths text={label} />
+      </dt>
       <dd data-testid={`summary-${id}`}>{value === null ? "—" : formatSig(value)}</dd>
     </div>
   );
@@ -333,7 +336,9 @@ export function AdAsAssumptions({ result }: Props) {
       <EquationsList equations={result.equations} />
       <AssumptionsList assumptions={result.assumptions} />
       <h3>How it is computed</h3>
-      <p className="note">{result.method_note}</p>
+      <p className="note">
+        <Maths text={result.method_note} />
+      </p>
     </>
   );
 }

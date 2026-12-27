@@ -32,6 +32,7 @@ import { vi } from "vitest";
 
 import type { Nk3Parameters, SensitivityResponse } from "@/lib/api/client";
 import { Nk3SensitivityPanel } from "./Nk3SensitivityPanel";
+import { typed } from "./typed.fixture";
 
 // Plotly needs a real browser; the mock keeps the traces it was handed (as JSON in an attribute).
 vi.mock("./GraphTabs", async () => await import("./GraphTabs.all"));
@@ -760,7 +761,7 @@ describe("Nk3SensitivityPanel: the sweep, the extremes and the closed form", () 
 
   it("states the base value as computed, what it depends on, and the closed form", async () => {
     await ran();
-    const base = norm(screen.getByTestId("sens-base").textContent);
+    const base = norm(typed(screen.getByTestId("sens-base")));
     expect(base).toContain("Asymptotic half-life at the form's parameters (computed): 4.5 periods");
     expect(base).toContain("It depends on: a, κ, φ_π, the shock.");
     expect(base).toContain("Exact closed form: ln 2/(-ln r), r = max(ρ(A), ρ_shock).");
@@ -841,7 +842,7 @@ describe("Nk3SensitivityPanel: the sweep, the extremes and the closed form", () 
 
   it("counts the gaps and quotes the first reason", async () => {
     await ran();
-    expect(norm(screen.getByTestId("sens-gaps").textContent)).toBe(
+    expect(norm(typed(screen.getByTestId("sens-gaps")))).toBe(
       `2 of 5 sweep points are gaps; for example: ${norm(UNSTABLE)}.`,
     );
   });

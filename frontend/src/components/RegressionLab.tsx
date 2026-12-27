@@ -23,6 +23,7 @@ import { Bench, BenchDetails } from "./Bench";
 import { ColumnChecks, ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
 import { CoverageChart } from "./CoverageChart";
+import { Maths } from "./Maths";
 import { IntervalScene } from "./animation/IntervalScene";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
@@ -184,7 +185,7 @@ function Diagnostics({ result }: { result: OlsResponse }) {
       <p className="note">
         Cook&apos;s distance measures how much the fit moves if a row is removed; above 4/n is a
         rule of thumb for a closer look, not a reason to delete the row. {result.high_leverage}{" "}
-        row(s) have leverage above 2p/n (unusual x values).
+        row(s) have leverage above <Maths text={"2p/n"} /> (unusual x values).
       </p>
       {result.cooks.length > 0 && (
         <div className="table-scroll">
@@ -542,7 +543,9 @@ function FitSection() {
             {result.notes.length > 0 && (
               <ul data-testid="regression-notes">
                 {result.notes.map((n) => (
-                  <li key={n}>{n}</li>
+                  <li key={n}>
+                    <Maths text={n} />
+                  </li>
                 ))}
               </ul>
             )}
@@ -628,7 +631,9 @@ function FitSection() {
               <AssumptionsList assumptions={result.assumptions} />
               <h3>Checks</h3>
               <ChecksTable checks={result.checks} format={num} />
-              <p className="note">{result.method_note}</p>
+              <p className="note">
+                <Maths text={result.method_note} />
+              </p>
             </BenchDetails>
           </div>
         )}

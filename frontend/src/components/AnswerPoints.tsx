@@ -15,6 +15,7 @@ import type { ModelResponse } from "@/lib/api/client";
 import { INK } from "@/lib/charts/ink";
 import { explain } from "@/lib/workspace/explain";
 import { type Mark, marksFor } from "@/lib/workspace/points";
+import { Maths } from "./Maths";
 
 interface Points {
   model: string;
@@ -69,14 +70,14 @@ function letters({ shown, model }: Pick<Points, "shown" | "model">): Map<string,
 /** The answer, with a letter after each phrase that is marked on a graph. */
 export function MarkedAnswer({ text }: { text: string }) {
   const points = useContext(Context);
-  if (!points || points.answer !== text) return <>{text}</>;
+  if (!points || points.answer !== text) return <Maths text={text} />;
   const parts: ReactNode[] = [];
   const named = letters(points);
   let from = 0;
   for (const [id, letter] of named) {
     const at = Math.min(Number(id.split(".")[0]), text.length);
     parts.push(
-      text.slice(from, at),
+      <Maths key={`before ${id}`} text={text.slice(from, at)} />,
       <span key={id} className="point-letter">
         <span className="sr-only"> (point </span>
         {letter}
@@ -88,7 +89,7 @@ export function MarkedAnswer({ text }: { text: string }) {
   return (
     <>
       {parts}
-      {text.slice(from)}
+      <Maths text={text.slice(from)} />
     </>
   );
 }

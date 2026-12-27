@@ -50,7 +50,7 @@
         "unit": "m/s"
       },
       {
-        "say": "Time in the air, 2uy ÷ g",
+        "say": "Time in the air, 2u_y ÷ g",
         "calc": "2 × 9.642 ÷ 9.81",
         "gives": 1.966,
         "unit": "s"
@@ -339,7 +339,7 @@
         "unit": "m/s"
       },
       {
-        "say": "Use Ek = ½m(vx² + vy²)",
+        "say": "Use Ek = ½m(v_x² + v_y²)",
         "calc": "0.5 × 1 × (1.8² + 2.4²)",
         "gives": 4.5,
         "unit": "J"
@@ -991,7 +991,7 @@
     "margin": 1.5,
     "steps": [
       {
-        "say": "Moving away, the source stretches the waves: f′ = f × v ÷ (v + us)",
+        "say": "Moving away, the source stretches the waves: f′ = f × v ÷ (v + u_s)",
         "calc": "600 × 340 ÷ (340 + 25)",
         "gives": 559,
         "unit": "Hz"
@@ -1025,7 +1025,7 @@
     "margin": 3,
     "steps": [
       {
-        "say": "You meet the waves sooner: f′ = f × (v + uo) ÷ v",
+        "say": "You meet the waves sooner: f′ = f × (v + u_o) ÷ v",
         "calc": "800 × (340 + 30) ÷ 340",
         "gives": 871,
         "unit": "Hz"
@@ -4639,7 +4639,7 @@
         "unit": "Wb"
       },
       {
-        "say": "All of it goes in 0.1 s, in every turn: N × ΔΦ ÷ Δt",
+        "say": "All of it goes in 0.1 s, in every turn: N × (ΔΦ ÷ Δt)",
         "calc": "200 × 0.0015 ÷ 0.1",
         "gives": 3,
         "unit": "V"

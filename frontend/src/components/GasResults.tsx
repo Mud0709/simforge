@@ -11,6 +11,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 import { SPECIES_COLOURS } from "./animation/GasScene";
@@ -251,9 +252,13 @@ export function GasSummary({ result: r }: Props) {
           <tbody>
             {rows.map(([label, v, how]) => (
               <tr key={label}>
-                <th scope="row">{label}</th>
+                <th scope="row">
+                  <Maths text={label} />
+                </th>
                 <td>{v}</td>
-                <td className="note">{how}</td>
+                <td className="note">
+                  <Maths text={how} />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -266,7 +271,7 @@ export function GasSummary({ result: r }: Props) {
       </p>
       {r.notes.map((n) => (
         <p key={n} className="note" data-testid="run-note">
-          {n}
+          <Maths text={n} />
         </p>
       ))}
       <CsvDownloads response={r} />

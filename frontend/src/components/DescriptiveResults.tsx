@@ -9,6 +9,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 
@@ -197,9 +198,13 @@ export function DescriptiveSummary({ result: r }: Props) {
           <tbody>
             {rows.map(([label, value, how]) => (
               <tr key={label}>
-                <th scope="row">{label}</th>
+                <th scope="row">
+                  <Maths text={label} />
+                </th>
                 <td>{value}</td>
-                <td>{how}</td>
+                <td>
+                  <Maths text={how} />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -218,7 +223,9 @@ export function DescriptiveSummary({ result: r }: Props) {
           <tbody>
             {compare.map(([label, ibv, ipv]) => (
               <tr key={label}>
-                <th scope="row">{label}</th>
+                <th scope="row">
+                  <Maths text={label} />
+                </th>
                 <td>{ibv}</td>
                 <td>{ipv}</td>
               </tr>
@@ -282,16 +289,22 @@ export function DescriptiveSummary({ result: r }: Props) {
           <tbody>
             {transform.map(([label, now, rule, text]) => (
               <tr key={label}>
-                <th scope="row">{label}</th>
+                <th scope="row">
+                  <Maths text={label} />
+                </th>
                 <td>{now}</td>
                 <td>{rule}</td>
-                <td>{text}</td>
+                <td>
+                  <Maths text={text} />
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="note">{r.method_note}</p>
+      <p className="note">
+        <Maths text={r.method_note} />
+      </p>
       <CsvDownloads response={r} />
     </>
   );

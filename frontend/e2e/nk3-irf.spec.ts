@@ -101,7 +101,8 @@ test("monetary.one_off at the defaults: SR = 1/kappa = 2, proved for this preset
   await preset(page, "monetary.one_off");
   await runIrf(page);
   const line = panel(page).getByTestId("sacrifice-ratio");
-  await expect(line).toContainText("1/κ = 2");
+  // The formula is there twice, typed for screen readers and drawn as a fraction.
+  await expect(line).toContainText(/1\/κ.*= 2/);
   await expect(line).toContainText("proved for this preset");
   close(await panel(page).getByTestId("sacrifice-ratio-value").innerText(), 1 / 0.5);
 

@@ -25,6 +25,7 @@ import { EquationsList } from "./EquationsList";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { useLesson } from "./Lesson";
+import { Maths } from "./Maths";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
 import { Setting } from "./Setting";
@@ -377,7 +378,9 @@ function ImpulseResults({ result }: { result: ImpulseResponse }) {
                 );
                 return (
                   <tr key={key}>
-                    <th scope="row">{label}</th>
+                    <th scope="row">
+                      <Maths text={label} />
+                    </th>
                     {td("peak_lag", formatSig(m.peak_lag, 6))}
                     {td("peak_value", formatSig(m.peak_value, 6))}
                     {td("half_life", dash(m.half_life))}
@@ -395,7 +398,9 @@ function ImpulseResults({ result }: { result: ImpulseResponse }) {
           <span data-testid="asymptotic-half-life">{dash(s.asymptotic_half_life)}</span> lags
         </p>
         <SacrificeRatio result={result} />
-        <p className="note">{result.sacrifice_ratio_note}</p>
+        <p className="note">
+          <Maths text={result.sacrifice_ratio_note} />
+        </p>
         <CsvDownloads response={result} />
         <h3>Equations</h3>
         <EquationsList equations={result.equations} />
@@ -427,7 +432,7 @@ function SacrificeRatio({ result }: { result: ImpulseResponse }) {
   }
   return (
     <p data-testid="sacrifice-ratio">
-      Sacrifice ratio ({window}): {value}. It equals 1/κ ={" "}
+      Sacrifice ratio ({window}): {value}. It equals <Maths text={"1/κ"} /> ={" "}
       {formatSig(1 / (result.parameters.kappa ?? Number.NaN), 6)}, proved for this preset.
     </p>
   );

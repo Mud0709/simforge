@@ -13,6 +13,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 
@@ -195,7 +196,7 @@ export function IntegratorOrbitsSummary({ result }: Props) {
               <th scope="col">Method, steps per orbit</th>
               {QUANTITIES.map(([, label]) => (
                 <th key={label} scope="col">
-                  {label}: slope s in t^s
+                  {label}: slope s in <Maths text={"t^s"} />
                 </th>
               ))}
             </tr>

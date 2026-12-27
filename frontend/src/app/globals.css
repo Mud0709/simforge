@@ -2210,6 +2210,11 @@ td.num {
   margin: 0;
 }
 
+/* The answer stays beside its equals sign, and a number beside its unit. */
+.formula-answer {
+  white-space: nowrap;
+}
+
 .formula {
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
@@ -4099,4 +4104,114 @@ body.reporting > *:not(.report-view, #js-plotly-tester) {
 
 .measure > .target-actions {
   margin-bottom: 12px;
+}
+
+/* Formulas in proper notation (components/Maths.tsx). A fraction's line sits at the height of a
+   minus sign: its baseline is the numerator's, lifted by a fixed amount, so a tall denominator
+   hangs down and does not push the line up. */
+.maths-whole i {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 1.1em;
+  line-height: 1;
+}
+
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  margin: 0.1em 0.14em;
+  font-size: 0.94em;
+  line-height: 1.25;
+  text-align: center;
+  vertical-align: 0.68em;
+}
+
+.frac[data-tall] {
+  vertical-align: middle;
+}
+
+.frac > span:first-child {
+  padding: 0 0.18em 0.06em;
+}
+
+.frac > span:last-child {
+  align-self: stretch;
+  padding: 0.08em 0.18em 0;
+  border-top: 1.3px solid currentColor;
+}
+
+/* A fraction in a fraction is a little smaller, down to where it stays readable. */
+.frac .frac {
+  font-size: max(0.86em, 11px);
+}
+
+.maths sub,
+.maths sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+.maths sup.high {
+  vertical-align: 1.5em;
+}
+
+.root,
+.tall {
+  display: inline-flex;
+  align-items: baseline;
+  max-width: 100%;
+}
+
+.root > svg {
+  flex: none;
+  align-self: stretch;
+  width: 0.62em;
+  height: auto;
+  min-height: 100%;
+  margin-right: -1px;
+  overflow: visible;
+}
+
+.root path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3px;
+  stroke-linejoin: round;
+}
+
+.root-in {
+  margin-right: 0.12em;
+  padding: 0.12em 0.12em 0 0.1em;
+  border-top: 1.3px solid currentColor;
+}
+
+.root-index {
+  align-self: flex-start;
+  margin-right: -0.32em;
+  font-size: 0.62em;
+  line-height: 1.4;
+}
+
+.tall::before,
+.tall::after {
+  content: "";
+  flex: none;
+  align-self: stretch;
+  width: 0.34em;
+  margin: 0.05em 0.06em;
+  border: solid currentColor;
+  border-width: 0 0 0 1.4px;
+  border-radius: 100% 0 0 100% / 50% 0 0 50%;
+}
+
+.tall::after {
+  transform: scaleX(-1);
+}
+
+.tall[data-bracket="["]::before,
+.tall[data-bracket="["]::after {
+  width: 0.2em;
+  border-width: 1.4px 0 1.4px 1.4px;
+  border-radius: 0;
 }

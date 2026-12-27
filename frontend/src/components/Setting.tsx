@@ -2,7 +2,7 @@
 
 import { type ReactNode, useContext } from "react";
 
-import { Letter } from "./Letters";
+import { Letter } from "./Letter";
 import { Asked } from "./asked";
 
 /** A setting that is a choice or typed text: its label and control, then what it is in plain words. */

@@ -12,6 +12,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 
@@ -182,15 +183,19 @@ function QuadraticDragChartsView({
           follow={followTime}
         />
         <p className="note">
-          {vT === null
-            ? "There is no terminal speed in a vacuum (c = 0): nothing balances the weight, so a " +
-              "falling body keeps speeding up."
-            : wind
-              ? "Drag balances the weight when the ball falls through the air at the terminal speed " +
-                "v_t = √(mg/c). The wind carries that air along, so over the ground a long fall " +
-                "levels off towards √(v_t² + wind²), the dotted line."
-              : "The dotted line is the terminal speed v_t = √(mg/c), where drag balances the " +
-                "weight. A long fall levels off towards it; the speed never exceeds max(v₀, v_t)."}
+          <Maths
+            text={
+              vT === null
+                ? "There is no terminal speed in a vacuum (c = 0): nothing balances the weight, so a " +
+                  "falling body keeps speeding up."
+                : wind
+                  ? "Drag balances the weight when the ball falls through the air at the terminal speed " +
+                    "v_t = √(mg/c). The wind carries that air along, so over the ground a long fall " +
+                    "levels off towards √(v_t² + wind²), the dotted line."
+                  : "The dotted line is the terminal speed v_t = √(mg/c), where drag balances the " +
+                    "weight. A long fall levels off towards it; the speed never exceeds max(v₀, v_t)."
+            }
+          />
         </p>
       </Graph>
 
@@ -229,7 +234,9 @@ export function QuadraticDragSummary({ result }: Props) {
           </div>
         ))}
         <div>
-          <dt>{vT === null ? "Terminal speed v_t" : "Terminal speed v_t (exact)"}</dt>
+          <dt>
+            <Maths text={vT === null ? "Terminal speed v_t" : "Terminal speed v_t (exact)"} />
+          </dt>
           <dd>{vT === null ? "none: no drag (c = 0)" : `${formatSig(vT, 8)} m/s`}</dd>
         </div>
       </dl>
@@ -258,7 +265,9 @@ export function QuadraticDragSummary({ result }: Props) {
           </tbody>
         </table>
       </div>
-      <p className="note">{vacuum.method_note}</p>
+      <p className="note">
+        <Maths text={vacuum.method_note} />
+      </p>
       <CsvDownloads response={result} />
     </>
   );
@@ -306,7 +315,9 @@ export function QuadraticDragValidation({ result }: Props) {
               </tbody>
             </table>
           </div>
-          <p className="note">{vr.method_note}</p>
+          <p className="note">
+            <Maths text={vr.method_note} />
+          </p>
         </>
       ) : (
         <p className="note">
