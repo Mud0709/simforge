@@ -286,6 +286,13 @@ export function Workspace({
               {formula}
               {name}
             </section>
+            <button
+              type="button"
+              className="secondary to-settings"
+              onClick={() => page.current?.querySelector(".ws-parameters")?.scrollIntoView()}
+            >
+              Settings
+            </button>
             {(filled(scene) || summary || caution || filled(notice)) && (
               <div className="ws-below">
                 {notice}

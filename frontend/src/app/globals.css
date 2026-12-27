@@ -2072,6 +2072,11 @@ td.num {
   background: var(--surface);
 }
 
+/* Only a phone has the settings below the picture (see the narrow layout). */
+.to-settings {
+  display: none;
+}
+
 .settings-foot {
   display: flex;
   flex-wrap: wrap;
@@ -2916,11 +2921,47 @@ button.link {
     margin-bottom: 14px;
   }
 
+  /* One row, so the picture and Run are on the first screen. */
+  .lesson-offer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+  }
+
+  .lesson-offer h2 {
+    margin: 0;
+  }
+
+  .lesson-offer p:not(.api-error) {
+    display: none;
+  }
+
   .ws-side > .ws-parameters {
     order: 1;
   }
 
-  .lesson-run {
+  /* In a lesson the one setting a step asks for comes straight after what it says. */
+  .learning:has(.asked) > :is(.ws-parameters, .bench-controls) {
+    order: -1;
+    margin-top: 0;
+  }
+
+  .learning:has(.asked) :is(.field:not(.asked), .ws-parameters > h2) {
+    display: none;
+  }
+
+  .learning .field.asked {
+    position: static;
+    margin: 0;
+    box-shadow: none;
+  }
+
+  /* Run stays at the bottom of the window here. */
+  .lesson-run,
+  .ws-parameters .settings-run {
     display: none;
   }
 
@@ -2968,6 +3009,20 @@ button.link {
     bottom: 10px;
     left: 12px;
     z-index: 6;
+  }
+
+  .workspace:not(:has(> .learning)) .run-bar button[type="submit"] {
+    right: 126px;
+  }
+
+  .workspace:not(:has(> .learning)) > .to-settings {
+    position: fixed;
+    right: 12px;
+    bottom: 10px;
+    z-index: 6;
+    display: block;
+    width: 104px;
+    padding: 10px 0;
   }
 
   .workspace .run-bar:has(> button[type="submit"]:only-child) {
