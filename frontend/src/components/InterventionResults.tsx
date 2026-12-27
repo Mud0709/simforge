@@ -4,8 +4,10 @@ import type { Data } from "plotly.js";
 import { memo, useMemo } from "react";
 
 import type { InterventionResponse } from "@/lib/api/client";
+import { guides } from "@/lib/charts/guides";
 import { INK } from "@/lib/charts/ink";
 import { formatSig } from "@/lib/format";
+import { named } from "@/lib/foundations/kit/names";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
@@ -198,6 +200,55 @@ function InterventionChartsView({ result }: Props) {
     };
   }, [g, a, b, kind, wage]);
 
+  const layout = useMemo(() => {
+    const [letter, amount] = wage ? ["W", "L"] : ["P", "Q"];
+    const price = a.consumer_price;
+    const top = Math.max(b.consumer_price, a.consumer_price, a.producer_price);
+    // Buyers who hardly react give a line that starts far above every price that matters.
+    const height = Math.max(...g.demand_price, ...g.supply_price);
+    const range = height > 3 * top ? [0, 2 * top] : undefined;
+    const free = {
+      x: b.quantity_traded,
+      y: b.consumer_price,
+      side: `${letter}₁`,
+      foot: `${amount}₁`,
+    };
+    const after = !result.binding
+      ? []
+      : control
+        ? [
+            { x: a.quantity_demanded, y: price, side: wage ? "Wm" : "P₂", foot: `${amount}d` },
+            { x: a.quantity_supplied, y: price, foot: `${amount}s` },
+          ]
+        : [
+            { x: a.quantity_traded, y: a.consumer_price, side: "Pc", foot: "Q₂" },
+            { x: a.quantity_traded, y: a.producer_price, side: "Pp" },
+          ];
+    return named({
+      data,
+      names: {
+        Demand: "D",
+        Supply: "S",
+        "Employers want": "D",
+        "Workers offer": "S",
+        "Supply + tax": "S + tax",
+        "Supply − subsidy": "S − subsidy",
+      },
+      layout: {
+        xaxis: {
+          title: { text: wage ? "Workers" : "Quantity (units per period)" },
+          rangemode: "tozero",
+        },
+        yaxis: {
+          title: { text: wage ? "Wage ($)" : "Price ($)" },
+          rangemode: "tozero",
+          ...(range && { range }),
+        },
+        ...guides([...after, free], [Math.max(...g.quantity), range?.[1] ?? height]),
+      },
+    });
+  }, [g, a, b, control, wage, data, result.binding]);
+
   return (
     <>
       <PlotlyChart
@@ -205,13 +256,7 @@ function InterventionChartsView({ result }: Props) {
         slide={slide}
         data={data}
         height={360}
-        layout={{
-          xaxis: {
-            title: { text: wage ? "Workers" : "Quantity (units per period)" },
-            rangemode: "tozero",
-          },
-          yaxis: { title: { text: wage ? "Wage ($)" : "Price ($)" }, rangemode: "tozero" },
-        }}
+        layout={layout}
       />
       <p className="note">
         {result.summary.kind === "price_floor"
@@ -220,8 +265,11 @@ function InterventionChartsView({ result }: Props) {
           : wage
             ? "The thick green line is the workers who want a job at this wage and can't find one. " +
               "Red is the welfare lost."
-            : "Green shading is the government's revenue or spending. Red is the welfare lost " +
-              "(deadweight loss)."}
+            : control
+              ? "Red is the welfare lost (deadweight loss). Qd is what buyers want at this price and Qs " +
+                "is what sellers offer."
+              : "Green shading is the government's revenue or spending. Red is the welfare lost " +
+                "(deadweight loss). Pc is what buyers pay and Pp what sellers keep."}
       </p>
     </>
   );

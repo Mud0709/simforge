@@ -256,6 +256,10 @@ question, a deeper extension, and links to Track B. Cost is a rough size (S, M o
   `1/(MPS + MPT + MPM)`, and the effect on GDP of a change in an injection).
 - **Track B link:** a **precursor** to Phase 3 (AD-AS with dynamics, the three-equation NK
   model, schools of thought). Phase 3 remains unchanged.
+- **Diagrams as in an exam (2026-12-27):** the market, intervention, externality, AD-AS and market-power graphs name their
+  curves and carry dotted lines to P and Q (or PL and Y) on the axes (`lib/charts/guides.ts`). The externality graph draws the
+  tax, subsidy or permits; the neoclassical AD-AS graph draws short-run supply where wages have settled, with the slope it had
+  (drawn from the model's long-run point). The full-employment wording follows the guide: only the natural rate is left.
 
 #### E6. Exchange rates (cost S, reuses E1)
 **Status: built (2026-12-23)** as `economy.foundations.exchange_rate`, page

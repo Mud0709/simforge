@@ -85,7 +85,7 @@ export const phillips: KitModule<R> = {
       fields: [
         spec(S, "natural", "Natural rate of unemployment", "%", {
           ...percent(1, 12),
-          plain: "People between jobs, even when the economy is doing well.",
+          plain: "Structural, seasonal and frictional: there even at full employment.",
         }),
         spec(S, "expected_inflation", "Inflation people expect", "% a year", {
           ...percent(0, 12),

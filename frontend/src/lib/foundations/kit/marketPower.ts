@@ -1,4 +1,5 @@
 /** IB Foundations E14: monopoly, monopolistic and perfect competition (Econ 2.11, HL). */
+import { guides } from "@/lib/charts/guides";
 import { INK } from "@/lib/charts/ink";
 import { spec } from "@/lib/fields";
 import { apart, choice, COLOURS, money, traces, whole } from "./build";
@@ -193,6 +194,7 @@ export const marketPower: KitModule<R> = {
   charts: (r): ChartSpec[] => {
     const { quantity: q, best_quantity: best, price, top_price: top, average_cost: ac } = r.result;
     const high = Math.max(top ?? 0, price, ac ?? 0, r.result.marginal_cost);
+    const wide = 1.25 * Math.max(q, best ?? 0, q === 0 ? 50 : 0);
     return [
       {
         tab: "Diagram",
@@ -210,11 +212,9 @@ export const marketPower: KitModule<R> = {
           best: { kind: "dots", colour: COLOURS.brown },
         }),
         layout: {
-          xaxis: {
-            title: { text: "Units a day" },
-            range: [0, 1.25 * Math.max(q, best ?? 0, q === 0 ? 50 : 0)],
-          },
+          xaxis: { title: { text: "Units a day" }, range: [0, wide] },
           yaxis: { title: { text: "Price and cost ($)" }, range: [0, 1.12 * high] },
+          ...guides(q > 0 ? [{ x: q, y: price, side: "P", foot: "Q" }] : [], [wide, 1.12 * high]),
         },
         names: {
           Demand: "D = AR",

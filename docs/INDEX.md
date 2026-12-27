@@ -773,19 +773,19 @@ is in `CLAUDE.md`).
 - 876-884: Authorship ledger
 - 885-892: Review log
 
-## `docs/IB_FOUNDATIONS.md` (842 lines)
+## `docs/IB_FOUNDATIONS.md` (846 lines)
 - 12-19: Purpose
 - 20-35: Preservation rule (non-negotiable)
 - 36-71: Syllabus sources and their limits
 - 72-94: Model identities vs claims about the real world
-- 95-779: Catalogue
-  - 101-359: Economics
-  - 360-702: Physics
-  - 703-779: Quant (IB Mathematics: analysis and approaches)
-- 780-794: Prioritised shortlist
-- 795-812: How the two tracks coexist
-- 813-825: Product structure (proposed)
-- 826-842: Sources
+- 95-783: Catalogue
+  - 101-363: Economics
+  - 364-706: Physics
+  - 707-783: Quant (IB Mathematics: analysis and approaches)
+- 784-798: Prioritised shortlist
+- 799-816: How the two tracks coexist
+- 817-829: Product structure (proposed)
+- 830-846: Sources
 
 ## `docs/LEARNING_GUIDE.md` (8928 lines)
 - 31-181: How to use this guide

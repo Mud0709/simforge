@@ -8413,7 +8413,7 @@
           },
           "system": {
             "default": "floating",
-            "description": "Floating: the market sets the rate. Fixed (HL): the central bank holds it.",
+            "description": "Floating: the market sets the rate. Fixed: the central bank holds it.",
             "enum": [
               "floating",
               "fixed"
@@ -8499,7 +8499,7 @@
           },
           "system": {
             "default": "floating",
-            "description": "Floating: the market sets the rate. Fixed (HL): the central bank holds it.",
+            "description": "Floating: the market sets the rate. Fixed: the central bank holds it.",
             "enum": [
               "floating",
               "fixed"

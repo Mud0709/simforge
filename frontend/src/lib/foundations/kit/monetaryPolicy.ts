@@ -51,8 +51,9 @@ function answer(run: R): string {
   const prices = near(b.price_level, a.price_level)
     ? `the price level stays at ${p1}`
     : `the price level goes ${way(b.price_level, a.price_level)} from ${p0} to ${p1}`;
+  const name = `This is ${cut ? "expansionary" : "contractionary"} policy: `;
   return (
-    `${cause}, so households and firms want to spend ${billion(spent)} ${cut ? "more" : "less"}. ` +
+    `${name}${cause[0]!.toLowerCase()}${cause.slice(1)}, so households and firms want to spend ${billion(spent)} ${cut ? "more" : "less"}. ` +
     `${output}, and ${prices}.${floor || gap(run)}`
   );
 }
@@ -76,7 +77,8 @@ export const monetaryPolicy: KitModule<R> = {
           field: spec(S, "rate_change", "Change in the interest rate", "percentage points", {
             slider: { min: -6, max: 6, step: 0.1 },
             letter: "Δi",
-            plain: "How much the bank adds to the rate. A minus sign is a cut.",
+            plain:
+              "How much the bank adds to the rate. A cut (minus) is expansionary, a rise contractionary.",
           }),
           when: byRate,
         },
