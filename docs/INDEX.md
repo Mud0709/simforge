@@ -1257,48 +1257,49 @@ is in `CLAUDE.md`).
 - 8667-8747: Appendix — Symbol table
 - 8748-8986: Changes from the previous version of this guide
 
-## `docs/LEARNING_LOG.md` (613 lines)
-- 17-24: Fourteen IB pages, and a page for every IB Physics subtopic (DRAFT, awaiting the author)
-- 25-33: Ten visible mistakes from the third review (DRAFT, awaiting the author)
-- 34-42: Faults from the second whole-site review (DRAFT, awaiting the author)
-- 43-53: Moving pictures, real data and the remaining IB pages (DRAFT, awaiting the author)
-- 54-62: Accessibility, and runs that can be cancelled (DRAFT, awaiting the author)
-- 63-71: One simulator layout on every page (DRAFT, awaiting the author)
-- 72-89: Bug hunts two and three, and a safer Next.js (DRAFT, awaiting the author)
-- 90-103: IB Foundations: intervention, decay, uncertainties, inequality (DRAFT, awaiting the author)
-- 104-115: A student walkthrough, and plainer words (DRAFT, awaiting the author)
-- 116-129: Roadmap 6.3-6.4: overfitting and the deflated Sharpe ratio (DRAFT, awaiting the author)
-- 130-144: Roadmap 6.1-6.2: an honest backtester and out-of-sample validation (DRAFT, awaiting the author)
-- 145-158: Phase 5: data layer, correlation and regression, time series and forecasting (DRAFT, awaiting the author)
-- 159-177: Bug hunt fixes: input crashes, stale results, gas work limit (DRAFT, awaiting the author)
-- 178-193: Roadmap 4.5: kinetic-theory gas (DRAFT, awaiting the author)
-- 194-214: IB Foundations, first three modules: A2 momentum, A1 market, Q1 descriptive statistics (DRAFT, awaiting the author)
-- 215-236: Roadmap 4.3: two-body orbits (DRAFT, awaiting the author)
-- 237-258: Roadmap 4.2: discs in a box
-- 259-281: Roadmap 4.1: collisions on a line (DRAFT, awaiting the author)
-- 282-299: Roadmap 3.7: sensitivity analysis (DRAFT, awaiting the author)
-- 300-316: Roadmap 3.6: Monte Carlo with recorded seeds (DRAFT, awaiting the author)
-- 317-332: Roadmap 3.5: schools of thought (DRAFT, awaiting the author)
-- 333-347: Roadmap 3.4: shock library and impulse responses (DRAFT, awaiting the author)
-- 348-360: Roadmap 3.3: the backward-looking three-equation NK model (DRAFT, awaiting the author)
-- 361-379: Roadmap 2.5 to 3.2: sweeps, the animation player, the multiplier and AD-AS
-- 380-403: Roadmap 2.4: the methods workbench
-- 404-420: Roadmap 2.3: the damped, driven oscillator
-- 421-437: Roadmap 2.3 slice 2 and lean agents
-- 438-457: Workflow: handoffs, a fresh-session autopilot, author commits and token-saving docs
-- 458-473: Roadmap 2.2: angle sweeps for both drag laws
-- 474-487: Roadmap 2.1: projectile motion with quadratic drag
-- 488-501: Roadmap 1.6: comparison and export
-- 502-515: Roadmap 1.5: a usable experiment log; the autopilot
-- 516-529: Roadmap 1.4: model registry, run record v2 and replay
-- 530-542: Review fixes: Economy, Workspace UI and docs
-- 543-554: Review fixes: Physics and Quant labs
-- 555-562: Claude Code project setup
-- 563-578: Roadmap 1.3: Quant Lab CSV import and dataset profile
-- 579-590: Roadmap 1.2: Physics pages in the shared workspace
-- 591-597: IB Foundations track recorded (docs only)
-- 598-606: Roadmap 1.1: Economy Lab, Solow growth model
-- 607-613: Phase 0: Physics foundation, integrator study and angle sweep
+## `docs/LEARNING_LOG.md` (621 lines)
+- 17-24: Marking, graphs and words that agree with the numbers (DRAFT, awaiting the author)
+- 25-32: Fourteen IB pages, and a page for every IB Physics subtopic (DRAFT, awaiting the author)
+- 33-41: Ten visible mistakes from the third review (DRAFT, awaiting the author)
+- 42-50: Faults from the second whole-site review (DRAFT, awaiting the author)
+- 51-61: Moving pictures, real data and the remaining IB pages (DRAFT, awaiting the author)
+- 62-70: Accessibility, and runs that can be cancelled (DRAFT, awaiting the author)
+- 71-79: One simulator layout on every page (DRAFT, awaiting the author)
+- 80-97: Bug hunts two and three, and a safer Next.js (DRAFT, awaiting the author)
+- 98-111: IB Foundations: intervention, decay, uncertainties, inequality (DRAFT, awaiting the author)
+- 112-123: A student walkthrough, and plainer words (DRAFT, awaiting the author)
+- 124-137: Roadmap 6.3-6.4: overfitting and the deflated Sharpe ratio (DRAFT, awaiting the author)
+- 138-152: Roadmap 6.1-6.2: an honest backtester and out-of-sample validation (DRAFT, awaiting the author)
+- 153-166: Phase 5: data layer, correlation and regression, time series and forecasting (DRAFT, awaiting the author)
+- 167-185: Bug hunt fixes: input crashes, stale results, gas work limit (DRAFT, awaiting the author)
+- 186-201: Roadmap 4.5: kinetic-theory gas (DRAFT, awaiting the author)
+- 202-222: IB Foundations, first three modules: A2 momentum, A1 market, Q1 descriptive statistics (DRAFT, awaiting the author)
+- 223-244: Roadmap 4.3: two-body orbits (DRAFT, awaiting the author)
+- 245-266: Roadmap 4.2: discs in a box
+- 267-289: Roadmap 4.1: collisions on a line (DRAFT, awaiting the author)
+- 290-307: Roadmap 3.7: sensitivity analysis (DRAFT, awaiting the author)
+- 308-324: Roadmap 3.6: Monte Carlo with recorded seeds (DRAFT, awaiting the author)
+- 325-340: Roadmap 3.5: schools of thought (DRAFT, awaiting the author)
+- 341-355: Roadmap 3.4: shock library and impulse responses (DRAFT, awaiting the author)
+- 356-368: Roadmap 3.3: the backward-looking three-equation NK model (DRAFT, awaiting the author)
+- 369-387: Roadmap 2.5 to 3.2: sweeps, the animation player, the multiplier and AD-AS
+- 388-411: Roadmap 2.4: the methods workbench
+- 412-428: Roadmap 2.3: the damped, driven oscillator
+- 429-445: Roadmap 2.3 slice 2 and lean agents
+- 446-465: Workflow: handoffs, a fresh-session autopilot, author commits and token-saving docs
+- 466-481: Roadmap 2.2: angle sweeps for both drag laws
+- 482-495: Roadmap 2.1: projectile motion with quadratic drag
+- 496-509: Roadmap 1.6: comparison and export
+- 510-523: Roadmap 1.5: a usable experiment log; the autopilot
+- 524-537: Roadmap 1.4: model registry, run record v2 and replay
+- 538-550: Review fixes: Economy, Workspace UI and docs
+- 551-562: Review fixes: Physics and Quant labs
+- 563-570: Claude Code project setup
+- 571-586: Roadmap 1.3: Quant Lab CSV import and dataset profile
+- 587-598: Roadmap 1.2: Physics pages in the shared workspace
+- 599-605: IB Foundations track recorded (docs only)
+- 606-614: Roadmap 1.1: Economy Lab, Solow growth model
+- 615-621: Phase 0: Physics foundation, integrator study and angle sweep
 
 ## `docs/QUANT_LEARNING_GUIDE.md` (2631 lines)
 - 18-59: How to use this guide

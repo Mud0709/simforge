@@ -9,8 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge, in this order and each once its CI is green: `fix/misleading-results`, `feature/targets-and-links`,
-`fix/exam-diagrams`, `fix/settings-and-layout`. Batches E (accessibility) and F of the review wait. #111 to #115 are merged.
+#117 (`fix/misleading-results`) is merged. Merge, each once its CI is green: #119 (`fix/exam-diagrams`), #118
+(`feature/targets-and-links`), then #120 (`fix/settings-and-layout`), which contains both. Batches E (accessibility) and F of the review wait. #111 to #115 are merged.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -41,7 +41,7 @@ Merge, in this order and each once its CI is green: `fix/misleading-results`, `f
 - **Measure it, then graph it:** simulated pendulum and spring readings go to the graphing page (`lib/measure/`).
 - **Not built:** targets on other pages; links for Quant pages that need a table.
 
-## On `fix/misleading-results`: faults from the complete review (2026-12-27, PR open)
+## On `fix/misleading-results`: faults from the complete review (2026-12-27, #117, merged)
 - **Marking and typing:** practice answers are marked strictly (`lib/practice`, a `margin` where a common mistake lands
   within 1%); a setting that adjusts another waits for the whole number (`KitLab`).
 - **Graphs:** energy drift draws every method; long oscillator runs ask for enough points; orbits show each closest approach;
