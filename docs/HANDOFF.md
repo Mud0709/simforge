@@ -1,4 +1,4 @@
-Last updated: 2026-12-25, fourteen IB pages for the third review's missing topics, on `feature/ib-physics-hl`
+Last updated: 2026-12-27, targets, links that carry settings, and simulated readings, on `feature/targets-and-links`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,7 +9,7 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge `feature/agency-agents` once its CI is green. #111 to #114 are merged (2026-12-25).
+Merge `feature/targets-and-links` once its CI is green.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -27,11 +27,13 @@ Merge `feature/agency-agents` once its CI is green. #111 to #114 are merged (202
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## On `feature/agency-agents` (PR open): seventeen specialist reviewers (2026-12-26)
-- Read-only agents in `.claude/agents/agency/`, adapted from an MIT collection (`.claude/skills/SOURCES.md`); when to use
-  each is in `CLAUDE.md`, "Models, subagents and reviews". They load in Claude Code; none has reviewed real work yet.
+## On `feature/targets-and-links`: targets, links and measuring (2026-12-27)
+- **Targets:** 15 on projectile, IB kinematics, circuits, market and π collisions (`lib/targets/`); a test proves each reachable.
+- **Links:** `?setup=` fills in a page's settings in any browser, `?target=` opens a target (decision 47).
+- **Measure it, then graph it:** simulated pendulum and spring readings go to the graphing page (`lib/measure/`).
+- **Not built:** targets on other pages; links for Quant pages that need a table.
 
-## Last task: the missing IB topics (2026-12-25)
+## Merged: the missing IB topics (2026-12-25)
 - **Economics and maths:** fiscal policy (E13, 3.6), market power (E14, 2.11 HL), inverse normal (Q7), refraction (P18, C.3).
 - **Climate, the atom and stars:** greenhouse effect (P19, B.2), energy levels and gold foil (P20, P21, E.1), fission
   (P22, E.4), fusion and stars (P23, E.5).
@@ -47,17 +49,10 @@ Merge `feature/agency-agents` once its CI is green. #111 to #114 are merged (202
 - A 4 s freeze after a click while a page was still loading: the page move is now skipped if the browser has not begun it
   after 0.8 s (ARCHITECTURE decision 44).
 
-## Merged 2026-12-25: a shorter first run on the public site (#110)
-- Libraries packed in, models imported on demand, the start asked for by the page's text (ARCHITECTURE decision
-  37). Not timed on the live site yet: do so after 10 quiet minutes, and check that the host's log no longer says
-  "Installing runtime dependencies".
-
-## Merged: motion between and inside pages (2026-12-25)
-- **#109:** what is chosen grows into its simulator and shrinks back on leaving; the page rises in piece by
-  piece; drawings, graphs, menus, folds and buttons move a little (ARCHITECTURE decision 44, `app/motion.css`,
-  `lib/motion/`).
-- A page that isn't a `ModelPage` or `LabIndex` needs its own `PageTransition`; a browser test checks. An
-  element that is replaced while it moves ends the whole animation without an error.
+## Merged 2026-12-25: a shorter first run on the public site (#110), and motion (#109)
+- Not timed on the live site yet: do so after 10 quiet minutes, and check that the host's log no longer says
+  "Installing runtime dependencies" (decision 37).
+- A page that isn't a `ModelPage` or `LabIndex` needs its own `PageTransition`; a browser test checks (decision 44).
 
 ## Merged 2026-12-24 and 25
 - **#108:** the home page's sky on the lists and cards, a drawing for each IB simulation, one slider style, larger
@@ -70,6 +65,6 @@ Merge `feature/agency-agents` once its CI is green. #111 to #114 are merged (202
 - **#106:** the public site sends a run once more when the connection drops, and says so (decision 37).
 
 ## Learning handoff
-- **What it is:** fourteen small models, almost all closed formulas, each with a picture, a lesson and three questions.
-- **Key concept:** the new physics pages keep asking what stays the same: energy, angular momentum, the space-time interval.
-- **Trade-off:** each page leaves something real out so that one idea shows, and its assumptions say what.
+- **What it is:** goals to reach, links that carry settings, and readings to graph, on top of the models already there.
+- **Key concept:** an inverse problem gives the result and asks for the settings; it can have more than one answer.
+- **Trade-off:** a link needs no server or account, but anyone can write one, so the page checks it like typed input.

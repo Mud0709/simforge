@@ -1591,6 +1591,25 @@ Built 2026-12-24. Static looks only; what moves is decision 44.
 **Rejected:** a colour per lab (blue, green and orange already mean something in the graphs) and
 photographs (they would say nothing about the model).
 
+### 47. A link carries settings in the address; a target is data that a test proves reachable
+Built 2026-12-27.
+- **`?setup=`** holds the model's id and its inputs, as a run record names them, in base64url
+  (`lib/share/setup.ts`). Nothing is stored, so it opens in any browser, unlike `?run=`, whose run lives in one
+  browser (decision 37). It only fills in the form: the reader presses Run.
+- **An address is untrusted input.** Only plain data passes (finite numbers, texts of at most 60 characters, limits on depth
+  and count), for a page that exists. The form's checks and the server's schemas then treat it as typed
+  settings. If a page still can't draw what it holds, `LinkGuard` removes it and opens the page as usual.
+- **The opening picture is never passed off as the link's result.** It stays, marked as out of date, until the reader
+  runs the settings (`linkFilled` in `useStartingRun`).
+- **Quant Lab pages that need a table have no such link**, since an address can't hold the table.
+- **Targets are data** (`lib/targets/targets.json`): what to read from the response, how close it must come, and one solution.
+  `test_targets.py` runs every solution through its model, and checks that the page's starting run misses. `?target=`
+  names a target and leaves the settings out, so a link never gives the answer away.
+- **Simulated readings** (`lib/measure/`) are made in the browser, never by a model, and are labelled as made up.
+  They reach the graphing page through the same `?setup=` link.
+**Rejected:** storing shared setups on the server (it would need accounts or a clean-up rule), a sender's own text in
+a link (anyone could put words on the site), and points or streaks for targets.
+
 ## Adding a new model (the intended pattern)
 
 1. Create `backend/src/simforge/<lab>/<model>/` with pure `analytical.py`/`numerical.py`

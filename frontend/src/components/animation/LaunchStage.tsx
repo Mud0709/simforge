@@ -9,6 +9,7 @@ import { type PointerEvent, type ReactNode, useEffect, useId, useRef } from "rea
 
 import { readingText } from "@/lib/workspace/readings";
 import { useSize } from "@/lib/workspace/useSize";
+import { useFlag } from "../Targets";
 import { Arrow, niceStep, plain, px } from "./stage";
 
 export interface Launch {
@@ -116,6 +117,7 @@ export function LaunchStage({
   const [ref, { width: W, height: H }] = useSize<SVGSVGElement>({ width: 900, height: 400 });
   const id = useId();
   const grabbed = useRef(false);
+  const flag = useFlag();
   // A finger on the arrow aims; anywhere else on the picture it scrolls the page. Only a
   // listener that is not passive can hold the page still, so React's own handlers will not do.
   useEffect(() => {
@@ -141,6 +143,7 @@ export function LaunchStage({
     ...(flight ? [maxOf(flight.x)] : [guess.x]),
     ghost ? maxOf(ghost.x) : 0,
     before ? maxOf(before.x) : 0,
+    flag ?? 0,
   );
   const reachY = Math.max(
     ...(flight ? [maxOf(flight.y)] : [guess.y]),
@@ -395,6 +398,13 @@ export function LaunchStage({
             }).join("")}
           />
           <path strokeWidth={4} d={`M${x0 - 14} ${y0 + 16}h28`} />
+        </g>
+      )}
+      {flag !== null && (
+        <g data-testid="target-flag" transform={`translate(${px(X(flag))} ${base})`}>
+          <path d="M0 0V-44" stroke={w.ink} strokeWidth={2.5} />
+          <path d="M0 -44L26 -36L0 -27Z" fill="#dc2626" />
+          <circle r={3.5} fill={w.ink} />
         </g>
       )}
       {Number.isFinite(launch.wind) && !!launch.wind && (

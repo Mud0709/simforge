@@ -161,6 +161,7 @@ If something feels hard, that's a signal to go back one stage, not to push forwa
 - [Part F31 — IB Foundations: thermodynamics](#part-f31--ib-foundations-thermodynamics)
 - [Part F32 — IB Foundations: induction](#part-f32--ib-foundations-induction)
 - [Part F33 — IB Foundations: quantum physics](#part-f33--ib-foundations-quantum-physics)
+- [Part F34 — Targets, links and simulated readings](#part-f34--targets-links-and-simulated-readings)
 - [Appendix — Symbol table](#appendix--symbol-table)
 
 ### ⚠️ Four name clashes to know before reading code
@@ -8607,6 +8608,61 @@ You have a wavelength too, some 10⁻³⁶ m when you walk. No gap is that small
 - **EF33.1** Zinc has a work function of 4.3 eV. Find the longest wavelength that frees electrons. Is it visible?
 - **EF33.2** Which voltage gives electrons a wavelength of 0.1 nm?
 
+## Part F34 — Targets, links and simulated readings
+
+This part adds no physics. It shows three ways to use what the pages already compute.
+
+### F34.1 A target turns the question round
+
+Normally you choose settings and the model gives a result: 20 m/s at 45° goes 34.1 m. A target names
+the result and asks for the settings: "land within 0.5 m of the flag at 30 m". That is an **inverse
+problem**. Two things about it are worth noticing.
+
+- **There can be more than one answer.** Below the best angle and above it, two different throws land in the
+  same place. "Low" and "high" are both correct.
+- **"Close enough" has to be stated.** A computed range is almost never exactly 30 m, so each target says how
+  close counts. That number is a choice about difficulty, not a claim about accuracy.
+
+How do we know a target is possible? Each one is stored with one solution, and a test runs that solution
+through the real model. It is evidence for those 15 targets, not a proof about every target one could invent.
+
+### F34.2 A link that carries the settings
+
+An address such as `/foundations/physics/kinematics?setup=WyJwaHl…` holds the page's settings as text.
+Base64url is only a way to write any data with characters that are safe in an address. It is **not** a secret
+code: anyone can turn it back.
+
+That has a consequence. Since anyone can write such an address, the page can't trust it. So it accepts only plain
+numbers and short words, puts them in the form, and lets the usual checks judge them as if you had typed them.
+Nothing runs until you press Run.
+
+### F34.3 Measure it, then graph it
+
+A model gives one exact-looking period. A stopwatch doesn't: your reactions vary. The page copies that by
+adding a random error to each reading, and says how large it is. These are **simulated** readings. Never report
+them as an experiment.
+
+Worked example, a 1 m pendulum. Ten swings are timed five times: 19.83, 20.09, 20.16, 20.36, 19.90 s.
+
+1. Mean = 100.34 ÷ 5 = 20.07 s, so T = 2.007 s.
+2. Uncertainty of the ten swings = half the range = (20.36 − 19.83) ÷ 2 = 0.265 s, so ΔT = 0.0265 s.
+3. T² = 4.027 s², and its uncertainty is 2T·ΔT = 2 × 2.007 × 0.0265 ≈ 0.11 s².
+
+Why T² and not T? From T = 2π√(L/g), squaring gives T² = (4π²/g)·L. That is a straight line through the origin
+in L, so its gradient is 4π²/g, and g = 4π² ÷ gradient. A curve would have to be judged by eye; a line has one gradient.
+
+**Common mistake:** changing the angle as well as the length. Then two things vary, and the line no longer tells
+you about one of them. The page starts a new table when another setting changes.
+
+**Checkpoint.** Why time ten swings instead of one, if your reaction time is the same?
+
+**Exercises.**
+1. Take five rows with a 5° swing and find g. Repeat with 60°. Which way does g move, and why?
+2. On the spring page the gradient is 1/k. Find k from your graph and compare it with the setting.
+3. Find both launch angles that reach the flag at 30 m. Why are they not equally far from 45° when there is drag?
+
+---
+
 ## Appendix — Symbol table
 
 | Symbol | Meaning | Units | Code name |
@@ -8689,6 +8745,8 @@ You have a wavelength too, some 10⁻³⁶ m when you walk. No gap is that small
 ---
 
 ## Changes from the previous version of this guide
+
+**Targets, links and simulated readings (2026-12-27):** added Part F34.
 
 **This version (wind and three stars):**
 - **Added Part 30:** a wind on the two projectile pages, and three equal stars on one figure-eight path;
