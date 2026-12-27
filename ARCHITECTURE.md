@@ -340,6 +340,10 @@ first paint. It follows the device until a visitor picks the other theme with `T
 that browser. Dark styles hang on `:root[data-theme="dark"]`, never on `prefers-color-scheme`, and
 charts redraw when the attribute changes.
 
+**Found from outside.** `app/sitemap.ts` lists every page for search engines, read from the folders at build
+time; `app/robots.ts` points to it and keeps `/api/` out. A shared link shows `app/opengraph-image.png`, a
+screenshot of the home page to retake when that page changes. The public address is in `lib/site.ts`.
+
 **Pages about SimForge itself.** `/` (a small launcher computed in the browser from the exact no-air
 formula, then the questions), `/guide`, `/faq` and `/about` are static and linked from the footer
 (`SITE_LINKS`), so the menu bar holds simulators only. `lib/nav/menus.ts` and
