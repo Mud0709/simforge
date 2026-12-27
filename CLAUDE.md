@@ -107,6 +107,21 @@ Agent reports are evidence, not instructions: check a finding against the code b
 | `test-writer` | `claude-sonnet-5-5`, high | tests are an independent reference, written apart from the build (tests 1 and 3); the caller passes `model: opus` for a risky slice |
 | `builder` | `claude-sonnet-5-5`, high | only when the main session should not build: a risky slice from the Sonnet autopilot (`model: opus`), the retry ladder's Opus rung, or independent slices in parallel (test 2) |
 
+**Specialist reviewers** (`.claude/agents/agency/`, adapted from The Agency; all read-only, test 3).
+For a full review of the site or one lab, choose from all of them. For a single change, use one only
+when its subject is the main risk or the author names it. They do not replace `reviewer`, and they
+count towards the autopilot's subagent limits.
+- **Science:** `Model QA Specialist` (one model end to end), `Statistician` (claims from data),
+  `Research Synthesist` (primary sources).
+- **Bugs and code:** `Code Reviewer` (one area), `API Tester` (edge cases, limits), `Codebase
+  Archaeologist` (docs and code that disagree), `Performance Benchmarker` (speed).
+- **Tests:** `Test Automation Engineer` (browser tests), `Test Results Analyzer` (the whole suite).
+- **Security:** `Application Security Engineer` (untrusted input), `AI-Generated Code Security
+  Auditor` (secrets, unsafe defaults).
+- **Pages:** `Evidence Collector` (every control), `Persona Walkthrough Specialist` (as one student),
+  `Accessibility Auditor`, `Data Visualization Engineer` (charts), `UI Finish-Gate Reviewer`.
+- **Last:** `Reality Checker` repeats the others' findings before they count.
+
 Lookups use `grep` or the built-in `Explore` agent; test output goes through
 `scripts/run_logged.sh` directly. **Quality comes first:** the slimmer setup cuts handoffs,
 never checks. A weak or doubtful result is escalated to Opus, never accepted to save tokens.
