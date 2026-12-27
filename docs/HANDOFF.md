@@ -1,4 +1,4 @@
-Last updated: 2026-12-27, batch D of the complete review, on `fix/settings-and-layout`
+Last updated: 2026-12-27, after #116 to #120 were merged
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,8 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-#117 (`fix/misleading-results`) is merged. Merge, each once its CI is green: #119 (`fix/exam-diagrams`), #118
-(`feature/targets-and-links`), then #120 (`fix/settings-and-layout`), which contains both. Batches E (accessibility) and F of the review wait. #111 to #115 are merged.
+Batches A to D of the complete review, targets and the link preview are merged (#116 to #120). Next, if the author wants
+them: batches E (accessibility) and F of the review.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -28,14 +28,14 @@ other branch is warned by the start brief and shown this file from origin/<worki
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
 
-## On `fix/settings-and-layout`: layout and not losing work (2026-12-27)
+## On `fix/settings-and-layout`: layout and not losing work (2026-12-27, #120, merged)
 - **Settings:** no box of their own to scroll, Run and Reset under them, one lesson setting at a time on a phone (decision 48).
 - **Coming back:** Back, Forward and reload restore a page's last run; a link starts it afresh. Named runs outlive unnamed ones.
 - **Files:** graphs save light and large under their title; results files say each number's meaning and unit.
 - **Finding pages:** IB Physics and Economics are grouped by theme or unit, also in the menu. The guide has a new picture.
 - **Changes in words:** switches, choices and method lists are named instead of "one setting".
 
-## On `feature/targets-and-links`: targets, links and measuring (2026-12-27)
+## On `feature/targets-and-links`: targets, links and measuring (2026-12-27, #118, merged)
 - **Targets:** 15 on projectile, IB kinematics, circuits, market and π collisions (`lib/targets/`); a test proves each reachable.
 - **Links:** `?setup=` fills in a page's settings in any browser, `?target=` opens a target (decision 47).
 - **Measure it, then graph it:** simulated pendulum and spring readings go to the graphing page (`lib/measure/`).
@@ -50,7 +50,7 @@ other branch is warned by the start brief and shown this file from origin/<worki
 - `e2e/complete-review.spec.ts` has a browser test for the worst ones. Its first test types key by key: `fill()` can't catch
   faults that happen while typing.
 
-## On `fix/exam-diagrams`: diagrams and wording that the exam asks for (2026-12-27)
+## On `fix/exam-diagrams`: diagrams and wording that the exam asks for (2026-12-27, #119, merged)
 - Curve names and dotted guides on the IB economics graphs, the policy line on externalities, SRAS after wages settle, and
   the diagram right under the answer. Price axes frame the market when demand is very inelastic.
 - Contractionary and expansionary policy are named; fixed exchange rates are no longer marked HL; orbital speed, largest SHM

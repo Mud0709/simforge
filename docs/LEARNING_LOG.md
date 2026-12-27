@@ -14,8 +14,24 @@ maps each to its new hash. GitHub PR pages keep the old hashes.
 
 ---
 
+## Exam labels, and pages that keep your work (DRAFT, awaiting the author)
+- **Merged:** PRs #119 (2026-12-27, `53397d6`) and #120 (2026-12-27, `20d0a7f`).
+- **What changed:** economics graphs carry an exam's labels and guide lines (#119). Back and reload bring a page back,
+  settings can be reset, a phone shows the picture and Run first, and the IB pages are grouped by theme (#120).
+- **Key concepts:** resetting by building the simulator again needs no code per form; anything that arrives late (a fetched
+  run) must not overwrite what the reader did meanwhile; a function made anew counts as a change, and made graphs redraw.
+- **Where to look:** `ARCHITECTURE.md` decision 48.
+
+## Targets, links that carry settings, and simulated readings (DRAFT, awaiting the author)
+- **Merged:** PR #118 (2026-12-27, `606f603`).
+- **What changed:** five pages set goals and count tries; a link can hold a page's settings; pendulum and spring readings
+  can be sent to the graphing page.
+- **Key concepts:** a target is an inverse problem: the result is given, the settings are asked for, and there can be more
+  than one answer. A link needs no server or account, but anyone can write one, so the page checks it like typed input.
+- **Where to look:** `ARCHITECTURE.md` decision 47, `frontend/src/lib/targets/`.
+
 ## Marking, graphs and words that agree with the numbers (DRAFT, awaiting the author)
-- **Merged:** PR #117 (2026-12-27, `a401969`); its follow-ups #119 (exam labels) and #120 (layout, reset) come after it.
+- **Merged:** PR #117 (2026-12-27, `a401969`).
 - **What changed:** practice answers are marked strictly but accept sensible rounding; typing one setting no longer resets
   another; the energy drift graph draws every method; answers claim only what the run shows.
 - **Key concepts:** a marking tolerance must be smaller than the mistake it should catch; a right number can still
