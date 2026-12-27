@@ -37,8 +37,30 @@ interface Drawing {
 }
 
 function Pieces({ nodes, ...how }: Drawing): ReactNode {
-  return nodes.map((node, i) => <Piece key={i} node={node} before={nodes[i - 1]} {...how} />);
+  const drawn = nodes.map((node, i) => (
+    <Piece key={i} node={node} before={nodes[i - 1]} {...how} />
+  ));
+  // A line may break beside a drawn fraction, which would part ½ from mv²: what was typed without
+  // a space stays together.
+  const out: ReactNode[] = [];
+  for (let i = 0; i < nodes.length;) {
+    let end = i;
+    while (end < nodes.length && !spaced(nodes[end]!)) end++;
+    const run = drawn.slice(i, end);
+    if (run.length > 1 && isTall(nodes.slice(i, end)))
+      out.push(
+        <span key={`run${i}`} className="together">
+          {run}
+        </span>,
+      );
+    else out.push(...run);
+    if (end < nodes.length) out.push(drawn[end]);
+    i = end + 1;
+  }
+  return out;
 }
+
+const spaced = (node: Node) => node.is === "text" && /\s/.test(node.text);
 
 function Piece({
   node,

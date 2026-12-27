@@ -43,4 +43,11 @@ describe("Maths", () => {
     expect(container.querySelector(".frac .letter")).toHaveAttribute("data-tone", "blue");
     expect(screen.getByText("The current is I = V ÷ R.")).toHaveClass("sr-only");
   });
+
+  it("keeps what was typed without a space on one line", () => {
+    const { container } = render(<Maths text="It becomes kinetic energy, ½mv², at once." />);
+    const kept = container.querySelector(".together");
+    expect(kept?.querySelector(".frac")).not.toBeNull();
+    expect(kept?.textContent).toBe("12mv²,");
+  });
 });

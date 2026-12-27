@@ -4141,6 +4141,14 @@ body.reporting > *:not(.report-view, #js-plotly-tester) {
   border-top: 1.3px solid currentColor;
 }
 
+.together {
+  white-space: nowrap;
+}
+
+.together :is(.frac > span, .root-in, .tall-in) {
+  white-space: normal;
+}
+
 /* A fraction in a fraction is a little smaller, down to where it stays readable. */
 .frac .frac {
   font-size: max(0.86em, 11px);
