@@ -15,6 +15,7 @@ test("see how the best of many settings fares out of sample", async ({ page }) =
   const lab = page.getByRole("region", { name: /How good does the best/ });
   await lab.getByLabel(/^Price column/).selectOption("price");
   await lab.getByLabel(/^Date column/).selectOption("date");
+  await lab.getByLabel(/^Rule/).selectOption("momentum");
   await lab.getByLabel(/^Lookbacks to try/).fill("1, 5, 20, 60");
   await lab.getByLabel(/^Shuffles B/).fill("100");
   await lab.getByRole("button", { name: "Run the overfitting test" }).click();

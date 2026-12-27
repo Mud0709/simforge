@@ -25,6 +25,21 @@ function cause({ parameters: p }: R): string {
   return `The government ${g === 0 ? tax : t === 0 ? spend : `${spend} and ${tax}`}`;
 }
 
+/**
+ * The first round in words, where firms change their plans too: without them "cuts taxes, so total
+ * spending falls" would read as a rule.
+ */
+function firstRound({ parameters: p, result: r }: R): string {
+  const firms = r.investment_change;
+  if (nothing(firms)) return "";
+  const amount = (v: number) => `${billion(Math.abs(v))} ${v > 0 ? "more" : "less"}`;
+  const others = p.government_change! + r.from_taxes;
+  const link = others > 0 === firms > 0 ? "and" : "but";
+  return p.tax_change === 0 || nothing(r.from_taxes)
+    ? `, ${link} firms invest ${amount(firms)}`
+    : `. Households spend ${amount(r.from_taxes)}, ${link} firms invest ${amount(firms)}`;
+}
+
 /** What it would take to bring output to potential. */
 function gap({ parameters: p, result: r }: R): string {
   const [a, closing] = [r.after, r.closing_spending];
@@ -66,7 +81,7 @@ function answer(run: R): string {
     ? `the price level stays at ${p1}`
     : `the price level goes ${way(b.price_level, a.price_level)} from ${p0} to ${p1}`;
   return (
-    `${cause(run)}, so total spending ${more ? "rises" : "falls"} by ${billion(Math.abs(r.spending_change))}. ` +
+    `${cause(run)}${firstRound(run)}, so total spending ${more ? "rises" : "falls"} by ${billion(Math.abs(r.spending_change))}. ` +
     `${output}, and ${prices}. The government now has ${balance(r.budget_after)}.${gap(run)}`
   );
 }

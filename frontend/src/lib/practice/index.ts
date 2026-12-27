@@ -110,7 +110,11 @@ export function mark(q: Question, given: number): Mark {
   const same = (value: number, share = 0.01) =>
     near(given, value, share) || (!!q.size && near(-given, value, share));
   const margin = q.margin === undefined ? 0.01 : q.margin / Math.abs(q.answer);
-  if (same(q.answer, margin)) return { right: true, says: "Right." };
+  // "7.19e19" is as right as 7.19 where the unit box already says "× 10¹⁹".
+  const power = /^× 10([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/.exec(q.unit)?.[1];
+  const inFull =
+    power && q.answer * 10 ** Number([...power].map((c) => RAISED.indexOf(c)).join(""));
+  if (same(q.answer, margin) || (inFull && same(inFull))) return { right: true, says: "Right." };
   if (q.margin === undefined) {
     const two = shorter(q, 2);
     if (two !== null && same(two, 0))
@@ -122,8 +126,8 @@ export function mark(q: Question, given: number): Mark {
   if (near(-given, q.answer, margin)) return wrong("The size is right, but check the sign.");
   if (given !== 0) {
     const tens = Math.log10(Math.abs(given / q.answer));
-    const power = Math.round(tens);
-    if (power !== 0 && Math.abs(power) <= 12 && same(q.answer * 10 ** power))
+    const off = Math.round(tens);
+    if (off !== 0 && Math.abs(off) <= 12 && same(q.answer * 10 ** off))
       return wrong("The digits are right, but the decimal point is not. Check the units.");
   }
   if (same(q.answer, 0.05))

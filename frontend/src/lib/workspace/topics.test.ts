@@ -53,13 +53,32 @@ describe("changeSentence, on settings beside the headline", () => {
     ).toContain("The swing the drive keeps up went from none without a drive to 0.4 m.");
   });
 
+  it("says a number stayed the same without calling a tiny change none", () => {
+    const same = after("physics.foundations.standing_waves", (r) => {
+      r.parameters.harmonic = 3;
+    });
+    expect(same).toContain("Frequency of this harmonic stayed at 440 Hz");
+    expect(same).not.toContain("6 figures");
+  });
+
+  it("inequality: names a switch to tax bands and back", () => {
+    const flat = JSON.parse(
+      readFileSync("public/starting/economy.foundations.inequality.json", "utf8"),
+    ).response;
+    const banded = structuredClone(flat);
+    const inputs = banded.parameters ?? banded.setup;
+    inputs.bands = { allowance: 10000, basic_rate: 0.2, higher_rate: 0.4 };
+    expect(changeSentence(flat, banded, [])).toMatch(/^You switched to tax bands\./);
+    expect(changeSentence(banded, flat, [])).toMatch(/^You switched to one tax rate for everyone/);
+  });
+
   it("standing waves: compares the two harmonics", () => {
     expect(
       after("physics.foundations.standing_waves", (r) => {
         r.parameters.harmonic = 3;
         r.result.frequency = 660; // 3 × 220 Hz
       }),
-    ).toContain("Frequency of harmonic 3 went up from 440 Hz to 660 Hz.");
+    ).toContain("Frequency of this harmonic went up from 440 Hz to 660 Hz.");
   });
 
   it("market: elasticity settings are about PED, YED and what sellers take in", () => {

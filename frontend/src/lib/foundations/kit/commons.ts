@@ -40,11 +40,11 @@ function answer({ parameters: p, result: r }: R): string {
       : `${come} With only ${most}`;
   if (s.boats === 0)
     return `${rule} keeps every boat away, so all ${left} t of fish stay in the sea and nobody gains from them. With ${most}`;
-  const keeps = `${rule} leaves more fish in the sea: ${boats(s.boats)} fish instead of ${whole(free.boats)}, and ${left} t are left instead of ${before} t.`;
+  const keeps = `${rule} leaves more fish in the sea: ${boats(s.boats)} ${whole(s.boats) === "1" ? "fishes" : "fish"} instead of ${whole(free.boats)}, and ${left} t are left instead of ${before} t.`;
   if (near(s.boats, best.boats))
     return `${keeps} The catch then sells for ${money(s.surplus)} a year more than the boats cost, the most this sea can give.`;
   const now = `The catch then sells for ${money(s.surplus)} a year more than the boats cost.`;
-  return `${keeps} ${now} ${s.boats > best.boats ? "Fewer boats would give more" : "A few more boats would give more"}: up to ${money(best.surplus)}, with ${whole(best.boats)}.`;
+  return `${keeps} ${now} ${s.boats > best.boats ? "Fewer boats would give more" : "More boats would give more"}: up to ${money(best.surplus)}, with ${whole(best.boats)}.`;
 }
 
 const is = (policy: string) => (v: FormValues) => v.policy === policy;

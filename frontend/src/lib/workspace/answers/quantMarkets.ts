@@ -304,12 +304,22 @@ function outOfSampleStory(r: WalkForwardResponse): string {
   if (oos.sharpe === null || before === null) return first;
   return (
     first +
-    " Its Sharpe ratio, which sets gains against ups and downs, went from " +
-    `${train.length > 1 ? "an average of " : ""}${num(before, 2)} on the old prices to ${num(oos.sharpe, 2)} on the new ones.` +
+    " Its Sharpe ratio (gains against ups and downs) went from " +
+    `${num(before, 2)}${train.length > 1 ? " on average" : ""} on the old prices to ${num(oos.sharpe, 2)}.` +
     (oos.sharpe < before - 0.05
-      ? " A drop is common, because the settings were picked to suit the old prices."
-      : " It didn't drop this time, but one stretch of prices proves little.")
+      ? " A drop is common: the settings suit the old prices."
+      : " It didn't drop this time.") +
+    howSure(r)
   );
+}
+
+/** The new prices are one sample too: the usual range for the ratio, and whether 0 is in it. */
+function howSure(r: WalkForwardResponse): string {
+  const range = r.uncertainty.lo_interval;
+  if (!range) return " One stretch of prices proves little.";
+  const [low, high] = range;
+  const ends = ` Its 95% range, ${num(low, 2)} to ${num(high, 2)}, `;
+  return ends + (low <= 0 && high >= 0 ? "includes 0, so it could be luck." : "leaves out 0.");
 }
 
 // -------------------------------------------------------------------- Sharpe ratio coverage

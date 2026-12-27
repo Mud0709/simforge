@@ -48,6 +48,10 @@ const FORMULA = "From exact formulas";
 /** The perfect eight turns by a billionth of a degree, which is rounding. */
 export const noTinyTurn = (degrees: number) => (Math.abs(degrees) < 1e-6 ? 0 : degrees);
 
+/** A gap that has closed is 0, not the 3 × 10⁻¹⁷ that rounding leaves of the first period's. */
+const atRest = (gap: number, first: { impact_output_gap: number }) =>
+  Math.abs(gap) < 1e-13 * Math.max(1, Math.abs(first.impact_output_gap)) ? 0 : gap;
+
 const SWING_SIZE = "The size of each swing compared with the one before";
 const DRIVEN = "The swing the drive keeps up";
 const SURFACE = ["Field strength at the surface", "Escape speed from the surface"];
@@ -362,7 +366,7 @@ export function readings(r: ModelResponse): Readings | null {
       items: [
         { label: "Long-run change in price level", value: s.long_run_price_change },
         { label: "First-period output gap", value: s.impact_output_gap },
-        { label: "Output gap at the end", value: s.final_output_gap },
+        { label: "Output gap at the end", value: atRest(s.final_output_gap, s) },
         { label: "Adjustment half-life", value: s.adjustment_half_life, unit: "periods" },
       ],
       how: "From formulas, in log points (the gap at the end is step by step)",
@@ -671,10 +675,14 @@ function leaves(value: unknown, path: string, out: Record<string, unknown>) {
 const WHOLE =
   /(^|\.)(values|columns|predictors|robust|methods|lookback|fast|slow|window|entry|missing_markers)$/;
 
+/** How many points the page asked for to draw the run: nobody set it, and it changes no answer. */
+const DRAWN = /(^|\.)n_samples$/;
+
 const inputs = (r: ModelResponse) => {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(inputFields(r)))
-    if (WHOLE.test(k)) out[k] = v;
+    if (DRAWN.test(k)) continue;
+    else if (WHOLE.test(k)) out[k] = v;
     else leaves(v, k, out);
   return out;
 };
@@ -694,7 +702,8 @@ function movement(before: Reading, now: Reading): string {
     const [a, b] = [readingText(before, sig), readingText(now, sig)];
     if (a !== b) return `went ${way} from ${a} to ${b}`;
   }
-  return `is still ${readingText(now, 6)} to 6 figures`;
+  const text = readingText(now, 6);
+  return differ(before.value, now.value) ? `stayed at ${text}, to 6 figures` : `stayed at ${text}`;
 }
 
 /** The inputs that differ between two runs of one model, or null when there is nothing to compare. */
@@ -750,7 +759,7 @@ export const hasOwnBefore = (r: ModelResponse) =>
   /^(economy\.(?!nk3\.monte_carlo$)|quant\.foundations\.probability$)/.test(r.model.id);
 
 const sinceLastRun = (r: ModelResponse, effect: string) =>
-  hasOwnBefore(r) && !/ is (still|the same as before)/.test(effect)
+  hasOwnBefore(r) && !/ is the same as before|, to 6 figures/.test(effect)
     ? effect.replace(/\.$/, " since your last run.")
     : effect;
 
@@ -874,6 +883,13 @@ export function changeSentence(
       (c) => c !== kind && c.from != null && c.to != null && !comes(c.key),
     );
     return `You switched to “${option.label}”${others ? ", and other settings changed too" : ""}. ${effect}`.trim();
+  }
+
+  // Tax bands are one choice with three numbers of its own, which come and go with it.
+  if (changed.every((c) => /(^|\.)bands(\.|$)/.test(c.key))) {
+    if (changed.every((c) => c.from == null)) return `You switched to tax bands. ${effect}`.trim();
+    if (changed.every((c) => c.to == null))
+      return `You switched to one tax rate for everyone. ${effect}`.trim();
   }
 
   const shock = shockChange(changed, current);

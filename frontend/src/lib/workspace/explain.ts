@@ -118,18 +118,18 @@ function solowStory(r: SolowResponse): string | null {
     const ahead = gap.findIndex((g, t) => t > start && g > 0);
     if (last > 0 && ahead > 0)
       return (
-        "Saving more does make this country richer, but only up to a point. People consume less " +
+        "Saving more lets people consume more in the end, but only up to a point. They consume less " +
         `straight away, pull ahead in year ${year(ahead)}, and then the gain levels off, because ` +
         "each extra machine adds less than the one before."
       );
     if (last < 0 && betterInTheEnd)
       return (
-        `Saving more hasn't made this country richer yet. In year ${end} people still consume ` +
+        `Saving more hasn't paid off for people yet. In year ${end} they still consume ` +
         `${less} than they would have. The extra machines pay off later, so run it for more years.`
       );
     if (last < 0)
       return (
-        `Saving more didn't make this country richer. In year ${end} people consume ${less} than ` +
+        `Saving more made the country produce more, but people consume less: ${less} in year ${end} than ` +
         "they would have, and they never catch up. There are now so many machines that keeping " +
         "them all running takes more than the extra ones add."
       );
@@ -138,18 +138,19 @@ function solowStory(r: SolowResponse): string | null {
   const behind = gap.findIndex((g, t) => t > start && g < 0);
   if (last < 0 && behind > 0)
     return (
-      "Saving less made this country richer only for a while. People consume more at first. But " +
+      "Saving less paid off for people only for a while. They consume more at first. But " +
       `old machines wear out and not all of them get replaced, so from year ${year(behind)} they ` +
       "consume less than they would have."
     );
   if (last > 0 && !betterInTheEnd)
     return (
-      "Saving less has made this country richer so far, but it won't last. Old machines wear out " +
+      "Saving less lets people consume more so far, but it won't last. Old machines wear out " +
       "and not all of them get replaced. Run it for more years to see consumption fall behind."
     );
   if (last > 0)
     return (
-      "Saving less made this country richer, now and later. It was saving too much: keeping all " +
+      "Saving less lets people consume more, now and later, although the country produces less. " +
+      "It was saving too much: keeping all " +
       "its machines running took more than the last ones added."
     );
   return null;

@@ -576,17 +576,17 @@ export function OverfitLab() {
   const columns = useColumns();
   const [column, setColumn] = useState("");
   const [timeColumn, setTimeColumn] = useState("");
-  const [kind, setKind] = useState<GridKind>("momentum");
+  const [kind, setKind] = useState<GridKind>("mean_reversion");
   // Each rule keeps its own list: a 1-period lookback is fine, a 1-period average is not.
   const [lists, setLists] = useState<Record<GridKind, string>>({
     momentum: "1, 5, 10, 20, 40, 60, 120",
     ma_crossover: "5, 10, 20, 40",
-    mean_reversion: "5, 10, 20, 40",
+    mean_reversion: "10, 20",
   });
   const a = lists[kind];
   const setA = (text: string, of: GridKind = kind) => setLists((was) => ({ ...was, [of]: text }));
   const [b, setB] = useState("50, 100, 200");
-  const [entry, setEntry] = useState("1, 1.5, 2");
+  const [entry, setEntry] = useState("0.5, 1, 1.5, 2");
   const [share, setShare] = useState("0.7");
   const [direction, setDirection] = useState<Direction>("long_only");
   const [costText, setCostText] = useState("10");

@@ -381,7 +381,7 @@ function olsStory(r: OlsResponse): string | null {
     second =
       low !== null && high !== null && low <= 0 && high >= 0
         ? ` The slope's ${percent(r.confidence)} interval, ${amount(low)} to ${amount(high)}, ` +
-          "includes 0, so there may be no straight-line link. Look at the scatter for a curve."
+          "includes 0, so there may be no straight-line link."
         : ` On average, 1 more in ${quoted(slope.name)} goes with ${amount(Math.abs(slope.estimate))} ` +
           `${slope.estimate < 0 ? "less" : "more"} in ${y}.`;
   } else if (!one && fit.f_p !== null && fit.f_p > 1 - r.confidence) {
@@ -393,7 +393,22 @@ function olsStory(r: OlsResponse): string | null {
       (robust
         ? `read the robust error bars (${robust}) instead of the usual ones.`
         : "the usual error bars can be wrong.");
-  return first + second + third;
+  return first + second + third + caution(r);
+}
+
+/** What a good fit doesn't show, starting with what this run's own diagnostics say. */
+function caution(r: OlsResponse): string {
+  const top = r.cooks.reduce<OlsResponse["cooks"][number] | null>(
+    (a, b) => (a && a.distance >= b.distance ? a : b),
+    null,
+  );
+  // Above 1 is the usual rule of thumb for a row that decides the fit by itself.
+  if (top && top.distance > 1)
+    return ` One row (${top.row} in the file) moves this fit a lot, so check it.`;
+  const dw = r.durbin_watson?.statistic;
+  if (dw != null && dw < 1)
+    return " Neighbouring rows miss in the same direction, so even series with no link could fit this well.";
+  return " A good fit doesn't show what causes what.";
 }
 
 function olsCoverageStory(r: OlsCoverageResponse): string | null {

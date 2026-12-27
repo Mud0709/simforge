@@ -64,8 +64,8 @@ describe("what a change is called on the Quant pages", () => {
     expect(sentence("quant.stats.ols", (r) => (r.confidence = 0.9))).toMatch(
       /^You changed the confidence level from 95% to 90%\./,
     );
-    expect(sentence("quant.backtest.overfit", (r) => (r.settings.grid.lookback = [5, 10]))).toMatch(
-      /^You changed the lookback from 1, 5, 10, 20, 40, 60, 120 to 5, 10\./,
+    expect(sentence("quant.backtest.overfit", (r) => (r.settings.grid.window = [5, 40]))).toMatch(
+      /^You changed the window from 10, 20 to 5, 40\./,
     );
   });
 

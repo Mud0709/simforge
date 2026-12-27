@@ -34,6 +34,16 @@ function share(f: number): string {
   return percent(f);
 }
 
+/**
+ * Whether a mass too damped to swing goes past the middle all the same. With no push and
+ * β = √(γ² − ω₀²), x(t) changes sign once if v₀/x₀ < −(γ + β), and never otherwise.
+ */
+function crossesOnce({ parameters: p, derived: d }: OscillatorResponse): boolean {
+  const [x0, v0] = [p.initial_displacement!, p.initial_velocity!];
+  const beta = Math.sqrt(Math.max(0, d.damping_rate ** 2 - d.natural_angular_frequency ** 2));
+  return x0 !== 0 && v0 / x0 < -(d.damping_rate + beta) * (1 + 1e-9);
+}
+
 function swing(r: OscillatorResponse): string | null {
   const { parameters: p, derived: d, steady_state: steady } = r;
   const push = p.drive_amplitude ?? 0;
@@ -93,12 +103,24 @@ function swing(r: OscillatorResponse): string | null {
         "as the first."
       );
     case "critically_damped":
+      if (crossesOnce(r))
+        return (
+          "Damping makes a swing die out, and here there is just enough to stop the mass swinging " +
+          "to and fro. It starts fast enough to go past the middle once, then comes back and stops " +
+          `there. With any less than ${limit}, it would swing.`
+        );
       return (
         "Damping makes a swing die out, and here there is just enough to stop the mass swinging " +
         `at all. It goes back to the middle and stays there. With any less than ${limit}, it ` +
         "would swing."
       );
     case "overdamped":
+      if (crossesOnce(r))
+        return (
+          "Damping makes a swing die out, and here there is so much that the mass can't swing to " +
+          "and fro. It starts fast enough to go past the middle once, then drags itself back and " +
+          `stops there. With less than ${limit} of damping, it would swing.`
+        );
       return (
         "Damping makes a swing die out, and here there is so much that the mass never swings at " +
         "all. It drags itself back to the middle and stops there. With less than " +

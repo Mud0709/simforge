@@ -200,7 +200,8 @@ function Accuracy({ result }: { result: ForecastResponse }) {
         {ev.origins.length} origins, from {ev.origins[0]} values of training to{" "}
         {ev.origins[ev.origins.length - 1]}. At each one every method is refitted on the values up
         to it only and forecasts the next {result.resolved.horizon}. MASE divides each error by the
-        in-sample {bench} error of that training window: below 1 beats it on average.
+        usual one-step miss of {bench} in that training window, so forecasts further ahead can score
+        above 1 and still be good. Compare the methods with each other: lower is better.
       </p>
       <div className="table-scroll">
         <table className="data-table">

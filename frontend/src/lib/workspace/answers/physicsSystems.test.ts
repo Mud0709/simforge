@@ -58,6 +58,15 @@ describe("what makes a swing die out", () => {
     expect(spring({ b: 10 })).toMatch(/just enough.*any less than 10 kg\/s/);
     expect(spring({ b: 40 })).toMatch(/never swings at all.*less than 10 kg\/s/);
   });
+  it("says when a push sends a heavily damped mass past the middle once", () => {
+    // x = (x₀ + (v₀ + 5x₀)t)e^(−5t) at b = 10: it crosses 0 only if v₀ < −0.5 m/s for x₀ = 0.1.
+    expect(spring({ b: 10, v0: -0.6 })).toContain("go past the middle once");
+    for (const v0 of [-0.4, 0.6]) expect(spring({ b: 10, v0 })).not.toContain("once");
+    // At b = 26 the slow and fast rates are 1 and 25 per second: the limit is v₀ = −2.5 m/s.
+    expect(spring({ b: 26, v0: -2.6 })).toContain("go past the middle once");
+    expect(spring({ b: 26, v0: -2.4 })).not.toContain("once");
+    expect(spring({ b: 26, x0: -0.1, v0: 2.6 })).toContain("go past the middle once");
+  });
   it("says when nothing moves", () => {
     expect(spring({ x0: 0 })).toMatch(/^There is no swing.*nothing pushes it/);
     // F/k = 2.5/25 = 0.1 m: the push holds the spring exactly where the mass starts.

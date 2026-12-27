@@ -4601,6 +4601,7 @@
     "ask": "A rod 0.5 m long moves at 6 m/s straight across a field of 0.2 T. How large is the emf between its ends?",
     "unit": "V",
     "answer": 0.6,
+    "size": true,
     "steps": [
       {
         "say": "Use ε = BvL",

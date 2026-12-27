@@ -12,6 +12,9 @@ export const REACTIONS = {
   xenon_strontium: "Xenon-140, strontium-94 and 2 neutrons",
 };
 
+/** The fuel follows from the reactor's heat, which only a steady reaction keeps up. */
+const held = (r: R["result"]) => (r.behaviour === "steady" ? "" : ", if it ran steadily");
+
 function answer({ parameters: p, result: r }: R): string {
   const k = r.multiplication;
   const last = r.generations.at(-1)!.fissions;
@@ -109,7 +112,12 @@ export const fission: KitModule<R> = {
         unit: r.steady_rods === null ? undefined : "%",
       },
       { label: "Energy of one fission", value: r.energy, unit: "MeV" },
-      { label: "Uranium-235 used in a day", value: r.fuel_per_day, unit: "kg" },
+      {
+        id: "Fuel",
+        label: `Uranium-235 used in a day${held(r)}`,
+        value: r.fuel_per_day,
+        unit: "kg",
+      },
     ],
     how: "Exact formulas; one reaction drawn at random",
     about: { seed: "The reaction drawn, on the graph" },
@@ -169,8 +177,8 @@ export const fission: KitModule<R> = {
         ["Energy of one fission (MeV)", r.energy],
         ["The same (10⁻¹¹ J)", r.energy_joules],
         ["Energy of 1 kg of uranium-235", `${compact(r.energy_per_kilogram * 1e13)} J`],
-        ["Fissions a second", compact(r.fissions_per_second * 1e19)],
-        ["Uranium-235 used in a day (kg)", r.fuel_per_day],
+        [`Fissions a second${held(r)}`, compact(r.fissions_per_second * 1e19)],
+        [`Uranium-235 used in a day${held(r)} (kg)`, r.fuel_per_day],
       ],
     },
     {

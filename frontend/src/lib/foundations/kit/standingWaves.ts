@@ -68,14 +68,9 @@ export const standingWaves: KitModule<R> = {
       ? { harmonic: String(Math.max(1, Number(v.harmonic) - 1)) }
       : {},
   before: "Choose an instrument and run. The standing wave appears here.",
-  readings: ({ parameters: p, result: r }) => ({
+  readings: ({ result: r }) => ({
     items: [
-      {
-        id: "Frequency",
-        label: `Frequency of harmonic ${p.harmonic}`,
-        value: r.frequency,
-        unit: "Hz",
-      },
+      { label: "Frequency of this harmonic", value: r.frequency, unit: "Hz" },
       { label: "Wavelength", value: r.wavelength, unit: "m" },
       { label: "Lowest frequency", value: r.first_harmonic, unit: "Hz" },
       { label: "Nodes", value: r.nodes.length },

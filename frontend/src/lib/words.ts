@@ -133,7 +133,7 @@ export const WORDS = {
   stl: ["STL", "Splits a series into a slow trend, a repeating season and whatever is left."],
   mase: [
     "MASE",
-    "The average miss, divided by the usual miss of just repeating the last value (or last season's). Below 1 beats that.",
+    "The average miss, divided by the usual miss of just repeating the last value (or last season's) one step ahead. Lower is better: compare it with the other methods' scores.",
   ],
   aic: [
     "AIC",

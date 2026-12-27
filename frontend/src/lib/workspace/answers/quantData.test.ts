@@ -368,6 +368,8 @@ describe("how much the line explains", () => {
     slope?: number;
     usual?: [number, number];
     robust?: { type: string; se: number | null; low?: number; high?: number }[];
+    cooks?: { row: number; distance: number }[];
+    dw?: number | null;
   };
   const fit = (o: O) => {
     const robust = o.robust ?? [{ type: "HC3", se: 1, low: 1, high: 3 }];
@@ -392,18 +394,30 @@ describe("how much the line explains", () => {
         f_p: o.f_p ?? 0.001,
       },
       tests: [{ id: "breusch_pagan", p_value: o.bp === undefined ? 0.5 : o.bp }],
+      cooks: o.cooks ?? [{ row: 4, distance: 0.2 }],
+      durbin_watson: o.dw == null ? null : { statistic: o.dw },
     });
   };
 
+  it("warns about what this fit can't show: one strong row, drift, or no cause", () => {
+    const strong = [
+      { row: 4, distance: 0.2 },
+      { row: 9, distance: 1.3 },
+    ];
+    expect(fit({ cooks: strong, dw: 0.1 })).toContain("One row (9 in the file) moves this fit");
+    expect(fit({ dw: 0.1 })).toContain("even series with no link could fit this well");
+    for (const dw of [2, null]) expect(fit({ dw })).toMatch(/doesn't show what causes what/);
+  });
+
   it("gives R² as a share, and the slope in the columns' own units", () => {
-    expect(fit({})).toBe(
-      "The line explains about 60% of the ups and downs in “y”. On average, 1 more in “x” goes with 2 more in “y”.",
+    expect(fit({})).toMatch(
+      /^The line explains about 60% of the ups and downs in “y”\. On average, 1 more in “x” goes with 2 more in “y”\. /,
     );
     expect(fit({ slope: -0.5, usual: [-1, -0.1] })).toContain("goes with 0.5 less in “y”");
     expect(fit({ r2: 0.002 })).toContain("less than 1%");
     expect(fit({ r2: 0.9999 })).toContain("more than 99%");
     expect(fit({ usual: [-0.3, 1.5] })).toContain(
-      "The slope's 95% interval, −0.3 to 1.5, includes 0, so there may be no straight-line link. Look at the scatter for a curve.",
+      "The slope's 95% interval, −0.3 to 1.5, includes 0, so there may be no straight-line link.",
     );
     expect(fit({ slope: 2e9, usual: [1e9, 3e9] })).toContain("goes with 2e9 more");
   });
@@ -419,7 +433,9 @@ describe("how much the line explains", () => {
   });
 
   it("handles several columns, an exact fit, a flat response and no intercept", () => {
-    expect(fit({ predictors: 3 })).toMatch(/^Your 3 columns together explain about 60%.*“y”\.$/);
+    expect(fit({ predictors: 3 })).toMatch(
+      /^Your 3 columns together explain about 60%.*“y”\. A good/,
+    );
     expect(fit({ predictors: 3, f_p: 0.3 })).toContain("could explain that much by luck");
     expect(fit({ r2: 1, perfect: true })).toMatch(/^The line explains all of “y”/);
     expect(fit({ r2: null, perfect: true })).toMatch(/^There is nothing for the line to explain/);
