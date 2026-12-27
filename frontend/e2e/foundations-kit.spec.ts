@@ -58,7 +58,11 @@ const PAGES: [path: string, answer: RegExp, letters: number][] = [
     1,
   ],
   // One point off adds 20 + 30 to spending; half of it becomes output on the sloping part.
-  ["economy/monetary-policy", /^Cutting the interest rate.*\$935 billion.*\$960 billion/, 2],
+  [
+    "economy/monetary-policy",
+    /^This is expansionary policy: cutting the interest rate.*\$935 billion.*\$960 billion/,
+    2,
+  ],
   // 8000/(2000 x 1%) = 400 t is where a boat breaks even; half as many boats leave 700 t.
   ["economy/commons", /^Shared fish run low.*24 boats ?, with 400 t.*12 boats.*700 t.*\$72,000/, 2],
   // Two points under the natural rate add two points of inflation.
