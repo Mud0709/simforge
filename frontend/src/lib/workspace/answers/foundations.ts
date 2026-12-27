@@ -369,6 +369,15 @@ function market({ parameters, before: b, after: a, at_price: at }: MarketRespons
   );
 }
 
+/** Who carries more of a tax, and the word for why. */
+function burden(r: InterventionResponse): string {
+  const share = r.incidence?.consumer_share;
+  if (share == null || Math.abs(share - 0.5) < 0.005) return "";
+  return share > 0.5
+    ? ", as demand is less elastic than supply"
+    : ", as supply is less elastic than demand";
+}
+
 function intervention(r: InterventionResponse): string | null {
   const { before: b, after: a } = r;
   const { kind } = r.summary;
@@ -421,7 +430,7 @@ function intervention(r: InterventionResponse): string | null {
         : ". ") +
       `Buyers ` +
       `pay ${unit(b.consumer_price, a.consumer_price)} more per unit and sellers keep ` +
-      `${unit(b.producer_price, a.producer_price)} less.` +
+      `${unit(b.producer_price, a.producer_price)} less${burden(r)}.` +
       (waste
         ? ` Together they lose ${waste} more than the government gets, because fewer units are traded: that is the welfare loss.`
         : "")

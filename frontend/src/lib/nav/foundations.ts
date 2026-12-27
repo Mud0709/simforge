@@ -64,7 +64,7 @@ export const PHYSICS: readonly ModuleCard[] = [
   },
   {
     name: "Gravitational fields and circular orbits",
-    syllabus: "D.1 (SL; potential, energy and escape speed HL)",
+    syllabus: "D.1 (SL; orbital speed, potential, energy and escape speed HL)",
     href: "/foundations/physics/gravity",
     question: "How does gravity change with distance?",
     description:
@@ -256,7 +256,7 @@ export const PHYSICS: readonly ModuleCard[] = [
   },
   {
     name: "Background count and decay chains",
-    syllabus: "E.3 (SL and HL)",
+    syllabus: "E.3 (SL and HL; decay chain is an extension)",
     href: "/foundations/physics/background",
     question: "What else is decaying?",
     description:
@@ -370,7 +370,7 @@ export const ECONOMICS: readonly ModuleCard[] = [
   },
   {
     name: "Exchange rates",
-    syllabus: "4.5 (fixed rates HL)",
+    syllabus: "4.5 (comparing systems HL)",
     href: "/foundations/economy/exchange-rate",
     question: "What makes a currency stronger?",
     description:

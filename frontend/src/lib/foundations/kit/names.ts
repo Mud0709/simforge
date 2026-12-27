@@ -39,7 +39,11 @@ function along(xs: number[], ys: number[], n = 24): Spot[] {
  * The chart's layout with a name on each line in `names`. Each goes at the point of its line that
  * is furthest from the names already placed, from the other named lines and from the marked points.
  */
-export function named({ data, layout, names }: ChartSpec): Partial<Layout> {
+export function named({
+  data,
+  layout,
+  names,
+}: Pick<ChartSpec, "data" | "layout" | "names">): Partial<Layout> {
   if (!names) return layout;
   // A name on a logarithmic axis is placed by the power of ten.
   const log = layout.xaxis?.type === "log";

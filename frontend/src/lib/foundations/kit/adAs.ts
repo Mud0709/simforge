@@ -1,4 +1,5 @@
 /** IB Foundations E5: the AD-AS diagram (Econ 3.2). */
+import { guides } from "@/lib/charts/guides";
 import { INK } from "@/lib/charts/ink";
 import { spec } from "@/lib/fields";
 import type { Rule } from "@/lib/workspace/points";
@@ -70,7 +71,7 @@ function answer({ parameters: p, result: r }: R): string {
   if (!outputMoved)
     return (
       `${more} spending only means ${spent > 0 ? "higher" : "lower"} prices here: ${prices}, and ${output}. ` +
-      "Everyone who wants a job already has one, so firms can't make more than this."
+      "The economy is at full employment, so firms can't make more than this."
     );
   return (
     `${more} spending changes both here: ${output}, and ${prices}. ` +
@@ -95,50 +96,94 @@ function outputs(lines: Lines): [number, number] {
   return [low - 0.05 * (high - low), high + 0.05 * (high - low)];
 }
 
+/**
+ * Where short-run supply ends up once wages have changed: through the long-run point, with the slope
+ * it had. The model gives only that point.
+ */
+function settled(lines: Lines): Lines {
+  const now = lines.find((l) => l.id === "as_after") ?? lines.find((l) => l.id === "as");
+  const end = lines.find((l) => l.id === "long_run");
+  if (!now || !end) return [];
+  const [x, y] = [end.x.at(-1)!, end.y.at(-1)!];
+  const [x0, x1, y0, y1] = [now.x[0]!, now.x.at(-1)!, now.y[0]!, now.y.at(-1)!];
+  const by = y - (y0 + ((x - x0) * (y1 - y0)) / (x1 - x0));
+  if (Math.abs(by) < 1e-6 * Math.abs(y)) return [];
+  return [
+    {
+      id: "as_settled",
+      label: "Short-run supply in the long run",
+      x: now.x,
+      y: now.y.map((v) => v + by),
+    },
+  ];
+}
+
 /** The AD-AS diagram, also drawn by the monetary policy page. */
-export const diagram = (lines: Lines): ChartSpec => ({
-  tab: "Diagram",
-  title: "Demand and supply in the whole economy",
-  data: traces(lines, {
-    ad: {
-      kind: "line",
-      colour: COLOURS.blue,
-      dash: hasLine(lines, "ad_after") ? "dash" : undefined,
+export function diagram(given: Lines): ChartSpec {
+  const lines = [...given, ...settled(given)];
+  const long = hasLine(lines, "as_settled");
+  const moved = hasLine(lines, "as_after");
+  const at = lines.find((l) => l.id === "points");
+  const heights = given.flatMap((l) => l.y);
+  const [low, high] = [Math.min(...heights), Math.max(...heights)];
+  const x = outputs(lines);
+  const y: [number, number] = [low - 0.05 * (high - low), high + 0.05 * (high - low)];
+  return {
+    tab: "Diagram",
+    title: "Demand and supply in the whole economy",
+    data: traces(lines, {
+      ad: {
+        kind: "line",
+        colour: COLOURS.blue,
+        dash: hasLine(lines, "ad_after") ? "dash" : undefined,
+      },
+      ad_after: { kind: "line", colour: COLOURS.blue },
+      as: {
+        kind: "line",
+        colour: COLOURS.orange,
+        dash: hasLine(lines, "as_after") ? "dash" : undefined,
+      },
+      as_after: { kind: "line", colour: COLOURS.orange },
+      as_settled: { kind: "line", colour: COLOURS.orange, dash: "dot" },
+      lras: {
+        kind: "line",
+        colour: COLOURS.grey,
+        dash: hasLine(lines, "lras_after") ? "dash" : undefined,
+      },
+      lras_after: { kind: "line", colour: COLOURS.grey },
+      points: { kind: "dots", colour: INK },
+      long_run: { kind: "dots", colour: COLOURS.green },
+    }),
+    layout: {
+      xaxis: { title: { text: "Real output ($ billion)" }, range: x },
+      yaxis: { title: { text: "Price level (index)" }, range: y },
+      ...guides(
+        [1, 0].flatMap((k) =>
+          at ? [{ x: at.x[k]!, y: at.y[k]!, side: `PL${"₁₂"[k]}`, foot: `Y${"₁₂"[k]}` }] : [],
+        ),
+        [x[1], y[1]],
+        [x[0], y[0]],
+      ),
     },
-    ad_after: { kind: "line", colour: COLOURS.blue },
-    as: {
-      kind: "line",
-      colour: COLOURS.orange,
-      dash: hasLine(lines, "as_after") ? "dash" : undefined,
+    names: {
+      "Demand before": hasLine(lines, "ad_after") ? "AD₁" : "AD",
+      "Demand after": "AD₂",
+      Supply: "AS",
+      "Supply before": "AS₁",
+      "Supply after": "AS₂",
+      "Short-run supply": long ? "SRAS₁" : "SRAS",
+      "Short-run supply in the long run": moved ? "SRAS₃" : "SRAS₂",
+      "Short-run supply before": "SRAS₁",
+      "Short-run supply after": "SRAS₂",
+      "Long-run supply": "LRAS",
+      "Long-run supply before": "LRAS₁",
+      "Long-run supply after": "LRAS₂",
     },
-    as_after: { kind: "line", colour: COLOURS.orange },
-    lras: {
-      kind: "line",
-      colour: COLOURS.grey,
-      dash: hasLine(lines, "lras_after") ? "dash" : undefined,
-    },
-    lras_after: { kind: "line", colour: COLOURS.grey },
-    points: { kind: "dots", colour: INK },
-    long_run: { kind: "dots", colour: COLOURS.green },
-  }),
-  layout: {
-    xaxis: { title: { text: "Real output ($ billion)" }, range: outputs(lines) },
-    yaxis: { title: { text: "Price level (index)" } },
-  },
-  names: {
-    "Demand before": hasLine(lines, "ad_after") ? "AD₁" : "AD",
-    "Demand after": "AD₂",
-    Supply: "AS",
-    "Supply before": "AS₁",
-    "Supply after": "AS₂",
-    "Short-run supply": "SRAS",
-    "Short-run supply before": "SRAS₁",
-    "Short-run supply after": "SRAS₂",
-    "Long-run supply": "LRAS",
-    "Long-run supply before": "LRAS₁",
-    "Long-run supply after": "LRAS₂",
-  },
-});
+    note: long
+      ? "The dotted line is short-run supply once wages have changed, back at full employment."
+      : undefined,
+  };
+}
 /** Where an answer's "from ... to ..." is on that diagram. */
 export const diagramMarks: readonly Rule[] = [
   { chart: "Demand and supply", phrase: /from \$[\d.,]+ billion/, trace: "Equil", at: () => 0 },

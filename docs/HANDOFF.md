@@ -37,6 +37,12 @@ settings that survive a reload, reset). #111 to #115 are merged.
 - `e2e/complete-review.spec.ts` has a browser test for the worst ones. Its first test types key by key: `fill()` can't catch
   faults that happen while typing.
 
+## On `fix/exam-diagrams`: diagrams and wording that the exam asks for (2026-12-27)
+- Curve names and dotted guides on the IB economics graphs, the policy line on externalities, SRAS after wages settle, and
+  the diagram right under the answer. Price axes frame the market when demand is very inelastic.
+- Contractionary and expansionary policy are named; fixed exchange rates are no longer marked HL; orbital speed, largest SHM
+  speed and Doppler calculations are; Lenz's law is about the change in flux.
+
 ## Before it: the missing IB topics (2026-12-25)
 - **Economics and maths:** fiscal policy (E13, 3.6), market power (E14, 2.11 HL), inverse normal (Q7), refraction (P18, C.3).
 - **Climate, the atom and stars:** greenhouse effect (P19, B.2), energy levels and gold foil (P20, P21, E.1), fission

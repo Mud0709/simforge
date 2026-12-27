@@ -159,7 +159,7 @@
     "when": {
       "setup.kind": "circular_orbit"
     },
-    "ask": "A satellite circles the Earth 400 km above the ground. The Earth has mass 5.97 × 10²⁴ kg and radius 6.37 × 10⁶ m, and G = 6.67 × 10⁻¹¹ N m²/kg². How fast does it move?",
+    "ask": "A satellite circles the Earth 400 km above the ground. The Earth has mass 5.97 × 10²⁴ kg and radius 6.37 × 10⁶ m, and G = 6.67 × 10⁻¹¹ N m²/kg². How fast does it move (HL)?",
     "unit": "m/s",
     "answer": 7669,
     "steps": [
@@ -985,7 +985,7 @@
     "when": {
       "parameters.case": "source"
     },
-    "ask": "An ambulance drives away from you at 25 m/s with a 600 Hz siren. Sound travels at 340 m/s. What frequency do you hear?",
+    "ask": "An ambulance drives away from you at 25 m/s with a 600 Hz siren. Sound travels at 340 m/s. What frequency do you hear (HL)?",
     "unit": "Hz",
     "answer": 559,
     "margin": 1.5,
@@ -1019,7 +1019,7 @@
     "when": {
       "parameters.case": "observer"
     },
-    "ask": "You ride a motorbike at 30 m/s towards a siren sounding at 800 Hz. Sound travels at 340 m/s. What frequency do you hear?",
+    "ask": "You ride a motorbike at 30 m/s towards a siren sounding at 800 Hz. Sound travels at 340 m/s. What frequency do you hear (HL)?",
     "unit": "Hz",
     "answer": 871,
     "margin": 3,

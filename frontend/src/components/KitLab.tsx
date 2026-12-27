@@ -242,6 +242,7 @@ export function KitLab({ id }: { id: KitId }) {
       cases={cases}
       fields={numeric}
       scene={result && scene ? scene(result) : null}
+      diagramFirst={models[0]!.startsWith("economy.")}
       runButton={
         <>
           <button type="submit" form="lab-form" disabled={status === "running"}>

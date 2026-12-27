@@ -4,8 +4,10 @@ import type { Data } from "plotly.js";
 import { memo, useMemo } from "react";
 
 import type { MarketResponse } from "@/lib/api/client";
+import { guides } from "@/lib/charts/guides";
 import { INK } from "@/lib/charts/ink";
 import { formatSig } from "@/lib/format";
+import { named } from "@/lib/foundations/kit/names";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
@@ -104,6 +106,37 @@ function MarketChartsView({ result }: Props) {
     }
     return traces;
   }, [before, after, at, shifted, d, top]);
+
+  // Named as in an exam: D₁ and S₁ before the shift, P₁ and Q₁ at the crossing.
+  const diagramLayout = useMemo(() => {
+    const spots = shifted ? [before, after] : [after];
+    // The supply line goes on past the last buyer; the graph doesn't have to.
+    const width = 1.1 * Math.max(...spots.map((m) => m.demand_intercept), at.quantity_supplied);
+    const demand = before.demand_intercept !== after.demand_intercept;
+    const supply = before.supply_intercept !== after.supply_intercept;
+    return named({
+      data: diagram,
+      names: {
+        ...(demand && { "Demand before": "D₁" }),
+        ...(supply && { "Supply before": "S₁" }),
+        Demand: demand ? "D₂" : "D",
+        Supply: supply ? "S₂" : "S",
+      },
+      layout: {
+        xaxis: { title: { text: "Quantity (units per period)" }, range: [0, width] },
+        yaxis: { title: { text: "Price ($)" }, rangemode: "tozero" },
+        ...guides(
+          spots.map((m, i) => ({
+            x: m.equilibrium_quantity,
+            y: m.equilibrium_price,
+            side: `P${"₁₂"[i]}`,
+            foot: `Q${"₁₂"[i]}`,
+          })),
+          [width, Math.max(top, after.choke_price)],
+        ),
+      },
+    });
+  }, [diagram, before, after, at, shifted, top]);
 
   // The shift this run asked for: each curve starts where it was before.
   const slide = useMemo(
@@ -213,10 +246,7 @@ function MarketChartsView({ result }: Props) {
             title="Demand and supply"
             slide={slide}
             data={diagram}
-            layout={{
-              xaxis: { title: { text: "Quantity (units per period)" }, rangemode: "tozero" },
-              yaxis: { title: { text: "Price ($)" }, rangemode: "tozero" },
-            }}
+            layout={diagramLayout}
           />
           <p className="note">
             Grey lines are the curves before the shift, and dots mark each equilibrium. If you
