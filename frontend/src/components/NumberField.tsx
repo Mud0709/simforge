@@ -6,7 +6,8 @@ import type { NumericFieldSpec } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
 import { type Unit, type Units, inUnit, readable, toSi, unitFor } from "@/lib/units";
 import { sliderAt, sliderRange } from "@/lib/workspace/slider";
-import { Letter } from "./Letters";
+import { Letter } from "./Letter";
+import { Maths } from "./Maths";
 import { Asked } from "./asked";
 
 export function NumberField({
@@ -55,7 +56,7 @@ export function NumberField({
             <span className="sr-only">{field.letter}</span>
           </>
         ) : (
-          field.label
+          <Maths text={field.label} />
         )}{" "}
         {!field.units && field.unit && <span className="unit">({field.unit})</span>}
       </label>

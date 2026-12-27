@@ -1,4 +1,4 @@
-Last updated: 2026-12-27, batch D of the complete review, on `fix/settings-and-layout`
+Last updated: 2026-12-27, formulas drawn in proper notation, on `feature/formula-notation`
 Working branch: autopilot/working
 <!-- Overwrite after each meaningful task (skill simforge-status). Keep these headings: the
 start hook prints "Next action" and "Open decisions"; the fresh-session autopilot reads
@@ -9,8 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-#117 (`fix/misleading-results`) is merged. Merge, each once its CI is green: #119 (`fix/exam-diagrams`), #118
-(`feature/targets-and-links`), then #120 (`fix/settings-and-layout`), which contains both. Batches E (accessibility) and F of the review wait. #111 to #115 are merged.
+Merge `feature/formula-notation` once its CI is green. #111 to #120 are merged. Batches E (accessibility) and F of the
+complete review wait.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -27,6 +27,11 @@ other branch is warned by the start brief and shown this file from origin/<worki
   7 s on a cloud machine (it was 13 s) and longer on the public site.
 - **Cloud Playwright:** use `http://localhost:3000` as the base URL (127.0.0.1 never hydrates); a
   production build (`next build`, `next start`) runs the suite far faster than `next dev`.
+
+## On `feature/formula-notation`: formulas in proper notation (2026-12-27)
+- **Drawn, not typed:** stacked fractions, roots that cover their terms, powers and indices wherever a page shows a formula or
+  a worked calculation (`lib/maths/`, `Maths`, decision 49). No model or number changed.
+- **Still on one line:** graph titles, legends and dropdown lists, which hold plain text only.
 
 ## On `fix/settings-and-layout`: layout and not losing work (2026-12-27)
 - **Settings:** no box of their own to scroll, Run and Reset under them, one lesson setting at a time on a phone (decision 48).
@@ -56,17 +61,10 @@ other branch is warned by the start brief and shown this file from origin/<worki
 - Contractionary and expansionary policy are named; fixed exchange rates are no longer marked HL; orbital speed, largest SHM
   speed and Doppler calculations are; Lenz's law is about the change in flux.
 
-## Before it: the missing IB topics (2026-12-25)
-- **Economics and maths:** fiscal policy (E13, 3.6), market power (E14, 2.11 HL), inverse normal (Q7), refraction (P18, C.3).
-- **Climate, the atom and stars:** greenhouse effect (P19, B.2), energy levels and gold foil (P20, P21, E.1), fission
-  (P22, E.4), fusion and stars (P23, E.5).
-- **HL-only physics:** rotation (P24, A.4), relativity (P25, A.5), thermodynamics (P26, B.4), induction (P27, D.4), quantum
-  physics (P28, E.2). Every IB Physics subtopic has a page now.
-- **Not built:** payoff matrices for oligopoly (2.11), supply-side policy (3.7), and what each module lists in
-  `docs/IB_FOUNDATIONS.md`.
-- Each set had a fresh independent review; its findings are fixed on its branch.
+## Not built from the IB topics
+- Payoff matrices for oligopoly (2.11), supply-side policy (3.7), and what each module lists in `docs/IB_FOUNDATIONS.md`.
 
 ## Learning handoff
-- **What it is:** goals to reach, links that carry settings, and readings to graph, on top of the models already there.
-- **Key concept:** an inverse problem gives the result and asks for the settings; it can have more than one answer.
-- **Trade-off:** a link needs no server or account, but anyone can write one, so the page checks it like typed input.
+- **What it is:** a small reader that turns a typed formula into its structure, and draws that.
+- **Key concept:** parsing. A line of characters becomes a tree, and the order of operations decides its shape.
+- **Trade-off:** our own reader covers only the notation the site uses, but the drawn sum is the one that is tested.

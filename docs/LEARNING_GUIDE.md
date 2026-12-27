@@ -3011,6 +3011,15 @@ happens the line is left out.
 The practice questions follow the same idea. Each one is stored with its numbers, and a test runs the
 real model on them. If someone changes a question and forgets the answer, the test fails.
 
+**Drawing the formula.** On paper you write a fraction with one part over the other, and the root's bar covers
+everything under it. A computer stores `√(2E ÷ m)`, one character after another. To draw it, the page first has to
+work out its *structure*: a root, which contains a fraction, which has a top (`2E`) and a bottom (`m`). This step is
+called **parsing**, and the result is a tree (`lib/maths/parse.ts`). Drawing is then easy: each branch draws itself.
+
+The trap is that a drawing can change the meaning. `a ÷ b × c` means (a ÷ b) × c, so only `b` may go under the line.
+A test works out each sum twice, from the typed line and from the tree, and the two must match. *Check yourself:*
+where does `c` go when you draw `a ÷ (b × c)`?
+
 Units need the opposite care. The Sun's mass reads better as 1 than as 1.98841e30, but the form keeps the
 SI number, because saved runs are compared by their exact inputs. Only the box on screen is converted.
 

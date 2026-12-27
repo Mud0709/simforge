@@ -21,6 +21,7 @@ import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { Bench, BenchDetails } from "./Bench";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 import { ComparisonTable } from "./ComparisonTable";
 import { NumberField } from "./NumberField";
@@ -263,7 +264,9 @@ export function SweepPanel<R extends SweepResponse>({
                 {adapter.extraStats?.(sweep)}
               </dl>
               {adapter.notes?.(sweep)}
-              <p className="note">{sweep.method_note}</p>
+              <p className="note">
+                <Maths text={sweep.method_note} />
+              </p>
               {referenceRun && <SweepReference referenceRun={referenceRun} sweep={sweep} />}
               <CsvDownloads response={sweep} />
               {details?.(sweep)}

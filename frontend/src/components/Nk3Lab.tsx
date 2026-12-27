@@ -22,6 +22,7 @@ import { shockFields } from "@/lib/economy/costPush";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { formatSig } from "@/lib/format";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
+import { Maths } from "./Maths";
 import { Nk3Scene } from "./animation/Nk3Scene";
 import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
@@ -61,7 +62,7 @@ function StabilityHint({ sides }: { sides: ReturnType<typeof stability> }) {
   const { lhs, rhs } = sides;
   return (
     <p className="note">
-      Stability needs 0 &lt; κ·a·φ_π &lt; 2(1 − a·φ_x): here{" "}
+      Stability needs 0 &lt; <Maths text={"κ·a·φ_π < 2(1 − a·φ_x)"} />: here{" "}
       <span data-testid="stability-lhs">{formatSig(lhs)}</span> against{" "}
       <span data-testid="stability-rhs">{formatSig(rhs)}</span>, so the form is{" "}
       <strong data-testid="stability-hint">
@@ -228,12 +229,12 @@ export function Nk3Lab() {
             persistence ρ is the share still present next period (1 = permanent, 0 = one-off).
           </p>
           <p className="note">
-            Demand and fiscal shifts enter identically here (both move d_t). The label records the
-            cause.
+            Demand and fiscal shifts enter identically here (both move <Maths text={"d_t"} />
+            ). The label records the cause.
           </p>
           <p className="note">
-            Cost-push is an inflation shock: s_t adds to this period&apos;s inflation, so prices
-            rise while output falls. It must fade (persistence at most 0.9).
+            Cost-push is an inflation shock: <Maths text={"s_t"} /> adds to this period&apos;s
+            inflation, so prices rise while output falls. It must fade (persistence at most 0.9).
           </p>
           <StabilityHint sides={sides} />
         </MoreSettings>

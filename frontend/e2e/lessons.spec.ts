@@ -97,6 +97,8 @@ async function put(page: Page, value: string) {
     // Cleaning steps go in through the editor's own box for a written recipe.
     const json = asked.getByRole("textbox", { name: "Recipe JSON" });
     if (!(await json.isVisible())) await asked.getByText("Recipe as JSON").click();
+    // The box fills itself just after it opens, over anything typed before that.
+    await expect(json).not.toHaveValue("");
     await json.fill(value);
     await asked.getByRole("button", { name: "Load JSON" }).click();
     return;

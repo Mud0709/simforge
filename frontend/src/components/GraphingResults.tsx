@@ -9,6 +9,7 @@ import { formatSig } from "@/lib/format";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 
 const POINTS = INK;
@@ -116,7 +117,9 @@ export function GraphingSummary({ result }: Props) {
               </td>
             </tr>
             <tr>
-              <th scope="row">Gradient uncertainty Δm = (m_max − m_min)/2</th>
+              <th scope="row">
+                <Maths text={"Gradient uncertainty Δm = (m_max − m_min)/2"} />
+              </th>
               <td data-testid="gradient-uncertainty">
                 {formatSig(g.gradient_uncertainty)}
                 {m !== 0 && ` (${formatSig((100 * g.gradient_uncertainty) / Math.abs(m), 3)} %)`}
@@ -127,7 +130,9 @@ export function GraphingSummary({ result }: Props) {
               <td>{formatSig(g.gradient_uncertainty_largest_gap)}</td>
             </tr>
             <tr>
-              <th scope="row">Intercept uncertainty Δc = |c_max − c_min|/2</th>
+              <th scope="row">
+                <Maths text={"Intercept uncertainty Δc = |c_max − c_min|/2"} />
+              </th>
               <td>{formatSig(g.intercept_uncertainty)}</td>
             </tr>
             <tr>
@@ -146,7 +151,7 @@ export function GraphingSummary({ result }: Props) {
       </div>
       {result.notes.map((n) => (
         <p key={n} className="note">
-          {n}
+          <Maths text={n} />
         </p>
       ))}
       <CsvDownloads response={result} />

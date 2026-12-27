@@ -22,6 +22,7 @@ import { breakEven, Charts, num, pct } from "./BacktestLab";
 import { ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
 import { CoverageChart } from "./CoverageChart";
+import { Maths } from "./Maths";
 import { IntervalScene } from "./animation/IntervalScene";
 import { CsvDownloads } from "./CsvDownloads";
 import { Setting } from "./Setting";
@@ -183,7 +184,9 @@ function OosMetrics({ result }: { result: WalkForwardResponse }) {
         <tbody>
           {rows.map(([label, f]) => (
             <tr key={label}>
-              <th scope="row">{label}</th>
+              <th scope="row">
+                <Maths text={label} />
+              </th>
               <td>{f(result.out_of_sample)}</td>
               <td>{f(result.benchmark)}</td>
             </tr>
@@ -794,7 +797,9 @@ export function OutOfSampleLab() {
             {result.notes.length > 0 && (
               <ul data-testid="oos-notes">
                 {result.notes.map((n) => (
-                  <li key={n}>{n}</li>
+                  <li key={n}>
+                    <Maths text={n} />
+                  </li>
                 ))}
               </ul>
             )}
@@ -807,7 +812,9 @@ export function OutOfSampleLab() {
               <AssumptionsList assumptions={result.assumptions} />
               <h3>Checks</h3>
               <ChecksTable checks={result.checks} format={num} />
-              <p className="note">{result.method_note}</p>
+              <p className="note">
+                <Maths text={result.method_note} />
+              </p>
             </BenchDetails>
           </div>
         )}

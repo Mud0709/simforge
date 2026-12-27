@@ -9,6 +9,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 
 const RUN = "rgba(100, 116, 139, 0.35)";
@@ -146,7 +147,9 @@ export function DecaySummary({ result }: Props) {
                 <td data-testid={`estimate-${e.method}`}>
                   {e.value == null ? "none" : formatSig(e.value)}
                 </td>
-                <td>{e.note}</td>
+                <td>
+                  <Maths text={e.note} />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -157,7 +160,9 @@ export function DecaySummary({ result }: Props) {
         <table className="data-table">
           <tbody>
             <tr>
-              <th scope="row">Decay constant λ = ln 2/T½ (AHL)</th>
+              <th scope="row">
+                <Maths text={"Decay constant λ = ln 2/T½ (AHL)"} />
+              </th>
               <td>{formatSig(d.decay_constant)} per time unit</td>
             </tr>
             <tr>
@@ -181,7 +186,7 @@ export function DecaySummary({ result }: Props) {
       </div>
       {result.notes.map((n) => (
         <p key={n} className="note">
-          {n}
+          <Maths text={n} />
         </p>
       ))}
       <CsvDownloads response={result} />

@@ -18,6 +18,7 @@ import { ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
 import { Setting } from "./Setting";
@@ -194,9 +195,9 @@ function Autocorrelation({ result }: { result: SeriesResponse }) {
       />
       <BarsChart title="Partial autocorrelation" values={a.pacf} band={a.white_noise_band} />
       <p className="note">
-        Bands are approximate 95% bands: ±1.96/√n = ±{num(a.white_noise_band)} if the values were
-        independent; Bartlett&apos;s band at lag k if the autocorrelations from lag k on were zero.
-        About 1 lag in 20 crosses a 95% band by chance alone.
+        Bands are approximate 95% bands: <Maths text={"±1.96/√n"} /> = ±{num(a.white_noise_band)} if
+        the values were independent; Bartlett&apos;s band at lag k if the autocorrelations from lag
+        k on were zero. About 1 lag in 20 crosses a 95% band by chance alone.
       </p>
       <p data-testid="ljung-box">
         Ljung-Box over {lb.h} lags: Q = {num(lb.statistic)} on {lb.df} degrees of freedom, p ={" "}
@@ -213,7 +214,9 @@ function Stationarity({ result }: { result: SeriesResponse }) {
     return (
       <section aria-labelledby="series-tests-heading" data-testid="series-tests">
         <h3 id="series-tests-heading">Stationarity tests</h3>
-        <p className="note">{st.note}</p>
+        <p className="note">
+          <Maths text={st.note ?? ""} />
+        </p>
       </section>
     );
   }
@@ -273,7 +276,11 @@ function Stationarity({ result }: { result: SeriesResponse }) {
         <strong>Joint reading at 5%:</strong>{" "}
         {st.reading ? READING[st.reading] : "not available (a test could not be computed)."}
       </p>
-      {st.note && <p className="note">{st.note}</p>}
+      {st.note && (
+        <p className="note">
+          <Maths text={st.note ?? ""} />
+        </p>
+      )}
     </section>
   );
 }
@@ -674,7 +681,9 @@ function AnalyseSection() {
             {result.notes.length > 0 && (
               <ul data-testid="series-notes">
                 {result.notes.map((n) => (
-                  <li key={n}>{n}</li>
+                  <li key={n}>
+                    <Maths text={n} />
+                  </li>
                 ))}
               </ul>
             )}

@@ -4,6 +4,7 @@ import { type FormEvent, useMemo, useState } from "react";
 
 import type { ModelResponse } from "@/lib/api/client";
 import { type Mark, type Question, mark, questionsFor, readAnswer } from "@/lib/practice";
+import { Maths } from "./Maths";
 
 const say = (v: number, unit: string) =>
   `${v < 0 ? "−" : ""}${unit.startsWith("$") || unit === "£" ? unit[0] : ""}` +
@@ -43,7 +44,9 @@ function Ask({ question: q }: { question: Question }) {
   }
   return (
     <>
-      <p id={`ask-${q.id}`}>{q.ask}</p>
+      <p id={`ask-${q.id}`}>
+        <Maths text={q.ask} />
+      </p>
       <form onSubmit={check} noValidate>
         <label htmlFor={`answer-${q.id}`}>Your answer</label>
         <input
@@ -61,23 +64,26 @@ function Ask({ question: q }: { question: Question }) {
         <button type="submit">Check</button>
       </form>
       <p className={marked?.right ? "marked marked-right" : "marked"} role="status">
-        {marked?.says}
+        {marked && <Maths text={marked.says} />}
       </p>
       <details className="working">
         <summary>Show the working</summary>
         <ol>
           {q.steps.map((s) => (
             <li key={s.say}>
-              {s.say}:{" "}
+              <Maths text={s.say} />:{" "}
               <span className="formula">
-                {s.calc} = <strong>{say(s.gives, s.unit)}</strong>
+                <Maths text={s.calc} whole />{" "}
+                <span className="formula-answer">
+                  = <strong>{say(s.gives, s.unit)}</strong>
+                </span>
               </span>
             </li>
           ))}
         </ol>
         {q.slip && (
           <p className="note">
-            A common mistake gives {say(q.slip.value, q.unit)}. {q.slip.says}
+            A common mistake gives {say(q.slip.value, q.unit)}. <Maths text={q.slip.says} />
           </p>
         )}
       </details>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { modulesOf, type Theme, themeId, themeLabel } from "@/lib/nav/foundations";
+import { Maths } from "./Maths";
 import { ModuleFigure } from "./ModuleFigure";
 
 export interface ModuleCard {
@@ -33,7 +34,9 @@ export function ModuleCards({
           </Name>
           <p className="module-question">{m.question}</p>
           <p>{m.description}</p>
-          <span className="badge">IB {m.syllabus}</span>
+          <span className="badge">
+            IB <Maths text={m.syllabus} />
+          </span>
         </li>
       ))}
     </ul>

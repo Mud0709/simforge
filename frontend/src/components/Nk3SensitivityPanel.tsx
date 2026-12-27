@@ -24,6 +24,7 @@ import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { IllustrativeNote } from "./IllustrativeNote";
 import { useLesson } from "./Lesson";
+import { Maths } from "./Maths";
 import { NumberField } from "./NumberField";
 import { PlotlyChart } from "./PlotlyChart";
 import { Setting } from "./Setting";
@@ -549,8 +550,13 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
           {label} at the form&apos;s parameters (computed):{" "}
           {base == null ? `undefined (${result.base_reason ?? "no reason given"})` : show(base)}{" "}
           {base == null ? "" : unit}. It depends on:{" "}
-          {result.uses.map((u) => SHORT[u] ?? u).join(", ")}.
-          {result.closed_form && <> Exact closed form: {result.closed_form}.</>}
+          <Maths text={result.uses.map((u) => SHORT[u] ?? u).join(", ")} />.
+          {result.closed_form && (
+            <>
+              {" "}
+              Exact closed form: <Maths text={result.closed_form} />.
+            </>
+          )}
         </p>
         <div className="table-scroll">
           <table aria-label="Tornado values">
@@ -599,7 +605,7 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
         {firstGap && (
           <p className="note" data-testid="sens-gaps">
             {result.summary.undefined_points} of {result.n_points} sweep points are gaps; for
-            example: {firstGap}.
+            example: <Maths text={firstGap} />.
           </p>
         )}
         <ul>
@@ -629,10 +635,14 @@ function SensitivityResults({ result }: { result: SensitivityResponse }) {
           {result.assumptions
             .filter((a) => ["one_at_a_time", "sweep_grid", "unit_shock"].includes(a.id))
             .map((a) => (
-              <li key={a.id}>{a.statement}</li>
+              <li key={a.id}>
+                <Maths text={a.statement} />
+              </li>
             ))}
         </ul>
-        <p className="note">{result.method_note}</p>
+        <p className="note">
+          <Maths text={result.method_note} />
+        </p>
         <ChecksTable checks={result.checks} />
       </BenchDetails>
     </>

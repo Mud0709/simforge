@@ -32,14 +32,14 @@ export const physics: Formulas = {
     return [
       {
         finds: "Vertical part of the launch velocity",
-        formula: "uy = u sin θ",
+        formula: "u_y = u sin θ",
         numbers: (n) => `${n(v)} × sin(${n(angle)}°)`,
         value: p.uy,
         unit: "m/s",
       },
       {
         finds: `Time of flight${air}`,
-        formula: h === 0 ? "t = 2uy ÷ g" : "t = (uy + √(uy² + 2gh)) ÷ g",
+        formula: h === 0 ? "t = 2u_y ÷ g" : "t = (u_y + √(u_y² + 2gh)) ÷ g",
         numbers: (n) =>
           h === 0
             ? `2 × ${n(p.uy)} ÷ ${n(g)}`
@@ -214,7 +214,7 @@ export const physics: Formulas = {
       return [
         {
           finds: "Percentage uncertainty of the result",
-          formula: "Δy ÷ y = |n| × Δa ÷ a",
+          formula: "Δy ÷ y = |n| × (Δa ÷ a)",
           numbers: (n) => `${n(size)} × ${n(da)} ÷ ${n(Math.abs(a))} × 100`,
           value: share * 100,
           unit: "%",
@@ -384,23 +384,23 @@ export const physics: Formulas = {
       return [
         {
           finds: "Frequency heard",
-          formula: `f′ = f × v ÷ (v ${nearer ? "−" : "+"} us)`,
+          formula: `f′ = f × v ÷ (v ${nearer ? "−" : "+"} u_s)`,
           numbers: (n) =>
             `${n(p.frequency!)} × ${n(p.wave_speed!)} ÷ (${n(p.wave_speed!)} ${nearer ? "−" : "+"} ${n(p.speed!)})`,
           value: r.received_frequency,
           unit: "Hz",
-          where: "v is the speed of the waves and us the speed of the source.",
+          where: "v is the speed of the waves and u_s the speed of the source.",
         },
       ];
     return [
       {
         finds: "Frequency heard",
-        formula: `f′ = f × (v ${nearer ? "+" : "−"} uo) ÷ v`,
+        formula: `f′ = f × (v ${nearer ? "+" : "−"} u_o) ÷ v`,
         numbers: (n) =>
           `${n(p.frequency!)} × (${n(p.wave_speed!)} ${nearer ? "+" : "−"} ${n(p.speed!)}) ÷ ${n(p.wave_speed!)}`,
         value: r.received_frequency,
         unit: "Hz",
-        where: "v is the speed of the waves and uo the speed of the listener.",
+        where: "v is the speed of the waves and u_o the speed of the listener.",
       },
     ];
   },
@@ -684,7 +684,7 @@ export const physics: Formulas = {
     return [
       {
         finds: "Reading of the voltmeter",
-        formula: "V₁ = V × R₁ ÷ (R₁ + R₂)",
+        formula: "V₁ = V × (R₁ ÷ (R₁ + R₂))",
         numbers: (n) =>
           `${n(p.voltage!)} × ${n(mine)} ÷ (${n(r.resistance)} + ${n(p.fixed_resistance!)})`,
         value: r.output_voltage!,
@@ -1159,7 +1159,7 @@ export const physics: Formulas = {
     return [
       {
         finds: "Voltage",
-        formula: "ε = −N × ΔΦ ÷ Δt, with ΔΦ = AΔB",
+        formula: "ε = −N × (ΔΦ ÷ Δt), with ΔΦ = AΔB",
         numbers: (n) =>
           `−${n(p.turns!)} × ${n(p.area! / 1e4)} × (${n(p.end_field!)} − ${n(p.field!)}) ÷ ${n(p.change_time!)}`,
         value: r.emf,

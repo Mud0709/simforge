@@ -8,6 +8,7 @@ import { formatSig } from "@/lib/format";
 import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Maths } from "./Maths";
 import { CollisionPlaneScene } from "./foundations/CollisionPlaneScene";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
@@ -275,9 +276,13 @@ export function FoundationsCollisionsSummary({ result: r }: Props) {
           <tbody>
             {rows.map(([label, value, how, badge]) => (
               <tr key={label}>
-                <th scope="row">{label}</th>
+                <th scope="row">
+                  <Maths text={label} />
+                </th>
                 <td>{value}</td>
-                <td>{how}</td>
+                <td>
+                  <Maths text={how} />
+                </td>
                 <td>
                   <Badge text={badge} />
                 </td>
@@ -288,7 +293,7 @@ export function FoundationsCollisionsSummary({ result: r }: Props) {
       </div>
       {r.notes.map((n) => (
         <p key={n} className="note" data-testid="run-note">
-          {n}
+          <Maths text={n} />
         </p>
       ))}
       <CsvDownloads response={r} />

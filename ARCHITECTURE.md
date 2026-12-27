@@ -1629,6 +1629,19 @@ Built 2026-12-27.
 - **At 200 saved runs** the browser drops the oldest that has no name or note first.
 **Rejected:** a reset function per form (about 100 forms, each a place to forget a setting).
 
+### 49. Formulas are typed on one line and drawn as mathematics
+Built 2026-12-27, all in the browser; no model, request or stored run changed.
+- **One place reads them.** `lib/maths/parse.ts` turns a typed line into fractions, roots, powers and indices, and `Maths`
+  draws it with HTML and CSS. The source stays one line, so `workedLine` still evaluates the same text that is drawn.
+- **How to type one:** `÷` is always a fraction and `_` starts an index (`v_x`). A `/` becomes a fraction only between
+  mathematical terms: units (`m/s`), dates and "and/or" stay as typed.
+- **Drawn once, read once.** The drawn copy is hidden from screen readers, which get the typed line. A test that reads the
+  text of an element finds both; `typed()` in `components/typed.fixture.ts` leaves the drawn copy out.
+- **Tests:** `parse.test.ts` works out each sum as typed and as drawn, and the two must agree.
+- **Not covered:** graph titles, legends and dropdown lists hold plain text only, so formulas there stay on one line.
+**Rejected:** KaTeX (a new dependency with its own fonts, and every formula would need a second, LaTeX, copy that could
+drift from the one that is evaluated).
+
 ## Adding a new model (the intended pattern)
 
 1. Create `backend/src/simforge/<lab>/<model>/` with pure `analytical.py`/`numerical.py`
@@ -1649,7 +1662,7 @@ Built 2026-12-27.
    `node scripts/starting-runs.mjs <model id>` with the app running. Remake the file whenever the
    model or the page's defaults change. A `Bench` page also names its settings in
    `lib/workspace/settings.ts`.
-   Name the terms its page shows in `lib/words.ts`. An IB page also gets its formula in
+   Show any text that can hold a formula through `Maths` (decision 49). Name the terms its page shows in `lib/words.ts`. An IB page also gets its formula in
    `lib/worked/`, a drawing in `ModuleFigure.tsx` (a test fails without one), a question in `lib/practice/questions.json` (a test fails without one), a plain line
    on its settings and a lesson in `lib/lessons/` (listed in `e2e/lessons.spec.ts`; a kit page only needs
    its entry in `KIT_LESSONS`).

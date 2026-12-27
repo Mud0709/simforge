@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { KitLab } from "@/components/KitLab";
 import { ModelPage } from "@/components/ModelPage";
+import { Maths } from "@/components/Maths";
 
 export const metadata: Metadata = { title: "Quantum physics" };
 
@@ -21,8 +22,8 @@ export default function Page() {
             explanation: light arrives in photons of energy hf, and one electron takes in one
             photon. In Compton scattering a photon even bounces off an electron like a ball and
             loses momentum. The other way round, electrons make diffraction patterns, with a
-            wavelength λ = h ÷ p. So light and matter show both sides. Which one you see depends on
-            the experiment.
+            wavelength <Maths text="λ = h ÷ p" />. So light and matter show both sides. Which one
+            you see depends on the experiment.
           </p>
           <p>
             Limits: the photoelectric page gives the fastest electrons only, and in Compton

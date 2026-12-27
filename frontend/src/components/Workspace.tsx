@@ -14,6 +14,7 @@ import type { LessonOnPage } from "./Lesson";
 import { useAbout } from "./AboutModel";
 import { AnswerPoints } from "./AnswerPoints";
 import { GuessFirst, useGuess } from "./GuessFirst";
+import { Maths } from "./Maths";
 import { LabProvider, RunBar, RunBarIfMissing } from "./playback";
 import { usePresetOf } from "./Presets";
 import { Practice } from "./Practice";
@@ -358,13 +359,17 @@ export function KeyNumbers({
       <dl>
         {numbers.items.map((item) => (
           <div key={item.label}>
-            <dt>{item.label}</dt>
+            <dt>
+              <Maths text={item.label} />
+            </dt>
             {/* A new value is a new element, so it comes in with a small movement (motion.css). */}
             <dd key={readingText(item)}>{readingText(item)}</dd>
           </div>
         ))}
       </dl>
-      <p className="note">{numbers.how}. Rounded here; full precision is below.</p>
+      <p className="note">
+        <Maths text={numbers.how} />. Rounded here; full precision is below.
+      </p>
     </section>
   );
 }

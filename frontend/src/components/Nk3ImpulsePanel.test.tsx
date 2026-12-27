@@ -69,6 +69,7 @@ import { vi } from "vitest";
 
 import type { ImpulseResponse, Nk3Parameters } from "@/lib/api/client";
 import { Nk3ImpulsePanel } from "./Nk3ImpulsePanel";
+import { typed } from "./typed.fixture";
 
 // Plotly needs a real browser; charts are covered by the E2E test. The mock keeps the traces it
 // was handed (as JSON in an attribute) so a test can read exactly what is drawn.
@@ -423,7 +424,7 @@ describe("Nk3ImpulsePanel: results", () => {
   it("states SR = 1/κ as proved for a defined sacrifice ratio", async () => {
     await ran(); // kappa = 0.5 in the response, so 1/kappa = 2
     const line = screen.getByTestId("sacrifice-ratio");
-    expect(line).toHaveTextContent("1/κ = 2");
+    expect(typed(line)).toContain("1/κ = 2");
     expect(line).toHaveTextContent("proved for this preset");
     expect(screen.getByTestId("sacrifice-ratio-value")).toHaveTextContent("2");
     expect(screen.getByRole("region", { name: "Impulse responses" })).toHaveTextContent(
@@ -438,7 +439,7 @@ describe("Nk3ImpulsePanel: results", () => {
       parameters: { ...PARAMS, kappa: 0.25 },
       summary: { ...s, sacrifice_ratio: 4 },
     });
-    expect(screen.getByTestId("sacrifice-ratio")).toHaveTextContent("1/κ = 4");
+    expect(typed(screen.getByTestId("sacrifice-ratio"))).toContain("1/κ = 4");
   });
 
   it("explains a null sacrifice ratio by its reason and does not call it proved", async () => {

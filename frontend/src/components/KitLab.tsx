@@ -29,6 +29,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { EquationsList } from "./EquationsList";
+import { Maths } from "./Maths";
 import { SCENES } from "./foundations";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { useLesson } from "./Lesson";
@@ -275,7 +276,9 @@ export function KitLab({ id }: { id: KitId }) {
             <EquationsList equations={result.equations} />
             <AssumptionsList assumptions={result.assumptions} />
             <h3>How it is computed</h3>
-            <p className="note">{result.method_note}</p>
+            <p className="note">
+              <Maths text={result.method_note} />
+            </p>
           </>
         )
       }
@@ -319,7 +322,11 @@ const KitCharts = memo(function KitCharts({ result }: { result: KitResponse }) {
             height={400}
             slide={c.data.some((t) => t.type === "bar") ? undefined : slide}
           />
-          {c.note && <p className="note">{c.note}</p>}
+          {c.note && (
+            <p className="note">
+              <Maths text={c.note} />
+            </p>
+          )}
         </Graph>
       ))}
     </GraphTabs>
@@ -346,7 +353,7 @@ function KitResults({ result }: { result: KitResponse }) {
                     </th>
                     {t.columns.map((c) => (
                       <th scope="col" key={c}>
-                        {c}
+                        <Maths text={c} />
                       </th>
                     ))}
                   </tr>
@@ -354,7 +361,9 @@ function KitResults({ result }: { result: KitResponse }) {
                 <tbody>
                   {t.rows.map(([label, ...cells]) => (
                     <tr key={label}>
-                      <th scope="row">{label}</th>
+                      <th scope="row">
+                        <Maths text={label} />
+                      </th>
                       {cells.map((v, i) => (
                         <td key={i}>{cell(v)}</td>
                       ))}

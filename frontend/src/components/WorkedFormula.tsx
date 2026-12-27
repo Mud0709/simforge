@@ -2,6 +2,7 @@ import { memo, useMemo } from "react";
 
 import type { ModelResponse } from "@/lib/api/client";
 import { worked } from "@/lib/worked";
+import { Maths } from "./Maths";
 
 /** The page's main formula with the numbers of the run on screen, right under the answer. */
 export const WorkedFormula = memo(function WorkedFormula({ run }: { run: ModelResponse | null }) {
@@ -15,11 +16,20 @@ export const WorkedFormula = memo(function WorkedFormula({ run }: { run: ModelRe
           <div key={l.finds}>
             <dt>{l.finds}</dt>
             <dd>
-              <p className="formula">{l.formula}</p>
               <p className="formula">
-                {l.numbers} = <strong>{l.answer}</strong>
+                <Maths text={l.formula} whole />
               </p>
-              {l.where && <p className="note">{l.where}</p>}
+              <p className="formula">
+                <Maths text={l.numbers} whole />{" "}
+                <span className="formula-answer">
+                  = <strong>{l.answer}</strong>
+                </span>
+              </p>
+              {l.where && (
+                <p className="note">
+                  <Maths text={l.where} />
+                </p>
+              )}
             </dd>
           </div>
         ))}

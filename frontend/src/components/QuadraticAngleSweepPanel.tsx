@@ -23,6 +23,7 @@ import {
   SweepReferenceCard,
 } from "./AngleSweepPanel";
 import { ChecksTable } from "./ChecksTable";
+import { Maths } from "./Maths";
 import { Reproducibility } from "./Reproducibility";
 import { ReopenedNote } from "./ReopenedNote";
 import { useFields } from "./useFields";
@@ -209,7 +210,10 @@ export function QuadraticSweepValidation({ sweep }: { sweep: QuadraticAngleSweep
       <ul className="note">
         {sweep.checks.map((c) => (
           <li key={c.id}>
-            <strong>{c.label}.</strong> {c.note}
+            <strong>
+              <Maths text={c.label} />.
+            </strong>{" "}
+            <Maths text={c.note ?? ""} />
           </li>
         ))}
       </ul>

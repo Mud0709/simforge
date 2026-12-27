@@ -18,6 +18,7 @@ import { ColumnChecks, ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 import { ReopenedNote } from "./ReopenedNote";
 import { SaveRun } from "./RunName";
@@ -257,7 +258,9 @@ function Results({ result }: { result: ExploreResponse }) {
         <AssumptionsList assumptions={result.assumptions} />
         <h3>Checks</h3>
         <ChecksTable checks={result.checks} format={integer} />
-        <p className="note">{result.method_note}</p>
+        <p className="note">
+          <Maths text={result.method_note} />
+        </p>
       </BenchDetails>
     </>
   );

@@ -235,7 +235,7 @@ export const economy: Formulas = {
     },
     {
       finds: "Inflation from the price index",
-      formula: "each weight × its price change, added up, ÷ all the weights",
+      formula: "Σ(weight × price change) ÷ total weight",
       numbers: (n) =>
         `(${n(p.food_weight!)} × ${n(p.food_rise!)} + ${n(p.housing_weight!)} × ${n(p.housing_rise!)} + ` +
         `${n(p.transport_weight!)} × ${n(p.transport_rise!)} + ${n(p.other_weight!)} × ${n(p.other_rise!)}) ÷ ` +

@@ -22,6 +22,7 @@ import { ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 import { Setting } from "./Setting";
 import { SaveRun } from "./RunName";
@@ -133,7 +134,9 @@ function MetricsTable({ result }: { result: BacktestResponse }) {
         <tbody>
           {rows.map(([label, f]) => (
             <tr key={label}>
-              <th scope="row">{label}</th>
+              <th scope="row">
+                <Maths text={label} />
+              </th>
               <td>{f(result.strategy)}</td>
               <td>{f(result.benchmark)}</td>
             </tr>
@@ -602,17 +605,19 @@ export function BacktestLab() {
             <BenchDetails checks={result.checks}>
               <MetricsTable result={result} />
               <p className="note">
-                The Sharpe ratio and the volatility are scaled to a year by √
-                {result.resolved.periods_per_year}, which assumes the period returns are
-                uncorrelated. A break-even cost is the cost at which the average net return, and so
-                the Sharpe ratio, is exactly zero.
+                The Sharpe ratio and the volatility are scaled to a year by{" "}
+                <Maths text={`√${result.resolved.periods_per_year}`} />, which assumes the period
+                returns are uncorrelated. A break-even cost is the cost at which the average net
+                return, and so the Sharpe ratio, is exactly zero.
               </p>
               <CsvDownloads response={result} />
               <h3>Assumptions</h3>
               <AssumptionsList assumptions={result.assumptions} />
               <h3>Checks</h3>
               <ChecksTable checks={result.checks} format={num} />
-              <p className="note">{result.method_note}</p>
+              <p className="note">
+                <Maths text={result.method_note} />
+              </p>
             </BenchDetails>
           </div>
         )}

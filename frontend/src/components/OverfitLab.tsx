@@ -21,6 +21,7 @@ import { num } from "./BacktestLab";
 import { ColumnSelect, useColumns } from "./ColumnPicker";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
+import { Maths } from "./Maths";
 import { gridFrom, gridSize, settingLabel } from "./OutOfSampleLab";
 import { Graph, GraphTabs } from "./GraphTabs";
 import { PlotlyChart } from "./PlotlyChart";
@@ -400,9 +401,13 @@ function Degradation({ result }: { result: OverfitResponse }) {
         <tbody>
           {rows.map(([name, value, how]) => (
             <tr key={name}>
-              <th scope="row">{name}</th>
+              <th scope="row">
+                <Maths text={name} />
+              </th>
               <td>{value}</td>
-              <td>{how}</td>
+              <td>
+                <Maths text={how} />
+              </td>
             </tr>
           ))}
         </tbody>
@@ -487,7 +492,9 @@ function NullSection({ result }: { result: OverfitResponse }) {
             <tr>
               <th scope="row">Monte Carlo permutation p-value</th>
               <td>{n.p_value === null ? "—" : fixed(n.p_value, 4)}</td>
-              <td>(1 + exceed) / (B + 1), valid when the returns are exchangeable</td>
+              <td>
+                <Maths text={"(1 + exceed) / (B + 1), valid when the returns are exchangeable"} />
+              </td>
             </tr>
             <tr>
               <th scope="row">Shuffles at or above the observed value</th>
@@ -552,9 +559,13 @@ function DeflatedCard({ result }: { result: OverfitResponse }) {
           <tbody>
             {rows.map(([name, value, how]) => (
               <tr key={name}>
-                <th scope="row">{name}</th>
+                <th scope="row">
+                  <Maths text={name} />
+                </th>
                 <td>{value}</td>
-                <td>{how}</td>
+                <td>
+                  <Maths text={how} />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -1018,7 +1029,9 @@ export function OverfitLab() {
             {result.notes.length > 0 && (
               <ul data-testid="overfit-notes">
                 {result.notes.map((n) => (
-                  <li key={n}>{n}</li>
+                  <li key={n}>
+                    <Maths text={n} />
+                  </li>
                 ))}
               </ul>
             )}
@@ -1030,9 +1043,10 @@ export function OverfitLab() {
                 {result.resolved.periods_per_year_source === "given"
                   ? "given"
                   : "suggested from the dates"}
-                ). Sharpe ratios are annualised by √{result.resolved.periods_per_year}. In-sample
-                Sharpe ratios follow the train convention (no entry cost); out-of-sample ones start
-                flat and pay to enter.
+                ). Sharpe ratios are annualised by{" "}
+                <Maths text={`√${result.resolved.periods_per_year}`} />. In-sample Sharpe ratios
+                follow the train convention (no entry cost); out-of-sample ones start flat and pay
+                to enter.
               </p>
               <h3>Every setting</h3>
               <SettingsTable result={result} />
@@ -1047,7 +1061,9 @@ export function OverfitLab() {
               <AssumptionsList assumptions={result.assumptions} />
               <h3>Checks</h3>
               <ChecksTable checks={result.checks} format={num} />
-              <p className="note">{result.method_note}</p>
+              <p className="note">
+                <Maths text={result.method_note} />
+              </p>
             </BenchDetails>
           </div>
         )}

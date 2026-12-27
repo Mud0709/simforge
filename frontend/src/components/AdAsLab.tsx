@@ -22,6 +22,7 @@ import { shockFields } from "@/lib/economy/costPush";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import { TRY_THIS } from "@/lib/workspace/tryThis";
 import { AdAsAssumptions, AdAsCharts, AdAsSummary, AdAsValidation } from "./AdAsResults";
+import { Maths } from "./Maths";
 import { AdAsScene } from "./animation/AdAsScene";
 import { useLesson } from "./Lesson";
 import { NumberField } from "./NumberField";
@@ -179,12 +180,12 @@ export function AdAsLab() {
         log points (about percent for small changes; 100 log points is about +172%).
       </p>
       <p className="note">
-        Demand and fiscal shifts enter identically here (both move d_t). The label records the
-        cause.
+        Demand and fiscal shifts enter identically here (both move <Maths text={"d_t"} />
+        ). The label records the cause.
       </p>
       <p className="note">
-        Cost-push is an inflation shock: s_t adds to this period&apos;s inflation, so prices rise
-        while output falls. It must fade (persistence at most 0.9).
+        Cost-push is an inflation shock: <Maths text={"s_t"} /> adds to this period&apos;s
+        inflation, so prices rise while output falls. It must fade (persistence at most 0.9).
       </p>
       {apiError && (
         <p className="api-error" role="alert">

@@ -13,6 +13,7 @@ import { AssumptionsList } from "./AssumptionsList";
 import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { Graph, GraphTabs } from "./GraphTabs";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 import { Reproducibility } from "./Reproducibility";
 
@@ -183,9 +184,13 @@ export function OrbitsSummary({ result: r }: Props) {
           <tbody>
             {rows.map(([label, value, how]) => (
               <tr key={label}>
-                <th scope="row">{label}</th>
+                <th scope="row">
+                  <Maths text={label} />
+                </th>
                 <td>{value}</td>
-                <td>{how}</td>
+                <td>
+                  <Maths text={how} />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -201,7 +206,7 @@ export function OrbitsSummary({ result: r }: Props) {
         .filter((n) => !n.startsWith("Kepler's third law"))
         .map((n) => (
           <p key={n} className="note" data-testid="run-note">
-            {n}
+            <Maths text={n} />
           </p>
         ))}
       <CsvDownloads response={r} />

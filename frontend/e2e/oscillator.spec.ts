@@ -13,7 +13,9 @@ const results = (page: Page) => region(page, "Results");
 
 /** The number in the value cell beside a Results label (units and text ignored). */
 async function valueOf(page: Page, label: string): Promise<number> {
-  const dd = results(page).getByText(label, { exact: true }).locator("xpath=following-sibling::dd");
+  const dd = results(page)
+    .getByText(label, { exact: true })
+    .locator("xpath=ancestor-or-self::dt/following-sibling::dd");
   return Number.parseFloat((await dd.first().textContent())!);
 }
 
@@ -69,13 +71,15 @@ test("Simple preset: undamped SHM has w0 = sqrt(k/m), no Q, no steady state", as
   const w0 = Math.sqrt(31.7 / 1.3);
   expectClose(await valueOf(page, "Damped period T_d (formula)"), (2 * Math.PI) / w0);
   await expect(
-    results(page).getByText("Regime (exact)").locator("xpath=following-sibling::dd"),
+    results(page)
+      .getByText("Regime (exact)")
+      .locator("xpath=ancestor-or-self::dt/following-sibling::dd"),
   ).toContainText(/undamped/i);
   // D12's nulls: shown as absent, never as 0.
   for (const label of ["Quality factor Q (formula)", "Steady-state amplitude A (formula)"]) {
     const dd = results(page)
       .getByText(label, { exact: true })
-      .locator("xpath=following-sibling::dd");
+      .locator("xpath=ancestor-or-self::dt/following-sibling::dd");
     await expect(dd).toHaveText(/^none/);
   }
   await expect(region(page, "Validation").getByTestId("check-energy_balance")).toContainText(
@@ -112,7 +116,9 @@ test("Damped preset: gamma, zeta, Q and the damped period from their formulas", 
     (2 * Math.PI) / Math.sqrt(w0 * w0 - gamma * gamma),
   );
   await expect(
-    results(page).getByText("Regime (exact)").locator("xpath=following-sibling::dd"),
+    results(page)
+      .getByText("Regime (exact)")
+      .locator("xpath=ancestor-or-self::dt/following-sibling::dd"),
   ).toContainText(/underdamped/i);
   const validation = region(page, "Validation");
   await expect(validation.getByTestId("check-energy_balance")).toContainText("Pass");

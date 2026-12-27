@@ -13,6 +13,7 @@ import { ChecksTable } from "./ChecksTable";
 import { CsvDownloads } from "./CsvDownloads";
 import { EquationsList } from "./EquationsList";
 import { IllustrativeNote } from "./IllustrativeNote";
+import { Maths } from "./Maths";
 import { PlotlyChart } from "./PlotlyChart";
 
 const DEMAND = "#2563eb";
@@ -370,7 +371,9 @@ export function InterventionSummary({ result }: Props) {
                   <td>point elasticities (HL)</td>
                 </tr>
                 <tr>
-                  <th scope="row">PES / (PES + |PED|)</th>
+                  <th scope="row">
+                    <Maths text={"PES / (PES + |PED|)"} />
+                  </th>
                   <td>{formatSig(inc.elasticity_form)}</td>
                   <td>the same share from elasticities</td>
                 </tr>
@@ -402,7 +405,9 @@ export function InterventionAssumptions({ result }: Props) {
       <EquationsList equations={result.equations} />
       <AssumptionsList assumptions={result.assumptions} />
       <h3>How it is computed</h3>
-      <p className="note">{result.method_note}</p>
+      <p className="note">
+        <Maths text={result.method_note} />
+      </p>
     </>
   );
 }
