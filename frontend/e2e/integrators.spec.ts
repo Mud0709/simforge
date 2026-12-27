@@ -41,7 +41,8 @@ test("integrator study shows fitted orders near theory and log-log plots", async
 });
 
 test("a server-side refusal is explained to the user", async ({ page }) => {
-  await page.goto("/physics/projectile/integrators");
+  // Once the page has its code: that clears a selection, so a fill halfway through adds to the text.
+  await page.goto("/physics/projectile/integrators", { waitUntil: "networkidle" });
   await page.getByLabel(/^Time steps/).fill("0.1, 0.000001");
   await page.getByRole("button", { name: "Run study" }).click();
   await expect(page.locator("p.api-error[role=alert]")).toContainText("limit is 50000 per run");

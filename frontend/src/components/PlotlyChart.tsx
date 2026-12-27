@@ -27,12 +27,36 @@ interface Props {
   slide?: Record<string, Line>;
 }
 
+/** A camera; the ring round its lens runs the other way, which leaves it open. */
+const SAVE_ICON = {
+  width: 24,
+  height: 24,
+  path: "M3 7h4l2-3h6l2 3h4v13H3z M12 9a4 4 0 1 0 0 8a4 4 0 1 0 0-8z",
+};
+
+/** Draws each graph again for paper and saves it. Kept apart from `CONFIG`; see there. */
+const paperCopy = new WeakMap<HTMLElement, () => unknown>();
+
+/**
+ * One object for every graph and every draw: Plotly builds a graph from nothing when its settings
+ * differ from last time, and a function made anew counts as different. During a slide that is every
+ * frame, which froze pages with a big grid of graphs.
+ */
 const CONFIG: Partial<Config> = {
   responsive: true,
   displaylogo: false,
   // Fewer stops for the Tab key: selecting does nothing here, and Share uploads to Plotly's site.
   modeBarButtonsToRemove: ["select2d", "lasso2d", "sendChartToCloud", "toImage"],
+  modeBarButtonsToAdd: [
+    {
+      name: "save",
+      title: "Download plot as a PNG",
+      icon: SAVE_ICON,
+      click: (el) => void paperCopy.get(el)?.(),
+    },
+  ],
 };
+const PRINTED: Partial<Config> = { ...CONFIG, staticPlot: true };
 
 /** The light theme's colours, for a saved picture: it ends up on white paper. */
 const PAPER = { fg: "#1a1d24", grid: "#e3e6ec", surface: "#ffffff", paper: "#ffffff" };
@@ -272,8 +296,8 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
             },
           },
         });
-        const save = () =>
-          void Plotly.downloadImage(
+        paperCopy.set(el, () =>
+          Plotly.downloadImage(
             figure(data, {}, PAPER) as unknown as HTMLElement,
             {
               format: "png",
@@ -285,21 +309,9 @@ export function PlotlyChart({ data: own, layout: ownLayout, title, height, follo
                 .replace(/[^a-z0-9]+/g, "-")
                 .replace(/^-|-$/g, ""),
             } as Parameters<typeof Plotly.downloadImage>[1],
-          );
-        const config: Partial<Config> = {
-          ...CONFIG,
-          ...(printed && { staticPlot: true }),
-          modeBarButtonsToAdd: Plotly.Icons
-            ? [
-                {
-                  name: "save",
-                  title: "Download plot as a PNG",
-                  icon: Plotly.Icons.camera!,
-                  click: save,
-                },
-              ]
-            : [],
-        };
+          ),
+        );
+        const config = printed ? PRINTED : CONFIG;
         const draw = (traces: Data[], axes: Record<string, unknown> = {}) => {
           const drawn = figure(traces, axes, { fg, grid, surface, paper: "transparent" });
           return Plotly.react(el, drawn.data, drawn.layout, config);
