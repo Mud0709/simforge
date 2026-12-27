@@ -59,7 +59,7 @@ export const exchangeRate: KitModule<R> = {
           "Exchange rate system",
           {
             floating: "Floating",
-            fixed: "Fixed (HL)",
+            fixed: "Fixed",
           },
           "Floating: the market sets the rate. Fixed: the central bank holds it.",
         ),

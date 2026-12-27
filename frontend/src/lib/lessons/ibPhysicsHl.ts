@@ -198,8 +198,8 @@ export const induction: Plan<"physics.foundations.induction"> = {
       title: "It fights back",
       settings: {},
       say:
-        "The new current feels a force in the field, and that force always points against the motion. " +
-        "This is Lenz’s law. If it helped instead, the rod would speed up for free.",
+        "The new current always acts against the change in flux that makes it. This is Lenz’s law. " +
+        "Here the flux grows because the rod moves, so the force on the rod points against the motion.",
       ask: "Pull twice as fast: set {v} to 6.",
       change: "speed",
       to: "6",
@@ -212,7 +212,7 @@ export const induction: Plan<"physics.foundations.induction"> = {
       settings: { setup: "change" },
       say:
         "Here nothing moves. A coil sits in a magnet’s field, which is switched off within 0.2 s. The flux disappears. " +
-        "Each of the 50 turns gets a voltage, and they add up.",
+        "Each of the 50 turns gets a voltage. By Lenz’s law the current keeps the old field going.",
       ask: "Switch it off ten times as fast: set {Δt} to 0.02.",
       change: "change_time",
       to: "0.02",

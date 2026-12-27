@@ -2140,6 +2140,16 @@ td.num {
   min-width: 0;
 }
 
+/* The exam's own diagram sits in the same card, between the answer and the formula. */
+.ws-diagram {
+  padding: 14px 20px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.ws-below:not(:has(> .ws-graph-card)) > .practice {
+  flex: 1 1 420px;
+}
+
 /* Under the run button, so the answer is on the first screen. Two lines are kept free for it. */
 .what-happened {
   min-height: 5.4em;

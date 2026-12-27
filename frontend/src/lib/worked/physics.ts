@@ -77,7 +77,7 @@ export const physics: Formulas = {
             unit: "s",
           },
       {
-        finds: "Largest speed",
+        finds: "Largest speed (HL)",
         formula: "vmax = ωx₀, with ω = 2π ÷ T",
         numbers: (n) => `2 × π ÷ ${n(s.period)} × ${n(s.amplitude)}`,
         value: s.max_speed,
@@ -100,7 +100,7 @@ export const physics: Formulas = {
           where: "r is measured from the centre of the planet, not from its surface.",
         },
         {
-          finds: "Orbital speed",
+          finds: "Orbital speed (HL)",
           formula: "v = √(GM ÷ r)",
           numbers: (n) => `√(${n(G)} × ${n(M)} ÷ ${n(r)})`,
           value: o.speed,

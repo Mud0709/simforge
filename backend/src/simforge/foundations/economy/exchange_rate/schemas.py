@@ -59,7 +59,7 @@ class ExchangeRateInputs(lines.LinearMarket):
     )
     system: Literal["floating", "fixed"] = Field(
         default="floating",
-        description="Floating: the market sets the rate. Fixed (HL): the central bank holds it.",
+        description="Floating: the market sets the rate. Fixed: the central bank holds it.",
     )
     export_price: Num = Field(
         default=20.0, gt=0.0, le=1e9, description="Price in pounds of a good made at home."

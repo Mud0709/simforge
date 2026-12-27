@@ -52,8 +52,8 @@ export const adAs: Plan<"economy.foundations.ad_as"> = {
       title: "Growing for good",
       settings: { government_change: "0", supply_model: "neoclassical" },
       say:
-        "Potential output is what the country can make when everyone who wants a job has one. " +
-        "Better schools, machines and technology raise it.",
+        "Potential output is what the country can make at full employment, when the only people " +
+        "without a job are the natural rate: structural, seasonal and frictional. Better schools, machines and technology raise it.",
       ask: "Raise potential output by $100 billion.",
       change: "potential_change",
       to: "100",
@@ -298,7 +298,7 @@ export const monetaryPolicy: Plan<"economy.foundations.monetary_policy"> = {
       change: "rate_change",
       to: "-1",
       reply: (r) =>
-        "Loans get cheaper, so households and firms borrow and spend " +
+        "This is expansionary policy. Loans get cheaper, so households and firms borrow and spend " +
         `$${num(r.result.consumption_change + r.result.investment_change)} billion more. Demand ` +
         `moves right and output rises to $${num(r.result.after.output)} billion.`,
     },
@@ -306,8 +306,8 @@ export const monetaryPolicy: Plan<"economy.foundations.monetary_policy"> = {
       title: "Closing the gap",
       settings: {},
       say:
-        "This country could make $1000 billion with everyone at work. It makes $960 billion. The " +
-        "$40 billion between them is a recessionary gap: people are out of work.",
+        "This country could make $1000 billion at full employment. It makes $960 billion. The " +
+        "$40 billion between them is a recessionary gap: too many people are out of work.",
       ask: "Cut the rate further, until the gap is closed.",
       change: "rate_change",
       to: "-2.6",
@@ -327,7 +327,7 @@ export const monetaryPolicy: Plan<"economy.foundations.monetary_policy"> = {
       to: "2",
       meets: (_, r) => Math.abs(r.result.after.output_gap) < 0.5,
       reply: (r) =>
-        `Up, to ${num(r.result.money_after.interest_rate)}%. Dearer loans mean less spending, and ` +
+        `Up, to ${num(r.result.money_after.interest_rate)}%. This is contractionary policy: dearer loans mean less spending, and ` +
         `the price level comes down by ${percent(-r.result.inflation)}.`,
     },
     {
@@ -425,8 +425,8 @@ export const phillips: Plan<"economy.foundations.phillips"> = {
       title: "Jobs for inflation",
       settings: { unemployment_wanted: "5" },
       say:
-        "Here 5% of workers have no job. That is the natural rate: some people are always between " +
-        "jobs. Prices rise by the 2% a year that everyone expects.",
+        "Here 5% of workers have no job. That is the natural rate: some are between jobs " +
+        "(frictional), out of season, or lack the skills firms want (structural). Prices rise by the 2% a year that everyone expects.",
       ask: "Let more spending bring unemployment down to 3%.",
       change: "unemployment_wanted",
       to: "3",
@@ -483,8 +483,8 @@ export const fiscalPolicy: Plan<"economy.foundations.fiscal_policy"> = {
       title: "Spending more",
       settings: { government_change: "0" },
       say:
-        "This country makes $935 billion a year, but could make $1000 billion with everyone at " +
-        "work. People are out of work because too little is being bought.",
+        "This country makes $935 billion a year, but could make $1000 billion at full " +
+        "employment. More people than usual are out of work because too little is being bought.",
       ask: "Let the government buy more: set {ΔG} to 40.",
       change: "government_change",
       to: "40",

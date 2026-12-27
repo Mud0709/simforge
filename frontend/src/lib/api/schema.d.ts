@@ -7486,7 +7486,7 @@ export interface components {
       supply_slope?: number;
       /**
        * System
-       * @description Floating: the market sets the rate. Fixed (HL): the central bank holds it.
+       * @description Floating: the market sets the rate. Fixed: the central bank holds it.
        * @default floating
        * @enum {string}
        */
@@ -7549,7 +7549,7 @@ export interface components {
       supply_slope?: number;
       /**
        * System
-       * @description Floating: the market sets the rate. Fixed (HL): the central bank holds it.
+       * @description Floating: the market sets the rate. Fixed: the central bank holds it.
        * @default floating
        * @enum {string}
        */

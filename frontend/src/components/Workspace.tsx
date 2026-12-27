@@ -99,6 +99,7 @@ export function Workspace({
   parameters,
   runButton,
   scene = null,
+  diagramFirst = false,
   tryThis = [],
   fields = [],
   cases,
@@ -117,6 +118,8 @@ export function Workspace({
   runButton: ReactNode;
   /** The moving picture, when the model has one; it brings its own playback controls. */
   scene?: ReactNode;
+  /** Shows the graph right under the answer, where it is the diagram that the exam asks for. */
+  diagramFirst?: boolean;
   /** Questions to try, one at a time. */
   tryThis?: readonly string[];
   /** The form's fields, so a change can be named in words. */
@@ -263,6 +266,7 @@ export function Workspace({
               {filled(scene) ? <RunBarIfMissing /> : <RunBar />}
               {!learning && <TargetCard on={targets} />}
               {happened}
+              {filled(scene) && diagramFirst && <div className="ws-diagram">{graphs}</div>}
               {formula}
               {name}
             </section>
@@ -270,7 +274,9 @@ export function Workspace({
               <div className="ws-below">
                 {notice}
                 {caution}
-                {filled(scene) && <div className="card ws-graph-card">{graphs}</div>}
+                {filled(scene) && !diagramFirst && (
+                  <div className="card ws-graph-card">{graphs}</div>
+                )}
                 {!learning && summary}
                 {!learning && <MeasureCard run={staleNote ? null : result} />}
                 {!learning && <Practice run={result} />}

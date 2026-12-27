@@ -160,7 +160,7 @@ describe("InterventionLab", () => {
     expect(results.getByTestId("after-deadweight_loss")).toHaveTextContent("150");
     expect(results.getByTestId("binding")).toHaveTextContent("binds");
     expect(screen.getByTestId("why")).toHaveTextContent(
-      "Buyers pay $2 more per unit and sellers keep $1 less.",
+      "Buyers pay $2 more per unit and sellers keep $1 less, as demand is less elastic than supply.",
     );
   });
 

@@ -615,7 +615,7 @@ export const INTERVENTION_LESSON: LessonPlan<InterventionResponse> = {
     {
       title: "Buyers who can’t do without",
       settings: {},
-      say: "Buyers carry two thirds of this tax. Now take something they really need, like petrol.",
+      say: "Buyers carry two thirds of this tax. Now take something they really need, like petrol: demand is more inelastic.",
       ask: "Make buyers react half as much to the price: set {b} to 25.",
       change: "demand_slope",
       to: "25",

@@ -75,18 +75,49 @@ describe("every kit module", () => {
 describe("the names on the lines", () => {
   const labels = (name: string, tab = 0) =>
     named(kitModule(run(name)).charts(run(name))[tab]!).annotations!.map((a) => a.text);
+  const curves = (run: string) => labels(run).filter((t) => !/^<b>(PL|Y)/.test(t!));
+  const drawn = (run: string, name: string) =>
+    kitModule(RUNS[run]!)
+      .charts(RUNS[run]!)[0]!
+      .data.find((t) => t.name === name) as { x: number[]; y: number[] } | undefined;
+  it("draws the policy: supply moved by the tax or subsidy, or a wall at the permits", () => {
+    const cost = drawn("externalities: right tax", "Cost to sellers (MPC)")!;
+    const taxed = drawn("externalities: right tax", "Cost with the tax")!;
+    // A tax of $3 lifts the whole line by 3.
+    taxed.y.forEach((y, i) => expect(y - [cost.y[0]!, cost.y.at(-1)!][i]!).toBeCloseTo(3, 9));
+    expect(drawn("externalities: small subsidy", "Cost with the subsidy")).toBeDefined();
+    const wall = drawn("externalities: permits", "Permits allowed")!;
+    expect(wall.x[0]).toBe(wall.x[1]);
+    expect(drawn("externalities: default", "Cost with the tax")).toBeUndefined();
+  });
+  it("moves short-run supply through the long-run point, with the slope it had", () => {
+    const [was, now] = [
+      drawn("ad-as: long run", "Short-run supply")!,
+      drawn("ad-as: long run", "Short-run supply in the long run")!,
+    ];
+    const steep = (l: { x: number[]; y: number[] }) =>
+      (l.y.at(-1)! - l.y[0]!) / (l.x.at(-1)! - l.x[0]!);
+    expect(steep(now)).toBeCloseTo(steep(was), 9);
+    const end = drawn("ad-as: long run", "In the long run, before and after")!;
+    expect(now.y[0]! + steep(now) * (end.x[1]! - now.x[0]!)).toBeCloseTo(end.y[1]!, 9);
+  });
   it("names every curve of the economics diagrams", () => {
     expect(labels("externalities: default")).toEqual([
+      "<b>P*</b>",
+      "<b>Q*</b>",
+      "<b>Pm</b>",
+      "<b>Qm</b>",
       "<b>MPB = MSB</b>",
       "<b>MPC</b>",
       "<b>MSC</b>",
     ]);
-    expect(labels("ad-as: default")).toEqual(["<b>AD₁</b>", "<b>AD₂</b>", "<b>AS</b>"]);
-    expect(labels("ad-as: long run")).toEqual([
+    expect(curves("ad-as: default")).toEqual(["<b>AD₁</b>", "<b>AD₂</b>", "<b>AS</b>"]);
+    expect(curves("ad-as: long run")).toEqual([
       "<b>AD₁</b>",
       "<b>AD₂</b>",
-      "<b>SRAS</b>",
+      "<b>SRAS₁</b>",
       "<b>LRAS</b>",
+      "<b>SRAS₂</b>",
     ]);
     expect(labels("exchange-rate: default").sort()).toEqual(["<b>D₁</b>", "<b>D₂</b>", "<b>S</b>"]);
     expect(labels("trade: tariff")).toEqual([

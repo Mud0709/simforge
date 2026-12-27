@@ -1,4 +1,5 @@
 /** IB Foundations E4: externalities (Econ 2.8). */
+import { guides } from "@/lib/charts/guides";
 import { INK } from "@/lib/charts/ink";
 import { spec } from "@/lib/fields";
 import { choice, COLOURS, distinct, money, near, traces } from "./build";
@@ -62,6 +63,38 @@ function answer({ parameters: p, result: s }: R): string {
 }
 
 const rate = (v: FormValues) => v.policy === "tax" || v.policy === "subsidy";
+
+/** What the policy adds to the diagram: a moved cost line, or a wall at the number of permits. */
+function policyLine({ parameters: p, result: s, lines }: R): R["lines"] {
+  const cost = lines.find((l) => l.id === "mpc");
+  if (!cost) return [];
+  if (p.policy === "permits") {
+    const top = Math.max(...lines.flatMap((l) => l.y));
+    return [
+      {
+        id: "policy",
+        label: "Permits allowed",
+        x: [p.permit_quantity!, p.permit_quantity!],
+        y: [0, top],
+      },
+    ];
+  }
+  if ((p.policy !== "tax" && p.policy !== "subsidy") || !p.policy_rate) return [];
+  const by = p.policy === "tax" ? p.policy_rate : -p.policy_rate;
+  // The line where it is above 0: a subsidy can't make a price negative.
+  const points = cost.x.map((x, i) => [x, cost.y[i]! + by] as const);
+  const [a, b] = [points[0]!, points.at(-1)!];
+  if (b[1] <= 0) return [];
+  const start = a[1] >= 0 ? a : ([a[0] + ((0 - a[1]) * (b[0] - a[0])) / (b[1] - a[1]), 0] as const);
+  return [
+    {
+      id: "policy",
+      label: `Cost with the ${p.policy}`,
+      x: [start[0], b[0]],
+      y: [start[1], b[1]],
+    },
+  ];
+}
 
 export const externalities: KitModule<R> = {
   groups: [
@@ -155,12 +188,13 @@ export const externalities: KitModule<R> = {
     {
       tab: "Market",
       title: "Costs and benefits",
-      data: traces(r.lines, {
+      data: traces([...r.lines, ...policyLine(r)], {
         loss: { kind: "area", colour: COLOURS.loss },
         mpb: { kind: "line", colour: COLOURS.blue },
         msb: { kind: "line", colour: COLOURS.blue, dash: "dash" },
         mpc: { kind: "line", colour: COLOURS.orange },
         msc: { kind: "line", colour: COLOURS.brown, dash: "dash" },
+        policy: { kind: "line", colour: COLOURS.purple, dash: "dot" },
         market: { kind: "dots", colour: INK },
         best: { kind: "dots", colour: COLOURS.green },
         after: { kind: "dots", colour: COLOURS.purple },
@@ -168,6 +202,23 @@ export const externalities: KitModule<R> = {
       layout: {
         xaxis: { title: { text: "Quantity (units)" }, rangemode: "tozero" },
         yaxis: { title: { text: "Price, cost and benefit per unit ($)" }, rangemode: "tozero" },
+        ...guides(
+          [
+            {
+              x: r.result.best.quantity,
+              y: r.result.best.buyers_pay,
+              side: "P*",
+              foot: "Q*",
+            },
+            {
+              x: r.result.market.quantity,
+              y: r.result.market.buyers_pay,
+              side: "Pm",
+              foot: "Qm",
+            },
+          ],
+          [Math.max(...r.lines.flatMap((l) => l.x)), Math.max(...r.lines.flatMap((l) => l.y))],
+        ),
       },
       names: {
         "Benefit (MPB = MSB)": "MPB = MSB",
@@ -176,7 +227,11 @@ export const externalities: KitModule<R> = {
         "Cost (MPC = MSC)": "MPC = MSC",
         "Cost to sellers (MPC)": "MPC",
         "Cost to everyone (MSC)": "MSC",
+        "Cost with the tax": "MPC + tax",
+        "Cost with the subsidy": "MPC − subsidy",
+        "Permits allowed": "Permits",
       },
+      note: "Q* is best for everyone and Qm is what the free market makes.",
     },
   ],
   tables: ({ result: s, parameters: p }) => [
