@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 
 import { ApiError, type ModelResponse, recomputeOutputs } from "@/lib/api/client";
 import { isModelResponse, type ModelId, type ResponseOf } from "@/lib/api/models";
 import { asSaved, resultOf, useOpenedRun } from "@/lib/runs/openedRun";
+import { linkFilled } from "@/lib/share/setup";
 import { opensSavedRun, startingRun } from "@/lib/starting/starting";
 
 /**
@@ -25,13 +26,16 @@ export function useStartingRun<K extends ModelId>(
   /** False while the page isn't on its defaults, such as a Quant page with someone's own file. */
   enabled = true,
 ) {
+  // Some pages remount their form to fill it from a link. The starting run isn't of those settings,
+  // so it gets a key that they never have and shows as out of date.
+  const [filled] = useState(() => typeof window !== "undefined" && linkFilled());
   useEffect(() => {
     if (!enabled || opensSavedRun()) return;
     let current = true;
     void startingRun(modelId).then((run) => {
       if (!current || !run) return;
       setResult((shown) => shown ?? run);
-      setResultKey?.((shown) => shown ?? key);
+      setResultKey?.((shown) => shown ?? (filled ? "defaults" : key));
     });
     return () => {
       current = false;

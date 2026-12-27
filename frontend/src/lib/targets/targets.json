@@ -1,0 +1,474 @@
+[
+  {
+    "id": "flag",
+    "model": "physics.projectile",
+    "say": "Land within 0.5 m of the flag at 30 m.",
+    "goals": [
+      {
+        "read": ["analytical.range"],
+        "label": "the range",
+        "unit": "m",
+        "value": 30,
+        "within": 0.5,
+        "under": "short",
+        "over": "too far",
+        "flag": true
+      }
+    ],
+    "solution": {
+      "parameters": {
+        "initial_speed": 18.6,
+        "launch_angle_deg": 45,
+        "launch_height": 0,
+        "mass": 1,
+        "drag_coefficient": 0.1,
+        "gravity": 9.80665,
+        "wind_speed": 0
+      }
+    }
+  },
+  {
+    "id": "flag-high",
+    "model": "physics.projectile",
+    "say": "Leave the speed at 20 m/s. Land within 0.5 m of the flag at 30 m, but fly at least 12 m high on the way.",
+    "keep": {
+      "parameters.initial_speed": 20,
+      "parameters.launch_height": 0,
+      "parameters.mass": 1,
+      "parameters.drag_coefficient": 0.1,
+      "parameters.gravity": 9.80665,
+      "parameters.wind_speed": 0
+    },
+    "rule": "change only the angle, and keep the speed at 20 m/s",
+    "goals": [
+      {
+        "read": ["analytical.range"],
+        "label": "the range",
+        "unit": "m",
+        "value": 30,
+        "within": 0.5,
+        "under": "short",
+        "over": "too far",
+        "flag": true
+      },
+      {
+        "read": ["analytical.max_height"],
+        "label": "the highest point",
+        "unit": "m",
+        "least": 12,
+        "under": "too low"
+      }
+    ],
+    "solution": {
+      "parameters": {
+        "initial_speed": 20,
+        "launch_angle_deg": 58,
+        "launch_height": 0,
+        "mass": 1,
+        "drag_coefficient": 0.1,
+        "gravity": 9.80665,
+        "wind_speed": 0
+      }
+    }
+  },
+  {
+    "id": "flag-wind",
+    "model": "physics.projectile",
+    "say": "A 20 m/s headwind blows (set the wind to −20). Keep the angle at 45° and find the speed that lands within 0.5 m of the flag at 30 m.",
+    "keep": {
+      "parameters.wind_speed": -20,
+      "parameters.launch_angle_deg": 45,
+      "parameters.launch_height": 0,
+      "parameters.mass": 1,
+      "parameters.drag_coefficient": 0.1,
+      "parameters.gravity": 9.80665
+    },
+    "rule": "the wind must be −20 m/s and the angle 45°, and only the speed may change",
+    "goals": [
+      {
+        "read": ["analytical.range"],
+        "label": "the range",
+        "unit": "m",
+        "value": 30,
+        "within": 0.5,
+        "under": "short",
+        "over": "too far",
+        "flag": true
+      }
+    ],
+    "solution": {
+      "parameters": {
+        "initial_speed": 21,
+        "launch_angle_deg": 45,
+        "launch_height": 0,
+        "mass": 1,
+        "drag_coefficient": 0.1,
+        "gravity": 9.80665,
+        "wind_speed": -20
+      }
+    }
+  },
+  {
+    "id": "turn-at-3",
+    "model": "physics.foundations.kinematics",
+    "when": {
+      "setup.kind": "line"
+    },
+    "say": "Make it stop for an instant at exactly 3 s, then turn back.",
+    "goals": [
+      {
+        "read": ["line.turnaround_time"],
+        "label": "the turning time",
+        "unit": "s",
+        "value": 3,
+        "within": 0.02,
+        "under": "too early",
+        "over": "too late"
+      }
+    ],
+    "solution": {
+      "setup": {
+        "kind": "line",
+        "u": 6,
+        "a": -2,
+        "duration": 5
+      }
+    }
+  },
+  {
+    "id": "back-to-start",
+    "model": "physics.foundations.kinematics",
+    "when": {
+      "setup.kind": "line"
+    },
+    "say": "Send it out, and have it back at Start after exactly 6 s.",
+    "keep": {
+      "setup.duration": 6
+    },
+    "rule": "the time must be 6 s",
+    "goals": [
+      {
+        "read": ["line.s_end"],
+        "label": "the final displacement",
+        "unit": "m",
+        "value": 0,
+        "within": 0.05,
+        "under": "behind Start",
+        "over": "past Start"
+      },
+      {
+        "read": ["line.distance"],
+        "label": "the distance travelled",
+        "unit": "m",
+        "least": 1,
+        "under": "too little"
+      }
+    ],
+    "solution": {
+      "setup": {
+        "kind": "line",
+        "u": 6,
+        "a": -2,
+        "duration": 6
+      }
+    }
+  },
+  {
+    "id": "v-t-line",
+    "model": "physics.foundations.kinematics",
+    "when": {
+      "setup.kind": "line"
+    },
+    "say": "Draw this v–t line: from 8 m/s at the start down to −4 m/s after 4 s. Which acceleration does it take?",
+    "keep": {
+      "setup.u": 8,
+      "setup.duration": 4
+    },
+    "rule": "start at 8 m/s and watch for 4 s",
+    "goals": [
+      {
+        "read": ["line.v_end"],
+        "label": "the final velocity",
+        "unit": "m/s",
+        "value": -4,
+        "within": 0.05,
+        "under": "too low",
+        "over": "too high"
+      }
+    ],
+    "solution": {
+      "setup": {
+        "kind": "line",
+        "u": 8,
+        "a": -3,
+        "duration": 4
+      }
+    }
+  },
+  {
+    "id": "two-amps",
+    "model": "physics.foundations.circuits",
+    "say": "Get 2 A from the cell. Change only R₁.",
+    "keep": {
+      "layout": "mixed",
+      "emf": 12,
+      "internal_resistance": 1,
+      "resistance_2": 6,
+      "resistance_3": 12
+    },
+    "rule": "change only R₁",
+    "goals": [
+      {
+        "read": ["result.current"],
+        "label": "the current",
+        "unit": "A",
+        "value": 2,
+        "within": 0.02,
+        "under": "too small",
+        "over": "too big"
+      }
+    ],
+    "solution": {
+      "layout": "mixed",
+      "emf": 12,
+      "internal_resistance": 1,
+      "resistance_1": 1,
+      "resistance_2": 6,
+      "resistance_3": 12
+    }
+  },
+  {
+    "id": "equal-branches",
+    "model": "physics.foundations.circuits",
+    "say": "Send exactly 1 A through R₂ and 1 A through R₃. Leave R₁ and the cell as they are.",
+    "keep": {
+      "layout": "mixed",
+      "emf": 12,
+      "internal_resistance": 1,
+      "resistance_1": 3
+    },
+    "rule": "change only R₂ and R₃",
+    "goals": [
+      {
+        "read": ["result.resistors.1.current"],
+        "label": "the current in R₂",
+        "unit": "A",
+        "value": 1,
+        "within": 0.02,
+        "under": "too small",
+        "over": "too big"
+      },
+      {
+        "read": ["result.resistors.2.current"],
+        "label": "the current in R₃",
+        "unit": "A",
+        "value": 1,
+        "within": 0.02,
+        "under": "too small",
+        "over": "too big"
+      }
+    ],
+    "solution": {
+      "layout": "mixed",
+      "emf": 12,
+      "internal_resistance": 1,
+      "resistance_1": 3,
+      "resistance_2": 4,
+      "resistance_3": 4
+    }
+  },
+  {
+    "id": "most-power",
+    "model": "physics.foundations.circuits",
+    "say": "This cell can deliver at most 36 W to the three resistors together. Get within 0.1 W of it. Any layout counts.",
+    "keep": {
+      "emf": 12,
+      "internal_resistance": 1
+    },
+    "rule": "leave the cell as it is",
+    "goals": [
+      {
+        "read": ["result.terminal_voltage", "result.current"],
+        "label": "the power in the resistors",
+        "unit": "W",
+        "least": 35.9,
+        "under": "too little"
+      }
+    ],
+    "solution": {
+      "layout": "parallel",
+      "emf": 12,
+      "internal_resistance": 1,
+      "resistance_1": 3,
+      "resistance_2": 3,
+      "resistance_3": 3
+    }
+  },
+  {
+    "id": "price-12",
+    "model": "economy.foundations.market",
+    "say": "Make the price $12 by moving only supply.",
+    "keep": {
+      "demand_intercept": 1000,
+      "demand_slope": 50,
+      "supply_intercept": -200,
+      "supply_slope": 100,
+      "demand_shift": 300
+    },
+    "rule": "move only supply",
+    "goals": [
+      {
+        "read": ["after.equilibrium_price"],
+        "label": "the price",
+        "unit": "$",
+        "value": 12,
+        "within": 0.05,
+        "under": "too low",
+        "over": "too high"
+      }
+    ],
+    "solution": {
+      "demand_intercept": 1000,
+      "demand_slope": 50,
+      "supply_intercept": -200,
+      "supply_slope": 100,
+      "demand_shift": 300,
+      "supply_shift": -300
+    }
+  },
+  {
+    "id": "same-price",
+    "model": "economy.foundations.market",
+    "say": "Raise the quantity to 1,000 units while the price stays at $10. You may move both curves.",
+    "keep": {
+      "demand_intercept": 1000,
+      "demand_slope": 50,
+      "supply_intercept": -200,
+      "supply_slope": 100
+    },
+    "rule": "only shift the curves",
+    "goals": [
+      {
+        "read": ["after.equilibrium_price"],
+        "label": "the price",
+        "unit": "$",
+        "value": 10,
+        "within": 0.05,
+        "under": "too low",
+        "over": "too high"
+      },
+      {
+        "read": ["after.equilibrium_quantity"],
+        "label": "the quantity",
+        "unit": "units",
+        "value": 1000,
+        "within": 2,
+        "under": "too few",
+        "over": "too many"
+      }
+    ],
+    "solution": {
+      "demand_intercept": 1000,
+      "demand_slope": 50,
+      "supply_intercept": -200,
+      "supply_slope": 100,
+      "demand_shift": 500,
+      "supply_shift": 200
+    }
+  },
+  {
+    "id": "most-revenue",
+    "model": "economy.foundations.market",
+    "say": "Move only supply until sellers earn the most this demand allows: $8,450 in total.",
+    "keep": {
+      "demand_intercept": 1000,
+      "demand_slope": 50,
+      "supply_intercept": -200,
+      "supply_slope": 100,
+      "demand_shift": 300
+    },
+    "rule": "move only supply",
+    "goals": [
+      {
+        "read": ["after.equilibrium_price", "after.equilibrium_quantity"],
+        "label": "total revenue",
+        "unit": "$",
+        "least": 8445,
+        "under": "too little"
+      }
+    ],
+    "solution": {
+      "demand_intercept": 1000,
+      "demand_slope": 50,
+      "supply_intercept": -200,
+      "supply_slope": 100,
+      "demand_shift": 300,
+      "supply_shift": -450
+    }
+  },
+  {
+    "id": "count-31",
+    "model": "physics.collisions.pi",
+    "say": "Make exactly 31 collisions.",
+    "goals": [
+      {
+        "read": ["collisions"],
+        "label": "the count",
+        "unit": "collisions",
+        "value": 31,
+        "within": 0.5,
+        "under": "too few",
+        "over": "too many"
+      }
+    ],
+    "solution": {
+      "digits": 2,
+      "speed": 1
+    }
+  },
+  {
+    "id": "fast-314",
+    "model": "physics.collisions.pi",
+    "say": "Count 314 collisions, and have the last one happen within 2 s.",
+    "goals": [
+      {
+        "read": ["collisions"],
+        "label": "the count",
+        "unit": "collisions",
+        "value": 314,
+        "within": 0.5,
+        "under": "too few",
+        "over": "too many"
+      },
+      {
+        "read": ["last_collision"],
+        "label": "the last collision",
+        "unit": "s",
+        "most": 2,
+        "over": "too late"
+      }
+    ],
+    "solution": {
+      "digits": 3,
+      "speed": 4
+    }
+  },
+  {
+    "id": "ten-thousand",
+    "model": "physics.collisions.pi",
+    "say": "Make more than 10,000 collisions.",
+    "goals": [
+      {
+        "read": ["collisions"],
+        "label": "the count",
+        "unit": "collisions",
+        "least": 10001,
+        "under": "too few"
+      }
+    ],
+    "solution": {
+      "digits": 5,
+      "speed": 1
+    }
+  }
+]

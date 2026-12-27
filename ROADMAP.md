@@ -205,6 +205,9 @@ Performance work and a job queue only if measurement shows a need.
 - **Moving between pages** 🔜: a chosen question or card grows into its simulator and back, the rest of
   the page rises in piece by piece, and drawings, graphs, menus and buttons have small movements of
   their own (built 2026-12-24 on `feature/page-transitions` and `feature/flowing-motion`; ARCHITECTURE decision 44).
+- **Targets, links and measuring** 🔜: five pages set targets that the page checks, a link carries a page's exact
+  settings to another browser, and simulated pendulum and spring readings go to the graphing page (built 2026-12-27
+  on `feature/targets-and-links`; ARCHITECTURE decision 47).
 - The rest of the phase (named studies, Docker) is not started.
 
 ---

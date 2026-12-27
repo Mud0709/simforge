@@ -8,6 +8,7 @@ import { useRunning } from "@/lib/api/running";
 import type { NumericFieldSpec } from "@/lib/fields";
 import { isStartingRun } from "@/lib/starting/starting";
 import { type Case, type Readings, readingText, readings } from "@/lib/workspace/readings";
+import { runPath } from "@/lib/share/setup";
 import { runWarnings } from "@/lib/workspace/warnings";
 import type { LessonOnPage } from "./Lesson";
 import { useAbout } from "./AboutModel";
@@ -17,6 +18,9 @@ import { LabProvider, RunBar, RunBarIfMissing } from "./playback";
 import { usePresetOf } from "./Presets";
 import { Practice } from "./Practice";
 import { RunName } from "./RunName";
+import { CopyLink } from "./CopyLink";
+import { MeasureCard } from "./MeasureCard";
+import { FlagProvider, TargetCard, useTargets } from "./Targets";
 import { Asked } from "./asked";
 import { useShowAnswer } from "./showAnswer";
 import { ReportGraphs } from "./ReportGraphs";
@@ -179,6 +183,8 @@ export function Workspace({
   const warnings = useMemo(() => (result ? runWarnings(result) : []), [result]);
   const summary = numbers && <KeyNumbers numbers={numbers} stale={!!staleNote} card />;
   const guess = useGuess(previous, result);
+  const targets = useTargets(staleNote ? null : result, result, !!learning);
+  const link = useMemo(() => (result && !staleNote ? runPath(result) : null), [result, staleNote]);
   const view = useShowAnswer<HTMLDivElement>(learning ? null : result);
   // While the settings no longer match the run, the sentences would describe something else.
   const happened =
@@ -204,6 +210,7 @@ export function Workspace({
     <div className="run-foot">
       <RunName run={staleNote ? null : result} />
       <RunReport run={staleNote ? null : result} fields={fields} cases={cases} />
+      <CopyLink path={link} label="Copy link to this setup" />
     </div>
   );
   const question = !learning && tryThis.length > 0 && <TryThis questions={tryThis} />;
@@ -253,8 +260,11 @@ export function Workspace({
               className="card ws-view"
               aria-label={filled(scene) ? "Animation" : undefined}
             >
-              {filled(scene) ? scene : graphs}
+              <FlagProvider target={learning ? null : targets.target}>
+                {filled(scene) ? scene : graphs}
+              </FlagProvider>
               {filled(scene) ? <RunBarIfMissing /> : <RunBar />}
+              {!learning && <TargetCard on={targets} />}
               {happened}
               {filled(scene) && diagramFirst && <div className="ws-diagram">{graphs}</div>}
               {formula}
@@ -268,6 +278,7 @@ export function Workspace({
                   <div className="card ws-graph-card">{graphs}</div>
                 )}
                 {!learning && summary}
+                {!learning && <MeasureCard run={staleNote ? null : result} />}
                 {!learning && <Practice run={result} />}
               </div>
             )}
