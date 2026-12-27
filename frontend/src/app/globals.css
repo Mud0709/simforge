@@ -3971,9 +3971,13 @@ body.reporting > *:not(.report-view, #js-plotly-tester) {
   padding: 14px 20px;
 }
 
-/* A target to reach, under the picture. */
+/* A target to reach, under the picture. Beside its buttons where there is room: a taller card pushes a run's answer off a small laptop. */
 .target {
-  padding: 14px 20px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 10px 20px;
   border-top: 1px solid var(--border);
   font-size: 0.95rem;
 }
@@ -3984,9 +3988,18 @@ body.reporting > *:not(.report-view, #js-plotly-tester) {
   font-size: 1rem;
 }
 
+.target-text {
+  flex: 1 1 20em;
+  min-width: 0;
+}
+
+.target .target-text h2 {
+  margin: 0 0 2px;
+}
+
 .target p {
   max-width: 80ch;
-  margin: 0 0 8px;
+  margin: 0;
 }
 
 .target .target-says {
