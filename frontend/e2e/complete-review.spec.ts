@@ -109,3 +109,27 @@ test("the syllabus menu goes to one part of a subject and closes", async ({ page
   await expect(page).toHaveURL(/foundations\/physics#part-c$/);
   await expect(page.getByRole("heading", { name: "C. Wave behaviour" })).toBeInViewport();
 });
+
+test("a setting changed while the last run is still being fetched stays changed", async ({
+  page,
+}) => {
+  await page.goto("/physics/oscillator", { waitUntil: "networkidle" });
+  const mass = page.locator("#field-mass");
+  await mass.fill("3");
+  await runSaved(page, page.getByRole("button", { name: RUN }).first());
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(/\/experiments\/[0-9a-f-]+$/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  const asked = page.waitForRequest(/\/experiments\/[0-9a-f-]+$/);
+  await page.reload();
+  await asked;
+  await mass.fill("4");
+  const answered = page.waitForResponse(/\/experiments\/[0-9a-f-]+$/);
+  release();
+  await answered;
+  await page.waitForTimeout(500); // the time it took to fill the form in before
+  await expect(mass).toHaveValue("4");
+});
