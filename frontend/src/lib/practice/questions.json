@@ -374,6 +374,7 @@
     "ask": "A sample has 8000 undecayed nuclei and a half-life of 6 hours. How many do you expect to be left after 24 hours?",
     "unit": "nuclei",
     "answer": 500,
+    "margin": 0.5,
     "steps": [
       {
         "say": "Number of half-lives",
@@ -987,6 +988,7 @@
     "ask": "An ambulance drives away from you at 25 m/s with a 600 Hz siren. Sound travels at 340 m/s. What frequency do you hear?",
     "unit": "Hz",
     "answer": 559,
+    "margin": 1.5,
     "steps": [
       {
         "say": "Moving away, the source stretches the waves: f′ = f × v ÷ (v + us)",
@@ -1053,6 +1055,7 @@
     "ask": "A galaxy moves away from us at 6000 km/s. It sends out light of wavelength 656 nm. What wavelength do we receive? Use c = 3.00 × 10⁵ km/s.",
     "unit": "nm",
     "answer": 669,
+    "margin": 1,
     "steps": [
       {
         "say": "Change in wavelength, λ × v ÷ c",
@@ -1632,6 +1635,7 @@
     "ask": "Demand is Qd = 1000 − 50P and supply is Qs = −200 + 100P. The government sets a maximum price of $5. How large is the shortage?",
     "unit": "units",
     "answer": 450,
+    "margin": 0.5,
     "steps": [
       {
         "say": "Quantity demanded at $5",
@@ -1729,6 +1733,7 @@
     "ask": "Firms want 1000 − 50W workers and −200 + 100W people want to work, where W is the wage. The minimum wage is $10. How many people can’t find a job?",
     "unit": "people",
     "answer": 300,
+    "margin": 0.5,
     "steps": [
       {
         "say": "Workers firms want at $10",
@@ -1981,6 +1986,7 @@
     "ask": "At home, demand is Qd = 1000 − 50P and supply is Qs = −200 + 100P. The world price is $4 and there is free trade. How many units are imported?",
     "unit": "units",
     "answer": 600,
+    "margin": 0.5,
     "steps": [
       {
         "say": "Bought at $4",
@@ -2908,6 +2914,7 @@
     "ask": "A parent has a half-life of 5 minutes and its daughter one of 10 minutes. At some moment 250 parents are left. How many daughters are there if daughters are made exactly as fast as they decay?",
     "unit": "",
     "answer": 500,
+    "margin": 0.5,
     "steps": [
       {
         "say": "Compare the half-lives: a daughter is that many times less likely to decay in the next moment",
@@ -3636,6 +3643,7 @@
     "ask": "Apples have a mean mass of 150 g and a standard deviation of 20 g. 90% of them are lighter than x. Your calculator gives z = 1.282. What is x?",
     "unit": "g",
     "answer": 175.6,
+    "margin": 0.5,
     "steps": [
       {
         "say": "Turn z into grams",
@@ -3705,6 +3713,7 @@
     "ask": "A machine fills bottles with a standard deviation of 4 ml. Only 1% may hold less than 500 ml. For 0.01 a calculator gives z = −2.326. What must the mean be?",
     "unit": "ml",
     "answer": 509.3,
+    "margin": 0.3,
     "steps": [
       {
         "say": "Find how far below the mean 500 ml has to be",
@@ -4092,6 +4101,7 @@
     "ask": "A gold nucleus is written ¹⁹⁷Au with 79 protons. How many neutrons does it have?",
     "unit": "neutrons",
     "answer": 118,
+    "margin": 0.5,
     "steps": [
       {
         "say": "The nucleon number counts protons and neutrons together",

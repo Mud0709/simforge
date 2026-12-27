@@ -4,6 +4,7 @@
  * compares, and `practice.test.ts` works through every printed step.
  */
 import type { ModelResponse } from "@/lib/api/client";
+import { evaluate } from "@/lib/worked/arithmetic";
 import questions from "./questions.json";
 
 export interface Step {
@@ -22,6 +23,11 @@ export interface Question {
   unit: string;
   answer: number;
   steps: readonly Step[];
+  /**
+   * How far off a right answer may be, in the answer's unit. Only where 1% of the answer would let
+   * a common mistake through, such as 509.3 ml, where all the working is about the last 9.3.
+   */
+  margin?: number;
   /** The question asks for a size, or textbooks differ about the sign: either sign is right. */
   size?: boolean;
   /** The most common mistake: its answer, and what to say to someone who gives it. */
@@ -48,8 +54,21 @@ export function questionsFor(r: ModelResponse): readonly Question[] {
 
 const RAISED = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 
-/** A typed answer as a number: "7.67", "−0.8", "7,670", "7.67e3", "7.67 × 10^3" or "7.67x10³". */
-export function readAnswer(text: string): number | null {
+/**
+ * A typed answer as a number: "7.67", "−0.8", "7,670", "7.67e3", "7.67 × 10^3" or "7.67x10³". An
+ * answer without a unit, such as a probability, may also be "9/20" or "45%".
+ */
+export function readAnswer(text: string, unit: string): number | null {
+  const over = /^(.*[^\s/])\s*[/÷⁄]\s*([^\s/].*)$/.exec(text.trim());
+  if (over) {
+    const [top, bottom] = [readNumber(over[1]!), readNumber(over[2]!)];
+    return unit === "" && top !== null && bottom ? top / bottom : null;
+  }
+  const value = readNumber(text);
+  return value !== null && unit === "" && /%\s*$/.test(text) ? value / 100 : value;
+}
+
+function readNumber(text: string): number | null {
   const plain = text
     .trim()
     .replace(/[−–]/g, "-")
@@ -74,14 +93,33 @@ export interface Mark {
 const near = (a: number, b: number, share: number) =>
   Math.abs(a - b) <= share * Math.abs(b) * (1 + 1e-9);
 
-/** Marks an answer: right within 1%, and otherwise the most useful thing to say about it. */
+/**
+ * The answer to `figures` figures, where the printed answer is itself rounded. An answer that
+ * comes out exactly, such as 135, has nothing to round.
+ */
+function shorter(q: Question, figures: number): number | null {
+  const full = evaluate(q.steps.at(-1)!.calc);
+  return near(full, q.answer, 1e-9) ? null : Number(full.toPrecision(figures));
+}
+
+/**
+ * Marks an answer: right within 1% (or the question's own margin) or when correctly rounded to two
+ * figures, and otherwise the most useful thing to say about it.
+ */
 export function mark(q: Question, given: number): Mark {
   const same = (value: number, share = 0.01) =>
     near(given, value, share) || (!!q.size && near(-given, value, share));
-  if (same(q.answer)) return { right: true, says: "Right." };
+  const margin = q.margin === undefined ? 0.01 : q.margin / Math.abs(q.answer);
+  if (same(q.answer, margin)) return { right: true, says: "Right." };
+  if (q.margin === undefined) {
+    const two = shorter(q, 2);
+    if (two !== null && same(two, 0))
+      return { right: true, says: `Right, to two figures. To three it is ${q.answer}.` };
+  }
   const wrong = (says: string): Mark => ({ right: false, says });
-  if (q.slip && same(q.slip.value)) return wrong(`Not quite. ${q.slip.says}`);
-  if (near(-given, q.answer, 0.01)) return wrong("The size is right, but check the sign.");
+  if (q.slip && same(q.slip.value, Math.min(margin, 0.01)))
+    return wrong(`Not quite. ${q.slip.says}`);
+  if (near(-given, q.answer, margin)) return wrong("The size is right, but check the sign.");
   if (given !== 0) {
     const tens = Math.log10(Math.abs(given / q.answer));
     const power = Math.round(tens);
@@ -89,6 +127,8 @@ export function mark(q: Question, given: number): Mark {
       return wrong("The digits are right, but the decimal point is not. Check the units.");
   }
   if (same(q.answer, 0.05))
-    return wrong("Close, but more than 1% out. Did you round in the middle of your working?");
+    return wrong(
+      "Close, but not close enough. Check each step, and round only at the end of your working.",
+    );
   return wrong("Not yet. Try again, or look at the working.");
 }
