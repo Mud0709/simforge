@@ -11,15 +11,18 @@ const KEY = "simforge.page";
 const PAGES = 12;
 
 interface Kept {
-  /** The page, and the saved run in its address if it was opened on one. */
+  /** The page, and the saved run or the settings in its address if it was opened on one. */
   at: string;
   run?: string;
   speed?: PageSpeed;
 }
 
 const here = () => {
-  const run = new URLSearchParams(window.location.search).get("run");
-  return window.location.pathname + (run ? `?run=${run}` : "");
+  const asked = new URLSearchParams(window.location.search);
+  const run = asked.get("run");
+  // A link with settings in it is a page of its own: what an earlier link left is not brought back.
+  const setup = asked.get("setup");
+  return window.location.pathname + (run ? `?run=${run}` : setup ? `?setup=${setup}` : "");
 };
 
 function all(): Kept[] {

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { WORDS, type Word } from "@/lib/words";
 import { AboutProvider } from "./AboutModel";
+import { LinkGuard } from "./LinkGuard";
 import { PageTransition } from "./PageTransition";
 import { StartAgain } from "./StartAgain";
 
@@ -49,7 +50,9 @@ export function ModelPage({
           <p>{lead}</p>
           {links && <p className="page-links">{links}</p>}
         </header>
-        <StartAgain>{children}</StartAgain>
+        <StartAgain>
+          <LinkGuard>{children}</LinkGuard>
+        </StartAgain>
         {words.length > 0 && (
           <section className="card words" aria-labelledby="words-heading">
             <h2 id="words-heading">Words on this page</h2>

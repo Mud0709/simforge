@@ -4945,6 +4945,25 @@ These add no model. They restate a run's numbers, so what is checked is that the
 
 Marking accepts an answer within 1%. That is a choice about rounding, not a scientific tolerance.
 
+## Targets and simulated readings (2026-12-27)
+
+These add no model. A target compares a run with a goal; a reading is a run's value plus a made-up error.
+
+| Claim | How it is checked | Kind |
+|---|---|---|
+| Every target can be reached | `test_targets.py` runs each target's listed solution through its model | tested for the 15 targets |
+| No target is reached before anything is changed | the same test runs the page's starting settings | tested |
+| The table's points give the constant they should | `measure.test.ts`: readings with no error give a gradient of 4π²/g for the pendulum and 1/k for the spring | tested |
+| The uncertainty is half the range of the five readings | hand-worked rows in `measure.test.ts` | tested |
+
+- **The readings are simulated, not measured.** Each is the model's value plus an independent normal error with a
+  standard deviation of 0.1 s (10 swings) or 1 mm (a ruler). Both sizes are assumptions chosen to look like
+  classroom work, and the page states them.
+- The uncertainty in T² is carried over as 2T·ΔT, which is an approximation for small ΔT.
+- The pendulum formula T = 2π√(L/g) holds for small swings. The readings use the run's own period, so a wide swing
+  gives a g that is too small.
+- How close a target must be reached is a choice about difficulty, not a scientific tolerance.
+
 ## Reproducibility and replay (run record v2, roadmap 1.4)
 
 `POST /api/v1/experiments/{run_id}/replay` reruns a stored run with its stored inputs and the

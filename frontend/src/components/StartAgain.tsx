@@ -17,10 +17,12 @@ export function StartAgain({ children }: { children: ReactNode }) {
   const { setReopened, editsRef } = useQuantData();
   const reset = () => {
     forgetKept();
-    if (window.location.search) {
-      window.history.replaceState(window.history.state, "", window.location.pathname);
-      forgetKept();
-    }
+    // The run or the settings in the address go; a target someone sent stays.
+    const url = new URL(window.location.href);
+    url.searchParams.delete("run");
+    url.searchParams.delete("setup");
+    window.history.replaceState(window.history.state, "", url);
+    forgetKept();
     editsRef.current = null;
     setReopened(null);
     setCopy((n) => n + 1);

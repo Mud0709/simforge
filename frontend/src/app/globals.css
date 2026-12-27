@@ -3950,3 +3950,85 @@ body.reporting > *:not(.report-view, #js-plotly-tester) {
     padding: 0;
   }
 }
+
+/* A link to this setup, beside the run's name and report. */
+.copy-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.copy-link input {
+  flex: 1 1 14em;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--field);
+  color: var(--fg);
+  font: inherit;
+}
+
+.copy-link > button,
+.target-actions > button {
+  padding: 6px 14px;
+  font-size: 0.9rem;
+}
+
+.run-foot > .copy-link {
+  padding: 14px 20px;
+}
+
+/* A target to reach, under the picture. */
+.target {
+  padding: 14px 20px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 0.95rem;
+}
+
+.target h2,
+.measure h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.target p {
+  max-width: 80ch;
+  margin: 0 0 8px;
+}
+
+.target .target-says {
+  min-height: 1.5em;
+  color: var(--muted);
+}
+
+.target .target-hit {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.target-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.ws-below > .measure {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.measure > p {
+  max-width: 80ch;
+  margin: 0 0 10px;
+}
+
+.measure > .table-scroll {
+  margin: 12px 0;
+}
+
+.measure > .target-actions {
+  margin-bottom: 12px;
+}

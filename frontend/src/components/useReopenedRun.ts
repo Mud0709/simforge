@@ -14,6 +14,7 @@ import {
 import { loadSample, useQuantData } from "@/lib/quant/dataset";
 import { usedBy } from "@/lib/quant/reopen";
 import { forgetKept, keptRun } from "@/lib/runs/keptRun";
+import { linkFills, readSetup } from "@/lib/share/setup";
 import { formHolds, resultNote, resultOf, useOpenedRun } from "@/lib/runs/openedRun";
 import { KeptNote } from "./KeptNote";
 
@@ -44,9 +45,11 @@ const NO_FORM: FormState = {};
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
- * If the page was opened with `?run=<id>`, or a reload brings its last run back, fetch that run and hand it to `apply` (which fills
- * the form); `useStartingRun` then shows its result. Returns a note to show, or an error if the run
- * is missing or belongs to another model.
+ * If the page was opened with `?setup=…`, a link that carries settings (`lib/share/setup.ts`), hand
+ * them to `apply` and leave the run to the reader. If it was opened with `?run=<id>`, or a reload
+ * brings its last run back, fetch that run and hand it to `apply` (which fills the form);
+ * `useStartingRun` then shows its result. Returns a note to show, or an error if the run is missing
+ * or belongs to another model.
  *
  * The Quant pages send the user to the dataset page to choose the file again, and coming back
  * has no `?run`. So the reopened run is kept beside the dataset (in memory) and applied again,
@@ -57,11 +60,15 @@ export function useReopenedRun(
   apply: (run: LoggedRun) => string | void,
   form: FormState = NO_FORM,
 ): Reopened {
-  const [note, setNote] = useState<{ start: string; end: string } | null>(null);
+  const [note, setNote] = useState<{ start: string; end: string; link?: true } | null>(null);
   // Set when a reload, and not the address, brought the run back.
   const [back, setBack] = useState(false);
   const opened = useOpenedRun();
   const [error, setError] = useState<string | null>(null);
+  // A link's settings that broke off halfway: the form may hold some of them, so `LinkGuard` has to
+  // start the page again.
+  const [broken, setBroken] = useState<{ why: unknown } | null>(null);
+  if (broken) throw broken.why;
   const { dataset, recipe, switchTo, reopened, setReopened, editsRef } = useQuantData();
   // Loading a sample changes the dataset `apply` reads, so the newest one is called.
   const latestApply = useRef(apply);
@@ -75,9 +82,48 @@ export function useReopenedRun(
   const last = useRef<Record<string, unknown>>({});
   const isFilling = useRef(false);
 
+  /** Fills the form in from a link that carries settings. The reader runs them. */
+  function openLink(link: string) {
+    const setup = readSetup(link);
+    if (setup && !modelIds.includes(setup.model)) {
+      setError(`This link is for the ${runName(setup.model)} page, so it can't open here.`);
+      return;
+    }
+    if (!setup) {
+      setError("This link is damaged, so the page opened on its usual settings.");
+      return;
+    }
+    try {
+      const { inputs, model: model_id } = setup;
+      // Never saved, so it has only what a page fills its form in from.
+      const run = { run_id: "link", model_id, inputs, summary: {} } as LoggedRun;
+      linkFills();
+      flushSync(() => void latestApply.current(run));
+      setNote({
+        start: "A link filled in these settings. Press Run to see what they do.",
+        end: "",
+        link: true,
+      });
+    } catch (why) {
+      setBroken({ why });
+    }
+  }
+
   useEffect(() => {
-    const asked = new URLSearchParams(window.location.search).get("run");
+    const address = new URLSearchParams(window.location.search);
+    const asked = address.get("run");
     const runId = keptRun() ?? asked;
+    const link = runId ? null : address.get("setup");
+    if (link !== null) {
+      let here = true;
+      // After this effect, as a saved run's settings are: React can't flush inside one.
+      void Promise.resolve().then(() => {
+        if (here) openLink(link);
+      });
+      return () => {
+        here = false;
+      };
+    }
     const isBack = runId !== asked;
     const kept = reopened !== null && modelIds.includes(reopened.model_id) ? reopened : null;
     if (!runId && !kept) return;
@@ -186,7 +232,7 @@ export function useReopenedRun(
       ? opened?.result.status === "replaced"
         ? null
         : createElement(KeptNote, { result: opened?.result, lost: error !== null })
-      : note && `${note.start} ${resultNote(opened?.result)}${note.end}`,
+      : note && (note.link ? note.start : `${note.start} ${resultNote(opened?.result)}${note.end}`),
     error,
     forget,
     run: held,
