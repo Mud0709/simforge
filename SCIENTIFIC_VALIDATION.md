@@ -1997,7 +1997,7 @@ Two point masses on a bound orbit (e ≤ 0.99) in a plane, `POST
   machines. ω is not stored (meaningless for a circular orbit).
 - The check allowances are engineering constants, not derived bounds.
 
-## `physics.orbits.integrators` v1.1.0: long-run integrator comparison (roadmap 4.4)
+## `physics.orbits.integrators` v1.2.0: long-run integrator comparison (roadmap 4.4)
 
 Euler, RK4, symplectic Euler and velocity Verlet on the relative Kepler problem over up to 200
 orbits at fixed steps per orbit, against the exact orbit of 4.3, `POST
@@ -2213,6 +2213,11 @@ places between are a drawing, and the graph's note says so.
 between computed steps, using the method's own velocities) beside the exact one; its errors are
 computed as before. The four coverage simulations are v1.1.0: they also return their first
 intervals, so they can be shown landing one by one. Neither change moves an earlier number.
+
+`physics.orbits.integrators` v1.2.0 (2026-12-27) changes one output, `phase_error`: whole turns are
+counted instead of folding at half a turn, and positive means ahead along the orbit whichever way
+the planet goes round. Runs that stay within half a turn on an anticlockwise orbit keep their
+numbers. **Tested** against runs that lap the exact planet and against the mirrored orbit.
 
 ## `physics.three_body.figure_eight` v1.0.0: three stars on one path
 

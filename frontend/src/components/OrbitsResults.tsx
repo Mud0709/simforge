@@ -6,6 +6,7 @@ import { memo, useMemo } from "react";
 import type { TwoBodyResponse } from "@/lib/api/client";
 import { INK } from "@/lib/charts/ink";
 import { formatSig } from "@/lib/format";
+import { withClosest } from "@/lib/orbits/closest";
 import { orbitPath } from "@/lib/orbits/path";
 import { followTime } from "@/lib/workspace/follow";
 import { AssumptionsList } from "./AssumptionsList";
@@ -47,6 +48,7 @@ function apsides(result: TwoBodyResponse): Data[] {
 function OrbitsChartsView({ result }: Props) {
   const { samples: s } = result;
   const drawn = useMemo(() => orbitPath(result), [result]);
+  const near = useMemo(() => withClosest(result), [result]);
   const paths = useMemo<Data[]>(
     () => [
       { x: drawn.x1, y: drawn.y1, name: "Body 1", mode: "lines", line: { width: 2 } } as Data,
@@ -65,16 +67,16 @@ function OrbitsChartsView({ result }: Props) {
     [drawn, result],
   );
   const radius = useMemo<Data[]>(
-    () => [{ x: s.t, y: s.r, name: "Distance apart", mode: "lines" }],
-    [s],
+    () => [{ x: near.t, y: near.r, name: "Distance apart", mode: "lines" }],
+    [near],
   );
   const energies = useMemo<Data[]>(
     () => [
-      { x: s.t, y: s.kinetic, name: "Kinetic", mode: "lines" },
-      { x: s.t, y: s.potential, name: "Potential", mode: "lines" },
+      { x: near.t, y: near.kinetic, name: "Kinetic", mode: "lines" },
+      { x: near.t, y: near.potential, name: "Potential", mode: "lines" },
       { x: s.t, y: s.total, name: "Total", mode: "lines" },
     ],
-    [s],
+    [s, near],
   );
   const areal = useMemo<Data[]>(
     () => [{ x: s.t, y: s.areal_velocity, name: "Area swept each second", mode: "lines" }],

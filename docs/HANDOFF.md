@@ -9,7 +9,8 @@ other branch is warned by the start brief and shown this file from origin/<worki
 # SimForge handoff
 
 ## Next action
-Merge `feature/targets-and-links` once its CI is green.
+Merge `fix/misleading-results`, then `feature/targets-and-links`, each once its CI is green. Then batch C (diagram labels and
+exam wording) and batch D (layout, settings that survive a reload, reset). #111 to #115 are merged.
 
 ## Open decisions
 - **Learning log:** the `DRAFT` entries wait for the author to read them.
@@ -33,7 +34,16 @@ Merge `feature/targets-and-links` once its CI is green.
 - **Measure it, then graph it:** simulated pendulum and spring readings go to the graphing page (`lib/measure/`).
 - **Not built:** targets on other pages; links for Quant pages that need a table.
 
-## Merged: the missing IB topics (2026-12-25)
+## On `fix/misleading-results`: faults from the complete review (2026-12-27, PR open)
+- **Marking and typing:** practice answers are marked strictly (`lib/practice`, a `margin` where a common mistake lands
+  within 1%); a setting that adjusts another waits for the whole number (`KitLab`).
+- **Graphs:** energy drift draws every method; long oscillator runs ask for enough points; orbits show each closest approach;
+  collisions have a graph each for momentum and kinetic energy; phase error counts whole turns (orbit integrators v1.2.0).
+- **Words:** answers no longer say more than the run shows (GDP, saving, fits, out-of-sample tests, heavy damping).
+- `e2e/complete-review.spec.ts` has a browser test for the worst ones. Its first test types key by key: `fill()` can't catch
+  faults that happen while typing.
+
+## Before it: the missing IB topics (2026-12-25)
 - **Economics and maths:** fiscal policy (E13, 3.6), market power (E14, 2.11 HL), inverse normal (Q7), refraction (P18, C.3).
 - **Climate, the atom and stars:** greenhouse effect (P19, B.2), energy levels and gold foil (P20, P21, E.1), fission
   (P22, E.4), fusion and stars (P23, E.5).
@@ -43,7 +53,7 @@ Merge `feature/targets-and-links` once its CI is green.
   `docs/IB_FOUNDATIONS.md`.
 - Each set had a fresh independent review; its findings are fixed on its branch.
 
-## Before it: ten visible mistakes from the third review (#111, merged)
+## Earlier: ten visible mistakes from the third review (#111, merged)
 - Numbers and words that disagreed, refusals that stayed after a change (`useRefusal`), Quant pages that asked for a run
   that the data can't give. `e2e/third-review.spec.ts` has a browser test for each group.
 - A 4 s freeze after a click while a page was still loading: the page move is now skipped if the browser has not begun it

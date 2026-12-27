@@ -9,7 +9,8 @@ type R = KitResponses["physics.foundations.greenhouse"];
 const S = "GreenhouseRequest";
 const ZERO = 273.15;
 /** Kelvin with the same temperature in °C: "288 K (14.9 °C)". */
-export const warm = (k: number) => `${num(k)} K (${num(k - ZERO, k - ZERO < 10 ? 2 : 3)} °C)`;
+export const warm = (k: number) =>
+  `${num(k)} K (${num(k - ZERO, k - ZERO < 10 && k - ZERO > -99.5 ? 2 : 3)} °C)`;
 
 function answer({ parameters: p, result: r }: R): string {
   const [from, to] = [p.start_temperature!, r.surface_temperature];

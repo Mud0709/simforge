@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, type ReactNode, memo, useMemo, useState } from "react";
+import { type FormEvent, type ReactNode, memo, useMemo, useRef, useState } from "react";
 
 import { ApiError, simulateKit } from "@/lib/api/client";
 import { type NumericFieldSpec, validateField } from "@/lib/fields";
@@ -58,6 +58,8 @@ export function KitLab({ id }: { id: KitId }) {
   const kit = KIT[id] as KitModule<KitResponse>;
   const models = useMemo(() => [id], [id]);
   const [values, setValues] = useState<FormValues>(() => toForm(kit));
+  /** The setting being changed, all values before that change, and the values it led to. */
+  const edit = useRef<{ name: string; base: FormValues; made: FormValues } | null>(null);
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState<"idle" | "running">("idle");
   // A refusal is about the settings that were sent: it goes once they change.
@@ -110,6 +112,7 @@ export function KitLab({ id }: { id: KitId }) {
     e.preventDefault();
     setTouched(true);
     if (fieldsOf(kit).some((p) => errorOf(p) !== null)) return;
+    edit.current = null;
     setStatus("running");
     setRefusal(null);
     try {
@@ -129,11 +132,16 @@ export function KitLab({ id }: { id: KitId }) {
     }
   }
 
-  const set = (name: string) => (v: string) =>
-    setValues((prev) => {
-      const next = { ...prev, [name]: v };
-      return { ...next, ...kit.adjust?.(next, name) } as FormValues;
-    });
+  // Typing 238 passes through 2 and 23. Each key starts again from the values before the first
+  // one, so what `adjust` did to another setting for a half-typed number does not stay.
+  const set = (name: string) => (v: string) => {
+    const going = edit.current?.name === name && edit.current.made === values;
+    const base = going ? edit.current!.base : values;
+    const next = { ...base, [name]: v };
+    const made = { ...next, ...kit.adjust?.(next, name) } as FormValues;
+    edit.current = { name, base, made };
+    setValues(made);
+  };
   const fieldClass = (f: ChoiceSpec | ListSpec) =>
     `field${f.plain ? " explained" : ""}${lesson.asked === f.name ? " asked" : ""}`;
   const plain = (f: ChoiceSpec | ListSpec) =>

@@ -1174,8 +1174,8 @@
    "y0": -11000000.0
   },
   "model_id": "physics.orbits.integrators",
-  "model_version": "1.1.0",
-  "output_digest": "dfd81b6d446c76fcff06f906bc2248d7a71822f21d7f4d436f513275cb6bc422",
+  "model_version": "1.2.0",
+  "output_digest": "1fcf60a00147a65d8042ab113f60e93b16dd13d05245dcddd89a9e41fb39ef2f",
   "summary": {
    "e": 0.5670398183751298,
    "period": 175698.62887462202,

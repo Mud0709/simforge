@@ -348,6 +348,19 @@ export const economy: Formulas = {
             } satisfies Formula,
           ]
         : []),
+      ...(r.investment_change !== 0
+        ? [
+            {
+              finds: "First round with firms' investment, in $ billion",
+              formula: "ΔG + the part from taxes + ΔI",
+              numbers: (n) =>
+                `${n(p.government_change!)} + ${n(r.from_taxes)} + ${n(r.investment_change)}`,
+              value: r.first_round,
+              where:
+                "ΔI is the change in what firms invest, because the government borrows more or less.",
+            } satisfies Formula,
+          ]
+        : []),
       {
         finds: "Change in total spending, in $ billion",
         formula: "ΔAD = k × first round",

@@ -30,7 +30,7 @@ test("the page is reached from the oscillator page and runs its default", async 
   const vis = region(page, "Visualisation");
   const conv = await showGraph(vis, "Convergence: maximum scaled error against time step");
   await expect(conv).toContainText("Time step h (s)");
-  const drift = await showGraph(vis, "Energy drift: relative energy envelope against time");
+  const drift = await showGraph(vis, "Energy drift: largest change in energy against time");
   await expect(drift).toContainText("Time (s)");
 
   // The checks of the default run all pass (information rows have no verdict).

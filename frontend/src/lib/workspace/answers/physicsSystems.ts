@@ -34,6 +34,22 @@ function share(f: number): string {
   return percent(f);
 }
 
+/**
+ * Whether a mass too damped to swing goes past the middle all the same. With no push and
+ * β = √(γ² − ω₀²), x(t) changes sign once if v₀/x₀ < −(γ + β), and never otherwise. A run that ends
+ * before then doesn't show it.
+ */
+function crossesOnce({ parameters: p, derived: d }: OscillatorResponse): boolean {
+  const [x0, v0] = [p.initial_displacement!, p.initial_velocity!];
+  const beta = Math.sqrt(Math.max(0, d.damping_rate ** 2 - d.natural_angular_frequency ** 2));
+  // x(t) ∝ A e^(2βt) + B, or 1 + At where β = 0.
+  const a = v0 + (d.damping_rate + beta) * x0;
+  if (x0 === 0 || a / x0 >= -1e-9 * Math.abs(v0 / x0)) return false;
+  const when =
+    beta > 1e-9 * d.damping_rate ? Math.log1p((-2 * beta * x0) / a) / (2 * beta) : -x0 / a;
+  return when < p.duration!;
+}
+
 function swing(r: OscillatorResponse): string | null {
   const { parameters: p, derived: d, steady_state: steady } = r;
   const push = p.drive_amplitude ?? 0;
@@ -93,12 +109,24 @@ function swing(r: OscillatorResponse): string | null {
         "as the first."
       );
     case "critically_damped":
+      if (crossesOnce(r))
+        return (
+          "Damping makes a swing die out, and here there is just enough to stop the mass swinging " +
+          "to and fro. It starts fast enough to go past the middle once, then comes back and stops " +
+          `there. With any less than ${limit}, it would swing.`
+        );
       return (
         "Damping makes a swing die out, and here there is just enough to stop the mass swinging " +
         `at all. It goes back to the middle and stays there. With any less than ${limit}, it ` +
         "would swing."
       );
     case "overdamped":
+      if (crossesOnce(r))
+        return (
+          "Damping makes a swing die out, and here there is so much that the mass can't swing to " +
+          "and fro. It starts fast enough to go past the middle once, then drags itself back and " +
+          `stops there. With less than ${limit} of damping, it would swing.`
+        );
       return (
         "Damping makes a swing die out, and here there is so much that the mass never swings at " +
         "all. It drags itself back to the middle and stops there. With less than " +

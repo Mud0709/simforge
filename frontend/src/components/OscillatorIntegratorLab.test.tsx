@@ -31,7 +31,7 @@ import { OscillatorIntegratorLab } from "./OscillatorIntegratorLab";
  * Visualisation region, two charts (PlotlyChart, `title` = aria-label):
  *   "Convergence: maximum scaled error against time step" (data: one trace per method, named by
  *   the method id, x = h of its runs with a non-null error, y = max_scaled_error), and
- *   "Energy drift: relative energy envelope against time" (data: one line trace per method named
+ *   "Energy drift: largest change in energy against time" (data: one line trace per method named
  *   by the method id, built from that method's `energy[].envelope`).
  * Validation region: <ChecksTable checks={response.checks}/> (rows `check-<id>`) and the fit rule
  * text and run id. Assumptions region lists the response's assumptions.
@@ -49,7 +49,7 @@ vi.mock("./PlotlyChart", () => ({
 }));
 
 const CONVERGENCE = "Convergence: maximum scaled error against time step";
-const DRIFT = "Energy drift: relative energy envelope against time";
+const DRIFT = "Energy drift: largest change in energy against time";
 
 // Hand-made shape fixtures (not physics output): w = sqrt(25/1) = 5 rad/s, T = 2 pi / 5.
 const run = (h: number, err: number | null) => ({
@@ -271,6 +271,20 @@ describe("OscillatorIntegratorLab", () => {
     const rk4 = conv.find((t) => named(t, "rk4"))!;
     expect(rk4.x).toEqual([0.04, 0.02, 0.01]);
     expect(rk4.y).toEqual([0.4, 0.2, 0.1]);
+  });
+
+  it("draws the size of an energy loss, which a log axis could not show", async () => {
+    const lossy = { t_start: [0, 1], t_end: [1, 2], lo: [-0.002, -0.004], hi: [0, 0.001] };
+    mockFetch(200, {
+      ...RESPONSE,
+      energy: RESPONSE.energy.map((e) => ({ ...e, envelope: lossy })),
+    });
+    render(<OscillatorIntegratorLab />);
+    await runStudy();
+    for (const trace of charts.get(DRIFT)!) {
+      expect(trace.x).toEqual([1, 2]);
+      expect(trace.y).toEqual([0.002, 0.004]);
+    }
   });
 
   it("refuses no methods and duplicate steps without calling the API", async () => {

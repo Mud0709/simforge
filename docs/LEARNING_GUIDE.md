@@ -6646,7 +6646,8 @@ IC2 allows rounding of 10²·ε·√n_steps, an empirical random-walk allowance,
 At each orbit end t = kT the integrated position is compared with the exact one from Part 26.
 The difference is split along the direction of motion ("along-track", the phase slip) and across
 it, and the **phase error** is the angle between the two position vectors, an independent view of
-the same gap. The angular-momentum and phase charts show these **orbit-end** values. The energy
+the same gap (positive is ahead; whole turns are counted, or a method that keeps gaining would
+seem to jump back each time it is half a lap ahead). The angular-momentum and phase charts show these **orbit-end** values. The energy
 chart is different: a symplectic method's energy error rises and falls *within* every orbit
 (largest near periapsis, where the steps are hardest) and is often near its smallest at the
 orbit end, so the end values alone would hide the band. The energy chart therefore draws an

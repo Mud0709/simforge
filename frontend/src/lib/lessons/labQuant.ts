@@ -477,7 +477,7 @@ export const OVERFITTING_LESSON: LessonPlan<OverfitResponse> = {
   steps: [
     {
       title: "The best of many",
-      settings: { a: "20" },
+      settings: { kind: "momentum", a: "20" },
       say: "These prices are a random walk: there is nothing to find. With a lookback of 20 days, the rule gets a Sharpe ratio of 1.65. To see what that is worth, the page shuffles the days 200 times. In 20% of the shuffles the rule does as well or better.",
       ask: "Try 20 lookbacks and keep the best: enter 1, 2, 3 and so on up to 20.",
       change: "a",
@@ -487,7 +487,7 @@ export const OVERFITTING_LESSON: LessonPlan<OverfitResponse> = {
     },
     {
       title: "Something real",
-      settings: {},
+      settings: { kind: "momentum" },
       say: "With 7 lookbacks on the random walk, the best gets 0.982, and 83% of the shuffles do as well or better. That is what noise looks like.",
       ask: "Choose “Prices with momentum” under Data. They really have trends.",
       change: "data",

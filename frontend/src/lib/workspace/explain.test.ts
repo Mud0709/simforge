@@ -37,15 +37,17 @@ describe("the Solow story", () => {
   it("answers the page's question for each kind of change", () => {
     const say = (...a: Parameters<typeof solow>) => explain(null, solow(...a));
     expect(say(0.2, 0.3)).toMatch(
-      /^Saving more does make this country richer.*pull ahead in year 42/,
+      /^Saving more lets people consume more in the end.*pull ahead in year 42/,
     );
     expect(say(0.2, 0.5)).toMatch(
-      /^Saving more didn't make.*In year 100 people consume 7\.7% less.*never catch up/,
+      /^Saving more made the country produce more, but people consume less: 7\.7% less in year 100.*never catch up/,
     );
     expect(say(0.2, 0.3, { years: 30 })).toMatch(/^Saving more hasn't.*yet\. In year 30/);
     expect(say(0.2, 0.1)).toMatch(/only for a while.*from year \d+ they consume less/);
     expect(say(0.2, 0.1, { years: 22 })).toMatch(/so far/);
-    expect(say(0.6, 0.4)).toMatch(/^Saving less made.*now and later/);
+    expect(say(0.6, 0.4)).toMatch(
+      /^Saving less lets people consume more, now and later, although the country produces less/,
+    );
     expect(say(0.2, 0.2)).toContain("both lines are the same");
   });
 

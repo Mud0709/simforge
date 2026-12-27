@@ -25,7 +25,9 @@ export default function OverfittingPage() {
           </p>
           <p>
             Limits: shuffling is a fair comparison only if the moves could have come in any order,
-            and real prices have calm and wild spells. Only one series and one split are tested.
+            and real prices have calm and wild spells. Only one series and one split are tested. The
+            settings on show at first were chosen because their winner fails later. With others, the
+            best rule can also do well on the later prices, by luck.
           </p>
         </>
       }
