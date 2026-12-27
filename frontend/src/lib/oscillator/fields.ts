@@ -1,3 +1,4 @@
+import openapi from "@/lib/api/openapi.json" with { type: "json" };
 import type { OscillatorParameters } from "@/lib/api/client";
 import { type NumericFieldSpec, spec } from "@/lib/fields";
 
@@ -118,3 +119,19 @@ export const RESONANCE_SWEEP_FIELDS = [
 
 /** The server refuses Radau here: an underdamped run is not stiff. */
 export const RESONANCE_SWEEP_METHODS = ["DOP853", "RK45"] as const;
+
+/** Points in each swing, so that a graph of them looks like a swing and not like a slow drift. */
+const PER_SWING = 20;
+
+/**
+ * How many points to ask for: the contract's own number while that gives every swing (or push)
+ * enough of them, and more for a long or fast run, up to the contract's limit.
+ */
+export function pointsFor(p: OscillatorParameters): { n_samples?: number } {
+  const { default: usual, maximum } = openapi.components.schemas.OscillatorRequest.properties
+    .n_samples as { default: number; maximum: number };
+  const own = Math.sqrt(p.spring_constant! / p.mass!);
+  const fastest = p.drive_amplitude! > 0 ? Math.max(own, p.drive_angular_frequency!) : own;
+  const wanted = Math.ceil((PER_SWING * p.duration! * fastest) / (2 * Math.PI)) + 1;
+  return wanted > usual ? { n_samples: Math.min(wanted, maximum) } : {};
+}

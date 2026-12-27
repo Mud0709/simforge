@@ -21,7 +21,7 @@ const PAGES: [path: string, answer: RegExp, letters: number][] = [
   // Areas between P = 8 and P = 5: buyers 2025, firms 1350.
   ["economy/trade", /^Buyers win from trade.*\$2025.*\$1350.*\$675/, 1],
   // 1.06/1.04/1.03 = 0.9895.
-  ["economy/gdp", /^People are worse off.*fell 1%/, 3],
+  ["economy/gdp", /^The country made less per person.*fell 1%/, 3],
   // 5 kg at 30 degrees: 24.5 N down the slope against 0.4 x 42.5 = 17 N.
   ["physics/slope", /^The block will slide down, 2\.36 m\/s.*24\.5 N.*17 N/, 1],
   // 2 kg from 5 m: 98.1 J.

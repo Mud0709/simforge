@@ -15961,7 +15961,7 @@ export interface components {
       orbit: number[];
       /**
        * Phase Error
-       * @description rad
+       * @description rad, positive ahead along the orbit; whole turns are counted
        */
       phase_error: number[];
       /**

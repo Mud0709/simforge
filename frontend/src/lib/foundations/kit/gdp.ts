@@ -16,9 +16,15 @@ function answer({ result: { growth: g } }: R): string {
   const each = g.real_gdp_per_person;
   const start =
     Math.abs(each) < 5e-5
-      ? "People are no better or worse off on average: real GDP per person didn't change."
-      : `People are ${each > 0 ? "better" : "worse"} off on average: real GDP per person ${moved(each)}.`;
+      ? "The country made as much per person as before: real GDP per person didn't change."
+      : `The country made ${each > 0 ? "more" : "less"} per person: real GDP per person ${moved(each)}.`;
   const flat = (x: number) => Math.abs(x) < 5e-5;
+  // Income from abroad can turn it round: what people keep is GNI, not GDP.
+  const kept = g.real_gni_per_person;
+  const but =
+    !flat(kept) && !flat(each) && kept > 0 !== each > 0
+      ? ` But with income from abroad counted, income per person (real GNI) ${moved(kept)}.`
+      : "";
   // Enough figures for the two rates to look different when prices did change.
   const sig = [2, 3, 4].find((n) => moved(g.nominal_gdp, n) !== moved(g.real_gdp, n)) ?? 5;
   const prices = !flat(g.deflator)
@@ -27,8 +33,8 @@ function answer({ result: { growth: g } }: R): string {
       ? "Neither GDP nor prices changed."
       : `GDP ${moved(g.real_gdp)}, and none of that came from prices.`;
   return flat(g.population)
-    ? `${start} ${prices}`
-    : `${start} ${prices} The population ${moved(g.population)}, so that income is shared between ${g.population > 0 ? "more" : "fewer"} people.`;
+    ? `${start}${but} ${prices}`
+    : `${start}${but} ${prices} The population ${moved(g.population)}, so that income is shared between ${g.population > 0 ? "more" : "fewer"} people.`;
 }
 
 export const gdp: KitModule<R> = {
@@ -92,7 +98,7 @@ export const gdp: KitModule<R> = {
   ],
   tryThis: [
     "Set the deflator in year 2 to 100. How much of the growth was only rising prices?",
-    "How fast must GDP grow for people to be exactly as well off as before?",
+    "How fast must GDP grow for real GDP per person to stay the same?",
     "Double the rise in housing prices, then the rise in food prices. Which one adds more to inflation?",
   ],
   before: "Enter two years and run. Growth before and after taking out prices appears here.",

@@ -25309,7 +25309,7 @@
             "type": "array"
           },
           "phase_error": {
-            "description": "rad",
+            "description": "rad, positive ahead along the orbit; whole turns are counted",
             "items": {
               "type": "number"
             },

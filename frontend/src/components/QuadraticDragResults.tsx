@@ -53,6 +53,10 @@ function QuadraticDragChartsView({
   previous = null,
 }: Props & { reference?: ModelResponse | null; previous?: ModelResponse | null }) {
   const { series, terminal_speed: vT } = result;
+  // Drag balances the weight at v_t through the air. In a wind the air itself moves, so over the
+  // ground a long fall ends at the wind's speed sideways and v_t downwards.
+  const wind = result.parameters.wind_speed ?? 0;
+  const final = vT === null ? null : Math.hypot(wind, vT);
   const overlay = useMemo(() => overlayFor(reference, MODEL_ID, previous), [reference, previous]);
 
   const trajectory = useMemo<Data[]>(
@@ -87,19 +91,19 @@ function QuadraticDragChartsView({
         line: { color: NUMERICAL, width: 2 },
       },
     ];
-    if (vT !== null) {
+    if (final !== null) {
       // A horizontal line across the flight: the speed drag and weight balance at.
       const end = series.t.at(-1) ?? 0;
       traces.push({
         x: [0, end],
-        y: [vT, vT],
-        name: "Terminal speed",
+        y: [final, final],
+        name: wind ? "Final speed in this wind" : "Terminal speed",
         mode: "lines",
         line: { color: "#64748b", dash: "dot" },
       });
     }
     return traces;
-  }, [series, vT, overlay]);
+  }, [series, final, wind, overlay]);
 
   const flight = useMemo(
     () => ({
@@ -181,8 +185,12 @@ function QuadraticDragChartsView({
           {vT === null
             ? "There is no terminal speed in a vacuum (c = 0): nothing balances the weight, so a " +
               "falling body keeps speeding up."
-            : "The dotted line is the terminal speed v_t = √(mg/c), where drag balances the " +
-              "weight. A long fall levels off towards it; the speed never exceeds max(v₀, v_t)."}
+            : wind
+              ? "Drag balances the weight when the ball falls through the air at the terminal speed " +
+                "v_t = √(mg/c). The wind carries that air along, so over the ground a long fall " +
+                "levels off towards √(v_t² + wind²), the dotted line."
+              : "The dotted line is the terminal speed v_t = √(mg/c), where drag balances the " +
+                "weight. A long fall levels off towards it; the speed never exceeds max(v₀, v_t)."}
         </p>
       </Graph>
 

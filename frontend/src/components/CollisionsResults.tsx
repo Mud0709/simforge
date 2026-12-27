@@ -55,22 +55,17 @@ function CollisionsChartsView({ result }: Props) {
       ]),
     [s, blocks],
   );
-  const bookkeeping = useMemo<Data[]>(() => {
+  // Two graphs: on one, with an axis each, two constant lines land on top of each other.
+  const [momentum, kinetic] = useMemo<[Data[], Data[]]>(() => {
     const m = blocks.map((b) => b.mass);
     const p = s.t.map((_, k) => m.reduce((acc, mj, j) => acc + mj * (s.v[j]?.[k] ?? 0), 0));
     const ke = s.t.map((_, k) =>
       m.reduce((acc, mj, j) => acc + 0.5 * mj * (s.v[j]?.[k] ?? 0) ** 2, 0),
     );
+    const line = { x: s.t, mode: "lines", line: { shape: "hv" } } as const;
     return [
-      { x: s.t, y: p, name: "Momentum (kg m/s)", mode: "lines", line: { shape: "hv" } },
-      {
-        x: s.t,
-        y: ke,
-        name: "Kinetic energy (J)",
-        mode: "lines",
-        line: { shape: "hv" },
-        yaxis: "y2",
-      },
+      [{ ...line, y: p, name: "Momentum" }],
+      [{ ...line, y: ke, name: "Kinetic energy", line: { shape: "hv", color: "#d97706" } }],
     ];
   }, [s, blocks]);
   return (
@@ -86,14 +81,24 @@ function CollisionsChartsView({ result }: Props) {
           follow={followTime}
         />
       </Graph>
-      <Graph name="Momentum and energy">
+      <Graph name="Momentum">
         <PlotlyChart
-          title="Momentum and kinetic energy (from the sampled velocities)"
-          data={bookkeeping}
+          title="Total momentum against time (from the sampled velocities)"
+          data={momentum}
           layout={{
             xaxis: { title: { text: "Time (s)" } },
             yaxis: { title: { text: "Momentum (kg m/s)" } },
-            yaxis2: { title: { text: "Kinetic energy (J)" }, overlaying: "y", side: "right" },
+          }}
+          follow={followTime}
+        />
+      </Graph>
+      <Graph name="Kinetic energy">
+        <PlotlyChart
+          title="Total kinetic energy against time (from the sampled velocities)"
+          data={kinetic}
+          layout={{
+            xaxis: { title: { text: "Time (s)" } },
+            yaxis: { title: { text: "Kinetic energy (J)" }, rangemode: "tozero" },
           }}
           follow={followTime}
         />

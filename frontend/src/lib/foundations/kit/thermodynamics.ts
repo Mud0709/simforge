@@ -132,9 +132,12 @@ export const thermodynamics: KitModule<R> = {
           "Let it expand into empty space. What changes, and what doesn't?",
         ],
   before: "Choose a change and the gas, then run. The piston moves here.",
-  readings: ({ result: r }) => ({
+  readings: ({ parameters: p, result: r }) => ({
     items: [
-      { label: "Heat given to the gas", value: r.heat, unit: "J" },
+      // One cycle takes heat in and gives some of it away again: its net heat is just the work.
+      p.process === "carnot"
+        ? { label: "Heat taken in each cycle", value: r.heat_in, unit: "J" }
+        : { label: "Heat given to the gas", value: r.heat, unit: "J" },
       { label: "Work done by the gas", value: r.work, unit: "J" },
       { label: "Change of internal energy", value: r.energy, unit: "J" },
       { label: "Change of its entropy", value: r.entropy, unit: "J/K" },
@@ -173,7 +176,7 @@ export const thermodynamics: KitModule<R> = {
     };
     const free = p.process === "free";
     const bars = [
-      ["Heat Q", r.heat, COLOURS.orange],
+      [p.process === "carnot" ? "Net heat Q" : "Heat Q", r.heat, COLOURS.orange],
       ["Internal energy ΔU", r.energy, COLOURS.purple],
       ["Work W", r.work, COLOURS.green],
     ] as const;

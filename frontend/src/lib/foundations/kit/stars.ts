@@ -83,7 +83,7 @@ export const stars: KitModule<R> = {
       { label: "Radius", value: r.radius, unit: "× the Sun's" },
       { label: "Distance", value: r.distance, unit: "pc" },
       { label: "Wavelength it shines most in", value: r.peak_wavelength, unit: "nm" },
-      { label: "Mass turned into light", value: r.mass_lost, unit: "× 10⁹ kg/s" },
+      { label: "Mass turned into light", value: r.mass_lost * 1e9, unit: "kg/s" },
     ],
     how: "Exact formulas for a black body",
     about: { luminosity: ["Radius", "Mass turned into light"] },

@@ -189,7 +189,7 @@ describe("OverfitLab", () => {
     expect(JSON.parse(String(init.body))).toMatchObject({
       column: "price",
       time_column: "date",
-      grid: { kind: "momentum", lookback: [1, 5, 10, 20, 40, 60, 120] },
+      grid: { kind: "mean_reversion", window: [10, 20], entry: [0.5, 1, 1.5, 2] },
       train_share: 0.7,
       direction: "long_only",
       null_reps: 200,

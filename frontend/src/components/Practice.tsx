@@ -36,7 +36,7 @@ function Ask({ question: q }: { question: Question }) {
 
   function check(e: FormEvent) {
     e.preventDefault();
-    const given = readAnswer(text);
+    const given = readAnswer(text, q.unit);
     setMarked(
       given === null ? { right: false, says: "Type a number, such as 3.5." } : mark(q, given),
     );

@@ -40,7 +40,7 @@ from simforge.physics.orbits.two_body import Elements, elements, state_at
 
 MODEL_INFO = ModelInfo(
     id="physics.orbits.integrators",
-    version="1.1.0",
+    version="1.2.0",
     name="Long-run integrator comparison (Kepler orbits)",
     description="Forward Euler, RK4, symplectic Euler and velocity Verlet on a bound two-body "
     "orbit for many periods, compared at every step with the exact orbit from Kepler's "
@@ -57,7 +57,8 @@ UNITS: dict[str, str] = {
     "position_error": "m",
     "along_track_error": "m (signed, positive = ahead of the exact body)",
     "radial_error": "m (signed, positive = away from the central body)",
-    "phase_error": "rad (positive = anticlockwise of the exact position)",
+    "phase_error": "rad (positive = ahead of the exact position along the orbit, "
+    "whole turns counted)",
     "energy_error": "dimensionless ((E_n - E_0)/|E_0|, E = ½|v|² − μ/r in J/kg)",
     "angular_momentum_error": "dimensionless ((L_n - L_0)/|L_0|, L = x v_y − y v_x in m²/s)",
     "lrl_error": "dimensionless (|e_n − e_0|, eccentricity vector)",

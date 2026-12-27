@@ -14,6 +14,7 @@ import { type NumericFieldSpec, validateField } from "@/lib/fields";
 import {
   OSCILLATOR_PARAMETER_FIELDS,
   PRESETS,
+  pointsFor,
   toOscillatorParameters,
 } from "@/lib/oscillator/fields";
 import { SOLVER_FIELDS, SOLVER_METHODS } from "@/lib/projectile/fields";
@@ -109,6 +110,7 @@ export function OscillatorLab() {
       setResult(
         await simulateOscillator({
           parameters: toOscillatorParameters(values),
+          ...pointsFor(toOscillatorParameters(values)),
           solver: { method, rtol: num("rtol"), atol: num("atol") },
           ...lesson.unsaved,
         }),

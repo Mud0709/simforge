@@ -1,5 +1,5 @@
 import { validateField } from "@/lib/fields";
-import { OSCILLATOR_PARAMETER_FIELDS } from "./fields";
+import { OSCILLATOR_PARAMETER_FIELDS, pointsFor } from "./fields";
 
 const byName = (name: string) => {
   const f = OSCILLATOR_PARAMETER_FIELDS.find((x) => x.name === name);
@@ -53,5 +53,27 @@ describe("oscillator field specs derived from the OpenAPI contract", () => {
     expect(validateField(byName("damping_coefficient"), "-0.1")).toMatch(/≥ 0/);
     expect(validateField(byName("initial_displacement"), "-1000")).toBeNull();
     expect(validateField(byName("initial_displacement"), "1000.5")).toMatch(/≤ 1000/);
+  });
+});
+
+describe("pointsFor", () => {
+  const spring = {
+    mass: 1,
+    spring_constant: 25,
+    drive_amplitude: 0,
+    drive_angular_frequency: 100,
+    duration: 20,
+  } as Parameters<typeof pointsFor>[0];
+
+  it("asks for more points only when the usual number would draw too few in a swing", () => {
+    // 20 s at 5 rad/s is 15.9 swings, 319 points at 20 a swing: fewer than usual.
+    expect(pointsFor(spring)).toEqual({});
+    // 200 s is 159.2 swings, so 3184 points and the first.
+    expect(pointsFor({ ...spring, duration: 200 })).toEqual({ n_samples: 3185 });
+    // A push at 100 rad/s is faster than the spring: 318.3 pushes in 20 s.
+    expect(pointsFor({ ...spring, drive_amplitude: 1, duration: 10 })).toEqual({
+      n_samples: 3185,
+    });
+    expect(pointsFor({ ...spring, duration: 1e6 })).toEqual({ n_samples: 5000 });
   });
 });

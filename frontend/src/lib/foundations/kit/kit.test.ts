@@ -234,8 +234,12 @@ describe("trade and protection", () => {
 describe("measuring GDP", () => {
   it("answers for the average person", () => {
     // 1060/1.04 = 1019.2, up 1.92 %; per person 1.0192/1.03, down 1.05 %.
-    expect(say("gdp: default")).toMatch(/^People are worse off.*fell 1%.*rose 6%.*rose 1\.9%/);
-    expect(say("gdp: better off")).toMatch(/^People are better off.*none of that came from prices/);
+    expect(say("gdp: default")).toMatch(
+      /^The country made less per person.*fell 1%.*rose 6%.*rose 1\.9%/,
+    );
+    expect(say("gdp: better off")).toMatch(
+      /^The country made more per person.*none of that came from prices/,
+    );
     expect(say("gdp: nothing")).toMatch(/Neither GDP nor prices changed/);
     expect(say("gdp: small prices")).toMatch(/GDP rose 300%.*taken out it rose 298%/);
     expect(say("gdp: same people")).not.toContain("population");
@@ -589,7 +593,7 @@ describe("shared resources, the Phillips curve, expected value and sampling", ()
       /hardly run low.*2 boats, with 950 t.*With only 1 boat /,
     );
     // 5 boats leave 875 t and earn 5 x (17,500 - 8000); 18 leave 550 t: 18 x (11,000 - 8000).
-    expect(say("commons: few")).toMatch(/\$47,500 a year.*A few more boats.*\$72,000, with 12/);
+    expect(say("commons: few")).toMatch(/\$47,500 a year.*More boats.*\$72,000, with 12/);
     expect(say("commons: many")).toMatch(/\$54,000 a year.*Fewer boats/);
     expect(say("commons: tax")).toMatch(/tax of \$6000 a boat.*12 boats fish/);
     expect(say("commons: dear boats")).toMatch(/^Fishing doesn't pay here/);

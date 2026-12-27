@@ -43,8 +43,8 @@ returns in its stop closure (D7).
       along_track_error = (r_n - r_exact) . v_exact / |v_exact| (m, signed; positive = ahead);
       radial_error = the component perpendicular to v_exact (m, signed; sign convention is
         the builder's, these tests check its magnitude);
-      phase_error = atan2(x_ex y_n - y_ex x_n, x_ex x_n + y_ex y_n) (rad, positive when the
-        integrated position is anticlockwise of the exact one);
+      phase_error = the angle from the exact position to the integrated one (rad, positive when
+        it is ahead in the direction of travel), followed from step to step, so whole turns count;
       energy_error = (E_n - E_0) / |E_0|, E = 1/2 |v|^2 - mu / r (J/kg over J/kg);
       angular_momentum_error = (L_n - L_0) / |L_0|, L = x v_y - y v_x;
       lrl_error = |e_n - e_0| (absolute), e = (v_y L / mu - x / r, -v_x L / mu - y / r).
@@ -558,3 +558,27 @@ def test_per_orbit_max_takes_each_orbits_largest_absolute_error(study: ModuleTyp
     assert study.per_orbit_max(err, run).tolist() == [0.5, 4.0, 3.0]
     none = SimpleNamespace(steps_per_orbit=3, orbits_completed=0)
     assert study.per_orbit_max(err[:3], none).tolist() == [0.5]
+
+
+def test_the_phase_error_counts_whole_turns_and_points_along_the_orbit(
+    study: ModuleType,
+) -> None:
+    """On a circular orbit the exact planet has turned by exactly n t, so the phase error is the
+    angle the integrated planet has swept (summed step by step here, each step well under half a
+    turn) minus n t. Euler spirals outward and slows down, so it falls behind for good, by more
+    than one turn in 20 orbits. The mirror image goes round clockwise and must fall behind by as
+    much. Tolerance: the exact position's own error of about 1e-12 a, over some 800 steps: 1e-9."""
+    el, y0 = circular_orbit()
+    r = study.run_long(el, y0, "euler", 40, 20)
+    x, y = r.y[:, 0], r.y[:, 1]
+    steps = np.arctan2(cross(x[:-1], y[:-1], x[1:], y[1:]), x[:-1] * x[1:] + y[:-1] * y[1:])
+    swept = np.concatenate([[0.0], np.cumsum(steps)])
+    behind = swept - 2 * math.pi * r.t / el.period
+    np.testing.assert_allclose(r.phase_error, behind, rtol=0, atol=1e-9)
+    assert r.phase_error[-1] < -2 * math.pi
+    assert np.all(np.diff(r.phase_error[1:]) < 0)
+
+    p = PRESETS["leo_satellite"]
+    mirror = elements(p["m1"], p["m2"], (p["x0"], -p["y0"]), (p["vx0"], -p["vy0"]))
+    flipped = study.run_long(mirror, y0 * np.array([1, -1, 1, -1]), "euler", 40, 20)
+    np.testing.assert_allclose(flipped.phase_error, r.phase_error, rtol=0, atol=1e-9)

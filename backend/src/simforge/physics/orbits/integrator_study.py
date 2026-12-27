@@ -114,7 +114,7 @@ class LongRun:
     position_error: FloatArray  # |r_n - r_exact(t_n)|, m
     along_track_error: FloatArray  # along the exact velocity, m (positive = ahead)
     radial_error: FloatArray  # across the exact velocity, m (positive = away from the centre)
-    phase_error: FloatArray  # rad, positive = integrated position anticlockwise of the exact
+    phase_error: FloatArray  # rad, positive = ahead along the orbit; whole turns are counted
     energy_error: FloatArray  # (E_n - E_0)/|E_0|
     angular_momentum_error: FloatArray  # (L_n - L_0)/|L_0|
     lrl_error: FloatArray  # |e_n - e_0|, dimensionless
@@ -156,7 +156,10 @@ def run_long(
         along_track_error=(dx * ex[:, 2] + dy * ex[:, 3]) / speed,
         # el.s turns the right-hand normal of an anticlockwise orbit's velocity outward.
         radial_error=el.s * (dx * ex[:, 3] - dy * ex[:, 2]) / speed,
-        phase_error=np.arctan2(ex[:, 0] * y - ex[:, 1] * x, ex[:, 0] * x + ex[:, 1] * y),
+        # arctan2 folds at half a turn; unwrap follows the angle from step to step, so a lead
+        # that keeps growing reads as one. el.s makes "ahead" the way the planet goes round.
+        phase_error=el.s
+        * np.unwrap(np.arctan2(ex[:, 0] * y - ex[:, 1] * x, ex[:, 0] * x + ex[:, 1] * y)),
         energy_error=invariant_error(t, energy, abs(energy[0])),
         angular_momentum_error=invariant_error(t, ang, abs(ang[0])),
         lrl_error=np.hypot(invariant_error(t, lrl_x, 1.0), invariant_error(t, lrl_y, 1.0)),

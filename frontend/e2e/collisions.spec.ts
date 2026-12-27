@@ -85,7 +85,7 @@ test("pi billiard at 1 : 100 makes 31 collisions (Galperin) and the momentum boo
   }
   // 31 collisions are all drawn frame by frame: no warning, and the scene counts to 31.
   const vis = region(page, "Visualisation");
-  await drawsGraphs(vis, 2);
+  await drawsGraphs(vis, 3);
   const scene = region(page, "Animation");
   await scene.getByRole("slider", { name: "Time" }).press("End");
   await expect(scene.getByTestId("scene-caption")).toContainText("Collisions so far: 31 of 31");

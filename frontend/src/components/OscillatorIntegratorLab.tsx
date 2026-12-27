@@ -286,20 +286,16 @@ function Charts({ result }: { result: OscillatorIntegratorResponse }) {
       }),
     [result],
   );
-  // One closed band per method: the window maxima out, the window minima back.
+  // The change has a sign and a log axis has no negatives: draw its largest size in each window.
   const drift = useMemo<Data[]>(
     () =>
-      result.energy.map((e) => {
-        const mid = e.envelope.t_start.map((t, i) => (t + (e.envelope.t_end[i] ?? t)) / 2);
-        return {
-          x: [...mid, ...[...mid].reverse()],
-          y: [...e.envelope.hi, ...[...e.envelope.lo].reverse()],
-          name: METHOD_LABELS[e.method],
-          mode: "lines",
-          fill: "toself",
-          line: { color: COLORS[e.method], width: 1 },
-        };
-      }),
+      result.energy.map(({ method, envelope: e }) => ({
+        x: e.t_end,
+        y: e.hi.map((hi, i) => Math.max(Math.abs(hi), Math.abs(e.lo[i] ?? hi))),
+        name: METHOD_LABELS[method],
+        mode: "lines",
+        line: { color: COLORS[method], width: 1.5 },
+      })),
     [result],
   );
   return (
@@ -316,13 +312,17 @@ function Charts({ result }: { result: OscillatorIntegratorResponse }) {
       </Graph>
       <Graph name="Energy drift">
         <PlotlyChart
-          title="Energy drift: relative energy envelope against time"
+          title="Energy drift: largest change in energy against time"
           data={drift}
           layout={{
             xaxis: { title: { text: "Time (s)" } },
-            yaxis: { title: { text: "Energy (share of the start)" }, type: "log" },
+            yaxis: { title: { text: "Change in energy (share of start)" }, type: "log" },
           }}
         />
+        <p className="note">
+          Each point is the largest change since the start, up or down, over a stretch of the run. A
+          flat line means that the error stays the same size; a rising one means that it grows.
+        </p>
       </Graph>
     </GraphTabs>
   );

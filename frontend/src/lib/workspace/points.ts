@@ -93,8 +93,6 @@ const total = ({ x }: Line) => x.indexOf("Total");
 /** The bar of the setting whose symbol the sentence gives. */
 const setting = ({ y, words }: Line) =>
   y.findIndex((name) => String(name).replace(" (tied)", "").endsWith(` ${words[1]}`));
-/** The end of a band drawn as its upper edge out and its lower edge back. */
-const bandEnd = ({ x }: Line) => x.length / 2 - 1;
 
 const SHOCK = "With the shock";
 const GAP = "Output gap x";
@@ -437,13 +435,13 @@ const RULES: { [K in ModelId]?: readonly Rule[] } = {
       chart: "Energy drift",
       phrase: /RK4 (?:lost .*? of its energy|ended closer, .*? off)/,
       trace: "RK4",
-      at: bandEnd,
+      at: last,
     },
     {
       chart: "Energy drift",
       phrase: /ended with .*? its starting energy/,
       trace: "Euler",
-      at: bandEnd,
+      at: last,
     },
   ],
   "physics.oscillator.resonance_sweep": [

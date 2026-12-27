@@ -32,13 +32,21 @@ function answer({ parameters: p, result: r }: R): string {
       ? `Half of the values are ${p.side} ${x}, the mean: the curve is the same on both sides.`
       : `${given} ${x}. That is ${where}, because x = μ + zσ.`;
   }
-  const x = whole(p.value!);
+  const x = num(p.value!, 6);
   if (p.find === "mean")
     return Math.abs(r.z) < 1e-12
       ? `The mean is ${whole(r.mean)}: with half of the values ${p.side} ${x}, that is the middle.`
       : `The mean must be ${whole(r.mean)}. ${given} ${x}, so ${x} has to be ${where}.`;
   return `The standard deviation must be ${whole(r.spread)}. ${given} ${x}, so ${x} has to be ${where}, and it is ${whole(Math.abs(p.value! - p.mean!))} away.`;
 }
+
+/** With two unknowns every setting moves both. */
+const BOTH = Object.fromEntries(
+  ["value_1", "probability_1", "value_2", "probability_2"].map((name) => [
+    name,
+    ["Mean", "Standard deviation"],
+  ]),
+);
 
 export const inverseNormal: KitModule<R> = {
   groups: [
@@ -159,17 +167,26 @@ export const inverseNormal: KitModule<R> = {
             "Choose “Above x” and 0.1. Why is nothing different?",
           ],
   before: "Choose what is missing and run. The curve and the answer appear here.",
-  readings: ({ parameters: p, result: r }) => ({
-    items: [
+  readings: ({ parameters: p, result: r }) => {
+    const value =
       p.find === "value" && p.side === "middle"
         ? { label: "The range", value: apart(r.low!, r.high!).join(" to ") }
-        : { label: "The value x", value: r.high ?? r.low! },
-      { label: "z", value: r.z },
-      { label: "Mean", value: r.mean },
-      { label: "Standard deviation", value: r.spread },
-    ],
-    how: "From the exact normal distribution, by a library's inverse function",
-  }),
+        : { label: "The value x", value: r.high ?? r.low! };
+    const z = { label: "z", value: r.z };
+    const mean = { label: "Mean", value: r.mean };
+    const spread = { label: "Standard deviation", value: r.spread };
+    return {
+      // What was asked for comes first: the page guesses about it and reports its change.
+      items:
+        p.find === "value"
+          ? [value, z, mean, spread]
+          : p.find === "spread"
+            ? [spread, z, mean, value]
+            : [mean, z, spread, value],
+      ...(p.find === "both" && { about: BOTH }),
+      how: "From the exact normal distribution, by a library's inverse function",
+    };
+  },
   answer,
   marks: [
     {

@@ -235,7 +235,14 @@ describe("out of sample", () => {
       },
       benchmark: { total_return: hold },
       ruined: o.ruined ? { period: 3 } : null,
+      uncertainty: { lo_interval: o.range === undefined ? [-0.4, 1.4] : o.range },
     });
+
+  it("says how far to trust one stretch of new prices", () => {
+    expect(walk(0.1, 0.05)).toContain("−0.4 to 1.4, includes 0, so it could be luck");
+    expect(walk(0.1, 0.05, { range: [0.1, 0.9] })).toContain("0.1 to 0.9, leaves out 0");
+    expect(walk(0.1, 0.05, { range: null })).toMatch(/One stretch of prices proves little\.$/);
+  });
 
   it("matches the returns over a grid", () => {
     for (let a = -0.89; a < 1; a += 0.17)
@@ -255,7 +262,7 @@ describe("out of sample", () => {
 
   it("compares the Sharpe ratios: the mean of 1 and 2 is 1.5", () => {
     expect(walk(0.1, 0.05)).toMatch(
-      /an average of 1\.5 on the old prices to 0\.5.*A drop is common/,
+      /from 1\.5 on average on the old prices to 0\.5.*A drop is common/,
     );
     expect(walk(0.1, 0.05, { train: [0.4] })).toMatch(/from 0\.4 on.*didn't drop/);
     expect(walk(0.1, 0.05, { train: [-1] })).toMatch(/^The rule worked/);

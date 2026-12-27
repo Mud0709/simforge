@@ -108,7 +108,9 @@ class OrbitEndSeries(StrictModel):
     position_error: list[float] = Field(description="m")
     along_track_error: list[float] = Field(description="m, positive = ahead")
     radial_error: list[float] = Field(description="m, positive = away from the centre")
-    phase_error: list[float] = Field(description="rad")
+    phase_error: list[float] = Field(
+        description="rad, positive ahead along the orbit; whole turns are counted"
+    )
     energy_error: list[float] = Field(description="(E_n − E_0)/|E_0|")
     angular_momentum_error: list[float] = Field(description="(L_n − L_0)/|L_0|")
     lrl_error: list[float] = Field(description="|e_n − e_0|")
