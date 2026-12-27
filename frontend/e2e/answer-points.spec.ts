@@ -6,13 +6,14 @@ type Letter = { text: string; x: number; y: number };
 
 /** The letters drawn on the main graph, with where they point. */
 const onGraph = (page: import("@playwright/test").Page) =>
-  page.evaluate(() =>
-    [...document.querySelectorAll(".js-plotly-plot")]
-      .flatMap(
-        (e) => (e as unknown as { layout: { annotations?: Letter[] } }).layout.annotations ?? [],
-      )
-      .map((a) => ({ text: a.text.replace(/<\/?b>/g, ""), x: a.x, y: a.y }))
-      .filter((a) => /^[A-Z]$/.test(a.text)),
+  page.evaluate(
+    () =>
+      [...document.querySelectorAll(".js-plotly-plot")]
+        .flatMap(
+          (e) => (e as unknown as { layout: { annotations?: Letter[] } }).layout.annotations ?? [],
+        )
+        .map((a) => ({ text: a.text.replace(/<\/?b>/g, ""), x: a.x, y: a.y }))
+        .filter((a) => /^[A-C]$/.test(a.text)), // S and D name curves
   );
 
 for (const [url, button, letters] of [
@@ -35,7 +36,7 @@ for (const [url, button, letters] of [
     await expect(why).toBeVisible({ timeout: 30_000 });
     await expect.poll(async () => (await onGraph(page)).map((a) => a.text)).toEqual(letters);
     // Drawn, and not only asked for: Plotly leaves out a point outside the axes.
-    const drawn = page.locator(".js-plotly-plot .annotation-text").filter({ hasText: /^[A-Z]$/ });
+    const drawn = page.locator(".js-plotly-plot .annotation-text").filter({ hasText: /^[A-C]$/ });
     await expect(drawn).toHaveText([...letters]);
     await expect(why.locator(".point-letter")).toHaveText(letters.map((l) => new RegExp(l)));
     if (url === "/economy/solow") {
